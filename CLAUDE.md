@@ -1,0 +1,38 @@
+# BOSON 计算建模与读出子项目 — 项目记忆
+
+完整简介见 @PROJECT_BRIEF.md（Henry Hu，2026-11-12）。范围、输入、验收标准以该文件为准；下面是每次开工前必须记住的要点。
+
+## 背景
+
+- 课题组：Prof. Mengkun Liu，Stony Brook University 物理与天文系，UNI-Lab。
+- 技术：BOSON = s-SNOM + 超导转变边缘测辐射热探测，以纳米分辨率映射超导器件的局部 Tc。
+- 主要依据：Jing et al., Phys. Rev. X 15, 031027 (2025)；arXiv:2504.14547（含 SI）。
+- 执行人：Henry Hu（物理本科）。每一部分 Henry 都要能逐条解释、可以署名。
+
+## 工作包与顺序
+
+WP1 电–热正向模型（地基）→ WP2 读出前端稳定性与噪声、WP3 THz 可行性 → WP4 反演（确认后才启动）。
+
+里程碑：M1 仓库 + 2D 稳态模型跑通 → M2 温度扫描复现 Fig. 2 趋势 → **闸门**（Henry 与刘老师、Ran Jing 确认）→ M3 → M4 → M5 → M6。
+
+## 工作规则
+
+- 一次只做一个里程碑，结束时停下汇报：可运行代码、图、1 页总结（做了什么、对上了什么、没对上什么、待确认问题）。
+- 先停下来问 Henry：改动物理假设；引入重型依赖；启动 WP4；使用外部算力（如 SeaWulf）；需要实验数据而手头没有。
+- 数据诚信：不编造数据；数字化数据标图号和 `digitized`；推断参数标 `ASSUMED` 并给扫描范围；不做超出证据的定量结论。
+- 第一目标是复现趋势，不追求精确数值；同时量化哪些参数最影响结果。
+- 不代表 Henry 联系任何人。
+- 不使用 COMSOL；先用 NumPy/SciPy 稀疏求解的 2D 有限体积/有限差分。
+
+## 约定
+
+- 仓库：`yuanhanghu-boop/Mengkun-Liu`，其根目录即简介第 7 节的 `boson-modeling/`（不再套子目录）。
+- 文档和代码注释用简体中文；变量名、函数名用英文。
+- 内部计算统一 SI 单位；图中可用 K、μm、nW。
+- 依赖：Python ≥ 3.10、numpy、scipy、matplotlib、pyyaml、pytest；WP2 加 ngspice、PySpice、schemdraw；WP4 加 PyTorch。
+- 每个物理模块配最小单元测试（能量守恒、网格收敛、与解析解对比）。
+- 每个参数在 `docs/assumptions.md` 有来源或标 ASSUMED；关键决策写入 `docs/decisions.md`。
+
+## 待核实
+
+- 简介第 8 节最后两条文献（Irwin & Hilton 2005；Mattis & Bardeen 1958）的卷号、页码使用前需核实。
