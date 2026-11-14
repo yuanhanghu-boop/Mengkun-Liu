@@ -40,3 +40,30 @@ demod:
   decay: 20.0e-9            # m，近场耦合衰减长度；ASSUMED（取针尖半径量级）
   form: exp                 # exp 或 power；ASSUMED
   strong_power: 30.0e-9     # W，"强照明"算例的针尖吸收功率；ASSUMED
+
+# ---- M4：WP2 集总稳定性、WP3 THz 可行性 ----
+readout:
+  series_resistance: 2000.0     # Ω，论文电路：电流源串 2 kΩ（SI 1）
+  shunt_resistance: 0.02        # Ω，电压偏置的分流电阻；ASSUMED（要求远小于器件电阻）
+  paper_runaway_onset: 8.09     # K，论文 Fig. 4 讨论
+  demo_bath_temperature: 8.15   # K，时域演示用的浴温（在失控区内）
+  demo_power_step: 1.0e-12      # W，时域演示的光功率台阶
+thz:
+  tc: 8.452                     # K，Fig. 4 型器件的 Tc*（M3 拟合）
+  operating_temperature: 8.27   # K，工作点（M3 的检验温度）
+  gap_ratio: 3.8                # 2Δ(0)/(k_B·Tc)
+  numerical_aperture: 0.4       # 聚焦光学的数值孔径；ASSUMED
+  current_cutoff: 1.0e-6        # m，面电流耗散的截断半径（薄膜横向尺度）；ASSUMED
+  ir_frequency: 26.4e+12        # Hz，880 cm^-1（论文 Fig. 2 的波长）
+  ir_enhancement: 20.0          # 红外下的场增强倍数；ASSUMED
+  tips:                         # 占位的针尖模型；ASSUMED，待换成 Henry 的仿真结果
+    akiyama: {kind: flat, enhancement: 200.0}
+    resonant_long: {kind: resonant, peak: 2000.0, f0: 1.9e+12, q: 3.0}
+  amp_noise: 4.0e-9             # V/√Hz，前置放大器输入电压噪声；ASSUMED（初步值，M5 细化）
+  bandwidth: 1.0                # Hz，锁相的等效噪声带宽；ASSUMED
+  target_snr: 10.0
+  ir_reference: {tip: akiyama, power: 10.0e-6, snr: 15.0}   # 论文 Fig. 2：10 μW 下的信噪比（目测）
+  sources:                      # 名称: [频率下限 THz, 上限 THz, 功率 W]；量级，见 docs/assumptions.md
+    photoconductive antenna (per 0.1 THz): [0.5, 3.0, 1.0e-7]
+    multiplier chain: [0.5, 1.1, 1.0e-3]
+    QCL: [2.0, 3.0, 1.0e-2]

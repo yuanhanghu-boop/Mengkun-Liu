@@ -5,7 +5,6 @@
 输入：data/digitized/fig4a_Ic.csv、params/rt_fit.yaml（M2 生成）
 输出：figures/m3_*.png、reports/m3_results.json
 """
-import dataclasses
 import json
 import sys
 import time
@@ -25,10 +24,8 @@ from scipy.special import ive
 from boson.coupling import loop_gain, sensitivity, solve
 from boson.critical import biased
 from boson.demod import demodulate, harmonics, power_waveform
-from boson.electrical import LogisticLaw, current_pattern
-from boson.geometry import bowtie_geometry
-from boson.params import load_config, make_film
-from boson.rt_fit import calibrate, load_fit
+from boson.devices import critical_current_fit, fig4_device
+from boson.params import load_config
 from boson.scan import response_curve
 from boson.thermal import tip_source
 
@@ -38,32 +35,17 @@ A_TIP = float(CFG["tip"]["radius"])
 W0, D0 = float(DEV["bridge_width"]), float(CFG["film"]["thickness"])
 SOLVE_KW = dict(max_dT=1.0, max_dF=0.25, max_iter=60)
 
-# 临界电流：对 Fig. 4(a) 的 I_c(T) 做线性拟合 I_c = β_I·(Tc* − T)
-_ic = np.loadtxt(ROOT / "data" / "digitized" / "fig4a_Ic.csv", delimiter=",", comments="#", skiprows=4)
-_k, _b = np.polyfit(_ic[:, 0], _ic[:, 1] * 1e-6, 1)
-BETA_I, TC = -_k, -_b / _k                       # A/K，K
-BETA_J = BETA_I / (W0 * D0)                      # A/(m²·K)
+BETA_I, TC, _ic = critical_current_fit()          # I_c = β_I·(Tc* − T)，由 Fig. 4(a) 拟合
+BETA_J = BETA_I / (W0 * D0)                       # A/(m²·K)
 _DEVICES = {}
 
 
-def base_film():
-    """M2 校准的薄膜参数（ρ_n 来自 Fig. 2(c) 的桥区台阶）。"""
-    g = bowtie_geometry(50e-9, float(BT["bridge_length"]), float(BT["bridge_width"]),
-                        float(BT["taper_length"]), float(BT["taper_slope"]), 8.5, 7.8)
-    return calibrate(g, load_fit(), make_film(CFG))[1]
-
-
-def device(width=W0, thickness=D0, h=25e-9, rho_scale=float(DEV["rho_scale"]),
-           w=float(DEV["transition_width"]), kappa_scale=1.0, hsub_scale=1.0):
-    """Fig. 4 型器件：单一薄膜转变律（Tc*，宽度 w）+ 电流引起的平移。每个进程缓存。"""
-    key = (width, thickness, h, rho_scale, w, kappa_scale, hsub_scale)
+def device(**kw):
+    """Fig. 4 型器件（见 boson.devices.fig4_device）。每个进程缓存。返回 (几何, 薄膜, 电流分布, 转变律, dI_c/dT)。"""
+    key = tuple(sorted(kw.items()))
     if key not in _DEVICES:
-        f = base_film()
-        film = dataclasses.replace(f, thickness=thickness, rho_n=f.rho_n * rho_scale,
-                                   kappa=f.kappa * kappa_scale, h_sub=f.h_sub * hsub_scale)
-        g = bowtie_geometry(h, float(DEV["bridge_length"]), width, float(DEV["taper_length"]),
-                            float(DEV["taper_slope"]), TC, TC)
-        _DEVICES[key] = (g, film, current_pattern(g), LogisticLaw(TC, w), BETA_J * width * thickness)
+        d = fig4_device(CFG, **kw)
+        _DEVICES[key] = (d["geom"], d["film"], d["pattern"], d["law"], d["beta_Ic"])
     return _DEVICES[key]
 
 

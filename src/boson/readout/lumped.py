@@ -1,0 +1,105 @@
+"""集总电–热模型：把桥区当作一个热节点，分析偏置方式对稳定性的影响。
+
+热学：C·dT/dt = I²·R(T, I) + P_opt − G·(T − T_bath)
+电学（戴维南偏置，忽略电感）：I = V_s/(R_L + R(T, I))
+  恒流偏置：R_L ≫ R（论文电路：电流源串 2 kΩ）；电压偏置：R_L ≪ R（小分流电阻）。
+器件：R(T, I) = R_N·F(T + I/β_I − Tc*)，F 是宽度为 w 的 logistic 台阶。
+  这是 WP1 的临界电流模型：电流 I 使转变温度降低 I/β_I。
+
+转变边缘传感器 (TES) 的小信号理论（Irwin & Hilton 2005）：
+  α = ∂lnR/∂lnT|_I，β = ∂lnR/∂lnI|_T，回路增益 ℒ = P_J·α/(G·T)，τ = C/G，
+  τ_eff = τ·(1 + β + R_L/R)/(1 + β + R_L/R + (1 − R_L/R)·ℒ)。
+  R_L → ∞：τ_eff = τ/(1 − ℒ)，ℒ > 1 时失稳；R_L → 0、β = 0：τ_eff = τ/(1 + ℒ)，总是稳定。
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+import numpy as np
+from scipy.integrate import solve_ivp
+from scipy.optimize import brentq
+from scipy.special import expit, logit
+
+
+@dataclass
+class LumpedBridge:
+    R_n: float       # 桥区正常态电阻 (Ω)
+    tc: float        # 零电流转变温度 Tc* (K)
+    width: float     # 转变宽度 w (K)
+    beta_I: float    # 临界电流斜率 dI_c/dT 的绝对值 (A/K)
+    G: float         # 到热沉的热导 (W/K)
+    C: float         # 热容 (J/K)
+    floor: float = 1e-4   # 超导态电阻下限（相对 R_n）
+
+    @property
+    def tau(self):
+        return self.C / self.G
+
+    def _f(self, T, I):
+        return expit((T + np.abs(I) / self.beta_I - self.tc) / self.width)
+
+    def R(self, T, I):
+        return self.R_n * (self.floor + (1 - self.floor) * self._f(T, I))
+
+    def dR_dT(self, T, I):
+        f = self._f(T, I)
+        return self.R_n * (1 - self.floor) * f * (1 - f) / self.width
+
+    def alpha(self, T, I):
+        return T * self.dR_dT(T, I) / self.R(T, I)
+
+    def beta(self, T, I):
+        """∂lnR/∂lnI：电流的影响与温度的影响只差一个因子 1/β_I。"""
+        return np.abs(I) * self.dR_dT(T, I) / (self.beta_I * self.R(T, I))
+
+    def loop_gain(self, T, I):
+        return I**2 * self.dR_dT(T, I) / self.G          # = P_J·α/(G·T)
+
+    def tau_eff(self, T, I, R_L):
+        """有效热时间常数（忽略电感）。负值表示不稳定。"""
+        r, b, L = R_L / self.R(T, I), self.beta(T, I), self.loop_gain(T, I)
+        return self.tau * (1 + b + r) / (1 + b + r + (1 - r) * L)
+
+    # ---- 工作点 ----
+    def operating_point(self, T_bath, fraction, P_opt=0.0):
+        """电阻为 fraction·R_n 的稳态工作点 (T, I)；不存在（T_bath 太高）时返回 None。
+
+        转变函数的取值固定了 T + I/β_I；再由能量平衡 G·(T − T_bath) = I²R + P_opt 解出 I。
+        工作点本身与偏置方式无关，偏置方式只决定它是否稳定。
+        """
+        f = (fraction - self.floor) / (1 - self.floor)
+        T_edge = self.tc + self.width * logit(f)         # T + I/β_I
+        R = fraction * self.R_n
+        a, b, c = R, self.G / self.beta_I, -(self.G * (T_edge - T_bath) - P_opt)
+        if c >= 0:
+            return None
+        I = (-b + np.sqrt(b * b - 4 * a * c)) / (2 * a)
+        return T_edge - I / self.beta_I, I
+
+    # ---- 一般偏置下的电流、稳态与时域 ----
+    def current(self, T, V_s, R_L):
+        """给定温度下电路方程 I·(R_L + R(T, I)) = V_s 的解。"""
+        return brentq(lambda I: I * (R_L + self.R(T, I)) - V_s, 0.0, V_s / R_L)
+
+    def heat_balance(self, T, T_bath, V_s, R_L, P_opt=0.0):
+        """净加热功率 I²R + P_opt − G·(T − T_bath)；等于 C·dT/dt。"""
+        I = self.current(T, V_s, R_L)
+        return I**2 * self.R(T, I) + P_opt - self.G * (T - T_bath)
+
+    def steady_states(self, T_bath, V_s, R_L, P_opt=0.0, T_max=None, n=4000):
+        """所有稳态 [(T, I, 是否稳定), ...]。多于一个稳定态即电热双稳。"""
+        Ts = np.linspace(T_bath, T_max or self.tc + 5.0, n)
+        g = np.array([self.heat_balance(T, T_bath, V_s, R_L, P_opt) for T in Ts])
+        out = []
+        for k in np.where(np.sign(g[:-1]) * np.sign(g[1:]) < 0)[0]:
+            T = brentq(self.heat_balance, Ts[k], Ts[k + 1], args=(T_bath, V_s, R_L, P_opt))
+            out.append((T, self.current(T, V_s, R_L), bool(g[k] > 0)))     # 由正变负 = 稳定
+        return out
+
+    def simulate(self, T0, t_end, T_bath, V_s, R_L, P_opt=lambda t: 0.0, n=400):
+        """时域积分 C·dT/dt = …（电流瞬时跟随）。返回 (t, T, I)。"""
+        rhs = lambda t, y: [self.heat_balance(y[0], T_bath, V_s, R_L, P_opt(t)) / self.C]
+        t = np.linspace(0.0, t_end, n)
+        sol = solve_ivp(rhs, (0.0, t_end), [T0], t_eval=t, method="LSODA", rtol=1e-8, atol=1e-12)
+        T = sol.y[0]
+        return sol.t, T, np.array([self.current(Ti, V_s, R_L) for Ti in T])
