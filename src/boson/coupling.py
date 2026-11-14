@@ -15,7 +15,7 @@ import scipy.sparse as sp
 import scipy.sparse.linalg as spla
 from scipy.ndimage import convolve1d
 
-from .electrical import contact_conductance, face_conductance, sheet_conductance
+from .electrical import contact_conductance, face_conductance, resistivity, sheet_conductance
 from .thermal import tip_kernel
 
 
@@ -91,20 +91,27 @@ def residual_jacobian(x, geom, film, T_bath, mode, value, Q):
 
 
 def solve(geom, film, T_bath, mode="current", value=0.0, Q=None, x0=None,
-          tol=1e-9, max_iter=100, max_dT=0.1) -> Solution:
+          tol=1e-9, max_iter=100, max_dT=0.1, max_dF=None) -> Solution:
     """牛顿迭代到自洽稳态。
 
-    max_dT 限制单步温度修正 (K)，防止在陡峭的转变边缘上过冲。
+    max_dT 限制单步温度修正 (K)。max_dF 不为 None 时，再限制单步内任何单元的 ρ/ρ_n 变化
+    不超过 max_dF：转变很陡时，牛顿法的线性化看不到"下一步会跨过转变"，直接走整步会发散；
+    这个限制只约束正在跨越转变的单元，对远离转变的大幅温升（如正常态自热）没有影响。
     收敛判据：整步牛顿修正 |δT| < tol K，且 |δφ|、|δV| 相对小于 tol。
     """
     n = geom.n
     Q = np.zeros(n) if Q is None else Q
     x = np.r_[np.zeros(n), np.full(n, float(T_bath)), 0.0] if x0 is None else x0.copy()
+    frac = lambda T: resistivity(T, geom.rt, film)[0] / film.rho_n
     for it in range(1, max_iter + 1):
         F, J, _, _ = residual_jacobian(x, geom, film, T_bath, mode, value, Q)
         dx = spla.splu(J).solve(-F)
         dT = np.abs(dx[n:2 * n]).max()
         scale = min(1.0, max_dT / max(dT, 1e-300))
+        if max_dF is not None:
+            f0 = frac(x[n:2 * n])
+            while np.abs(frac(x[n:2 * n] + scale * dx[n:2 * n]) - f0).max() > max_dF and scale > 1e-6:
+                scale *= 0.5
         x = x + scale * dx
         v_ref = max(np.abs(x[:n]).max(), abs(x[-1]), 1e-30)
         if scale == 1.0 and dT < tol and max(np.abs(dx[:n]).max(), abs(dx[-1])) < tol * v_ref:
@@ -153,3 +160,23 @@ def response_map(sol, geom, film, tip_radius) -> np.ndarray:
     G = geom.to_grid(sensitivity(sol, geom, film), fill=0.0)
     k = tip_kernel(geom.h, tip_radius)
     return convolve1d(convolve1d(G, k, axis=0, mode="constant"), k, axis=1, mode="constant")
+
+
+def loop_gain(sol, geom, film, G=None):
+    """电–热回路增益 L 和均匀加热响应 dV/dT_bath（恒流偏置）。返回 (L, dV/dT_bath)。
+
+    开环响应：温度均匀升高 1 K、不考虑焦耳热反馈时的电压变化（只解电学子系统）。
+    闭环响应：完整耦合解的 dV/dT_bath = h_sub·h²·Σ(单元灵敏度)。
+    两者满足 闭环 = 开环/(1 − L)；L → 1 时闭环响应发散，即恒流偏置下热失控。
+    集总模型里 L = I²·(dR/dT)/G。G 是已算好的单元灵敏度（可选，省一次求解）。
+    """
+    n = sol.n
+    J = sol.J.tocsr()
+    e, t = np.r_[np.arange(n), 2 * n], np.arange(n, 2 * n)
+    c = np.zeros(n + 1)
+    c[-1] = 1.0
+    lam = spla.splu(J[e][:, e].T.tocsc()).solve(c)
+    s_open = -lam @ (J[e][:, t] @ np.ones(n))
+    G = sensitivity(sol, geom, film) if G is None else G
+    s_closed = film.h_sub * geom.h**2 * G.sum()
+    return (1 - s_open / s_closed if abs(s_closed) > 1e-30 else 0.0), float(s_closed)

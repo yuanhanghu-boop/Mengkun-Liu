@@ -34,6 +34,7 @@ class Geometry:
         self.a = np.r_[idx[:, :-1][hx], idx[:-1, :][hy]]
         self.b = np.r_[idx[:, 1:][hx], idx[1:, :][hy]]
         nf = self.a.size
+        self.nfh = int(hx.sum())            # 前 nfh 个面是水平相邻（电流沿 x），其余沿 y
         rows = np.arange(nf)
         # 关联矩阵 D：(Dφ)_f = φ_a − φ_b；A = |D|；L = DᵀD 是图拉普拉斯
         self.D = sp.csr_matrix(

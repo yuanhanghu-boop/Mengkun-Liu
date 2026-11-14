@@ -30,3 +30,20 @@ def nonlinear_scan(geom, film, T_bath, mode, value, radius, power, xs, ys, base=
             on = solve(geom, film, T_bath, mode, value, Q=Q, x0=base.x, max_dT=max_dT)
             out[j, i] = on.signal - base.signal
     return out
+
+
+def response_curve(geom, film, T_bath, mode, value, radius, powers, dx, dy, base, **solve_kw):
+    """针尖固定在距器件中心 (dx, dy) 处，吸收功率取 powers 各值时的信号变化。
+
+    powers 要从小到大排列；每一级用上一级的解作初值。solve_kw 传给 solve。
+    """
+    Q1 = tip_source(geom, geom.nx * geom.h / 2 + dx, geom.ny * geom.h / 2 + dy, radius, 1.0)
+    out, x_prev = [], base.x
+    for p in powers:
+        if p == 0:
+            out.append(0.0)
+            continue
+        on = solve(geom, film, T_bath, mode, value, Q=p * Q1, x0=x_prev, **solve_kw)
+        x_prev = on.x
+        out.append(on.signal - base.signal)
+    return np.array(out)

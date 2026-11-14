@@ -31,6 +31,27 @@ class LogisticSumLaw:
         return F, dF
 
 
+class LogisticLaw:
+    """单个 logistic 台阶 F = 1/(1+exp(−(T−Tc)/w))；Tc 可以是标量或逐单元数组。"""
+
+    def __init__(self, tc, width):
+        self.tc, self.width = tc, width
+
+    def __call__(self, T):
+        f = expit((T - self.tc) / self.width)
+        return f, f * (1 - f) / self.width
+
+
+class ShiftedLaw:
+    """在转变律上加逐单元的温度平移：F(T + shift)。用于临界电流（见 critical.py）。"""
+
+    def __init__(self, base, shift):
+        self.base, self.shift = base, shift
+
+    def __call__(self, T):
+        return self.base(T + self.shift)
+
+
 def resistivity(T, rt, film):
     """ρ(T) = ρ_n·[ε + (1−ε)·F(T)]。返回 (ρ, dρ/dT)。
 
@@ -76,3 +97,18 @@ def solve_potential(geom, s, current=None, voltage=None):
     G = np.sum(cL * (1 - u))            # 器件总电导 (S)
     V = voltage if current is None else current / G
     return V * u, V, V * G
+
+
+def current_pattern(geom):
+    """单位总电流下每个单元的面电流密度大小 (A/m per A)。
+
+    按均匀电导率的势流计算，只取决于几何；窄桥里等于 1/桥宽。
+    """
+    phi, V, _ = solve_potential(geom, np.ones(geom.n), current=1.0)
+    u, nfh, A = geom.D @ phi, geom.nfh, geom.A          # 面电导为 1，u 就是各面的电流
+    cL, cR = contact_conductance(np.ones(geom.n), geom)
+    ix = A[:nfh].T @ u[:nfh] + cL * (V - phi) + cR * phi
+    nx = A[:nfh].T @ np.ones(nfh) + (cL > 0) + (cR > 0)
+    iy = A[nfh:].T @ u[nfh:]
+    ny = A[nfh:].T @ np.ones(u.size - nfh)
+    return np.hypot(ix / np.maximum(nx, 1), iy / np.maximum(ny, 1)) / geom.h

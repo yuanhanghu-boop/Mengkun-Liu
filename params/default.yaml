@@ -26,3 +26,17 @@ rt_fit:                     # 拟合 Fig. 2(c) R(T) 的初值与分区
   centers: [7.4, 7.92, 8.25, 8.46]     # K，四个台阶的中心初值
   widths: [0.3, 0.04, 0.08, 0.025]     # K，宽度初值
   split_T: 8.1              # K，中心低于它的台阶归桥区；ASSUMED
+
+# ---- M3：临界电流、谐波解调、几何扫参 ----
+fig4_device:                # Fig. 4 的 Nb + hBN 器件，用于检验临界电流模型和符号翻转（hBN 本身不建模）
+  bridge_width: 0.25e-6     # m；论文正文
+  bridge_length: 0.8e-6     # m；Fig. 4(b) 强信号区的长度（digitized，目测 ±0.1 μm）
+  taper_slope: 0.6          # ASSUMED（沿用 Fig. 2 器件）
+  taper_length: 2.4e-6      # m；ASSUMED（计算域）
+  transition_width: 0.01    # K；由 Fig. 4(a) 尖峰半高宽约 17 μA 估计（digitized，目测）
+  rho_scale: 0.185          # 薄膜电阻率相对桥区校准值的比值；取 M2 的拟合结果（来源未确认）
+demod:
+  amplitude: 50.0e-9        # m，针尖振幅 A（高度在 0–2A 之间变化）；ASSUMED
+  decay: 20.0e-9            # m，近场耦合衰减长度；ASSUMED（取针尖半径量级）
+  form: exp                 # exp 或 power；ASSUMED
+  strong_power: 30.0e-9     # W，"强照明"算例的针尖吸收功率；ASSUMED

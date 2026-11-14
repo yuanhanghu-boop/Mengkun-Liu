@@ -8,8 +8,8 @@
 | --- | --- |
 | M1 二维稳态电–热模型（WP1） | 完成，见 `reports/wp1_report.md` |
 | M2 温度扫描与敏感性分析（WP1） | 完成，见 `reports/wp1_report.md` |
-| 闸门 | 等 Henry 与刘老师、Ran Jing 确认 |
-| M3–M6 | 未开始 |
+| M3 临界电流、谐波解调、几何扫参（WP1） | 完成，见 `reports/wp1_report.md` |
+| M4–M6 | 未开始 |
 
 M1 的材料参数和 R(T) 都是 `ASSUMED`。M2 改用论文图数字化的 R(T) 和器件轮廓（`data/digitized/`，不是原始数据），热学参数仍是 `ASSUMED`。结果只能看趋势，不能当作定量预测。出处见 `docs/assumptions.md`。
 
@@ -39,6 +39,12 @@ python scripts/run_m1.py
 python scripts/run_m2.py
 ```
 
+运行 M3（4 核约 6 分钟），生成 `figures/m3_*.png` 和 `reports/m3_results.json`：
+
+```bash
+python scripts/run_m3.py
+```
+
 重新数字化论文图（可选；需要 poppler 的 `pdfimages` 和论文 PDF）：
 
 ```bash
@@ -58,9 +64,9 @@ docs/decisions.md      关键设计决策与理由
 docs/physics_notes.md  物理模型推导
 params/                default.yaml（算例）、materials.yaml（材料）、rt_fit.yaml（R(T) 拟合结果）
 data/digitized/        从论文图数字化的数据（含图号与精度）
-src/boson/             geometry、electrical、thermal、coupling、scan、rt_fit、params
-scripts/               run_m1.py、run_m2.py、digitize_paper_figures.py
-tests/                 解析解对比、能量守恒、雅可比、伴随法、网格收敛、数据驱动模型
+src/boson/             geometry、electrical、thermal、coupling、scan、rt_fit、critical、demod、params
+scripts/               run_m1.py、run_m2.py、run_m3.py、digitize_paper_figures.py
+tests/                 解析解对比、能量守恒、雅可比、伴随法、网格收敛、数据驱动模型、解调与临界电流
 figures/、reports/     图与报告
 ```
 
