@@ -48,7 +48,8 @@ def write_placeholder_tips(film_rho, thickness):
             elif tip["kind"] == "flat":
                 fe = float(tip["enhancement"])
             else:
-                fe = float(fz.resonant_enhancement(f, float(tip["peak"]), float(tip["f0"]), float(tip["q"])))
+                fe = float(fz.resonant_enhancement(f, float(tip["enhancement"]), float(tip["gain"]),
+                                                   float(tip["f0"]), float(tip["q"])))
             eta = float(fz.placeholder_eta(f, fe, fz.film_surface_resistance(f, film_rho, thickness), a, NA, cut))
             lines.append(f"{f / 1e12:.4g},{name},{fe:.4g},{eta:.4g}")
     TIP_CSV.parent.mkdir(parents=True, exist_ok=True)
@@ -93,11 +94,25 @@ def main():
         t, T, I = lump.simulate(T0, 60 * lump.tau, T_demo, I0 * (R_L + lump.R(T0, I0)), R_L, step)
         demo[name] = (t, T, I * lump.R(T, I), I)
     row = lambda T: int(np.argmin(np.abs(Tb - T)))
+    # 对照：薄膜方块电阻取 M2 的桥区校准值（与文献的 1.4–3.2 Ω 一致），在仍然稳定的 8.39 K 标定
+    lump_hi, info_hi = lumped_from_2d(CFG, T_ref=8.39, rho_scale=1.0)
+    Lmax_hi = lambda T: max(lump_hi.loop_gain(*op) for op in (lump_hi.operating_point(T, f) for f in fr) if op is not None)
+    T_run_hi = brentq(lambda T: Lmax_hi(T) - 1, 8.0, 8.44)
+    RLmax_hi = {}
+    for T in (8.33, 8.27, 8.21, 8.15, 8.09, 8.03):
+        vals = [lump_hi.R(*op) * (1 + lump_hi.beta(*op) + lump_hi.loop_gain(*op)) / (lump_hi.loop_gain(*op) - 1)
+                for op in (lump_hi.operating_point(T, f) for f in fr) if op is not None and lump_hi.loop_gain(*op) > 1]
+        RLmax_hi[f"{T:g}"] = float(min(vals)) if vals else None
     out["wp2_stability"] = {
         "lumped": {**{k: v for k, v in info.items() if k != "sweep"}, "C_J_per_K": lump.C, "tc_K": lump.tc,
                    "width_K": lump.width, "beta_I_uA_per_K": lump.beta_I * 1e6},
         "series_resistance_ohm": R_cur, "shunt_resistance_ohm": R_volt,
         "runaway_onset_K": {"lumped": T_run, "2d_model": T_run_2d, "paper": paper},
+        "literature_sheet_resistance_case": {
+            **{k: v for k, v in info_hi.items() if k != "sweep"}, "runaway_onset_K": T_run_hi,
+            "runaway_onset_2d_K": m3["critical_current"]["runaway"]["sheet resistance x5.4 (bridge value)"]["T_runaway_K"],
+            "factor_on_wG_over_Rn_to_match_paper": ((lump_hi.tc - paper) / (lump_hi.tc - T_run_hi)) ** 2,
+            "max_stable_load_resistance_ohm": RLmax_hi},
         "factor_on_wG_over_Rn_to_match_paper": factor,
         "L_max_vs_T": {f"{T:g}": float(Lmax(T)) for T in (8.39, 8.33, 8.27, 8.21, 8.15, 8.09, 8.03)},
         "beta_at_L_max": {f"{T:g}": float(max(((lump.loop_gain(*op), lump.beta(*op)) for op in
@@ -152,7 +167,11 @@ def main():
                           "noise_V_per_rtHz": noise[k][0], "noise_parts_V_per_rtHz": noise[k][1],
                           "NEP_absorbed_W_per_rtHz": noise[k][0] / v[0]} for k, v in scen.items()},
         "ir_anchor": {"power_W": float(ref["power"]), "snr_by_eye": float(ref["snr"]), "eta_ir_placeholder": eta_ir,
-                      "snr_model": snr_ir_model, "anchor_factor": anchor},
+                      "snr_model": snr_ir_model, "anchor_factor": anchor,
+                      # 交叉核对：按锚定结果，场景 B 在红外下 SNR = 1 所需的入射功率（论文称约 50 nW 仍可成像）
+                      "ir_power_for_snr1_scenario_B_W": float(ref["power"]) / float(ref["snr"])
+                      * scen["A: Fig. 2 device, 10 uA"][0] / scen["B: 250 nm x 50 nm near Ic"][0]
+                      * noise["B: 250 nm x 50 nm near Ic"][0] / noise["A: Fig. 2 device, 10 uA"][0]},
         "placeholder_eta": {tip: {f"{f:g} THz": float(np.interp(f * 1e12, ft, eta)) for f in (0.5, 1.0, 2.0, 3.0)}
                             for tip, (ft, fe, eta) in tips.items()},
         "placeholder_enhancement": {tip: {f"{f:g} THz": float(np.interp(f * 1e12, ft, fe)) for f in (0.5, 1.0, 2.0, 3.0)}
@@ -250,6 +269,9 @@ def main():
     print("L_max(T)：", {k: round(v, 2) for k, v in s["L_max_vs_T"].items()}, "；β：", {k: round(v, 1) for k, v in s["beta_at_L_max"].items()})
     print("电压偏置全稳定：", s["voltage_bias_all_stable"], "τ_eff/τ 范围", [round(v, 3) for v in s["voltage_bias_tau_eff_over_tau_range"]])
     print("保持稳定的最大 R_L (Ω)：", {k: round(v, 2) for k, v in s["max_stable_load_resistance_ohm"].items()})
+    h_ = s["literature_sheet_resistance_case"]
+    print("文献方块电阻算例：", {k: (float(f"{v:.4g}") if isinstance(v, (int, float)) else v) for k, v in h_.items() if k != "max_stable_load_resistance_ohm"},
+          "最大 R_L:", {k: (round(v, 1) if v else v) for k, v in h_["max_stable_load_resistance_ohm"].items()})
     print("时域演示：", {k: ({a: float(f"{b:.3g}") for a, b in v.items()} if isinstance(v, dict) else float(f"{v:.4g}")) for k, v in s["demo"].items()})
     w = out["wp3_thz"]
     print("能隙频率 THz：", {k: round(v, 3) for k, v in w["gap_frequency_THz"].items()})

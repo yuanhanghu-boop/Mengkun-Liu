@@ -31,8 +31,8 @@ def test_surface_resistance_thin_and_thick():
 
 
 def test_resonant_enhancement():
-    assert np.isclose(fz.resonant_enhancement(1.9e12, 2000.0, 1.9e12, 3.0), 2000.0)
-    assert fz.resonant_enhancement(0.5e12, 2000.0, 1.9e12, 3.0) < 300.0
+    assert np.isclose(fz.resonant_enhancement(1.5e12, 1000.0, 3.0, 1.5e12, 3.0), 3000.0)     # 谐振处：gain 倍
+    assert 1000.0 < fz.resonant_enhancement(0.3e12, 1000.0, 3.0, 1.5e12, 3.0) < 1200.0          # 远离谐振：回到 base
 
 
 def test_snr_and_required_power_are_consistent():

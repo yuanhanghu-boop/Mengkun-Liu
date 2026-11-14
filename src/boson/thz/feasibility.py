@@ -50,10 +50,13 @@ def film_surface_resistance(freq, rho, thickness):
     return rho / np.minimum(thickness, delta)
 
 
-def resonant_enhancement(freq, peak, f0, q):
-    """谐振型针尖的增强倍数：在 f0 处取峰值 peak，品质因数 q（ASSUMED 的洛伦兹线型）。"""
+def resonant_enhancement(freq, base, gain, f0, q):
+    """谐振型长针尖的增强倍数（ASSUMED 的洛伦兹线型）。
+
+    远离谐振时等于短针尖的 base；在谐振频率 f0 处是 base 的 gain 倍；品质因数 q。
+    """
     freq = np.asarray(freq, float)
-    return peak / np.sqrt(1 + q**2 * (freq / f0 - f0 / freq) ** 2)
+    return base * (1 + (gain - 1) / np.sqrt(1 + q**2 * (freq / f0 - f0 / freq) ** 2))
 
 
 def load_tip_table(path):
