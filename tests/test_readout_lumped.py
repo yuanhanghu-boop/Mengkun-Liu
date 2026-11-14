@@ -59,3 +59,17 @@ def test_simulation_relaxes_with_tau_eff(bridge):
     t, Ts, _ = bridge.simulate(T + 1e-5, 3 * te, T_bath, V_s, R_L)
     k = np.argmin(np.abs(t - te))
     assert np.isclose((Ts[k] - T) / 1e-5, np.exp(-t[k] / te), rtol=0.03)
+
+
+def test_ideal_voltage_bias_and_step_response(bridge):
+    """R_L = 0 也能解；功率台阶之后的终态等于新的稳态。"""
+    T_bath = 8.33
+    T, I = bridge.operating_point(T_bath, 0.4)
+    V = I * bridge.R(T, I)
+    assert np.isclose(bridge.current(T, V, 0.0), I, rtol=1e-9)
+    P, t_step = 1e-12, 5 * bridge.tau
+    step = lambda t: P if t > t_step else 0.0
+    t, Ts, Is = bridge.simulate(T, 60 * bridge.tau, T_bath, V, 0.0, step, t_breaks=[t_step])
+    (T_new, I_new, stable), = bridge.steady_states(T_bath, V, 0.0, P_opt=P)
+    assert stable and np.isclose(Ts[-1], T_new, atol=1e-9) and np.isclose(Is[-1], I_new, rtol=1e-6)
+    assert np.all(np.diff(t) > 0) and np.allclose(Ts[t <= t_step], T, atol=1e-12)

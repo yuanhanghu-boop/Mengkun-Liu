@@ -1,93 +1,132 @@
 {
   "wp2_stability": {
-    "lumped": {
-      "T_ref_K": 8.33,
-      "L_max_2d": 0.47906719542151455,
-      "R_n_ohm": 0.8265459116585723,
-      "G_W_per_K": 1.3955745316276893e-07,
-      "rho_ohm_m": 1.2914826820753971e-08,
-      "sheet_resistance_ohm": 0.25829653641507944,
-      "tau_ns": 2.75,
-      "C_J_per_K": 3.8378299619761456e-16,
-      "tc_K": 8.452272189349113,
-      "width_K": 0.01,
-      "beta_I_uA_per_K": 502.9761904761914
-    },
     "series_resistance_ohm": 2000.0,
     "shunt_resistance_ohm": 0.02,
-    "runaway_onset_K": {
-      "lumped": 8.268869971824143,
-      "2d_model": 8.259479926203888,
-      "paper": 8.09
-    },
-    "literature_sheet_resistance_case": {
-      "T_ref_K": 8.39,
-      "L_max_2d": 0.5584350393692277,
-      "R_n_ohm": 4.467815738694985,
-      "G_W_per_K": 1.34788315039174e-07,
-      "rho_ohm_m": 6.980987470677822e-08,
-      "sheet_resistance_ohm": 1.3961974941355646,
-      "tau_ns": 2.75,
-      "runaway_onset_K": 8.36319925021227,
-      "runaway_onset_2d_K": 8.368980788776952,
-      "factor_on_wG_over_Rn_to_match_paper": 16.54163468972936,
+    "paper_runaway_onset_K": 8.09,
+    "baseline_film_0.26_ohm": {
+      "lumped": {
+        "T_ref_K": 8.33,
+        "L_max_2d": 0.47916970393074576,
+        "bias_over_Ic_at_L_max_2d": 0.9289601907185329,
+        "R_n_ohm": 0.8265459116585723,
+        "G_W_per_K": 1.395221163410068e-07,
+        "rho_ohm_m": 1.2914826820753971e-08,
+        "sheet_resistance_ohm": 0.25829653641507944,
+        "tau_bridge_ns": 1.2277493526884955,
+        "tau_film_ns": 2.75,
+        "C_J_per_K": 1.7129818802340006e-16,
+        "tc_K": 8.452272189349113,
+        "width_K": 0.01,
+        "beta_I_uA_per_K": 502.9761904761914
+      },
+      "runaway_onset_K": 8.26889065986008,
+      "factor_on_G_to_match_paper": 4.388826648126972,
+      "factor_on_width_to_match_paper": 3.2918302749989556,
       "max_stable_load_resistance_ohm": {
-        "8.33": 22.10112676467763,
-        "8.27": 8.487900017105249,
-        "8.21": 5.2249526618482145,
-        "8.15": 3.724667000667165,
-        "8.09": 2.8688094311580947,
-        "8.03": 2.316989034791944
-      }
+        "8.33": null,
+        "8.27": null,
+        "8.21": 8.228580106609206,
+        "8.15": 4.451822270258495,
+        "8.09": 3.1421953063180728,
+        "8.03": 2.4508196072777815
+      },
+      "asymptote_at_8.03K": {
+        "R_ohm": 0.35541474201318024,
+        "G_over_betaI_I_ohm": 1.6058276844734245
+      },
+      "L_max_vs_T": {
+        "8.39": 0.14204524389436984,
+        "8.33": 0.4791697562676426,
+        "8.27": 0.9891149684930884,
+        "8.21": 1.6464332389978422,
+        "8.15": 2.432248283607712,
+        "8.09": 3.3312119223138317,
+        "8.03": 4.332145490417094
+      },
+      "runaway_onset_2d_K": 8.259479926203888
     },
-    "factor_on_wG_over_Rn_to_match_paper": 3.9017624653558642,
-    "L_max_vs_T": {
-      "8.39": 0.1420130688344875,
-      "8.33": 0.4790672477131489,
-      "8.27": 0.9889135548153305,
-      "8.21": 1.6461129966992987,
-      "8.15": 2.431792889868906,
-      "8.09": 3.330607728567394,
-      "8.03": 4.331385083934786
+    "literature_film_1.40_ohm": {
+      "lumped": {
+        "T_ref_K": 8.39,
+        "L_max_2d": 0.5591492699647527,
+        "bias_over_Ic_at_L_max_2d": 0.8333298686692104,
+        "R_n_ohm": 4.467815738694985,
+        "G_W_per_K": 1.3453208743637046e-07,
+        "rho_ohm_m": 6.980987470677822e-08,
+        "sheet_resistance_ohm": 1.3961974941355646,
+        "tau_bridge_ns": 1.2277493526884955,
+        "tau_film_ns": 2.75,
+        "C_J_per_K": 1.651716832658359e-16
+      },
+      "runaway_onset_K": 8.363264930190015,
+      "factor_on_G_to_match_paper": 24.603328946703368,
+      "factor_on_width_to_match_paper": 8.220100492971147,
+      "max_stable_load_resistance_ohm": {
+        "8.33": 22.034043510508287,
+        "8.27": 8.470631826749491,
+        "8.21": 5.2151663019218395,
+        "8.15": 3.71762227306888,
+        "8.09": 2.8635753756746336,
+        "8.03": 2.3126434427208507
+      },
+      "asymptote_at_8.03K": {
+        "R_ohm": 1.4297010363824718,
+        "G_over_betaI_I_ohm": 2.139185549105956
+      },
+      "L_max_vs_T": {
+        "8.39": 0.5591493337974761,
+        "8.33": 1.6761321117886228,
+        "8.27": 3.169836564082626,
+        "8.21": 4.9304704933568075,
+        "8.15": 6.89617763051851,
+        "8.09": 9.027008338929756,
+        "8.03": 11.295252719719851
+      },
+      "runaway_onset_2d_K": 8.368980788776952
     },
     "beta_at_L_max": {
-      "8.33": 5.218640438124547,
-      "8.21": 10.908949881612829,
-      "8.09": 16.818891771249582
+      "8.33": 5.218537929570051,
+      "8.27": 8.123483046871392,
+      "8.21": 10.908629639314286,
+      "8.09": 16.818287577503146
     },
     "voltage_bias_all_stable": true,
     "voltage_bias_tau_eff_over_tau_range": [
-      0.746961702202674,
-      0.9999993230027114
+      0.7469264830541612,
+      0.9999993228312628
     ],
-    "max_stable_load_resistance_ohm": {
-      "8.21": 8.232769741911161,
-      "8.15": 4.45334472847858,
-      "8.09": 3.1431235806423405,
-      "8.03": 2.4514897669718287
-    },
     "demo": {
       "T_bath_K": 8.15,
       "power_step_W": 1e-12,
       "final_dT_mK": {
-        "current bias": 47.44655741916581,
-        "voltage bias": 0.006138860518589695
+        "current bias": 47.456049007774226,
+        "voltage bias": 0.006140225240258701
       },
       "final_dV_uV": {
-        "current bias": 51.85218637795317,
-        "voltage bias": 5.7043617550898984e-05
+        "current bias": 51.85123684887693,
+        "voltage bias": 5.705614978282437e-05
       },
       "final_dI_nA": {
-        "current bias": -25.92609318696022,
-        "voltage bias": -2.8521799779824066
+        "current bias": -25.925618422472514,
+        "voltage bias": -2.852806445040974
       },
-      "operating_current_uA": 127.73296754531007,
-      "operating_voltage_uV": 52.78858105429586
+      "time_to_90pct_ns": {
+        "current bias": 8.117905556027761,
+        "voltage bias": 2.582969949645195
+      },
+      "operating_current_uA": 127.72850939715241,
+      "operating_voltage_uV": 52.786738622229215
     }
   },
   "wp3_thz": {
-    "operating_temperature_K": 8.27,
-    "bandwidth_Hz": 1.0,
+    "tip_data_file": "data/thz/tip_placeholder.csv",
+    "tip_data_is_placeholder": true,
+    "reference_film": {
+      "rho_ohm_m": 6.980987470677822e-08,
+      "thickness_m": 5e-08,
+      "sheet_resistance_ohm": 1.3961974941355646
+    },
+    "bandwidth_Hz_absolute_chain_only": 1.0,
     "target_snr": 10.0,
     "c1": 0.4131692990625331,
     "gap_frequency_THz": {
@@ -122,218 +161,683 @@
     "scenarios": {
       "A: Fig. 2 device, 10 uA": {
         "responsivity_V_per_W": 890.8013518710347,
+        "film_sheet_resistance_ohm": 1.3961974941355646,
+        "film_thickness_nm": 50.0,
+        "temperature_K": 7.899631977815214,
         "resistance_ohm": 4.350214367465674,
-        "source": "M2",
-        "noise_V_per_rtHz": 4.00030062696482e-09,
+        "johnson_factor": 1.0,
+        "note": "M2 adjusted model, bridge peak; R is the baseline-model device resistance at 7.8 K",
+        "noise_V_per_rtHz": 4.000284915389916e-09,
         "noise_parts_V_per_rtHz": {
           "amplifier": 4e-09,
-          "johnson": 4.457380625039699e-11,
-          "thermal_fluctuation": 2.0451941019865974e-11
+          "johnson": 4.356426546292958e-11,
+          "thermal_fluctuation": 1.953353707814979e-11
         },
-        "NEP_absorbed_W_per_rtHz": 4.4906764213621905e-12
+        "NEP_absorbed_W_per_rtHz": 4.4906587837880325e-12,
+        "eta_scale_vs_reference_film": {
+          "0.5 THz": 1.0,
+          "1 THz": 1.0,
+          "2 THz": 1.0,
+          "3 THz": 1.0
+        }
       },
       "B: 250 nm x 50 nm near Ic": {
         "responsivity_V_per_W": 17265.545156106145,
+        "film_sheet_resistance_ohm": 0.25829653641507944,
+        "film_thickness_nm": 50.0,
+        "temperature_K": 8.27,
         "resistance_ohm": 0.41327295582928614,
-        "source": "M3, L = 0.5",
-        "noise_V_per_rtHz": 4.019617138076691e-09,
+        "johnson_factor": 17.246966093742785,
+        "note": "M3 geometry sweep at loop gain 0.5 (film 0.26 ohm/sq)",
+        "noise_V_per_rtHz": 4.01999362637022e-09,
         "noise_parts_V_per_rtHz": {
           "amplifier": 4e-09,
-          "johnson": 1.3738612836387853e-11,
-          "thermal_fluctuation": 3.9640028662601025e-10
+          "johnson": 5.7055726511799544e-11,
+          "thermal_fluctuation": 3.96350097930358e-10
         },
-        "NEP_absorbed_W_per_rtHz": 2.328114810006512e-13
+        "NEP_absorbed_W_per_rtHz": 2.3283328675831046e-13,
+        "eta_scale_vs_reference_film": {
+          "0.5 THz": 0.185,
+          "1 THz": 0.185,
+          "2 THz": 0.22871376621672412,
+          "3 THz": 0.2801160121905877
+        }
       },
       "C: 50 nm x 20 nm near Ic": {
         "responsivity_V_per_W": 160272.42377408585,
+        "film_sheet_resistance_ohm": 0.6457413410376985,
+        "film_thickness_nm": 20.0,
+        "temperature_K": 8.27,
         "resistance_ohm": 5.165911947866077,
-        "source": "M3, L = 0.5",
-        "noise_V_per_rtHz": 5.43530633530543e-09,
+        "johnson_factor": 17.246966093742785,
+        "note": "M3 geometry sweep at loop gain 0.5 (film 0.26 ohm/sq, 20 nm)",
+        "noise_V_per_rtHz": 5.438516256921011e-09,
         "noise_parts_V_per_rtHz": {
           "amplifier": 4e-09,
-          "johnson": 4.857333150353199e-11,
-          "thermal_fluctuation": 3.6797004755928153e-09
+          "johnson": 2.0172245561009267e-10,
+          "thermal_fluctuation": 3.6792345844885658e-09
         },
-        "NEP_absorbed_W_per_rtHz": 3.391292280552791e-14
+        "NEP_absorbed_W_per_rtHz": 3.393295071513328e-14,
+        "eta_scale_vs_reference_film": {
+          "0.5 THz": 0.4624999999999999,
+          "1 THz": 0.4624999999999999,
+          "2 THz": 0.4624999999999999,
+          "3 THz": 0.4624999999999999
+        }
       }
     },
     "ir_anchor": {
       "power_W": 1e-05,
       "snr_by_eye": 15.0,
-      "eta_ir_placeholder": 3.839e-08,
-      "snr_model": 0.024975799243273967,
-      "anchor_factor": 600.5813809557878,
-      "ir_power_for_snr1_scenario_B_W": 3.456219941880244e-08
+      "field_enhancement_ir": 45.0,
+      "eta_ir": 8.925e-08,
+      "snr_model": 0.05806456987412195,
+      "anchor_factor": 258.3330942176695,
+      "anchor_factor_for_ir_enhancement": {
+        "10": 5231.245157907807,
+        "45": 258.3330942176695,
+        "100": 52.31245157907808
+      },
+      "ir_power_for_snr1_scenario_B_W": 3.45655723682643e-08
     },
-    "placeholder_eta": {
+    "tip_enhancement": {
       "akiyama": {
-        "0.5 THz": 5.43e-13,
-        "1 THz": 8.688e-12,
-        "2 THz": 1.719e-10,
-        "3 THz": 1.066e-09
+        "0.5 THz": 300.0,
+        "1 THz": 300.0,
+        "1.5 THz": 300.0,
+        "2 THz": 300.0,
+        "3 THz": 300.0
       },
       "resonant_long": {
-        "0.5 THz": 8.459e-13,
-        "1 THz": 2.639e-11,
-        "2 THz": 6.822e-10,
-        "3 THz": 2.191e-09
+        "0.5 THz": 374.4,
+        "1 THz": 522.8,
+        "1.5 THz": 900.0,
+        "2 THz": 597.7,
+        "3 THz": 820.7
       }
     },
-    "placeholder_enhancement": {
+    "tip_eta_reference_film": {
       "akiyama": {
-        "0.5 THz": 1000.0,
-        "1 THz": 1000.0,
-        "2 THz": 1000.0,
-        "3 THz": 1000.0
+        "0.5 THz": 2.642e-13,
+        "1 THz": 4.227e-12,
+        "2 THz": 6.763e-11,
+        "3 THz": 3.424e-10
       },
       "resonant_long": {
-        "0.5 THz": 1248.0,
-        "1 THz": 1743.0,
-        "2 THz": 1992.0,
-        "3 THz": 1434.0
+        "0.5 THz": 4.115e-13,
+        "1 THz": 1.284e-11,
+        "2 THz": 2.684e-10,
+        "3 THz": 2.562e-09
       }
     },
     "required_power_W": {
       "akiyama | A: Fig. 2 device, 10 uA": {
         "0.5 THz": {
-          "absolute": 259.7369542128711,
-          "ir_anchored": 0.4324758682986741
+          "absolute": 495.39455279474026,
+          "ir_anchored": 1.9176581084006394
         },
         "1 THz": {
-          "absolute": 17.072601801665762,
-          "ir_anchored": 0.028426791677250766
+          "absolute": 32.528708379254624,
+          "ir_anchored": 0.12591769737347774
+        },
+        "1.5 THz": {
+          "absolute": 6.773310192991307,
+          "ir_anchored": 0.02621928953200308
         },
         "2 THz": {
-          "absolute": 0.8839395272688502,
-          "ir_anchored": 0.001471806411750753
+          "absolute": 2.191608563949821,
+          "ir_anchored": 0.008483653906545896
         },
         "3 THz": {
-          "absolute": 0.14335988522137075,
-          "ir_anchored": 0.0002387018475218503
+          "absolute": 0.44079502570043955,
+          "ir_anchored": 0.001706304904663237
         }
       },
       "akiyama | B: 250 nm x 50 nm near Ic": {
         "0.5 THz": {
-          "absolute": 13.465620611906415,
-          "ir_anchored": 0.02242097580593777
+          "absolute": 149.6105906330658,
+          "ir_anchored": 0.5791383062481537
         },
         "1 THz": {
-          "absolute": 0.8851000021004668,
-          "ir_anchored": 0.0014737386641788417
+          "absolute": 9.834422293078182,
+          "ir_anchored": 0.038068766693870715
+        },
+        "1.5 THz": {
+          "absolute": 1.845569701641968,
+          "ir_anchored": 0.00714414739323683
         },
         "2 THz": {
-          "absolute": 0.04582634132344193,
-          "ir_anchored": 7.630330006320237e-05
+          "absolute": 0.5093309233600318,
+          "ir_anchored": 0.0019716053992326413
         },
         "3 THz": {
-          "absolute": 0.007432249412516467,
-          "ir_anchored": 1.2375091283530145e-05
+          "absolute": 0.08261263305523042,
+          "ir_anchored": 0.00031979113363470827
         }
       },
       "akiyama | C: 50 nm x 20 nm near Ic": {
         "0.5 THz": {
-          "absolute": 1.9614949846001386,
-          "ir_anchored": 0.0032659936634707883
+          "absolute": 8.72165465530474,
+          "ir_anchored": 0.03376127507672687
         },
         "1 THz": {
-          "absolute": 0.12892975860723022,
-          "ir_anchored": 0.00021467491783053037
+          "absolute": 0.5733045676226428,
+          "ir_anchored": 0.0022192455417252145
+        },
+        "1.5 THz": {
+          "absolute": 0.11519091005474058,
+          "ir_anchored": 0.0004459007097158121
         },
         "2 THz": {
-          "absolute": 0.006675380308058402,
-          "ir_anchored": 1.1114863896438066e-05
+          "absolute": 0.03670769972530342,
+          "ir_anchored": 0.00014209445304121115
         },
         "3 THz": {
-          "absolute": 0.0010826326069262712,
-          "ir_anchored": 1.8026409763208591e-06
+          "absolute": 0.007292042979449949,
+          "ir_anchored": 2.8227289273691466e-05
         }
       },
       "resonant_long | A: Fig. 2 device, 10 uA": {
         "0.5 THz": {
-          "absolute": 166.73030634541794,
-          "ir_anchored": 0.27761484393684843
+          "absolute": 318.0637687688223,
+          "ir_anchored": 1.2312157284069232
         },
         "1 THz": {
-          "absolute": 5.620567050127781,
-          "ir_anchored": 0.009358543618490136
+          "absolute": 10.708633202422844,
+          "ir_anchored": 0.0414528120558949
+        },
+        "1.5 THz": {
+          "absolute": 0.7525900214434783,
+          "ir_anchored": 0.0029132543924447855
         },
         "2 THz": {
-          "absolute": 0.22273410251761264,
-          "ir_anchored": 0.0003708641486073797
+          "absolute": 0.552229833010158,
+          "ir_anchored": 0.0021376658483595345
         },
         "3 THz": {
-          "absolute": 0.06974972051391201,
-          "ir_anchored": 0.00011613700112199562
+          "absolute": 0.05891031100695959,
+          "ir_anchored": 0.00022804012465132406
         }
       },
       "resonant_long | B: 250 nm x 50 nm near Ic": {
         "0.5 THz": {
-          "absolute": 8.643849145602534,
-          "ir_anchored": 0.014392469396647607
+          "absolute": 96.05617993986873,
+          "ir_anchored": 0.3718307181306493
         },
         "1 THz": {
-          "absolute": 0.2913887388498998,
-          "ir_anchored": 0.00048517777621772556
+          "absolute": 3.23754696517457,
+          "ir_anchored": 0.01253245146534202
+        },
+        "1.5 THz": {
+          "absolute": 0.20506330018244087,
+          "ir_anchored": 0.0007937941548040922
         },
         "2 THz": {
-          "absolute": 0.01154727070287257,
-          "ir_anchored": 1.9226820992178956e-05
+          "absolute": 0.12833848862458627,
+          "ir_anchored": 0.0004967946093520996
         },
         "3 THz": {
-          "absolute": 0.003616055624711344,
-          "ir_anchored": 6.020925289020143e-06
+          "absolute": 0.011040814035172087,
+          "ir_anchored": 4.2738674534162395e-05
         }
       },
       "resonant_long | C: 50 nm x 20 nm near Ic": {
         "0.5 THz": {
-          "absolute": 1.259122563704782,
-          "ir_anchored": 0.002096506158251138
+          "absolute": 5.599662600076577,
+          "ir_anchored": 0.02167613335424359
         },
         "1 THz": {
-          "absolute": 0.04244568938156938,
-          "ir_anchored": 7.067433444909617e-05
+          "absolute": 0.18873507845334203,
+          "ir_anchored": 0.0007305880767034644
+        },
+        "1.5 THz": {
+          "absolute": 0.012798990006082289,
+          "ir_anchored": 4.9544523301756906e-05
         },
         "2 THz": {
-          "absolute": 0.0016820549325054814,
-          "ir_anchored": 2.800711087361043e-06
+          "absolute": 0.00924941032944214,
+          "ir_anchored": 3.58042021578879e-05
         },
         "3 THz": {
-          "absolute": 0.0005267395522516683,
-          "ir_anchored": 8.770494207019789e-07
+          "absolute": 0.0009745493817969018,
+          "ir_anchored": 3.7724527116752373e-06
         }
       }
     },
-    "sources_W": {
-      "TDS photoconductive, per 0.1 THz": [
-        0.5,
-        3.0,
-        3e-06
-      ],
-      "multiplier chain": [
-        0.5,
-        1.0,
-        0.0005
-      ],
-      "multiplier chain (2-2.6 THz)": [
-        2.0,
-        2.6,
-        3e-05
-      ],
-      "backward-wave oscillator": [
-        0.5,
-        1.4,
-        0.001
-      ],
-      "QCL, CW": [
-        1.5,
-        3.0,
-        0.01
-      ],
-      "gas laser lines": [
-        0.69,
-        3.0,
-        0.05
-      ]
+    "short_tip_enhancement_scan_ir_anchored_W": {
+      "FE = 30": {
+        "A: Fig. 2 device, 10 uA": {
+          "1 THz": 12.591769737347775,
+          "2 THz": 0.8483653906545896,
+          "3 THz": 0.1706304904663237
+        },
+        "B: 250 nm x 50 nm near Ic": {
+          "1 THz": 3.8068766693870715,
+          "2 THz": 0.19716053992326413,
+          "3 THz": 0.031979113363470826
+        },
+        "C: 50 nm x 20 nm near Ic": {
+          "1 THz": 0.22192455417252144,
+          "2 THz": 0.014209445304121115,
+          "3 THz": 0.002822728927369147
+        }
+      },
+      "FE = 100": {
+        "A: Fig. 2 device, 10 uA": {
+          "1 THz": 1.1332592763612996,
+          "2 THz": 0.07635288515891307,
+          "3 THz": 0.015356744141969133
+        },
+        "B: 250 nm x 50 nm near Ic": {
+          "1 THz": 0.34261890024483643,
+          "2 THz": 0.01774444859309377,
+          "3 THz": 0.0028781202027123743
+        },
+        "C: 50 nm x 20 nm near Ic": {
+          "1 THz": 0.01997320987552693,
+          "2 THz": 0.0012788500773709003,
+          "3 THz": 0.0002540456034632232
+        }
+      },
+      "FE = 300": {
+        "A: Fig. 2 device, 10 uA": {
+          "1 THz": 0.12591769737347774,
+          "2 THz": 0.008483653906545896,
+          "3 THz": 0.001706304904663237
+        },
+        "B: 250 nm x 50 nm near Ic": {
+          "1 THz": 0.038068766693870715,
+          "2 THz": 0.0019716053992326413,
+          "3 THz": 0.00031979113363470827
+        },
+        "C: 50 nm x 20 nm near Ic": {
+          "1 THz": 0.0022192455417252145,
+          "2 THz": 0.00014209445304121115,
+          "3 THz": 2.8227289273691466e-05
+        }
+      },
+      "FE = 1000": {
+        "A: Fig. 2 device, 10 uA": {
+          "1 THz": 0.011332592763612996,
+          "2 THz": 0.0007635288515891307,
+          "3 THz": 0.00015356744141969132
+        },
+        "B: 250 nm x 50 nm near Ic": {
+          "1 THz": 0.003426189002448364,
+          "2 THz": 0.0001774444859309377,
+          "3 THz": 2.8781202027123744e-05
+        },
+        "C: 50 nm x 20 nm near Ic": {
+          "1 THz": 0.0001997320987552693,
+          "2 THz": 1.2788500773709003e-05,
+          "3 THz": 2.5404560346322318e-06
+        }
+      }
+    },
+    "source_margins": {
+      "gas laser 0.58 THz": {
+        "frequency_THz": 0.58,
+        "power_W": [
+          0.01,
+          0.01
+        ],
+        "margin": {
+          "akiyama | A: Fig. 2 device, 10 uA": [
+            0.00847461082499871,
+            0.00847461082499871
+          ],
+          "akiyama | B: 250 nm x 50 nm near Ic": [
+            0.027554104659070093,
+            0.027554104659070093
+          ],
+          "akiyama | C: 50 nm x 20 nm near Ic": [
+            0.47266098410597396,
+            0.47266098410597396
+          ],
+          "resonant_long | A: Fig. 2 device, 10 uA": [
+            0.013897715432798776,
+            0.013897715432798776
+          ],
+          "resonant_long | B: 250 nm x 50 nm near Ic": [
+            0.04524763366856391,
+            0.04524763366856391
+          ],
+          "resonant_long | C: 50 nm x 20 nm near Ic": [
+            0.776174414769454,
+            0.776174414769454
+          ]
+        }
+      },
+      "gas laser 0.69 THz": {
+        "frequency_THz": 0.69,
+        "power_W": [
+          0.03,
+          0.03
+        ],
+        "margin": {
+          "akiyama | A: Fig. 2 device, 10 uA": [
+            0.053204276835597274,
+            0.053204276835597274
+          ],
+          "akiyama | B: 250 nm x 50 nm near Ic": [
+            0.16926540013107624,
+            0.16926540013107624
+          ],
+          "akiyama | C: 50 nm x 20 nm near Ic": [
+            2.9035656063210302,
+            2.9035656063210302
+          ],
+          "resonant_long | A: Fig. 2 device, 10 uA": [
+            0.09906563999581326,
+            0.09906563999581326
+          ],
+          "resonant_long | B: 250 nm x 50 nm near Ic": [
+            0.3150676290120225,
+            0.3150676290120225
+          ],
+          "resonant_long | C: 50 nm x 20 nm near Ic": [
+            5.404645784407218,
+            5.404645784407218
+          ]
+        }
+      },
+      "gas laser 1.63 THz": {
+        "frequency_THz": 1.63,
+        "power_W": [
+          0.15,
+          0.15
+        ],
+        "margin": {
+          "akiyama | A: Fig. 2 device, 10 uA": [
+            7.9011409745349965,
+            7.9011409745349965
+          ],
+          "akiyama | B: 250 nm x 50 nm near Ic": [
+            30.368386805704002,
+            30.368386805704002
+          ],
+          "akiyama | C: 50 nm x 20 nm near Ic": [
+            466.9572492014852,
+            466.9572492014852
+          ],
+          "resonant_long | A: Fig. 2 device, 10 uA": [
+            61.52394941205151,
+            61.52394941205151
+          ],
+          "resonant_long | B: 250 nm x 50 nm near Ic": [
+            236.55099869622114,
+            236.55099869622114
+          ],
+          "resonant_long | C: 50 nm x 20 nm near Ic": [
+            3636.189290083534,
+            3636.189290083534
+          ]
+        }
+      },
+      "gas laser 2.52 THz": {
+        "frequency_THz": 2.52,
+        "power_W": [
+          0.15,
+          0.15
+        ],
+        "margin": {
+          "akiyama | A: Fig. 2 device, 10 uA": [
+            43.90714955997876,
+            43.90714955997876
+          ],
+          "akiyama | B: 250 nm x 50 nm near Ic": [
+            213.62518675218803,
+            213.62518675218803
+          ],
+          "akiyama | C: 50 nm x 20 nm near Ic": [
+            2642.526808264302,
+            2642.526808264302
+          ],
+          "resonant_long | A: Fig. 2 device, 10 uA": [
+            182.43634667985276,
+            182.43634667985276
+          ],
+          "resonant_long | B: 250 nm x 50 nm near Ic": [
+            887.2599551752829,
+            887.2599551752829
+          ],
+          "resonant_long | C: 50 nm x 20 nm near Ic": [
+            10979.588156883048,
+            10979.588156883048
+          ]
+        }
+      },
+      "gas laser 3.11 THz": {
+        "frequency_THz": 3.11,
+        "power_W": [
+          0.06,
+          0.06
+        ],
+        "margin": {
+          "akiyama | A: Fig. 2 device, 10 uA": [
+            35.16370364758568,
+            35.16370364758568
+          ],
+          "akiyama | B: 250 nm x 50 nm near Ic": [
+            187.6224625681365,
+            187.6224625681365
+          ],
+          "akiyama | C: 50 nm x 20 nm near Ic": [
+            2125.6026187368084,
+            2125.6026187368084
+          ],
+          "resonant_long | A: Fig. 2 device, 10 uA": [
+            263.11159096119894,
+            263.11159096119894
+          ],
+          "resonant_long | B: 250 nm x 50 nm near Ic": [
+            1403.8806924636858,
+            1403.8806924636858
+          ],
+          "resonant_long | C: 50 nm x 20 nm near Ic": [
+            15904.771931085581,
+            15904.771931085581
+          ]
+        }
+      },
+      "multiplier chain 0.5-0.75 THz": {
+        "frequency_THz": 0.625,
+        "power_W": [
+          1e-05,
+          0.001
+        ],
+        "margin": {
+          "akiyama | A: Fig. 2 device, 10 uA": [
+            1.3070873736291685e-05,
+            0.0013070873736291686
+          ],
+          "akiyama | B: 250 nm x 50 nm near Ic": [
+            4.144204197953203e-05,
+            0.004144204197953202
+          ],
+          "akiyama | C: 50 nm x 20 nm near Ic": [
+            0.0007108935887328432,
+            0.07108935887328431
+          ],
+          "resonant_long | A: Fig. 2 device, 10 uA": [
+            2.3162804155940154e-05,
+            0.002316280415594015
+          ],
+          "resonant_long | B: 250 nm x 50 nm near Ic": [
+            7.343915346140325e-05,
+            0.007343915346140325
+          ],
+          "resonant_long | C: 50 nm x 20 nm near Ic": [
+            0.001259769568870759,
+            0.1259769568870759
+          ]
+        }
+      },
+      "multiplier chain 0.79-1 THz": {
+        "frequency_THz": 0.895,
+        "power_W": [
+          0.0001,
+          0.001
+        ],
+        "margin": {
+          "akiyama | A: Fig. 2 device, 10 uA": [
+            0.0005091543209560268,
+            0.005091543209560268
+          ],
+          "akiyama | B: 250 nm x 50 nm near Ic": [
+            0.001661092071494894,
+            0.01661092071494894
+          ],
+          "akiyama | C: 50 nm x 20 nm near Ic": [
+            0.02849424515577436,
+            0.2849424515577436
+          ],
+          "resonant_long | A: Fig. 2 device, 10 uA": [
+            0.0012728551984363516,
+            0.012728551984363515
+          ],
+          "resonant_long | B: 250 nm x 50 nm near Ic": [
+            0.0041514829062430985,
+            0.04151482906243099
+          ],
+          "resonant_long | C: 50 nm x 20 nm near Ic": [
+            0.07121421727336263,
+            0.7121421727336263
+          ]
+        }
+      },
+      "multiplier chain 2-2.6 THz": {
+        "frequency_THz": 2.3,
+        "power_W": [
+          2e-05,
+          5e-05
+        ],
+        "margin": {
+          "akiyama | A: Fig. 2 device, 10 uA": [
+            0.004063719673880111,
+            0.010159299184700278
+          ],
+          "akiyama | B: 250 nm x 50 nm near Ic": [
+            0.01881692983104196,
+            0.047042324577604905
+          ],
+          "akiyama | C: 50 nm x 20 nm near Ic": [
+            0.24386428482617198,
+            0.6096607120654299
+          ],
+          "resonant_long | A: Fig. 2 device, 10 uA": [
+            0.013429819499283286,
+            0.03357454874820821
+          ],
+          "resonant_long | B: 250 nm x 50 nm near Ic": [
+            0.06213914354065709,
+            0.15534785885164273
+          ],
+          "resonant_long | C: 50 nm x 20 nm near Ic": [
+            0.8058868874139796,
+            2.0147172185349493
+          ]
+        }
+      },
+      "backward-wave oscillator": {
+        "frequency_THz": 0.95,
+        "power_W": [
+          0.0001,
+          0.001
+        ],
+        "margin": {
+          "akiyama | A: Fig. 2 device, 10 uA": [
+            0.0006270274360428125,
+            0.006270274360428124
+          ],
+          "akiyama | B: 250 nm x 50 nm near Ic": [
+            0.0020572704458086946,
+            0.020572704458086944
+          ],
+          "akiyama | C: 50 nm x 20 nm near Ic": [
+            0.035290258403224424,
+            0.3529025840322442
+          ],
+          "resonant_long | A: Fig. 2 device, 10 uA": [
+            0.0016913438408111174,
+            0.016913438408111173
+          ],
+          "resonant_long | B: 250 nm x 50 nm near Ic": [
+            0.005544777718550416,
+            0.055447777185504164
+          ],
+          "resonant_long | C: 50 nm x 20 nm near Ic": [
+            0.09511468891935917,
+            0.9511468891935917
+          ]
+        }
+      },
+      "QCL (CW, cryogenic)": {
+        "frequency_THz": 2.25,
+        "power_W": [
+          0.001,
+          0.1
+        ],
+        "margin": {
+          "akiyama | A: Fig. 2 device, 10 uA": [
+            0.18752523641207433,
+            18.752523641207436
+          ],
+          "akiyama | B: 250 nm x 50 nm near Ic": [
+            0.8596986359776747,
+            85.96986359776747
+          ],
+          "akiyama | C: 50 nm x 20 nm near Ic": [
+            11.246382510657735,
+            1124.6382510657736
+          ],
+          "resonant_long | A: Fig. 2 device, 10 uA": [
+            0.5954748735190429,
+            59.5474873519043
+          ],
+          "resonant_long | B: 250 nm x 50 nm near Ic": [
+            2.729920230034371,
+            272.9920230034371
+          ],
+          "resonant_long | C: 50 nm x 20 nm near Ic": [
+            35.7121970952465,
+            3571.2197095246506
+          ]
+        }
+      },
+      "TDS band average per 0.1 THz (ASSUMED)": {
+        "frequency_THz": 1.75,
+        "power_W": [
+          1e-06,
+          7e-06
+        ],
+        "margin": {
+          "akiyama | A: Fig. 2 device, 10 uA": [
+            6.972127335038689e-05,
+            0.0004880489134527082
+          ],
+          "akiyama | B: 250 nm x 50 nm near Ic": [
+            0.00027888659230069525,
+            0.001952206146104867
+          ],
+          "akiyama | C: 50 nm x 20 nm near Ic": [
+            0.004136818656170977,
+            0.028957730593196843
+          ],
+          "resonant_long | A: Fig. 2 device, 10 uA": [
+            0.00042388564272056594,
+            0.0029671994990439618
+          ],
+          "resonant_long | B: 250 nm x 50 nm near Ic": [
+            0.0016955516837655793,
+            0.011868861786359056
+          ],
+          "resonant_long | C: 50 nm x 20 nm near Ic": [
+            0.02515068860083768,
+            0.17605482020586377
+          ]
+        }
+      }
     }
   }
 }

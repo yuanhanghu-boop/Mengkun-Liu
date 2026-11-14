@@ -1,5 +1,6 @@
 """WP3：THz 信号链。"""
 import numpy as np
+import pytest
 from scipy.constants import k as K_B
 
 from boson.thz import feasibility as fz
@@ -54,3 +55,18 @@ def test_tip_table_roundtrip(tmp_path):
                  "2.0,a,10,1e-9\n1.0,a,5,1e-10\n1.0,b,7,2e-10\n", encoding="utf-8")
     t = fz.load_tip_table(f)
     assert set(t) == {"a", "b"} and np.allclose(t["a"][0], [1e12, 2e12]) and np.allclose(t["a"][2], [1e-10, 1e-9])
+
+
+def test_multiple_resonances_and_coverage_check():
+    fe = fz.resonant_enhancement(np.array([1.5e12, 3.3e12, 2.3e12]), 300.0, 3.0, [1.5e12, 3.3e12], 3.0)
+    assert np.allclose(fe[:2], 900.0) and 300.0 < fe[2] < 900.0
+    table = {"a": (np.array([1e12, 2e12]), np.array([1.0, 1.0]), np.array([1e-9, 1e-9]))}
+    fz.check_coverage(table, np.array([1.2e12, 1.9e12]))
+    with pytest.raises(ValueError):
+        fz.check_coverage(table, np.array([0.5e12, 1.5e12]))
+
+
+def test_johnson_factor():
+    _, a = fz.noise_density(4e-9, 1.0, 8.3, 1.4e-7, 1e4)
+    _, b = fz.noise_density(4e-9, 1.0, 8.3, 1.4e-7, 1e4, johnson_factor=17.0)
+    assert np.isclose(b["johnson"] / a["johnson"], np.sqrt(17.0))

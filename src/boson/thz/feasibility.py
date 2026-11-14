@@ -53,10 +53,12 @@ def film_surface_resistance(freq, rho, thickness):
 def resonant_enhancement(freq, base, gain, f0, q):
     """谐振型长针尖的增强倍数（ASSUMED 的洛伦兹线型）。
 
-    远离谐振时等于短针尖的 base；在谐振频率 f0 处是 base 的 gain 倍；品质因数 q。
+    远离谐振时等于短针尖的 base；在谐振频率处是 base 的 gain 倍；品质因数 q。
+    f0 可以是一个频率，也可以是多个谐振频率的列表（各阶谐振取最大的那个）。
     """
     freq = np.asarray(freq, float)
-    return base * (1 + (gain - 1) / np.sqrt(1 + q**2 * (freq / f0 - f0 / freq) ** 2))
+    lor = [1 / np.sqrt(1 + q**2 * (freq / f - f / freq) ** 2) for f in np.atleast_1d(f0)]
+    return base * (1 + (gain - 1) * np.max(lor, axis=0))
 
 
 def load_tip_table(path):
@@ -70,12 +72,23 @@ def load_tip_table(path):
     return out
 
 
-def noise_density(amp_noise, R, T, G, responsivity):
+def check_coverage(table, freqs):
+    """针尖表必须覆盖所有要用到的频率，否则 np.interp 会悄悄用端点值外推。"""
+    for tip, (f, _, _) in table.items():
+        lo, hi = np.min(freqs), np.max(freqs)
+        if lo < f.min() or hi > f.max():
+            raise ValueError(f"针尖 {tip} 的数据只覆盖 {f.min() / 1e12:g}–{f.max() / 1e12:g} THz，"
+                             f"需要 {lo / 1e12:g}–{hi / 1e12:g} THz")
+
+
+def noise_density(amp_noise, R, T, G, responsivity, johnson_factor=1.0):
     """电压噪声密度 (V/√Hz) 及各项：放大器、器件 Johnson 噪声、热涨落（声子）噪声。
 
-    热涨落噪声的功率谱 4·k_B·T²·G (W²/Hz)，乘响应度折算成电压。返回 (总和, 各项字典)。
+    热涨落噪声的功率谱 4·k_B·T²·G (W²/Hz)，乘响应度折算成电压。
+    johnson_factor：电阻随电流变化时 Johnson 噪声功率谱的修正 1 + 2β（一阶近似）。
+    返回 (总和, 各项字典)。
     """
-    parts = {"amplifier": amp_noise, "johnson": np.sqrt(4 * K_B * T * R),
+    parts = {"amplifier": amp_noise, "johnson": np.sqrt(4 * K_B * T * R * johnson_factor),
              "thermal_fluctuation": responsivity * np.sqrt(4 * K_B * T**2 * G)}
     return float(np.sqrt(sum(v**2 for v in parts.values()))), parts
 

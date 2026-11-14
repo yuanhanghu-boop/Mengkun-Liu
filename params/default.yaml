@@ -52,21 +52,31 @@ thz:
   tc: 8.452                     # K，Fig. 4 型器件的 Tc*（M3 拟合）
   operating_temperature: 8.27   # K，工作点（M3 的检验温度）
   gap_ratio: 3.9                # 2Δ(0)/(k_B·Tc)；Nb 文献范围 3.5–4.1（体材强耦合约 3.9）
-  numerical_aperture: 0.4       # 聚焦光学的数值孔径；ASSUMED
+  numerical_aperture: 0.4       # 聚焦光学的数值孔径；ASSUMED（扫描 0.2–0.6）
   current_cutoff: 1.0e-6        # m，面电流耗散的截断半径（薄膜横向尺度）；ASSUMED
+  reference_thickness: 50.0e-9  # m，针尖表对应的参考薄膜厚度（电阻率取 M2 的桥区校准值，方块电阻 1.40 Ω）
   ir_frequency: 26.4e+12        # Hz，880 cm^-1（论文 Fig. 2 的波长）
-  ir_enhancement: 45.0          # 红外下的场增强倍数；文献模型值 45（范围 10–100）；ASSUMED
-  tips:                         # 占位的针尖模型；ASSUMED，待换成 Henry 的仿真结果。数值量级取自文献，见 docs/assumptions.md
-    akiyama: {kind: flat, enhancement: 1000.0}                          # 短针尖（15–28 μm），0.5–3 THz 内不谐振
-    resonant_long: {kind: resonant, enhancement: 1000.0, gain: 3.0, f0: 1.5e+12, q: 3.0}   # 80 μm 针杆：谐振处场增强为短针尖的 3 倍，一阶谐振 1.3–1.7 THz
+  ir_enhancement: 45.0          # 中红外的场增强倍数；文献模型值（25 nm 针尖，10.6 μm）；ASSUMED，锚定因子按 10–100 给范围
+  tips:                         # 占位的针尖模型；ASSUMED，待换成 Henry 的仿真结果
+    # 短针尖：文献说法从"10–100"（2.52 THz 标准针尖的一般说法）到约 1000（3.11 THz 模拟，针尖贴近样品）；取中间值
+    akiyama: {kind: flat, enhancement: 300.0}
+    # 80 μm 针杆：谐振处场增强为短针尖的 3 倍（3.11 THz 二阶谐振处实测强度约 9 倍）；一阶谐振 1.3–1.7 THz，二阶 3.1–3.5 THz
+    resonant_long: {kind: resonant, enhancement: 300.0, gain: 3.0, f0: [1.5e+12, 3.3e+12], q: 3.0}
+  enhancement_scan: [30.0, 100.0, 300.0, 1000.0]   # 短针尖场增强的扫描值
   amp_noise: 4.0e-9             # V/√Hz，前置放大器输入电压噪声（SR560 级）；ASSUMED（初步值，M5 细化）
-  bandwidth: 1.0                # Hz，锁相的等效噪声带宽；ASSUMED
+  bandwidth: 1.0                # Hz，锁相的等效噪声带宽；ASSUMED（只影响绝对链，红外锚定的结果与它无关）
   target_snr: 10.0
   ir_reference: {tip: akiyama, power: 10.0e-6, snr: 15.0}   # 论文 Fig. 2：10 μW 下的信噪比（目测）
-  sources:                      # 名称: [频率下限 THz, 上限 THz, 功率 W]；量级，来源见 docs/assumptions.md
-    TDS photoconductive, per 0.1 THz: [0.5, 3.0, 3.0e-6]
-    multiplier chain: [0.5, 1.0, 5.0e-4]
-    multiplier chain (2-2.6 THz): [2.0, 2.6, 3.0e-5]
-    backward-wave oscillator: [0.5, 1.4, 1.0e-3]
-    QCL, CW: [1.5, 3.0, 1.0e-2]
-    gas laser lines: [0.69, 3.0, 5.0e-2]
+  sources:                      # 连续可调或宽带光源：[频率下限 THz, 上限 THz, 功率下限 W, 功率上限 W]；出射功率，量级
+    multiplier chain 0.5-0.75 THz: [0.5, 0.75, 1.0e-5, 1.0e-3]
+    multiplier chain 0.79-1 THz: [0.79, 1.0, 1.0e-4, 1.0e-3]
+    multiplier chain 2-2.6 THz: [2.0, 2.6, 2.0e-5, 5.0e-5]
+    backward-wave oscillator: [0.5, 1.4, 1.0e-4, 1.0e-3]
+    QCL (CW, cryogenic): [1.5, 3.0, 1.0e-3, 1.0e-1]
+    TDS band average per 0.1 THz (ASSUMED): [0.5, 3.0, 1.0e-6, 7.0e-6]
+  gas_laser_lines:              # CO2 泵浦气体激光器的分立谱线：[频率 THz, 功率 W]
+    - [0.58, 1.0e-2]
+    - [0.69, 3.0e-2]
+    - [1.63, 0.15]
+    - [2.52, 0.15]
+    - [3.11, 6.0e-2]

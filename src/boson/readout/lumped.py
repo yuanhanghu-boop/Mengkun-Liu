@@ -79,7 +79,8 @@ class LumpedBridge:
     # ---- 一般偏置下的电流、稳态与时域 ----
     def current(self, T, V_s, R_L):
         """给定温度下电路方程 I·(R_L + R(T, I)) = V_s 的解。"""
-        return brentq(lambda I: I * (R_L + self.R(T, I)) - V_s, 0.0, V_s / R_L)
+        hi = V_s / (R_L + self.R_n * self.floor)        # R ≥ R_n·floor，所以 I 不会超过它；R_L = 0 也成立
+        return brentq(lambda I: I * (R_L + self.R(T, I)) - V_s, 0.0, hi)
 
     def heat_balance(self, T, T_bath, V_s, R_L, P_opt=0.0):
         """净加热功率 I²R + P_opt − G·(T − T_bath)；等于 C·dT/dt。"""
@@ -96,10 +97,24 @@ class LumpedBridge:
             out.append((T, self.current(T, V_s, R_L), bool(g[k] > 0)))     # 由正变负 = 稳定
         return out
 
-    def simulate(self, T0, t_end, T_bath, V_s, R_L, P_opt=lambda t: 0.0, n=400):
-        """时域积分 C·dT/dt = …（电流瞬时跟随）。返回 (t, T, I)。"""
+    def simulate(self, T0, t_end, T_bath, V_s, R_L, P_opt=lambda t: 0.0, n=400, t_breaks=()):
+        """时域积分 C·dT/dt = …（电流瞬时跟随）。返回 (t, T, I)。
+
+        P_opt(t) 有跳变时，把跳变时刻放进 t_breaks：积分在这些时刻分段，积分器不会跨越间断。
+        """
         rhs = lambda t, y: [self.heat_balance(y[0], T_bath, V_s, R_L, P_opt(t)) / self.C]
-        t = np.linspace(0.0, t_end, n)
-        sol = solve_ivp(rhs, (0.0, t_end), [T0], t_eval=t, method="LSODA", rtol=1e-8, atol=1e-12)
-        T = sol.y[0]
-        return sol.t, T, np.array([self.current(Ti, V_s, R_L) for Ti in T])
+        edges = [0.0, *sorted(b for b in t_breaks if 0.0 < b < t_end), t_end]
+        ts, Ts, y0 = [], [], T0
+        for k, (a, b) in enumerate(zip(edges[:-1], edges[1:])):
+            te = np.linspace(a, b, max(int(round(n * (b - a) / t_end)), 2))
+            # 段内功率取区间中点的值：对分段常数的 P_opt 是精确的，且不受端点处取值歧义的影响
+            seg = (lambda t, y, tm=0.5 * (a + b): [self.heat_balance(y[0], T_bath, V_s, R_L, P_opt(tm)) / self.C]) \
+                if len(edges) > 2 else rhs
+            sol = solve_ivp(seg, (a, b), [y0], t_eval=te, method="LSODA", rtol=1e-8, atol=1e-12)
+            if not sol.success:
+                raise RuntimeError(f"时域积分失败：{sol.message}")
+            ts.append(sol.t if k == 0 else sol.t[1:])
+            Ts.append(sol.y[0] if k == 0 else sol.y[0][1:])
+            y0 = sol.y[0][-1]
+        t, T = np.concatenate(ts), np.concatenate(Ts)
+        return t, T, np.array([self.current(Ti, V_s, R_L) for Ti in T])
