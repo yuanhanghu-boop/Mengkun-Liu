@@ -7,10 +7,11 @@
 | 里程碑 | 状态 |
 | --- | --- |
 | M1 二维稳态电–热模型（WP1） | 完成，见 `reports/wp1_report.md` |
-| M2 温度扫描与敏感性分析 | 未开始 |
+| M2 温度扫描与敏感性分析（WP1） | 完成，见 `reports/wp1_report.md` |
+| 闸门 | 等 Henry 与刘老师、Ran Jing 确认 |
 | M3–M6 | 未开始 |
 
-M1 的所有材料参数和 R(T) 都是 `ASSUMED`（见 `docs/assumptions.md`），结果只能看趋势，不能当作定量预测。
+M1 的材料参数和 R(T) 都是 `ASSUMED`。M2 改用论文图数字化的 R(T) 和器件轮廓（`data/digitized/`，不是原始数据），热学参数仍是 `ASSUMED`。结果只能看趋势，不能当作定量预测。出处见 `docs/assumptions.md`。
 
 ## 安装与运行
 
@@ -32,6 +33,22 @@ pytest
 python scripts/run_m1.py
 ```
 
+运行 M2（4 核约 2 分钟），生成 `params/rt_fit.yaml`、`figures/m2_*.png` 和 `reports/m2_results.json`：
+
+```bash
+python scripts/run_m2.py
+```
+
+重新数字化论文图（可选；需要 poppler 的 `pdfimages` 和论文 PDF）：
+
+```bash
+pdfimages -png -f 3 -l 4 2504.14547.pdf fig
+```
+
+```bash
+python scripts/digitize_paper_figures.py .
+```
+
 ## 目录
 
 ```text
@@ -39,10 +56,11 @@ PROJECT_BRIEF.md       项目简介（范围、验收标准）
 docs/assumptions.md    每个参数：数值、来源或 ASSUMED、扫描范围
 docs/decisions.md      关键设计决策与理由
 docs/physics_notes.md  物理模型推导
-params/                default.yaml（算例）、materials.yaml（材料）
-src/boson/             geometry、electrical、thermal、coupling、params
-scripts/run_m1.py      M1 入口
-tests/                 解析解对比、能量守恒、雅可比、伴随法、网格收敛
+params/                default.yaml（算例）、materials.yaml（材料）、rt_fit.yaml（R(T) 拟合结果）
+data/digitized/        从论文图数字化的数据（含图号与精度）
+src/boson/             geometry、electrical、thermal、coupling、scan、rt_fit、params
+scripts/               run_m1.py、run_m2.py、digitize_paper_figures.py
+tests/                 解析解对比、能量守恒、雅可比、伴随法、网格收敛、数据驱动模型
 figures/、reports/     图与报告
 ```
 

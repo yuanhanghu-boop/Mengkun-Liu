@@ -16,6 +16,8 @@ class Geometry:
     h: float              # 网格间距 (m)，dx = dy = h
     mask: np.ndarray      # (ny, nx) bool，True = 有薄膜
     tc_map: np.ndarray    # (ny, nx) 局部转变温度 (K)
+    region_map: np.ndarray | None = None   # (ny, nx) 区域编号：0 = 体区，1 = 桥区
+    law: object = None    # 可选的转变律（如 LogisticSumLaw）；None 时用 tc + logistic
 
     def __post_init__(self):
         m = self.mask
@@ -24,6 +26,7 @@ class Geometry:
         idx = np.full(m.shape, -1)
         idx[m] = np.arange(self.n)
         self.tc = self.tc_map[m]
+        self.region = (np.zeros(m.shape, int) if self.region_map is None else self.region_map)[m]
         self.x = (np.arange(self.nx) + 0.5) * self.h
         self.y = (np.arange(self.ny) + 0.5) * self.h
         # 相邻薄膜单元之间的面 a→b（先水平相邻，后竖直相邻）
@@ -41,6 +44,11 @@ class Geometry:
         self.L = (self.D.T @ self.D).tocsr()
         self.left = idx[:, 0][m[:, 0]]      # 接偏置电极的单元
         self.right = idx[:, -1][m[:, -1]]   # 接地的单元
+
+    @property
+    def rt(self):
+        """传给 resistivity 的转变描述：有转变律用转变律，否则用每个单元的 Tc。"""
+        return self.tc if self.law is None else self.law
 
     def to_grid(self, v: np.ndarray, fill: float = np.nan) -> np.ndarray:
         """把薄膜单元上的向量放回 (ny, nx) 网格，薄膜外填 fill。"""
@@ -75,4 +83,28 @@ def bridge_geometry(h, pad_length, pad_width, bridge_length, bridge_width,
     mask[:, i0:i0 + nb] = False
     mask[j0:j0 + nw, i0:i0 + nb] = True
     tc[:, i0:i0 + nb] = tc_bridge
-    return Geometry(h, mask, tc)
+    region = np.zeros(mask.shape, int)
+    region[:, i0:i0 + nb] = 1
+    return Geometry(h, mask, tc, region)
+
+
+def bowtie_geometry(h, bridge_length, bridge_width, taper_length, taper_slope,
+                    tc_bulk, tc_bridge, window_half=None) -> Geometry:
+    """领结形器件：居中的窄桥，两侧线性展宽（Fig. 2(b) 的光刻轮廓）。
+
+    展宽段的宽度 = bridge_width + taper_slope × 到桥端的距离。
+    区域 1 = 窄桥，0 = 展宽段；给了 window_half 时，离中心超过它的展宽段记为区域 2（扫描窗口之外）。
+    """
+    nb, nt, nw = _cells(bridge_length, h), _cells(taper_length, h), _cells(bridge_width, h)
+    ny = 2 * int(np.ceil((bridge_width + taper_slope * taper_length) / (2 * h))) + nw % 2
+    nx = nb + 2 * nt
+    xc = np.abs((np.arange(nx) + 0.5 - nx / 2) * h)      # 到器件中心的距离
+    yc = np.abs((np.arange(ny) + 0.5 - ny / 2) * h)
+    half = bridge_width / 2 + taper_slope / 2 * np.clip(xc - bridge_length / 2, 0, None)
+    mask = yc[:, None] < half[None, :]
+    reg = (xc < bridge_length / 2).astype(int)
+    if window_half is not None:
+        reg[xc > window_half] = 2
+    region = np.broadcast_to(reg, mask.shape)
+    tc = np.where(region == 1, float(tc_bridge), float(tc_bulk))
+    return Geometry(h, mask, tc, region)

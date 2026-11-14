@@ -12,3 +12,17 @@ bath_temperature: 7.79      # K；取 Fig. 2 温度序列中的一个点
 tip:
   radius: 20.0e-9           # m；SI 1、SI 8（高斯形状是 ASSUMED）
   power: 1.0e-9             # W，薄膜吸收的功率；ASSUMED
+
+# ---- M2：按论文数据驱动的算例 ----
+bowtie:                     # 领结形器件，取自 Fig. 2(b) 光刻轮廓（digitized，data/digitized/fig2b_outline.csv）
+  bridge_length: 1.2e-6     # m
+  bridge_width: 0.2e-6      # m
+  taper_slope: 0.6          # 展宽段宽度随距离的增长率（无量纲）
+  taper_length: 3.6e-6      # m，每侧展宽段长度；ASSUMED（计算域，比扫描窗口多 0.95 μm）
+scan:                       # Fig. 2 的扫描窗口（digitized，Fig. 2(b) 坐标范围）
+  window_half_x: 3.25e-6    # m，沿电流方向的半长
+  window_half_y: 1.3e-6     # m，横向半宽
+rt_fit:                     # 拟合 Fig. 2(c) R(T) 的初值与分区
+  centers: [7.4, 7.92, 8.25, 8.46]     # K，四个台阶的中心初值
+  widths: [0.3, 0.04, 0.08, 0.025]     # K，宽度初值
+  split_T: 8.1              # K，中心低于它的台阶归桥区；ASSUMED

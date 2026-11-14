@@ -51,7 +51,7 @@ def residual_jacobian(x, geom, film, T_bath, mode, value, Q):
     """返回 (F, J, I, q_joule)。"""
     n, D, A = geom.n, geom.D, geom.A
     phi, T, V = x[:n], x[n:2 * n], x[-1]
-    s, ds = sheet_conductance(T, geom.tc, film)
+    s, ds = sheet_conductance(T, geom.rt, film)
     g, dg_a, dg_b = face_conductance(s, geom)
     cL, cR = contact_conductance(s, geom)
     dcL, dcR = contact_conductance(ds, geom)
@@ -138,7 +138,7 @@ def sensitivity(sol, geom, film) -> np.ndarray:
     if sol.mode == "current":
         c[-1] = 1.0
     else:
-        s, ds = sheet_conductance(sol.T, geom.tc, film)
+        s, ds = sheet_conductance(sol.T, geom.rt, film)
         cL, _ = contact_conductance(s, geom)
         dcL, _ = contact_conductance(ds, geom)
         c[:n], c[n:2 * n], c[-1] = -cL, dcL * (sol.V - sol.phi), cL.sum()

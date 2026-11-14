@@ -10,20 +10,46 @@ import scipy.sparse.linalg as spla
 from scipy.special import expit
 
 
-def resistivity(T, tc, film):
-    """ρ(T) = ρ_n·[ε + (1−ε)·f]，f = 1/(1+exp(−(T−Tc)/w))。返回 (ρ, dρ/dT)。
+class LogisticSumLaw:
+    """按区域给出转变函数 F(T) = Σ_k a_k/(1+exp(−(T−T_k)/w_k))。
 
-    ε 是超导态电阻率下限，避免 σ→∞ 的数值奇异；函数形状是 ASSUMED。
+    用于把数字化 R(T) 的拟合结果分配给各区域（见 rt_fit.py）。
+    components = {区域编号: [(a_k, T_k, w_k), ...]}。Σ a_k 是该区域正常态电阻率
+    相对 film.rho_n 的比值（通常为 1）。
     """
-    f = expit((T - tc) / film.transition_width)
+
+    def __init__(self, region, components):
+        self.sel = {rid: region == rid for rid in components}
+        self.comp = {rid: np.array(c, float) for rid, c in components.items()}
+
+    def __call__(self, T):
+        F, dF = np.zeros(T.shape), np.zeros(T.shape)
+        for rid, sel in self.sel.items():
+            a, tk, wk = self.comp[rid].T
+            f = expit((T[sel][:, None] - tk) / wk)
+            F[sel], dF[sel] = f @ a, (f * (1 - f) / wk) @ a
+        return F, dF
+
+
+def resistivity(T, rt, film):
+    """ρ(T) = ρ_n·[ε + (1−ε)·F(T)]。返回 (ρ, dρ/dT)。
+
+    rt 是每个单元的 Tc（此时 F 为单个 logistic，宽度 film.transition_width），
+    或者是一个可调用的转变律（如 LogisticSumLaw），返回 (F, dF/dT)。
+    ε 是超导态电阻率下限，避免 σ→∞ 的数值奇异。
+    """
+    if callable(rt):
+        f, df = rt(np.asarray(T, float))
+    else:
+        f = expit((T - rt) / film.transition_width)
+        df = f * (1 - f) / film.transition_width
     rho = film.rho_n * (film.rho_floor + (1 - film.rho_floor) * f)
-    drho = film.rho_n * (1 - film.rho_floor) * f * (1 - f) / film.transition_width
-    return rho, drho
+    return rho, film.rho_n * (1 - film.rho_floor) * df
 
 
-def sheet_conductance(T, tc, film):
+def sheet_conductance(T, rt, film):
     """面电导 σ_s = d/ρ 及其对温度的导数。"""
-    rho, drho = resistivity(T, tc, film)
+    rho, drho = resistivity(T, rt, film)
     return film.thickness / rho, -film.thickness * drho / rho**2
 
 
