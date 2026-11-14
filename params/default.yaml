@@ -51,7 +51,7 @@ readout:
 thz:
   tc: 8.452                     # K，Fig. 4 型器件的 Tc*（M3 拟合）
   operating_temperature: 8.27   # K，工作点（M3 的检验温度）
-  gap_ratio: 3.8                # 2Δ(0)/(k_B·Tc)
+  gap_ratio: 3.9                # 2Δ(0)/(k_B·Tc)；Nb 文献范围 3.5–4.1（体材强耦合约 3.9）
   numerical_aperture: 0.4       # 聚焦光学的数值孔径；ASSUMED
   current_cutoff: 1.0e-6        # m，面电流耗散的截断半径（薄膜横向尺度）；ASSUMED
   ir_frequency: 26.4e+12        # Hz，880 cm^-1（论文 Fig. 2 的波长）

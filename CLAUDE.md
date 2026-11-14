@@ -36,6 +36,8 @@ WP1 电–热正向模型（地基）→ WP2 读出前端稳定性与噪声、WP
 - 每个参数在 `docs/assumptions.md` 有来源或标 ASSUMED；关键决策写入 `docs/decisions.md`。
 - 论文 PDF 从 arxiv.org 获取（云端环境 `mengkun-liu` 已放行该域名）；论文图片有版权，不入库，只入库数字化脚本和 `data/digitized/` 的 CSV。
 
-## 待核实
+## 已核实的文献（2026-11-14）
 
-- 简介第 8 节最后两条文献（Irwin & Hilton 2005；Mattis & Bardeen 1958）的卷号、页码使用前需核实。
+- K. D. Irwin, G. C. Hilton, "Transition-Edge Sensors", in Cryogenic Particle Detection, ed. C. Enss, Topics in Applied Physics vol. 99 (Springer, 2005), pp. 63–150，DOI 10.1007/10933596_3。
+- D. C. Mattis, J. Bardeen, Phys. Rev. 111, 412–417 (1958)，DOI 10.1103/PhysRev.111.412。
+- 核实方式：出版社元数据和引用它们的 arXiv 论文；两篇原文都没有打开（云端环境只放行 arxiv.org）。公式另由数值检查独立验证。
