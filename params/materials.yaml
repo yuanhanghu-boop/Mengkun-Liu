@@ -1,0 +1,12 @@
+# 薄膜与材料参数（SI 单位）。来源与扫描范围见 docs/assumptions.md。
+# 注意：PyYAML 只把带小数点且指数带正负号的写法识别为浮点数（如 2.0e+5）。
+film:
+  thickness: 50.0e-9        # m；论文 Fig. 1
+  rho_n: 1.5e-7             # Ω·m；ASSUMED
+  kappa: null               # W/(m·K)；null = 用 Wiedemann–Franz 由 rho_n 推出；ASSUMED
+  h_sub: 2.0e+5             # W/(m²·K)，薄膜到衬底的有效热边界电导；ASSUMED
+  c_v: 1.1e+4               # J/(m³·K)，体积比热，仅用于估算热响应时间；ASSUMED
+  tc_bulk: 8.5              # K；论文正文、SI 4（在 R(T) 上取中点是 ASSUMED）
+  tc_bridge: 7.8            # K，桥区局部 Tc；ASSUMED
+  transition_width: 0.05    # K，logistic 转变的宽度参数 w；ASSUMED
+  rho_floor: 1.0e-4         # 超导态电阻率下限 ε（相对 rho_n）；ASSUMED（数值正则化）
