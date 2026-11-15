@@ -118,4 +118,4 @@ bench:                            # 室温台架：开关型 PTC 热敏电阻。
   tau: 30.0                       # s，热时间常数
   R_max: 1.0e+5                   # Ω
   sense_resistance: 10.0          # Ω，电压偏置时串联的电流取样电阻
-  series_resistance: 1000.0       # Ω，恒流演示时串联的大电阻
+  series_resistance: 270.0        # Ω，演示跳变时串联的电阻（要大于 I–V 负阻段 |dV/dI| 的最小值，这组参数下是 160 Ω）

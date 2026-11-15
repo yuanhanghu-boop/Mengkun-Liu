@@ -61,10 +61,29 @@ def stable_state(ptc, T_amb, V_s, R_L, branch="low"):
     return T, I
 
 
+def load_line_jump(ptc, T_amb, R_series, n=20000):
+    """串联电阻 R_series 时，电源电压升到多少会跳变（低温支消失）。不会跳变时返回 None。
+
+    沿稳态曲线以温度为参数：P = G·(T − T_amb)，I = √(P/R)，电源电压 V_s = I·(R + R_series)。
+    V_s 随温度的第一个极大值就是跳变点，此处负载线与 I–V 曲线相切：|dV/dI| = R_series。
+    V_s 单调（R_series 小于负阻段 |dV/dI| 的最小值）时不跳变。
+    """
+    T = np.linspace(T_amb + 0.01, ptc.t_scan_max, n)
+    R = ptc.R(T)
+    I = np.sqrt(ptc.G * (T - T_amb) / R)
+    V_s = I * (R + R_series)
+    d = np.diff(V_s)
+    k = np.where((d[:-1] > 0) & (d[1:] <= 0))[0]
+    if not len(k):
+        return None
+    i = k[0] + 1
+    return {"V_supply": float(V_s[i]), "I": float(I[i]), "V_device": float(I[i] * R[i]), "T": float(T[i])}
+
+
 def synthetic_dataset(ptc, T_amb, R_sense, R_series, rng, noise=2e-3):
     """按模型生成一套台架数据（带相对噪声 noise）。这是模型数据，不是测量数据。
 
-    返回字典：rt (T, R)；iv (V_s, V, I)；steps [(V_s, t, I), …]；cb (V_s, V, I)（恒流，升压扫描）。
+    返回字典：rt (T, R)；iv (V_s, V, I)；steps [(V_s, t, I), …]；cb (V_s, V, I)（串 R_series，逐级升压）。
     """
     jit = lambda x: np.asarray(x) * (1 + noise * rng.standard_normal(np.shape(x)))
     T_cal = np.arange(T_amb, ptc.T_ref + 30.01, 5.0)
@@ -78,8 +97,8 @@ def synthetic_dataset(ptc, T_amb, R_sense, R_series, rng, noise=2e-3):
         T0, _ = stable_state(ptc, T_amb, v, R_sense)
         t, _, I = ptc.simulate(T0, 4 * ptc.tau, T_amb, 1.03 * v, R_sense, n=240)
         steps.append((v, t, jit(I)))
-    # 恒流：电源经大电阻供电，电压逐级升高；越过 ℒ = 1 后跳到高阻态
-    V_cb, T_prev, V_dev, I_cb = np.arange(5.0, 150.01, 5.0), T_amb, [], []
+    # 串较大的电阻，电源电压逐级升高；负载线与 I–V 曲线相切后跳到高阻态
+    V_cb, T_prev, V_dev, I_cb = np.arange(2.0, 30.01, 1.0), T_amb, [], []
     for v in V_cb:
         _, T_run, I_run = ptc.simulate(T_prev, 12 * ptc.tau, T_amb, v, R_series, n=60)
         T_prev = T_run[-1]
@@ -87,8 +106,11 @@ def synthetic_dataset(ptc, T_amb, R_sense, R_series, rng, noise=2e-3):
     return {"rt": rt, "iv": (V_set, jit(V_iv), jit(I_iv)), "steps": steps, "cb": (V_cb, jit(V_dev), jit(I_cb))}
 
 
-def analyze(data, T_amb, R_sense, R_max=1e6, tau_guess=None):
-    """完整的分析流程。data 的结构同 synthetic_dataset 的返回值。返回 (拟合出的 PTCThermistor, 结果字典)。"""
+def analyze(data, T_amb, R_sense, R_max=1e6, R_series=None):
+    """完整的分析流程。data 的结构同 synthetic_dataset 的返回值。返回 (拟合出的 PTCThermistor, 结果字典)。
+
+    R_series 是跳变实验里串联的电阻；给了它就用拟合出的模型预测跳变的电源电压，与实测对照。
+    """
     R25, T_ref, a = fit_rt(*data["rt"], R_max=R_max)
     ptc = PTCThermistor(R25=R25, T_ref=T_ref, a=a, G=1.0, C=1.0, R_max=R_max)
     _, V, I = data["iv"]
@@ -105,9 +127,13 @@ def analyze(data, T_amb, R_sense, R_max=1e6, tau_guess=None):
         ptc.C = ptc.G * float(np.mean([s["tau"] for s in steps]))
     out = {"R25": R25, "T_ref": T_ref, "a": a, "G": iv["G"], "iv": iv, "steps": steps,
            "tau": float(np.mean([s["tau"] for s in steps])) if steps else None}
-    if "cb" in data:                                                  # 恒流：电流的最大值就是跳变点
-        _, V_cb, I_cb = data["cb"]
-        out["current_bias"] = {"I_latch": float(np.max(I_cb)), "I_peak_voltage_bias": iv["I_peak"]}
+    if "cb" in data:                                                  # 串大电阻：器件电压突增的那一步就是跳变
+        Vs_cb, V_cb, I_cb = (np.asarray(x, float) for x in data["cb"])
+        j = int(np.argmax(np.diff(V_cb)))
+        pred = load_line_jump(ptc, T_amb, R_series) if R_series else None
+        out["current_bias"] = {"I_max": float(np.max(I_cb)), "I_peak_voltage_bias": iv["I_peak"],
+                               "jump_between_V": [float(Vs_cb[j]), float(Vs_cb[j + 1])],
+                               "predicted_jump_V": pred["V_supply"] if pred else None}
     return ptc, out
 
 
@@ -130,9 +156,9 @@ def plot_analysis(data, fit, res, T_amb, R_sense, path, title, note="", color="k
     ax.plot(V, I * 1e3, "C0o", ms=4, label=f"voltage bias (sense resistor {R_sense:g} Ω)")
     ax.plot(Ig * fit.R(np.array([q[0] for q in pts])), Ig * 1e3, "C0-", lw=1, label="fitted model")
     if "cb" in data:
-        ax.plot(data["cb"][1], data["cb"][2] * 1e3, "C3s", ms=4, mfc="none", label="current bias (large series resistor), stepping the supply up")
+        ax.plot(data["cb"][1], data["cb"][2] * 1e3, "C3s", ms=4, mfc="none", label="large series resistor, stepping the supply up")
     ax.set(xlabel="voltage across the thermistor (V)", ylabel="current (mA)",
-           title="(b) I–V: smooth under voltage bias, jump under current bias")
+           title="(b) I–V: smooth under voltage bias, jump with a large series resistor")
     ax.legend(fontsize=8)
     ax = axes[1, 0]
     iv = res["iv"]

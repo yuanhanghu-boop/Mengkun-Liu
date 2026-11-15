@@ -294,7 +294,7 @@ def bench_demo():
                           C=float(BN["G"]) * float(BN["tau"]), R_max=float(BN["R_max"]))
     T_amb, R_sense, R_series = float(BN["ambient"]), float(BN["sense_resistance"]), float(BN["series_resistance"])
     data = bench.synthetic_dataset(truth, T_amb, R_sense, R_series, np.random.default_rng(0))
-    fit, res = bench.analyze(data, T_amb, R_sense, R_max=truth.R_max)
+    fit, res = bench.analyze(data, T_amb, R_sense, R_max=truth.R_max, R_series=R_series)
     return truth, data, fit, res
 
 
@@ -474,8 +474,11 @@ def main():
             "recovered": {"R25_ohm": r4(res["R25"]), "T_ref_K": r4(res["T_ref"]), "a_per_K": r4(res["a"]), "G_W_per_K": r4(res["G"]),
                           "tau_s": r4(res["tau"])},
             "steps": [{k: r4(v) for k, v in s.items()} for s in res["steps"]],
-            "current_bias_latch_mA": r4(res["current_bias"]["I_latch"] * 1e3),
-            "voltage_bias_current_peak_mA": r4(res["current_bias"]["I_peak_voltage_bias"] * 1e3)},
+            "series_resistor_sweep": {"R_series_ohm": float(BN["series_resistance"]),
+                                      "max_current_mA": r4(res["current_bias"]["I_max"] * 1e3),
+                                      "voltage_bias_current_peak_mA": r4(res["current_bias"]["I_peak_voltage_bias"] * 1e3),
+                                      "jump_between_supply_V": res["current_bias"]["jump_between_V"],
+                                      "predicted_jump_supply_V": r4(res["current_bias"]["predicted_jump_V"])}},
     }
     (ROOT / "reports" / "m5_results.json").write_text(json.dumps(out, indent=2, ensure_ascii=False))
 

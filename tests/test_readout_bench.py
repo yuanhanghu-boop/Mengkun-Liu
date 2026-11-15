@@ -5,7 +5,7 @@ import pytest
 from boson.readout import bench
 from boson.readout.lumped import PTCThermistor
 
-T_AMB, R_SENSE, R_SERIES = 298.15, 10.0, 1000.0
+T_AMB, R_SENSE, R_SERIES = 298.15, 10.0, 270.0
 
 
 @pytest.fixture(scope="module")
@@ -25,8 +25,15 @@ def test_voltage_bias_single_state_current_bias_bistable(ptc):
     """电压偏置：任何电源电压下只有一个稳态；串大电阻：有一段电压范围出现两个稳定态。"""
     for V in (5.0, 12.0, 25.0):
         assert len(ptc.steady_states(T_AMB, V, R_SENSE)) == 1
-    n_stable = [sum(s[2] for s in ptc.steady_states(T_AMB, V, R_SERIES)) for V in (40.0, 70.0, 120.0)]
+    n_stable = [sum(s[2] for s in ptc.steady_states(T_AMB, V, R_SERIES)) for V in (15.0, 24.5, 29.0)]
     assert n_stable[0] == 1 and n_stable[1] == 2 and n_stable[2] == 1
+    # 负载线判据：串联电阻小于负阻段 |dV/dI| 的最小值（这组参数 160 Ω）就不跳变
+    assert bench.load_line_jump(ptc, T_AMB, 150.0) is None
+    jump = bench.load_line_jump(ptc, T_AMB, R_SERIES)
+    assert np.isclose(jump["V_supply"], 25.5, atol=0.1)
+    T, I = jump["T"], jump["I"]
+    L = ptc.loop_gain(T, I)
+    assert np.isclose(ptc.R(T) * (L + 1) / (L - 1), R_SERIES, rtol=0.01, atol=0)   # 相切：|dV/dI| = R_series
 
 
 def test_step_time_constant_matches_tes_formula(ptc):
@@ -40,9 +47,11 @@ def test_step_time_constant_matches_tes_formula(ptc):
 
 def test_pipeline_recovers_parameters(ptc):
     data = bench.synthetic_dataset(ptc, T_AMB, R_SENSE, R_SERIES, np.random.default_rng(1))
-    fit, res = bench.analyze(data, T_AMB, R_SENSE, R_max=ptc.R_max)
+    fit, res = bench.analyze(data, T_AMB, R_SENSE, R_max=ptc.R_max, R_series=R_SERIES)
     assert np.isclose(res["R25"], ptc.R25, rtol=0.02, atol=0) and abs(res["T_ref"] - ptc.T_ref) < 0.5
     assert np.isclose(res["a"], ptc.a, rtol=0.03, atol=0) and np.isclose(res["G"], ptc.G, rtol=0.03, atol=0)
     assert np.isclose(res["tau"], ptc.tau, rtol=0.12, atol=0)                       # 3% 的台阶不算无穷小，时间常数偏小几个百分点
     cb = res["current_bias"]
-    assert np.isclose(cb["I_latch"], cb["I_peak_voltage_bias"], rtol=0.05, atol=0)  # 恒流的跳变点 = 电压偏置 I–V 的电流峰（ℒ = 1）
+    assert np.isclose(cb["I_max"], cb["I_peak_voltage_bias"], rtol=0.05, atol=0)    # 跳变前的最大电流 ≈ 电压偏置 I–V 的电流峰
+    lo, hi = cb["jump_between_V"]
+    assert lo - 1.0 <= cb["predicted_jump_V"] <= hi + 1.0                           # 预测的跳变电压落在实测的那一步附近
