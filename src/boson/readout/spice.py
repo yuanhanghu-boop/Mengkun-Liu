@@ -1,0 +1,257 @@
+"""ngspice 网表：电–热行为模型的器件 + 三种读出前端。经子进程调用 `ngspice -b`。
+
+器件用行为源实现集总模型（lumped.LumpedBridge）：
+  电学：V = I·R(T, I)，R = R_n·[ε + (1 − ε)·½(1 + tanh((T + |I|/β_I − Tc*)/(2w)))]
+  热学：热节点的电压就是温度 (K)；电流代表功率，1 A = 1 nW（乘 KS），热导、热容同样乘 KS。
+        C·dT/dt = I·V + P_opt − G·(T − T_bath)
+
+三种前端：
+  current：论文的接法，偏置源串 2 kΩ（恒流），电压前放经隔直电容读器件电压。
+  shunt  ：芯片上的分流电阻与器件并联（电压偏置），仍用电压前放读器件电压。
+  tia    ：分流电阻提供电压偏置，器件电流流进跨阻放大器。
+
+噪声源：电阻的热噪声由 ngspice 按各自温度计算；器件 Johnson 噪声、热涨落噪声、放大器的
+电压和电流噪声，用"1 Ω 参考电阻的噪声 × 受控源增益"注入。
+"""
+from __future__ import annotations
+
+import subprocess
+import tempfile
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import numpy as np
+from scipy.constants import k as K_B
+
+KS = 1e9                                        # 热学量的缩放：1 A 代表 1 nW
+T_REF = 300.15                                  # ngspice 默认电路温度 27 °C
+E_REF = np.sqrt(4 * K_B * T_REF * 1.0)          # 1 Ω 参考电阻的电压噪声 (V/√Hz)
+SOURCES = ("series", "shunt", "lead", "feedback", "device_johnson", "thermal_fluctuation", "amp_voltage", "amp_current")
+
+
+@dataclass
+class Amplifier:
+    """放大器的输入噪声和带宽。电压前放：gain 为电压增益；跨阻放大器：用 gbw 和反馈网络。"""
+
+    name: str
+    e_n: float                 # 输入电压噪声的白噪声平台 (V/√Hz)
+    i_n: float                 # 输入电流噪声的白噪声平台 (A/√Hz)
+    gbw: float = 45e6          # 增益带宽积 (Hz)
+    gain: float = 100.0        # 电压前放的增益
+    r_in: float = 100e6        # 输入电阻 (Ω)
+    fc_e: float = 0.0          # 电压噪声的 1/f 拐角频率 (Hz)
+    fc_i: float = 0.0          # 电流噪声的 1/f 拐角频率 (Hz)
+
+    def e_n_at(self, f=None):
+        """频率 f 处的电压噪声：e_n·√(1 + fc_e/f)。f = None 返回白噪声平台（网表里用的就是它）。"""
+        return self.e_n if f is None else self.e_n * np.sqrt(1 + self.fc_e / f)
+
+    def i_n_at(self, f=None):
+        return self.i_n if f is None else self.i_n * np.sqrt(1 + self.fc_i / f)
+
+
+@dataclass
+class Wiring:
+    """偏置和读出回路里的寄生参数与元件值。"""
+
+    r_series: float = 2000.0       # 偏置源的串联电阻 (Ω)，室温
+    l_lead: float = 1e-6           # 室温到低温端引线的电感 (H)
+    r_shunt: float = 0.5           # 分流电阻 (Ω)，低温端
+    l_loop: float = 0.1e-9         # 分流电阻–器件回路的电感 (H)
+    r_lead: float = 0.0            # 器件到跨阻放大器之间的引线电阻 (Ω)（只对 tia 前端有意义）
+    l_tia: float = 0.0             # 器件到跨阻放大器之间的引线电感 (H)（只对 tia 前端有意义）
+    c_bypass: float = 0.0          # 器件低端到地的旁路电容 (F)（只对 tia 前端有意义；0 = 不加）
+    t_cold: float = 8.2            # 低温端元件的温度 (K)
+    t_lead: float = 150.0          # 引线电阻的等效噪声温度 (K)
+    c_couple: float = 1e-6         # 隔直电容 (F)
+    r_feedback: float = 1e4        # 跨阻放大器的反馈电阻 (Ω)
+    c_feedback: float = 0.0        # 反馈电容 (F)；0 = 不加
+    f_link: float = 1.0            # 热涨落噪声的修正因子 F（0.43–1）
+    noisy: dict = field(default_factory=lambda: {k: 1 for k in SOURCES})
+
+
+def _celsius(T):
+    return T - 273.15
+
+
+def _noise_gen(tag, node_p, node_n, kind, amplitude, on):
+    """用 1 Ω 参考电阻的噪声产生幅度为 amplitude 的噪声源。kind = 'v' 串联电压源，'i' 并联电流源。"""
+    ref = f"Rn{tag} nz{tag} 0 1 noisy={on}"
+    g = amplitude / E_REF
+    src = (f"En{tag} {node_p} {node_n} nz{tag} 0 {g:.6e}" if kind == "v"
+           else f"Gn{tag} {node_n} {node_p} nz{tag} 0 {g:.6e}")
+    return [ref, src]
+
+
+def device(lump, T, I, wiring, top="d", bottom="0"):
+    """器件的行为模型（含 Johnson 噪声和热涨落噪声源）。(T, I) 是工作点，用来设初值和噪声幅度。"""
+    R, beta = lump.R(T, I), lump.beta(T, I)
+    e_j = np.sqrt(4 * K_B * T * R * (1 + 2 * beta))                 # 器件 Johnson 噪声，含 1 + 2β 修正
+    p_tfn = np.sqrt(4 * K_B * T**2 * lump.G * wiring.f_link)        # 热涨落噪声 (W/√Hz)
+    lines = [
+        f".param rn={lump.R_n:.9g} tc={lump.tc:.9g} w={lump.width:.9g} betai={lump.beta_I:.9g} fl={lump.floor:.9g}",
+        f".param gth={lump.G:.9g} cth={lump.C:.9g} ks={KS:g}",
+        f"Vsen {top} dj 0",
+        *_noise_gen("j", "dj", "dm", "v", e_j, wiring.noisy["device_johnson"]),
+        f"Bdev dm {bottom} V = I(Vsen)*rn*(fl + (1-fl)*0.5*(1+tanh((V(temp) + abs(I(Vsen))/betai - tc)/(2*w))))",
+        # 焦耳热按器件端电压（含 Johnson 噪声电压）计算：这是电路实际交给器件的功率，
+        # 噪声分析由此得到 TES 理论里电热反馈对 Johnson 噪声的放大（恒流）或抑制（电压偏置）
+        f"Bheat 0 temp I = ks*(I(Vsen)*V(dj,{bottom}) + V(popt))",
+        "Rth temp tbath {1/(ks*gth)} noisy=0",
+        f"Cth temp 0 {{ks*cth}} ic={T:.9g}",
+        *_noise_gen("t", "temp", "0", "i", KS * p_tfn, wiring.noisy["thermal_fluctuation"]),
+    ]
+    return lines
+
+
+def _preamp(amp, wiring, node_in, v_dc):
+    """电压前放：隔直电容（初始电压 v_dc）、输入电阻、输入噪声、单极点增益。输出节点 out。"""
+    f_pole = amp.gbw / amp.gain
+    return [
+        f"Cc {node_in} pin {wiring.c_couple:g} ic={v_dc:.9g}",
+        f"Rin pin 0 {amp.r_in:g} noisy=0",
+        *_noise_gen("e", "pin2", "pin", "v", amp.e_n, wiring.noisy["amp_voltage"]),
+        *_noise_gen("c", "pin", "0", "i", amp.i_n, wiring.noisy["amp_current"]),
+        f"Gamp 0 px pin2 0 1m",
+        f"Ramp px 0 {amp.gain / 1e-3:g} noisy=0",
+        f"Camp px 0 {1e-3 / (2 * np.pi * f_pole * amp.gain):.6e}",
+        "Eout out 0 px 0 1",
+    ]
+
+
+def frontend(kind, lump, T_bath, T, I, amp, wiring):
+    """返回 (网表行, 初始条件说明)。偏置源电压取得使稳态工作点正好是 (T, I)。"""
+    R = lump.R(T, I)
+    w = wiring
+    head = [f"* BOSON readout front end: {kind}; operating point T = {T:.5f} K, I = {I * 1e6:.3f} uA, R = {R:.4f} ohm",
+            f"Vtb tbath 0 DC {T_bath:.9g}"]
+    dev = device(lump, T, I, w)
+    if kind == "current":
+        Vb = I * (w.r_series + R)
+        net = [f"Vb nb 0 DC {Vb:.9g} AC 0",
+               f"Rs nb nl {w.r_series:g} noisy={w.noisy['series']}",
+               f"Ll nl d {w.l_lead:g} ic={I:.9g}",
+               *dev, *_preamp(amp, w, "d", I * R)]
+    elif kind == "shunt":
+        I_sh = I * R / w.r_shunt
+        Vb = (I + I_sh) * w.r_series + I * R
+        net = [f"Vb nb 0 DC {Vb:.9g} AC 0",
+               f"Rs nb nl {w.r_series:g} noisy={w.noisy['series']}",
+               f"Ll nl s {w.l_lead:g} ic={I + I_sh:.9g}",
+               f"Rsh s 0 {w.r_shunt:g} temp={_celsius(w.t_cold):.2f} noisy={w.noisy['shunt']}",
+               f"Lp s d {w.l_loop:g} ic={I:.9g}",
+               *dev, *_preamp(amp, w, "d", I * R)]
+    elif kind == "tia":
+        a0 = 1e6                                          # 运放的直流开环增益
+        r_lead = max(w.r_lead, 1e-6)
+        v_inv = I * w.r_feedback / (1 + a0)               # 反相端的直流电压（有限增益下不严格为 0）
+        v_out = -a0 * v_inv
+        V_node = I * (R + r_lead) + v_inv
+        I_sh = V_node / w.r_shunt
+        Vb = (I + I_sh) * w.r_series + V_node
+        net = [f"Vb nb 0 DC {Vb:.9g} AC 0",
+               f"Rs nb nl {w.r_series:g} noisy={w.noisy['series']}",
+               f"Ll nl s {w.l_lead:g} ic={I + I_sh:.9g}",
+               f"Rsh s 0 {w.r_shunt:g} temp={_celsius(w.t_cold):.2f} noisy={w.noisy['shunt']}",
+               f"Lp s d {w.l_loop:g} ic={I:.9g}",
+               *device(lump, T, I, w, top="d", bottom="dl"),
+               *([f"Cbyp dl 0 {w.c_bypass:g} ic={v_inv + I * r_lead:.9g}"] if w.c_bypass > 0 else []),
+               f"Rlead dl nlt {r_lead:g} temp={_celsius(w.t_lead):.2f} noisy={w.noisy['lead']}",
+               f"Lt nlt ninv {max(w.l_tia, 1e-15):g} ic={I:.9g}",
+               *_noise_gen("e", "ninv2", "ninv", "v", amp.e_n, w.noisy["amp_voltage"]),
+               *_noise_gen("c", "ninv", "0", "i", amp.i_n, w.noisy["amp_current"]),
+               "Gop 0 px 0 ninv2 1m",
+               f"Rop px 0 {a0 / 1e-3:g} noisy=0",
+               f"Cop px 0 {1e-3 / (2 * np.pi * amp.gbw):.6e} ic={v_out:.9g}",
+               "Eout out 0 px 0 1",
+               f"Rf out ninv {w.r_feedback:g} noisy={w.noisy['feedback']}",
+               *([f"Cf out ninv {w.c_feedback:g} ic={v_out - v_inv:.9g}"] if w.c_feedback > 0 else [])]
+    else:
+        raise ValueError(f"未知的前端：{kind}")
+    return head + net
+
+
+def netlist(kind, lump, T_bath, frac, amp, wiring, analysis, *, power_step=1e-12, t_step=None, t_stop=None,
+            t_print=None, f_range=(1e3, 1e9), out="out"):
+    """完整网表（含 .control 段）。analysis = 'tran'（光功率台阶）、'ac'（光功率的小信号响应）或 'noise'。
+
+    frac 是工作点 R/R_n。输出数据写到当前目录的 {out}.txt。瞬态：t_step 时刻加光功率台阶，算到 t_stop，
+    每隔 t_print 输出一个点；内部步长不超过 τ/10。
+    """
+    T, I = lump.operating_point(T_bath, frac)
+    lines = frontend(kind, lump, T_bath, T, I, amp, wiring)
+    opts = ".options reltol=1e-6 abstol=1e-13 vntol=1e-10 method=gear"
+    probe = "v(d) v(temp) i(Vsen) v(out)"
+    if analysis == "tran":
+        t_step = t_step if t_step is not None else 5 * lump.tau
+        t_stop = t_stop if t_stop is not None else 60 * lump.tau
+        t_print = t_print if t_print is not None else lump.tau / 50
+        lines += [f"Vp popt 0 PWL(0 0 {t_step:.6e} 0 {t_step + lump.tau / 1000:.6e} {power_step:.6e})", opts,
+                  ".control", f"tran {t_print:.4e} {t_stop:.6e} 0 {lump.tau / 10:.4e} uic",
+                  f"wrdata {out}.txt {probe}", ".endc"]
+    else:
+        lines += ["Vp popt 0 DC 0 AC 1", opts,
+                  f".nodeset v(temp)={T:.9g} v(d)={I * lump.R(T, I):.9g}", ".control"]
+        if analysis == "ac":
+            lines += [f"ac dec 20 {f_range[0]:g} {f_range[1]:g}", f"wrdata {out}.txt v(out) v(d) i(Vsen)"]
+        elif analysis == "noise":
+            lines += [f"noise v(out) Vb dec 20 {f_range[0]:g} {f_range[1]:g}", "setplot noise1",
+                      f"wrdata {out}.txt onoise_spectrum"]
+        else:
+            raise ValueError(f"未知的分析：{analysis}")
+        lines += [".endc"]
+    return "\n".join(lines + [".end", ""])
+
+
+def run(text, out="out", timeout=300):
+    """在临时目录里运行 ngspice，返回输出数据（二维数组）。不收敛时抛出 RuntimeError。"""
+    with tempfile.TemporaryDirectory() as tmp:
+        (Path(tmp) / "run.cir").write_text(text)
+        r = subprocess.run(["ngspice", "-b", "run.cir"], cwd=tmp, capture_output=True, text=True, timeout=timeout)
+        f = Path(tmp) / f"{out}.txt"
+        if not f.exists():
+            msg = [l for l in (r.stdout + r.stderr).splitlines() if "rror" in l or "too small" in l or "aborted" in l]
+            raise RuntimeError("ngspice 没有输出：" + " | ".join(msg[:3]))
+        return np.loadtxt(f)
+
+
+def transient(kind, lump, T_bath, frac, amp, wiring, **kw):
+    """光功率台阶的瞬态响应。返回字典：t、器件电压 V、温度 T、器件电流 I、前端输出 out。"""
+    d = run(netlist(kind, lump, T_bath, frac, amp, wiring, "tran", **kw))
+    return {"t": d[:, 0], "V": d[:, 1], "T": d[:, 3], "I": d[:, 5], "out": d[:, 7]}
+
+
+def is_stable(result, T0, tol=1e-4):
+    """瞬态的后 40% 里温度既不振荡也没有离开工作点（偏离和摆幅都小于 tol，单位 K）即视为稳定。"""
+    late = result["T"][result["t"] > 0.6 * result["t"][-1]]
+    return bool(np.ptp(late) < tol and abs(late[-1] - T0) < tol)
+
+
+def responsivity(kind, lump, T_bath, frac, amp, wiring, **kw):
+    """前端输出对吸收功率的小信号响应 (V/W) 随频率的变化。返回 (f, 复数响应, 器件电流响应 A/W)。"""
+    d = run(netlist(kind, lump, T_bath, frac, amp, wiring, "ac", **kw))
+    return d[:, 0], d[:, 1] + 1j * d[:, 2], d[:, 7] + 1j * d[:, 8]
+
+
+def output_noise(kind, lump, T_bath, frac, amp, wiring, **kw):
+    """前端输出端的电压噪声密度 (V/√Hz) 随频率的变化。返回 (f, 噪声)。"""
+    d = run(netlist(kind, lump, T_bath, frac, amp, wiring, "noise", **kw))
+    return d[:, 0], d[:, 1]
+
+
+def noise_breakdown(kind, lump, T_bath, frac, amp, wiring, freqs=(50e3, 100e3), **kw):
+    """各噪声源单独打开时的输出噪声和它们的方和根。返回 {源: 各频点的噪声 (V/√Hz)}，另含 "total"。
+
+    网表里放大器的噪声源是白噪声；这里把两个放大器项按 1/f 拐角换算到各频点。
+    """
+    freqs = np.asarray(freqs, float)
+    out = {}
+    for src in SOURCES:
+        w = Wiring(**{**wiring.__dict__, "noisy": {k: int(src == k) for k in SOURCES}})
+        f, n = output_noise(kind, lump, T_bath, frac, amp, w, **kw)
+        out[src] = np.interp(freqs, f, n)
+    out["amp_voltage"] = out["amp_voltage"] * amp.e_n_at(freqs) / amp.e_n
+    if amp.i_n > 0:
+        out["amp_current"] = out["amp_current"] * amp.i_n_at(freqs) / amp.i_n
+    out["total"] = np.sqrt(sum(v**2 for v in out.values()))
+    return out

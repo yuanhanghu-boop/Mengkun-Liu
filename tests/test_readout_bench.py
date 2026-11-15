@@ -1,0 +1,48 @@
+"""WP2（M5）：PTC 热敏电阻模型和台架数据分析流程（用模型生成的数据检验）。"""
+import numpy as np
+import pytest
+
+from boson.readout import bench
+from boson.readout.lumped import PTCThermistor
+
+T_AMB, R_SENSE, R_SERIES = 298.15, 10.0, 1000.0
+
+
+@pytest.fixture(scope="module")
+def ptc():
+    return PTCThermistor(R25=50.0, T_ref=353.15, a=0.15, G=8e-3, C=0.24, R_max=1e5)
+
+
+def test_ptc_law(ptc):
+    assert np.isclose(ptc.R(ptc.T_ref), 2 * ptc.R25, rtol=2e-3)              # 参考温度处电阻是最小值的 2 倍
+    T = np.array([340.0, 355.0, 370.0])
+    assert np.allclose(ptc.temperature(ptc.R(T)), T)
+    h = 1e-4
+    assert np.allclose(ptc.dR_dT(T), (ptc.R(T + h) - ptc.R(T - h)) / (2 * h), rtol=1e-6)
+
+
+def test_voltage_bias_single_state_current_bias_bistable(ptc):
+    """电压偏置：任何电源电压下只有一个稳态；串大电阻：有一段电压范围出现两个稳定态。"""
+    for V in (5.0, 12.0, 25.0):
+        assert len(ptc.steady_states(T_AMB, V, R_SENSE)) == 1
+    n_stable = [sum(s[2] for s in ptc.steady_states(T_AMB, V, R_SERIES)) for V in (40.0, 70.0, 120.0)]
+    assert n_stable[0] == 1 and n_stable[1] == 2 and n_stable[2] == 1
+
+
+def test_step_time_constant_matches_tes_formula(ptc):
+    """小台阶的指数拟合 = τ·(1 + r)/(1 + r + (1 − r)·ℒ)。"""
+    T0, I0 = bench.stable_state(ptc, T_AMB, 14.0, R_SENSE)
+    t, _, I = ptc.simulate(T0, 4 * ptc.tau, T_AMB, 14.0 * 1.002, R_SENSE, n=400)
+    tau_fit, _, _ = bench.fit_step(t, I)
+    assert ptc.loop_gain(T0, I0) > 5
+    assert np.isclose(tau_fit, ptc.tau_eff(T0, I0, R_SENSE), rtol=0.02)
+
+
+def test_pipeline_recovers_parameters(ptc):
+    data = bench.synthetic_dataset(ptc, T_AMB, R_SENSE, R_SERIES, np.random.default_rng(1))
+    fit, res = bench.analyze(data, T_AMB, R_SENSE, R_max=ptc.R_max)
+    assert np.isclose(res["R25"], ptc.R25, rtol=0.02) and abs(res["T_ref"] - ptc.T_ref) < 0.5
+    assert np.isclose(res["a"], ptc.a, rtol=0.03) and np.isclose(res["G"], ptc.G, rtol=0.03)
+    assert np.isclose(res["tau"], ptc.tau, rtol=0.12)                       # 3% 的台阶不算无穷小，时间常数偏小几个百分点
+    cb = res["current_bias"]
+    assert np.isclose(cb["I_latch"], cb["I_peak_voltage_bias"], rtol=0.05)  # 恒流的跳变点 = 电压偏置 I–V 的电流峰（ℒ = 1）

@@ -80,3 +80,40 @@ thz:
     - [1.63, 0.15]
     - [2.52, 0.15]
     - [3.11, 6.0e-2]
+
+# ---- M5：WP2 电路仿真、噪声预算、原理图、台架 ----
+frontend:
+  fraction: 0.5                   # 工作点 R/R_n（转变中点）
+  bath_temperatures: [8.15, 8.03] # K，电压偏置的工作点（恒流在这两处都失控）；恒流的工作点取各薄膜的 M4 参考温度
+  demo_bath_temperature: 8.15     # K，瞬态演示
+  shunt_resistance: 0.5           # Ω，芯片上的分流电阻；ASSUMED（设计变量，扫描 0.05–4 Ω）
+  loop_inductance: 0.1e-9         # H，分流电阻–器件回路的电感；ASSUMED（芯片上相邻布线约 100 μm，量级）
+  lead_inductance: 1.0e-6         # H，室温到低温端偏置引线的电感；ASSUMED（约 1 m 引线，量级）
+  cold_temperature: 8.2           # K，分流电阻的温度
+  # 跨阻放大器方案（器件电流经引线流到室温的放大器）
+  tia_feedback_resistance: 1000.0 # Ω；ASSUMED（设计变量）
+  tia_line_inductance: 0.3e-6     # H，器件到放大器的引线电感；ASSUMED（约 1 m 同轴线，量级）
+  tia_line_resistance: 1.0        # Ω，引线电阻兼阻尼电阻；ASSUMED（设计变量）
+  tia_line_temperature: 150.0     # K，引线电阻的等效噪声温度；ASSUMED（一端 8 K、一端 300 K 的中间值）
+  tia_bypass_capacitance: 0.47e-6 # F，芯片旁的旁路电容；ASSUMED（设计变量）
+  thermal_link_factor: 1.0        # 热涨落噪声的修正因子 F；文献范围 0.43–1，取上限
+  absorbed_power: 1.0e-9          # W，针尖接触时薄膜吸收的功率；ASSUMED（与 tip.power 相同；量级不确定，见 WP3）
+  preamp_gain: 100.0
+  amplifiers:
+    # e_n、i_n：白噪声平台；fc_e、fc_i：1/f 拐角（从数据手册的噪声–频率图目测）；gbw：增益带宽积
+    LMH6629: {e_n: 0.69e-9, i_n: 2.6e-12, fc_e: 0.9e+3, fc_i: 5.0e+3, gbw: 4.0e+9}   # TI SNOSB18I（2014-12）
+    OPA211: {e_n: 1.1e-9, i_n: 1.7e-12, fc_e: 50.0, fc_i: 80.0, gbw: 80.0e+6}        # TI SBOS377L（2020-01）；G = 100 时 80 MHz
+    SR560-class: {e_n: 4.0e-9, i_n: 0.0, fc_e: 0.0, fc_i: 0.0, gbw: 100.0e+6}        # 二手数值，未核对数据手册；带宽约 1 MHz
+  preamp: LMH6629
+  tia: LMH6629
+
+bench:                            # 室温台架：开关型 PTC 热敏电阻。数值是这类元件的典型量级，ASSUMED，以实测为准
+  ambient: 298.15                 # K（25 °C）
+  R25: 50.0                       # Ω
+  T_ref: 353.15                   # K（80 °C）
+  a: 0.15                         # 1/K，参考温度以上 ln R 的斜率
+  G: 8.0e-3                       # W/K，静止空气中的耗散常数
+  tau: 30.0                       # s，热时间常数
+  R_max: 1.0e+5                   # Ω
+  sense_resistance: 10.0          # Ω，电压偏置时串联的电流取样电阻
+  series_resistance: 1000.0       # Ω，恒流演示时串联的大电阻
