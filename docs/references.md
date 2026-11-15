@@ -111,3 +111,87 @@ arXiv 论文读的是全文；条目里注明 not opened、search snippet 或 bi
 - Karakozov, Maksimov, Pronin：Solid State Commun. 129, 425 (2004)。
 - Peroz, Villard：Phys. Rev. B 72, 014515 (2005)。
 - Lundeberg et al.：Nat. Mater. 16, 204–207 (2017)（检索摘要）。
+
+## M5 文献核对（2026-11-15）
+
+方式同 M4：研究代理查文献，独立的核查代理复核。本次云端环境放行了 arxiv.org 和 www.ti.com（www.analog.com 虽在放行名单里但打不开）。
+下面每条后面的说明是代理自己记录的核对方式（原文照录，英文）。标注 snippet、from memory 或 not opened 的没有读到原文。
+主会话（不是子代理）直接打开核对的：TI OPA211 数据手册（SBOS377L，2020-01）和 TI LMH6629 数据手册（SNOSB18I，2014-12）。噪声预算里的放大器参数取自这两份。
+
+核查代理对本项目用到的数值的更正：键合线电感 1 nH/mm 是经验值和公式值，没有找到电学实测的来源；LMH6629 按数据手册的典型增益电阻网络（并联值 24 Ω）接时，总输入噪声是 0.94 nV/√Hz；分流电阻的回路电感不是"每欧 1 nH"就安全，那已经在稳定边界上。
+
+### 回路电感与稳定性（WP2）
+
+- L. Gottardi, S. Smith, 'Transition-Edge Sensors for cryogenic X-ray imaging spectrometers', arXiv:2210.06617 — arXiv PDF opened; Eq. 4-7 and surrounding text read
+- I. J. Maasilta, 'Complex impedance, responsivity and noise of transition-edge sensors: analytical solutions for two- and three-block thermal models', arXiv:1205.5693 — arXiv PDF opened; Eq. 1-3 read. Contains no L_crit or explicit stability criterion.
+- S. L. Watkins, 'Athermal Phonon Sensors in Searches for Light Dark Matter' (thesis), arXiv:2301.08699 — arXiv PDF opened; Eq. 2.37-2.42 read
+- J. W. Appel et al., 'Calibration of Transition-edge Sensor (TES) bolometer arrays with application to CLASS', arXiv:2205.06901 — arXiv PDF opened; Sec. 2.4, Eq. 31 read
+- A. J. Kerman, J. K. W. Yang, R. J. Molnar, E. A. Dauler, K. K. Berggren, 'Electrothermal feedback in superconducting nanowire single-photon detectors', arXiv:0812.0290 — arXiv PDF opened; full text read, damping formula checked on a rendered page
+- A. J. Annunziata et al., 'Niobium superconducting nanowire single-photon detectors', arXiv:0901.1146 — arXiv PDF opened; latching and shunt sections read
+- A. J. Annunziata et al., 'Reset dynamics and latching in niobium superconducting nanowire single-photon detectors', arXiv:1008.0895 — arXiv PDF opened; abstract, Table 1, results and conclusions read
+- A. J. Kerman, D. Rosenberg, R. J. Molnar, E. A. Dauler, 'Readout of superconducting nanowire single-photon detectors at high count rates', arXiv:1302.2852 — arXiv PDF opened; bias-tee and AC-coupling sections read
+- D.-K. Liu et al., 'Nonlatching Superconducting Nanowire Single-Photon Detection with Quasi-Constant-Voltage Bias', arXiv:1211.1425 — arXiv PDF opened; main text read
+- E. Toomey, Q.-Y. Zhao, A. N. McCaughan, K. K. Berggren, 'Frequency pulling and mixing of relaxation oscillations in superconducting nanowires', arXiv:1709.06598 — arXiv PDF opened; Eq. 1 checked on a rendered page
+- C. Yoo, A. A. Babenko, B. S. Karasik, 'Hot-electron bolometric mixer with negative differential resistance', arXiv:2605.05486 — arXiv PDF opened; Eq. 1-6, Table I and II read
+- B. S. Karasik, A. V. Sergeev, D. E. Prober, 'Nanobolometers for THz Photon Detection', arXiv:1208.5803 — arXiv PDF opened; section around Eq. 9 read
+- D. F. Santavicca et al., 'Energy resolution of terahertz single-photon-sensitive bolometric detectors', arXiv:0906.1205 — arXiv PDF opened; bias-circuit paragraph read
+- D. F. Santavicca, F. W. Carter, D. E. Prober, 'Proposal for a GHz count rate near-IR single-photon detector based on a nanoscale superconducting transition edge sensor', arXiv:1202.4722 — arXiv PDF opened; sections 1-3 read
+- T. M. Klapwijk, A. V. Semenov, 'Engineering physics of superconducting hot-electron bolometer mixers', arXiv:1710.09136 — arXiv PDF opened; Sec. V.B and Fig. 17 caption read: unpumped curve shows 'relaxation oscillations in the circuit due to the negative resistance slope beyond the critical point (Skocpol et al., 1974b; Vernon and Pedersen, 1968)'
+- S. Biswas, C. B. Winkelmann, H. Courtois, T. Dauxois, H. Biswas, A. K. Gupta, 'Elimination of thermal bistability in superconducting weak links by an inductive shunt', arXiv:1807.07720 — arXiv PDF opened; model summary and experimental sections read
+- D. Hazra, L. Pascal, H. Courtois, A. K. Gupta, 'Hysteresis in superconducting short weak links and micro-SQUIDs', arXiv:1009.2829 — arXiv PDF opened; passage read: NDR branch 'is unstable under current biasing ... if one performs voltage-biased measurements, then one can access the negative differential resistance branch as well, as was observed by Skocpol et al. in microbridges'
+- F. B. Baalbergen, I. E. Zadeh, M. J. A. de Dood, 'Laser-Induced Relaxation Oscillations in Superconducting Nanobridge Single Photon Detectors', arXiv:2411.09494 — arXiv PDF opened; introduction and setup read
+- K. Harrabi, Z. Alzoubi, L. R. Cadorim, M. V. Milosevic, 'Shunt-controlled resistive state of superconducting wires', arXiv:2602.13456 — arXiv PDF opened; abstract and experimental setup read only
+- K. D. Irwin, G. C. Hilton, 'Transition-Edge Sensors', Topics in Applied Physics 99 (2005), DOI 10.1007/10933596_3 — Not opened. Content known only through the arXiv papers that cite it; the equation form of L_crit is from memory, unverified
+- M. A. Lindeman, PhD thesis (TES microcalorimeter theory) — Not opened; not on arXiv
+- W. J. Skocpol, M. R. Beasley, M. Tinkham, J. Appl. Phys. 45, 4054 (1974) — Not opened; cited as quoted in arXiv:1710.09136, arXiv:1009.2829 and arXiv:1211.1425
+- JPL poster on negative electrothermal feedback in HEB mixers (bias loop 15 ohm, 2 uH); Zhuang and Yngvesson conference papers on NbN HEB bistability — Search-result snippets only; hosts not reachable. Low confidence; numbers agree with arXiv:2605.05486
+
+### 低温寄生参数、分流电阻的做法、放大器（WP2）
+
+- R. Jing et al., Bolometric Superconducting Optical Nanoscopy (BOSON), arXiv:2504.14547 (main text + SI in one PDF, created 2025-04-19) — PDF downloaded from arxiv.org, full text searched; Fig. S1, Fig. 1, Fig. 4 and the SI Sec. 8 equation read from rendered pages
+- TI OPA211/OPA2211 datasheet, SBOS377L (Oct 2006, revised Jan 2020) — PDF from www.ti.com; table text plus Figs. 1-2 read from rendered page 12
+- TI LMH6629 datasheet, SNOSB18I (Apr 2010, revised Dec 2014) — PDF from www.ti.com; table text plus Figs. 28-29 read from rendered page 15
+- TI OPA1611/OPA1612 datasheet, SBOS450C (revised Aug 2014) — PDF from www.ti.com, table text
+- TI OPA847 datasheet, SBOS251E (revised Dec 2008) — PDF from www.ti.com, table text and noise figure on page 6
+- TI THS4021/THS4022 datasheet, SLOS265F (revised July 2024); TI THS4031/THS4032 datasheet, SLOS224L (revised July 2024) — PDFs from www.ti.com; THS4021 Figs. 5-11/5-12 read from rendered page 11
+- TI LMH6624/LMH6626 datasheet, SNOSA42G (revised Dec 2014) — PDF from www.ti.com, tables, Figs. 1-2 and Sec. 7.3 noise text
+- TI INA849 datasheet, SBOS945B (revised Apr 2021); INA163 SBOS177D (May 2005); INA217 SBOS247C (Nov 2015); INA103 SBOS003A (Sept 2023); OPA209 SBOS426D (Oct 2016); OPA828 SBOS671D (Dec 2022) — PDFs from www.ti.com, table text
+- TI application notes: SLOA069 (How (Not) to Decouple High-Speed Operational Amplifiers, Sept 2001); SLYP173 (High Speed Analog Design and Application Seminar, Section 5); SNVA054C (AN-1229, revised Apr 2013); SBOA066A (Noise Analysis for High-Speed Op Amps, revised Jan 2005) — PDFs from www.ti.com, text
+- J. Wenner et al., Wirebond crosstalk and cavity modes in large chip mounts for superconducting qubits, arXiv:1011.4982 — arXiv PDF text
+- S. Huang et al., Microwave Package Design for Superconducting Quantum Processors, arXiv:2012.01438 — arXiv PDF text
+- B. Berlitz et al., Parasitic RF-SQUIDs in superconducting qubits due to wirebonds, arXiv:2505.20458 — arXiv PDF text
+- E. Parry et al., Superconducting Spiral Inductors for RF Reflectometry, arXiv:2607.00172 (Appendix D) — arXiv PDF text
+- K. Hattori et al., Adaptation of frequency-domain readout for TES bolometers for POLARBEAR-2, arXiv:1306.1869 — arXiv PDF text
+- A. E. Lowitz et al., Performance of a low-parasitic frequency-domain multiplexing readout, arXiv:1907.09035; A. N. Bender et al., arXiv:1407.3161; Low Noise Frequency-Domain Multiplexing of TES Bolometers Using Sub-kelvin SQUIDs, arXiv:2112.02425 — arXiv PDF text
+- D. R. Barron et al., Conceptual Design of the Modular Detector and Readout System for CMB-S4, arXiv:2208.02284; Simons Observatory complex impedance, arXiv:2207.11804 — arXiv PDF text
+- arXiv:2410.01940 (scanning-SQUID imaging of TESs, R_sh about 180 uOhm); arXiv:2007.08320 (nano-TES, R_sh 10 mOhm); arXiv:2608.25595 (NUCLEUS, 20 mOhm shunts); arXiv:2601.23106 (fMux for rare-event bolometers, 20 mOhm bias resistor); arXiv:2312.12851 (TES bias current source) — arXiv PDF text
+- arXiv:1112.0400, Analysis of impedance and noise data of an X-ray transition-edge sensor using complex thermal models — arXiv PDF text
+- C. Pozderac and B. Skinner, Relation between Johnson noise and heating power in a two-terminal conductor, arXiv:2104.05714; A. Hui and B. Skinner, Current Noise of Hydrodynamic Electrons, arXiv:2211.01366 — arXiv PDF text (Eqs. 10 and 12 of 2104.05714)
+- S. Krinner et al., Engineering cryogenic setups for 100-qubit scale superconducting circuit systems, arXiv:1806.07862; QUBIC V: Cryogenic system design, arXiv:2008.10659; Shresthamali et al., Revisiting Thermal Scalability for Large-Scale Superconducting Quantum Systems, arXiv:2608.00990 (Table 3, Eq. 4) — arXiv PDF text
+- Stanford Research Systems SR554 transformer preamplifier specification; vendor cryostat-wiring tutorial (phosphor bronze / manganin tables); Rouble et al., Transformer-Coupled TES Frequency Domain Readout Prototype (J. Low Temp. Phys.) — NOT opened (hosts blocked); search-result snippets only, low confidence
+- Analog Devices AD797, LT1028, LT1115, ADA4898-1, ADA4899-1 datasheets — NOT opened: www.analog.com refused by the network proxy and failed DNS in WebFetch; values are from memory and search snippets
+
+### PTC 热敏电阻与台架（WP2）
+
+- D. McCammon, Thermal Equilibrium Calorimeters - An Introduction, arXiv:physics/0503045 — PDF opened from arxiv.org; eqs. (1)-(15), (24), (39)-(41) read
+- L. Gottardi and S. Smith, Transition-Edge Sensors for cryogenic X-ray imaging spectrometers, arXiv:2210.06617 — PDF opened from arxiv.org; eqs. (4)-(7) read
+- J.-M. Ginoux et al., A physical memristor based Muthuswamy-Chua-Ginoux system, arXiv:2105.01618 (Sci. Rep., DOI 10.1038/s41598-020-76108-z) — PDF opened from arxiv.org; eqs. (1)-(3) and reference list read
+- M. Gurvitch, S. Luryi, A. Polyakov, A. Shabalov, Non-hysteretic branches inside the hysteresis loop in VO2 films for focal plane array imaging bolometers, arXiv:0805.3566 — PDF opened from arxiv.org
+- J. Palma and R. Labbe, Rugged constant-temperature thermal anemometer, arXiv:1604.00915 — PDF opened from arxiv.org; Appendix A read
+- W. Chen et al., Development and Characterization of a Novel BaTiO3-Based Material for Medium Temperature Applications, arXiv:2408.05589 — PDF opened from arxiv.org; Tables 2-4 read (composite material, not a commercial thermistor)
+- K. S. Nagapriya et al., Effect of ambient on the thermal parameters of micromachined bolometer, arXiv:cond-mat/0501164 — PDF opened from arxiv.org
+- S. L. Stever et al., Benefits of bolometer Joule stepping and Joule pulsing, arXiv:1912.04276 — PDF opened from arxiv.org; abstract and introduction read
+- Transition Edge Sensors: Physics and Applications (review), arXiv:2411.01968 — PDF opened from arxiv.org; sect. 3.1 read (1995 voltage-bias negative ETF statement)
+- Texas Instruments, TMP61 data sheet SBOS921F — PDF opened from www.ti.com
+- Texas Instruments, application note SNOAA12 (thermistor linearization, linear vs switching PTC) — PDF opened from www.ti.com
+- Texas Instruments, white paper SLAY054A, Temperature sensing with thermistors — PDF opened from www.ti.com
+- H. Ebrahimi-Darkhaneh, Measurement error caused by self-heating in NTC and PTC thermistors, TI Analog Design Journal SLYT774 — PDF opened from www.ti.com
+- K. D. Irwin and G. C. Hilton, Transition-Edge Sensors, Topics in Applied Physics 99 (2005) — Not opened; cited as ref. [70] in arXiv:2210.06617, which reproduces its tau_eff expression
+- L. O. Chua and S. M. Kang, Memristive devices and systems, Proc. IEEE 64, 209 (1976) — Not opened; thermistor equations quoted in arXiv:2105.01618
+- V. Rajamani, C. Yang, H. Kim, L. Chua, Design of a low-frequency oscillator with PTC memristor and an inductor, Int. J. Bifurcation Chaos 26, 1630021 (2016) — Not opened; reference 7 of arXiv:2105.01618 plus search snippet
+- A. T. Lee, J. M. Gildemeister, S.-F. Lee, P. L. Richards, Voltage-biased high-Tc superconducting infrared bolometers with strong electrothermal feedback, IEEE Trans. Appl. Supercond. 7, 2378 (1997) — Search snippet only (OSTI record)
+- C. D. Reintsema, E. N. Grossman, J. A. Koch, Improved VO2 microbolometers for infrared imaging: operation on the semiconducting-metallic phase transition with negative electrothermal feedback, Proc. SPIE 3698 (1999); US patent 6,323,486 — Search snippets only (NIST and SPIE records, patent text)
+- G. Neto et al., Figures of merit and optimization of a VO2 microbolometer with strong electrothermal feedback, Opt. Eng. 47, 073603 (2008) — Search snippet only
+- Manufacturer data: Vishay PTCCL (docs 29085, 29086, 29087, 29072), PTCSC17, PTCSL20; TDK/EPCOS B59060 (A60), B598xx/B599xx, B59300; Murata POSISTOR PTGL/PRG and PTC basics pages; Bourns MF-R, MF-RX; NXP KTY81 — Search snippets only; manufacturer and distributor hosts are blocked and were not opened
+- MIL-PRF-23648 (thermistor test methods, para 4.8.11) — Search snippet only
+- MDPI J 6(3), 34 (bifurcation analysis of a PTC thermistor) and W. Preis, J. Electroceram. (2020), DOI 10.1007/s10832-020-00208-5 — Search snippets only

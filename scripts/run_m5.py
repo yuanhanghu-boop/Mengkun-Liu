@@ -45,11 +45,12 @@ def load_films():
             "literature film (1.40 ohm/sq)": (mk(lit), lit["T_ref_K"])}
 
 
-def amplifier(name, gain=None):
+def amplifier(name, tia=False):
+    """按 params 建放大器。tia = True 时不带增益电阻网络（跨阻放大器的反馈电阻在网表里单独建模）。"""
     a = FE["amplifiers"][name]
-    return sp.Amplifier(name, float(a["e_n"]), float(a["i_n"]), gbw=float(a["gbw"]),
-                        gain=float(gain if gain is not None else FE["preamp_gain"]),
-                        fc_e=float(a["fc_e"]), fc_i=float(a["fc_i"]), r_in=float(a["r_in"]))
+    return sp.Amplifier(name, float(a["e_n"]), float(a["i_n"]), gbw=float(a["gbw"]), gain=float(FE["preamp_gain"]),
+                        fc_e=float(a["fc_e"]), fc_i=float(a["fc_i"]), r_in=float(a["r_in"]),
+                        r_fb=0.0 if tia else float(a["r_fb"]))
 
 
 def wiring(**kw):
@@ -67,7 +68,7 @@ TIA_BYPASS = dict(TIA_LINE, c_bypass=float(FE["tia_bypass_capacitance"]))
 
 def frontends():
     """名称 → (网表种类, 放大器, 布线)。前三个是设计方案，后两个是反例（分流电阻或放大器隔着引线）。"""
-    pre, tia = amplifier(FE["preamp"]), amplifier(FE["tia"])
+    pre, tia = amplifier(FE["preamp"]), amplifier(FE["tia"], tia=True)
     return {
         "current": ("current", pre, wiring()),
         "shunt": ("shunt", pre, wiring()),
@@ -215,7 +216,7 @@ def shunt_design_curve(lump, T_bath, amp):
 
 def tia_parasitic_scan(lump, temps):
     """跨阻放大器方案对引线电感和旁路电容的容忍度（ngspice 瞬态判断稳定；100 kHz 与 50 kHz 响应之比）。"""
-    amp, out = amplifier(FE["tia"]), []
+    amp, out = amplifier(FE["tia"], tia=True), []
     L_amp = nz.tia_input_inductance(amp, TIA_BYPASS["r_feedback"])
     for L in (0.1e-6, 0.3e-6, 1e-6, 3e-6):
         for C in (0.047e-6, 0.1e-6, 0.47e-6, 2.2e-6):
@@ -432,6 +433,13 @@ def main():
     curves = {f"{film.split(' (')[0]}, {T_b} K": shunt_design_curve(lump, T_b, amplifier(FE["preamp"]))
               for film, (lump, _) in films.items() for T_b in FE["bath_temperatures"]}
     temps = [float(t) for t in FE["bath_temperatures"]]
+    # 偏置源（2 kΩ 之前）的电压噪声要多大，才与放大器的电压噪声相当：用 2 kΩ 热噪声那一项的传递系数换算
+    bias_noise = {}
+    for label, T_b, r_sh in (("current", T_ref, None), ("shunt", T_demo, fe["shunt"][2].r_shunt)):
+        T, I = base.operating_point(T_b, FRAC)
+        a = analytic_voltage(base, T, I, fe[label][1], fe[label][2], FREQS[0], r_sh)
+        transfer = a["noise"]["series"] / np.sqrt(4 * 1.380649e-23 * 300.15 * fe[label][2].r_series)
+        bias_noise[f"{label}, {T_b} K"] = r4(a["noise"]["amp_voltage"] / transfer * 1e6)
     scan = tia_parasitic_scan(base, temps)
     choices = {film: shunt_choices(lump, temps, amplifier(FE["preamp"])) for film, (lump, _) in films.items()}
     truth, data, fit, res = bench_demo()
@@ -443,7 +451,7 @@ def main():
                         "M5 · Bench analysis pipeline run on SYNTHETIC data (generated from the PTC model with 0.2 % noise; not measured)",
                         note=f"natural time constant used to generate the data: {truth.tau:g} s", color="C3")
 
-    tia_amp = amplifier(FE["tia"])
+    tia_amp = amplifier(FE["tia"], tia=True)
     out = {
         "operating_point_fraction": FRAC, "frequencies_Hz": list(FREQS),
         "signal": {"absorbed_power_W_ASSUMED": signal["P_abs"], "c1": r4(signal["c"][0]), "c2": r4(signal["c"][1])},
@@ -455,6 +463,8 @@ def main():
                    **({"python_dT_end_uK": r4(v["python_dT_end"] * 1e6), "python_dI_end_nA": r4(v["python_dI_end"] * 1e9)}
                       if "python_dT_end" in v else {})} for k, v in tr.items()}},
         "loop_inductance_limit": limits,
+        "preamp_input_noise_nV_rtHz": {name: [r4(amplifier(name).e_n_at(f) * 1e9) for f in FREQS] for name in FE["amplifiers"]},
+        "bias_source_noise_equal_to_amplifier_uV_rtHz": bias_noise,
         "tia_input_inductance_nH": {name: {f"R_f = {rf:g} ohm": r4(nz.tia_input_inductance(amplifier(name), rf) * 1e9)
                                            for rf in (100.0, 1e3, 1e4)} for name in ("LMH6629", "OPA211")},
         "tia_design": {**{k: v for k, v in TIA_BYPASS.items()}, "amplifier": tia_amp.name,
@@ -472,13 +482,14 @@ def main():
             "note": "模型生成的数据（带 0.2% 噪声），只用来检验分析流程，不是测量结果",
             "generating_parameters": {"R25_ohm": truth.R25, "T_ref_K": truth.T_ref, "a_per_K": truth.a, "G_W_per_K": truth.G, "tau_s": truth.tau},
             "recovered": {"R25_ohm": r4(res["R25"]), "T_ref_K": r4(res["T_ref"]), "a_per_K": r4(res["a"]), "G_W_per_K": r4(res["G"]),
-                          "tau_s": r4(res["tau"])},
+                          "dissipation_exponent": r4(res["exponent"]), "tau_s": r4(res["tau"])},
             "steps": [{k: r4(v) for k, v in s.items()} for s in res["steps"]],
             "series_resistor_sweep": {"R_series_ohm": float(BN["series_resistance"]),
                                       "max_current_mA": r4(res["current_bias"]["I_max"] * 1e3),
                                       "voltage_bias_current_peak_mA": r4(res["current_bias"]["I_peak_voltage_bias"] * 1e3),
                                       "jump_between_supply_V": res["current_bias"]["jump_between_V"],
-                                      "predicted_jump_supply_V": r4(res["current_bias"]["predicted_jump_V"])}},
+                                      "predicted_jump_supply_V_from_iv": r4(res["current_bias"]["predicted_jump_V"]),
+                                      "predicted_jump_supply_V_from_model": r4(res["current_bias"]["predicted_jump_V_model"])}},
     }
     (ROOT / "reports" / "m5_results.json").write_text(json.dumps(out, indent=2, ensure_ascii=False))
 

@@ -23,7 +23,7 @@ Ensl d dxsl nzsl 0 3.161487e+00
 Cc psl pin 1e-06 ic=5.27867386e-05
 Rin pin 0 1000 noisy=1
 Rne nze 0 1 noisy=1
-Ene pin2 pin nze 0 5.359303e+00
+Ene pin2 pin nze 0 5.807953e+00
 Rnc nzc 0 1 noisy=1
 Gnc 0 pin nzc 0 2.019447e-02
 Gamp 0 px pin2 0 1m

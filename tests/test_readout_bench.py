@@ -54,4 +54,22 @@ def test_pipeline_recovers_parameters(ptc):
     cb = res["current_bias"]
     assert np.isclose(cb["I_max"], cb["I_peak_voltage_bias"], rtol=0.05, atol=0)    # 跳变前的最大电流 ≈ 电压偏置 I–V 的电流峰
     lo, hi = cb["jump_between_V"]
-    assert lo - 1.0 <= cb["predicted_jump_V"] <= hi + 1.0                           # 预测的跳变电压落在实测的那一步附近
+    for key in ("predicted_jump_V", "predicted_jump_V_model"):                      # 由实测 I–V、由拟合的模型
+        assert lo - 1.0 <= cb[key] <= hi + 1.0                                      # 预测的跳变电压落在实测的那一步附近
+    assert np.isclose(res["exponent"], 1.0, atol=0.03)                              # 生成数据用的是恒定的耗散常数
+
+
+def test_convective_dissipation_is_recovered(ptc):
+    """散热 P ∝ ΔT^1.25（自然对流）时：拟合出指数，回路增益用微分热导，与 I–V 斜率给出的一致。"""
+    T = np.linspace(T_AMB + 15.0, T_AMB + 75.0, 400)
+    P = 3e-3 * (T - T_AMB) ** 1.25
+    R = ptc.R(T)
+    V, I = np.sqrt(P * R), np.sqrt(P / R)
+    iv = bench.analyze_iv(V, I, ptc, T_AMB)
+    assert np.isclose(iv["exponent"], 1.25, rtol=1e-3, atol=0)
+    sel = iv["used"].copy()                                                         # 只比 R 明显高于 R25 的点（分析只用这些点）
+    sel[-20:] = False                                                               # 数值导数在数组端点不准
+    assert np.allclose(iv["loop_gain_model"][sel], (T - T_AMB)[sel] * ptc.dR_dT(T)[sel] / R[sel] / 1.25, rtol=1e-3, atol=0)
+    ok = np.abs(iv["loop_gain_iv"][sel] - 1) > 0.5                                  # 避开 ℒ = 1 附近 Z 发散的点
+    assert np.allclose(iv["loop_gain_iv"][sel][ok], iv["loop_gain_model"][sel][ok], rtol=0.02, atol=0)
+    assert bench.jump_from_iv(V, I, 30.0) is None and bench.jump_from_iv(V, I, 2000.0) is not None

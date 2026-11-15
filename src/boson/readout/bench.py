@@ -23,8 +23,10 @@ def fit_rt(T, R, R_max=1e6):
 def analyze_iv(V, I, ptc, T_amb):
     """电压偏置下的稳态 I–V（V 是热敏电阻两端电压）。
 
-    每个点由 R = V/I 反推温度，再由 P = V·I = G·(T − T_amb) 拟合耗散常数 G（过原点的直线）。
-    回路增益给出两种：模型值 P·(dR/dT)/(R·G)，以及由 I–V 斜率直接得到的 (Z − R)/(Z + R)，Z = dV/dI。
+    每个点由 R = V/I 反推温度，再拟合散热 P = V·I = K·(T − T_amb)^m。m = 1 是耗散常数不变；
+    自然对流下 m 约 1.25。进入回路增益和时间常数的是微分热导 G_d = dP/dT = m·P/(T − T_amb)，
+    不是平均值 P/(T − T_amb)。结果里的 G 是平均热导（过原点直线的斜率），只作参考。
+    回路增益给出两种：模型值 P·(dR/dT)/(R·G_d)，以及由 I–V 斜率直接得到的 (Z − R)/(Z + R)，Z = dV/dI。
     """
     V, I = np.asarray(V, float), np.asarray(I, float)
     R, P = V / I, V * I
@@ -33,9 +35,12 @@ def analyze_iv(V, I, ptc, T_amb):
     T[use] = ptc.temperature(R[use])
     dT = T[use] - T_amb
     G = float(np.sum(P[use] * dT) / np.sum(dT**2))
-    loop_model = np.where(use, P * ptc.dR_dT(np.where(use, T, ptc.T_ref)) / (R * G), 0.0)
+    m, lnK = np.polyfit(np.log(dT), np.log(P[use]), 1)
+    G_d = np.where(use, m * P / np.where(use, T - T_amb, 1.0), np.nan)
+    loop_model = np.where(use, P * ptc.dR_dT(np.where(use, T, ptc.T_ref)) / (R * np.where(use, G_d, 1.0)), 0.0)
     Z = np.gradient(V, I)
-    return {"R": R, "P": P, "T": T, "used": use, "G": G, "loop_gain_model": loop_model,
+    return {"R": R, "P": P, "T": T, "used": use, "G": G, "exponent": float(m), "K": float(np.exp(lnK)), "G_d": G_d,
+            "loop_gain_model": loop_model,
             "loop_gain_iv": (Z - R) / (Z + R), "I_peak": float(I.max()), "V_at_I_peak": float(V[np.argmax(I)])}
 
 
@@ -80,6 +85,21 @@ def load_line_jump(ptc, T_amb, R_series, n=20000):
     return {"V_supply": float(V_s[i]), "I": float(I[i]), "V_device": float(I[i] * R[i]), "T": float(T[i])}
 
 
+def jump_from_iv(V, I, R_series):
+    """直接由实测的电压偏置 I–V 预测串联电阻 R_series 下的跳变电源电压，不依赖 R(T) 和散热的模型。
+
+    沿 I–V 曲线，电源电压是 V + I·R_series；它的第一个极大值就是跳变点。曲线先做 3 点中值滤波。
+    没有极大值（不跳变）时返回 None。
+    """
+    V, I = np.asarray(V, float), np.asarray(I, float)
+    V_s = V + I * R_series
+    sm = np.array([np.median(V_s[max(k - 1, 0):k + 2]) for k in range(len(V_s))])
+    for k in range(1, len(sm) - 2):
+        if sm[k] >= sm[k - 1] and sm[k + 1] < sm[k] and sm[k + 2] < sm[k]:
+            return float(V_s[max(k - 1, 0):k + 2].max())
+    return None
+
+
 def synthetic_dataset(ptc, T_amb, R_sense, R_series, rng, noise=2e-3):
     """按模型生成一套台架数据（带相对噪声 noise）。这是模型数据，不是测量数据。
 
@@ -122,18 +142,20 @@ def analyze(data, T_amb, R_sense, R_max=1e6, R_series=None):
         k = np.argmin(abs(np.asarray(data["iv"][0]) - V_s))         # 台阶前的工作点：I–V 表里电源电压相同的那一行
         tau = natural_time_constant(tau_eff, iv["R"][k], iv["loop_gain_model"][k], R_sense)
         steps.append({"V_s": float(V_s), "tau_eff": tau_eff, "loop_gain": float(iv["loop_gain_model"][k]),
-                      "R": float(iv["R"][k]), "tau": float(tau)})
+                      "R": float(iv["R"][k]), "tau": float(tau), "C": float(tau * iv["G_d"][k])})   # τ = C/G_d
     if steps:
-        ptc.C = ptc.G * float(np.mean([s["tau"] for s in steps]))
-    out = {"R25": R25, "T_ref": T_ref, "a": a, "G": iv["G"], "iv": iv, "steps": steps,
-           "tau": float(np.mean([s["tau"] for s in steps])) if steps else None}
+        ptc.C = float(np.mean([s["C"] for s in steps]))
+    out = {"R25": R25, "T_ref": T_ref, "a": a, "G": iv["G"], "exponent": iv["exponent"], "iv": iv, "steps": steps,
+           "tau": float(np.mean([s["tau"] for s in steps])) if steps else None,
+           "C": float(np.mean([s["C"] for s in steps])) if steps else None}
     if "cb" in data:                                                  # 串大电阻：器件电压突增的那一步就是跳变
         Vs_cb, V_cb, I_cb = (np.asarray(x, float) for x in data["cb"])
         j = int(np.argmax(np.diff(V_cb)))
         pred = load_line_jump(ptc, T_amb, R_series) if R_series else None
         out["current_bias"] = {"I_max": float(np.max(I_cb)), "I_peak_voltage_bias": iv["I_peak"],
                                "jump_between_V": [float(Vs_cb[j]), float(Vs_cb[j + 1])],
-                               "predicted_jump_V": pred["V_supply"] if pred else None}
+                               "predicted_jump_V": jump_from_iv(V, I, R_series) if R_series else None,   # 由实测 I–V
+                               "predicted_jump_V_model": pred["V_supply"] if pred else None}             # 由拟合的模型
     return ptc, out
 
 
@@ -162,7 +184,7 @@ def plot_analysis(data, fit, res, T_amb, R_sense, path, title, note="", color="k
     ax.legend(fontsize=8)
     ax = axes[1, 0]
     iv = res["iv"]
-    ax.plot(V, iv["loop_gain_model"], "C0-", label="from fitted R(T) and G")
+    ax.plot(V, iv["loop_gain_model"], "C0-", label=f"from fitted R(T) and dP/dT (P ∝ ΔT^{iv['exponent']:.2f})")
     ok = np.abs(iv["loop_gain_iv"]) < 50
     ax.plot(V[ok], iv["loop_gain_iv"][ok], "C1o", ms=4, label="from the I–V slope: (Z − R)/(Z + R)")
     ax.axhline(1.0, color="k", ls=":", lw=0.8)

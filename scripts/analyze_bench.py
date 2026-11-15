@@ -106,16 +106,18 @@ def main():
     bench.plot_analysis(data, fit, res, T_amb, R_sense, folder / "bench_analysis.png", title, note=note,
                         color="C3" if synthetic else "k")
     out = {"synthetic_demo": bool(synthetic), "R25_ohm": res["R25"], "T_ref_C": res["T_ref"] - 273.15, "a_per_K": res["a"],
-           "G_W_per_K": res["G"], "tau_s": res["tau"], "steps": res["steps"],
+           "G_mean_W_per_K": res["G"], "dissipation_exponent": res["exponent"], "tau_s": res["tau"], "C_J_per_K": res["C"],
+           "steps": res["steps"],
            "voltage_bias_current_peak_A": res["iv"]["I_peak"], "current_bias": res.get("current_bias")}
     (folder / "bench_results.json").write_text(json.dumps(out, indent=2, ensure_ascii=False))
     print(("【模型数据演示，不是测量结果】\n" if synthetic else "") +
-          f"R25 = {res['R25']:.2f} Ω，T_ref = {res['T_ref'] - 273.15:.2f} °C，a = {res['a']:.4f} /K，G = {res['G'] * 1e3:.3f} mW/K")
+          f"R25 = {res['R25']:.2f} Ω，T_ref = {res['T_ref'] - 273.15:.2f} °C，a = {res['a']:.4f} /K，"
+          f"平均热导 {res['G'] * 1e3:.3f} mW/K，散热 P ∝ ΔT^{res['exponent']:.2f}")
     for s in res["steps"]:
-        print(f"  台阶 {s['V_s']:g} V：τ_eff = {s['tau_eff']:.2f} s，ℒ = {s['loop_gain']:.2f} → τ = {s['tau']:.1f} s")
+        print(f"  台阶 {s['V_s']:g} V：τ_eff = {s['tau_eff']:.2f} s，ℒ = {s['loop_gain']:.2f} → τ = {s['tau']:.1f} s，C = {s['C']:.3f} J/K")
     if res.get("current_bias"):
         cb = res["current_bias"]
-        pred = f"{cb['predicted_jump_V']:.1f} V" if cb["predicted_jump_V"] else "不跳变（或没有给 series_resistance）"
+        pred = f"{cb['predicted_jump_V']:.1f} V（由实测 I–V）" if cb["predicted_jump_V"] else "不跳变（或没有给 series_resistance）"
         print(f"  串联电阻扫描：最大电流 {cb['I_max'] * 1e3:.1f} mA（电压偏置 I–V 的电流峰值 {cb['I_peak_voltage_bias'] * 1e3:.1f} mA）；"
               f"跳变发生在电源电压 {cb['jump_between_V'][0]:g}–{cb['jump_between_V'][1]:g} V 之间，模型预测 {pred}")
     print(f"输出：{folder / 'bench_analysis.png'}、{folder / 'bench_results.json'}")

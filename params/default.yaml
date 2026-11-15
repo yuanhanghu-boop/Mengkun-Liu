@@ -103,9 +103,10 @@ frontend:
   amplifiers:
     # e_n、i_n：白噪声平台；fc_e、fc_i：1/f 拐角（从数据手册的噪声–频率图目测）；gbw：增益带宽积
     # r_in：电压前放输入端到地的电阻（给输入偏置电流提供直流回路；ASSUMED，按偏置电流的大小选）
-    LMH6629: {e_n: 0.69e-9, i_n: 2.6e-12, fc_e: 0.9e+3, fc_i: 5.0e+3, gbw: 4.0e+9, r_in: 1.0e+3}   # TI SNOSB18I（2014-12）；偏置电流 15 μA
-    OPA211: {e_n: 1.1e-9, i_n: 1.7e-12, fc_e: 50.0, fc_i: 80.0, gbw: 80.0e+6, r_in: 1.0e+5}        # TI SBOS377L（2020-01）；G = 100 时 80 MHz；偏置电流 60 nA
-    SR560-class: {e_n: 4.0e-9, i_n: 0.0, fc_e: 0.0, fc_i: 0.0, gbw: 100.0e+6, r_in: 1.0e+8}        # 二手数值，未核对数据手册；带宽约 1 MHz
+    # r_fb：电压前放增益电阻网络的并联值 R_F ∥ R_G（ASSUMED，设计值；它的热噪声折算到输入端）
+    LMH6629: {e_n: 0.69e-9, i_n: 2.6e-12, fc_e: 0.9e+3, fc_i: 5.0e+3, gbw: 4.0e+9, r_in: 1.0e+3, r_fb: 5.0}   # TI SNOSB18I（2014-12）；偏置电流 15 μA
+    OPA211: {e_n: 1.1e-9, i_n: 1.7e-12, fc_e: 50.0, fc_i: 80.0, gbw: 80.0e+6, r_in: 1.0e+5, r_fb: 10.0}       # TI SBOS377L（2020-01）；G = 100 时 80 MHz；偏置电流 60 nA
+    SR560-class: {e_n: 4.0e-9, i_n: 0.0, fc_e: 0.0, fc_i: 0.0, gbw: 100.0e+6, r_in: 1.0e+8, r_fb: 0.0}        # 二手数值，未核对数据手册；带宽约 1 MHz；4 nV/√Hz 已是整机的输入噪声
   preamp: LMH6629
   tia: LMH6629
 

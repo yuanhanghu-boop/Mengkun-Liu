@@ -42,10 +42,16 @@ class Amplifier:
     r_in: float = 100e6        # 电压前放输入端到地的电阻 (Ω)：给输入偏置电流提供直流回路；它的热噪声算在电流噪声里
     fc_e: float = 0.0          # 电压噪声的 1/f 拐角频率 (Hz)
     fc_i: float = 0.0          # 电流噪声的 1/f 拐角频率 (Hz)
+    r_fb: float = 0.0          # 电压前放的增益电阻网络 R_F ∥ R_G (Ω)；它的热噪声和反相端电流噪声折算到输入端
 
     def e_n_at(self, f=None):
-        """频率 f 处的电压噪声：e_n·√(1 + fc_e/f)。f = None 返回白噪声平台（网表里用的就是它）。"""
-        return self.e_n if f is None else self.e_n * np.sqrt(1 + self.fc_e / f)
+        """折算到输入端的电压噪声：运放的 e_n·√(1 + fc_e/f)，加上增益电阻网络的贡献。
+
+        增益电阻网络：4·k_B·T·r_fb 的热噪声，以及反相端电流噪声流过 r_fb。f = None 取白噪声平台
+        （网表里电压前放用的就是它）。跨阻放大器的反馈电阻在网表里单独建模，用时取 r_fb = 0。
+        """
+        e2 = self.e_n**2 * (1 if f is None else 1 + self.fc_e / f)
+        return np.sqrt(e2 + 4 * K_B * T_REF * self.r_fb + (self.i_n_at(f) * self.r_fb) ** 2)
 
     def i_n_at(self, f=None):
         return self.i_n if f is None else self.i_n * np.sqrt(1 + self.fc_i / f)
@@ -123,7 +129,7 @@ def _preamp(amp, wiring, node_in, v_dc):
         *_resistor_at("sl", node_in, "psl", max(wiring.r_sense, 1e-6), wiring.t_lead, wiring.noisy["lead"]),
         f"Cc psl pin {wiring.c_couple:g} ic={v_dc:.9g}",
         f"Rin pin 0 {amp.r_in:g} noisy={wiring.noisy['amp_current']}",
-        *_noise_gen("e", "pin2", "pin", "v", amp.e_n, wiring.noisy["amp_voltage"]),
+        *_noise_gen("e", "pin2", "pin", "v", amp.e_n_at(), wiring.noisy["amp_voltage"]),
         *_noise_gen("c", "pin", "0", "i", amp.i_n, wiring.noisy["amp_current"]),
         f"Gamp 0 px pin2 0 1m",
         f"Ramp px 0 {amp.gain / 1e-3:g} noisy=0",
@@ -263,7 +269,7 @@ def noise_breakdown(kind, lump, T_bath, frac, amp, wiring, freqs=(50e3, 100e3), 
         w = Wiring(**{**wiring.__dict__, "noisy": {k: int(src == k) for k in SOURCES}})
         f, n = output_noise(kind, lump, T_bath, frac, amp, w, **kw)
         out[src] = np.interp(freqs, f, n)
-    out["amp_voltage"] = out["amp_voltage"] * amp.e_n_at(freqs) / amp.e_n
+    out["amp_voltage"] = out["amp_voltage"] * amp.e_n_at(freqs) / amp.e_n_at()
     if kind == "tia":
         out["amp_current"] = out["amp_current"] * amp.i_n_at(freqs) / amp.i_n if amp.i_n > 0 else out["amp_current"]
     else:

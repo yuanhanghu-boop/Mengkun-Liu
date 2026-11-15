@@ -43,3 +43,9 @@ WP1 电–热正向模型（地基）→ WP2 读出前端稳定性与噪声、WP
 - K. D. Irwin, G. C. Hilton, "Transition-Edge Sensors", in Cryogenic Particle Detection, ed. C. Enss, Topics in Applied Physics vol. 99 (Springer, 2005), pp. 63–150，DOI 10.1007/10933596_3。
 - D. C. Mattis, J. Bardeen, Phys. Rev. 111, 412–417 (1958)，DOI 10.1103/PhysRev.111.412。
 - 核实方式：出版社元数据和引用它们的 arXiv 论文；两篇原文都没有打开（云端环境只放行 arxiv.org）。公式另由数值检查独立验证。
+
+## 已核实的数据手册（2026-11-15，M5）
+
+- TI OPA211：SBOS377L（2020-01 修订）。1.1 nV/√Hz、1.7 pA/√Hz（1 kHz，到 100 kHz 平坦）；增益带宽积 45 MHz（G = 1）/ 80 MHz（G = 100）；失调 ±30 μV、偏置电流 ±60 nA（典型）。
+- TI LMH6629：SNOSB18I（2014-12 修订）。0.69 nV/√Hz（10 kHz 以上平坦）、2.6 pA/√Hz（1 MHz 以上）；增益带宽积 4 GHz（COMP 高，最小增益 10）；失调 ±150 μV、偏置电流 −15 μA（典型）。
+- 核实方式：从 www.ti.com 下载 PDF，读电气特性表和噪声–频率图。Analog Devices 的数据手册打不开，不引用。
