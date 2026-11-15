@@ -66,6 +66,7 @@ python scripts/digitize_paper_figures.py .
 
 ```text
 PROJECT_BRIEF.md       项目简介（范围、验收标准）
+HANDOFF.md             交接快照：当前进度、未决事项、环境备忘
 docs/assumptions.md    每个参数：数值、来源或 ASSUMED、扫描范围
 docs/decisions.md      关键设计决策与理由
 docs/physics_notes.md  物理模型推导

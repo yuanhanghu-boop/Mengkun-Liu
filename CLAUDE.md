@@ -2,6 +2,8 @@
 
 完整简介见 @PROJECT_BRIEF.md（Henry Hu，2026-11-12）。范围、输入、验收标准以该文件为准；下面是每次开工前必须记住的要点。
 
+当前进度、未决事项和环境备忘见 `HANDOFF.md`（交接快照，开工前先读；每个里程碑结束时更新）。
+
 ## 背景
 
 - 课题组：Prof. Mengkun Liu，Stony Brook University 物理与天文系，UNI-Lab。
