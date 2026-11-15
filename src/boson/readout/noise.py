@@ -1,4 +1,6 @@
-"""读出前端的解析噪声预算（零频小信号；热响应是 ns 量级，50–100 kHz 处可视为零频）。
+"""读出前端的解析小信号模型：噪声预算，以及跨阻前端的极点。
+
+器件取零频小信号（热响应是 ns 量级，50–100 kHz 处可视为零频）；电路里的电容、电感按信号频率计入。
 
 器件在工作点 (T, I) 附近线性化（推导见 docs/physics_notes.md 第 15 节）：
   δV = Z·δI + A_P·δP + e_J/(1 − ℒ)
@@ -64,30 +66,74 @@ def voltage_readout(lump, T, I, amp, r_series, t_series=300.15, r_shunt=None, t_
     return _finish(ss["A_P"] * R_L * k * D, terms)
 
 
-def tia_readout(lump, T, I, amp, r_series, r_shunt, r_feedback, r_lead=0.0, t_series=300.15, t_shunt=8.2,
-                t_lead=150.0, f_link=1.0, f=None):
-    """跨阻放大器读器件电流（理想虚地、带宽足够、旁路电容在信号频率下可忽略时）。
+def _open_loop_gain(amp, f):
+    """单极点运放的开环增益 A(f) = a0/(1 + j·f·a0/GBW)；f = None 取直流值 a0。"""
+    return amp.a0 if f is None else amp.a0 / (1 + 1j * f * amp.a0 / amp.gbw)
 
-    r_lead 是器件到放大器之间的串联电阻，它算在器件的负载电阻里。
-    responsivity 和 noise 都折算到放大器输出端 (V)。
+
+def tia_readout(lump, T, I, amp, r_series, r_shunt, r_feedback, r_lead=0.0, t_series=300.15, t_shunt=8.2,
+                t_lead=150.0, f_link=1.0, f=None, c_bypass=0.0, l_line=0.0, l_loop=0.0):
+    """跨阻放大器读器件电流。器件用零频小信号模型；旁路电容、引线和运放的有限增益按频率 f 计入。
+
+    电路：器件支路（阻抗 Z_d = Z + R_s∥R_sh + jωL_loop）接到旁路电容 C 所在的节点，再经引线
+    （r_lead + jωL_line）到运放的反相端。从反相端往回看的源阻抗是
+      Z_src = r_lead + jωL_line + Z_d/(1 + jωC·Z_d)，
+    运放电压噪声的增益（噪声增益）是 NG = 1 + R_f/Z_src；开环增益 A 有限时所有项再乘 1/(1 + NG/A)。
+    器件支路里的电压源 e 流进反馈电阻的电流是 e/[(1 + jωC·Z_d)·Z_src]：电容分走一部分信号电流。
+    f = None 是直流（电容开路、电感短路）。responsivity（取模）和 noise 都折算到放大器输出端 (V)。
     """
     ss, e_j, p_tfn = _device_terms(lump, T, I, f_link)
     Z, L = ss["Z"], ss["loop_gain"]
-    r_par = r_series * r_shunt / (r_series + r_shunt)
-    R_L = r_par + r_lead
-    k = 1.0 / (Z + R_L)
+    w = 0.0 if f is None else 2 * np.pi * f
+    Z_d = Z + r_series * r_shunt / (r_series + r_shunt) + 1j * w * l_loop
+    split = 1 + 1j * w * c_bypass * Z_d
+    Z_src = r_lead + 1j * w * l_line + Z_d / split
+    NG = 1 + r_feedback / Z_src
+    cl = 1 / (1 + NG / _open_loop_gain(amp, f))
+    g = abs(r_feedback * cl / (split * Z_src))                        # 器件支路的电压源 → 输出电压
     e_s = np.sqrt(4 * K_B * t_series * r_series) * r_shunt / (r_series + r_shunt)
     e_sh = np.sqrt(4 * K_B * t_shunt * r_shunt) * r_series / (r_series + r_shunt)
     terms = {
-        "series": r_feedback * e_s * abs(k), "shunt": r_feedback * e_sh * abs(k),
-        "lead": r_feedback * np.sqrt(4 * K_B * t_lead * r_lead) * abs(k),
-        "feedback": np.sqrt(4 * K_B * 300.15 * r_feedback),
-        "device_johnson": r_feedback * abs(e_j * k / (1 - L)),
-        "thermal_fluctuation": r_feedback * abs(p_tfn * ss["A_P"] * k),
-        "amp_voltage": amp.e_n_at(f) * abs(1 + r_feedback * k),        # 噪声增益 1 + R_f/(Z + R_L)
-        "amp_current": amp.i_n_at(f) * r_feedback,
+        "series": e_s * g, "shunt": e_sh * g,
+        "lead": np.sqrt(4 * K_B * t_lead * r_lead) * abs(r_feedback * cl / Z_src),
+        "feedback": np.sqrt(4 * K_B * 300.15 * r_feedback) * abs(cl),
+        "device_johnson": abs(e_j / (1 - L)) * g,
+        "thermal_fluctuation": abs(p_tfn * ss["A_P"]) * g,
+        "amp_voltage": amp.e_n_at(f) * abs(NG * cl),
+        "amp_current": amp.i_n_at(f) * r_feedback * abs(cl),
     }
-    return _finish(r_feedback * ss["A_P"] * k, terms)
+    return _finish(abs(ss["A_P"]) * g, terms)
+
+
+def tia_poles(lump, T, I, amp, r_series, r_shunt, r_feedback, r_lead=0.0, c_bypass=0.0, l_line=0.0, l_loop=0.0):
+    """跨阻前端在工作点 (T, I) 线性化后的极点 (1/s)。有极点的实部为正即不稳定。
+
+    状态量：器件支路电流 δI、桥区温度 δT、旁路电容电压 δV_c、引线电流 δI_l、运放输出 δV_o。
+      L_loop·dδI/dt   = −(R_s∥R_sh + R(1+β))·δI − I·(∂R/∂T)·δT − δV_c
+      C_th·dδT/dt     = I·R·(2+β)·δI + (ℒ − 1)·G·δT
+      C·dδV_c/dt      = δI − δI_l
+      L_line·dδI_l/dt = δV_c − (r_lead + R_f)·δI_l − δV_o
+      dδV_o/dt        = −ω_u·(δV_o + R_f·δI_l) − (ω_u/a0)·δV_o，ω_u = 2π·GBW（单极点运放）
+    不加旁路电容（c_bypass = 0）时器件支路和引线是同一条支路：δI_l = δI，两个电感相加，没有 δV_c。
+    偏置引线的电感串在 2 kΩ 上，影响可以忽略，没有计入。
+    """
+    R, b, lg = lump.R(T, I), lump.beta(T, I), lump.loop_gain(T, I)
+    a = r_series * r_shunt / (r_series + r_shunt) + R * (1 + b)
+    kT, hI, hT = I * lump.dR_dT(T, I), I * R * (2 + b) / lump.C, (lg - 1) / lump.tau
+    wu = 2 * np.pi * amp.gbw
+    if c_bypass > 0:
+        Ll, Lt = max(l_loop, 1e-15), max(l_line, 1e-15)
+        A = [[-a / Ll, -kT / Ll, -1 / Ll, 0, 0],
+             [hI, hT, 0, 0, 0],
+             [1 / c_bypass, 0, 0, -1 / c_bypass, 0],
+             [0, 0, 1 / Lt, -(r_lead + r_feedback) / Lt, -1 / Lt],
+             [0, 0, 0, -wu * r_feedback, -wu * (1 + 1 / amp.a0)]]
+    else:
+        Lt = max(l_loop + l_line, 1e-15)
+        A = [[-(a + r_lead + r_feedback) / Lt, -kT / Lt, -1 / Lt],
+             [hI, hT, 0],
+             [-wu * r_feedback, 0, -wu * (1 + 1 / amp.a0)]]
+    return np.linalg.eigvals(np.array(A, float))
 
 
 def tia_input_inductance(amp, r_feedback):

@@ -12,6 +12,8 @@ pytestmark = pytest.mark.skipif(shutil.which("ngspice") is None, reason="需要 
 AMP_V = sp.Amplifier("preamp", 0.69e-9, 2.6e-12, gbw=4e9, gain=100.0, r_in=1e3)
 AMP_HI = sp.Amplifier("preamp, high input resistance", 0.69e-9, 2.6e-12, gbw=4e9, gain=100.0)   # r_in = 100 MΩ：不加载器件
 AMP_T = sp.Amplifier("tia", 1.1e-9, 1.7e-12, gbw=45e6)
+AMP_D = sp.Amplifier("tia, design", 0.69e-9, 2.6e-12, gbw=4e9, a0=7.9e3, fc_e=900.0, fc_i=22e3)   # 跨阻设计点用的运放
+DESIGN = dict(r_feedback=1e3, l_tia=0.3e-6, r_lead=1.0, c_bypass=0.47e-6)                         # 跨阻设计点的引线和旁路电容
 
 
 @pytest.fixture
@@ -58,7 +60,8 @@ def test_responsivity_and_noise_match_analytic(lump, kind, T_bath, frac):
     H50 = abs(H[np.argmin(abs(f - 5e4))])
     nb = sp.noise_breakdown(kind, lump, T_bath, frac, amp, w, freqs=(5e4,))
     if kind == "tia":
-        ana, g = nz.tia_readout(lump, T, I, amp, w.r_series, w.r_shunt, w.r_feedback, t_shunt=w.t_cold), 1.0
+        ana, g = nz.tia_readout(lump, T, I, amp, w.r_series, w.r_shunt, w.r_feedback, t_shunt=w.t_cold, f=5e4,
+                                l_loop=w.l_loop), 1.0
     else:
         ana = nz.voltage_readout(lump, T, I, amp, w.r_series, r_shunt=w.r_shunt if kind == "shunt" else None, t_shunt=w.t_cold,
                                  r_sense=w.r_sense, t_lead=w.t_lead, f=5e4, c_couple=w.c_couple)
@@ -78,4 +81,82 @@ def test_tia_needs_bypass_capacitor(lump):
     kw = dict(t_step=1e-6, t_stop=8e-6, t_print=4e-9)
     bare = sp.transient("tia", lump, T_bath, 0.5, AMP_V, sp.Wiring(**line), **kw)
     byp = sp.transient("tia", lump, T_bath, 0.5, AMP_V, sp.Wiring(**line, c_bypass=0.47e-6), **kw)
-    assert not sp.is_stable(bare, T0) and sp.is_stable(byp, T0)
+    assert not sp.is_stable(bare) and sp.is_stable(byp)
+
+
+@pytest.mark.parametrize("T_bath,f", [(8.15, 5e4), (8.15, 1e5), (8.03, 5e4)])
+def test_tia_design_point_matches_analytic(lump, T_bath, f):
+    """跨阻设计点（1 Ω / 0.3 μH 引线、0.47 μF 旁路电容、带 1/f 拐角的运放）：各噪声项和响应度 = 解析式。
+
+    旁路电容在 50 kHz 是 6.8 Ω，与器件支路的阻抗相当，运放电压噪声和引线噪声的增益因此比无电容时高。
+    """
+    T, I = lump.operating_point(T_bath, 0.5)
+    w = sp.Wiring(**DESIGN, r_sense=20.0)
+    fr, H, _ = sp.responsivity("tia", lump, T_bath, 0.5, AMP_D, w)
+    Hf = abs(np.interp(f, fr, H.real) + 1j * np.interp(f, fr, H.imag))
+    nb = sp.noise_breakdown("tia", lump, T_bath, 0.5, AMP_D, w, freqs=(f,))
+    ana = nz.tia_readout(lump, T, I, AMP_D, w.r_series, w.r_shunt, w.r_feedback, r_lead=w.r_lead, t_shunt=w.t_cold,
+                         t_lead=w.t_lead, f=f, c_bypass=w.c_bypass, l_line=w.l_tia, l_loop=w.l_loop)
+    bare = nz.tia_readout(lump, T, I, AMP_D, w.r_series, w.r_shunt, w.r_feedback, r_lead=w.r_lead, t_shunt=w.t_cold, f=f)
+    assert ana["noise"]["amp_voltage"] > 1.05 * bare["noise"]["amp_voltage"]      # 电容确实抬高了噪声增益
+    assert np.isclose(Hf, ana["responsivity"], rtol=0.02, atol=0)
+    for name, v in ana["noise"].items():
+        assert np.isclose(nb[name][0], v, rtol=0.02, atol=0), name
+    assert np.isclose(nb["total"][0] / Hf, ana["nep"], rtol=0.02, atol=0)
+
+
+def test_amplifier_corners_and_gain_network_enter_the_noise(lump):
+    """2 kHz 处：1/f 拐角和增益电阻网络都要进到网表的噪声里（白噪声平台的网表 × 换算因子 = 解析式）。"""
+    amp = sp.Amplifier("preamp", 0.69e-9, 2.6e-12, gbw=4e9, gain=100.0, r_in=1e3, fc_e=900.0, fc_i=5e3, r_fb=5.0)
+    T_bath, f = 8.15, 2e3
+    T, I = lump.operating_point(T_bath, 0.5)
+    w = sp.Wiring(r_sense=20.0)
+    nb = sp.noise_breakdown("shunt", lump, T_bath, 0.5, amp, w, freqs=(f,))
+    ana = nz.voltage_readout(lump, T, I, amp, w.r_series, r_shunt=w.r_shunt, t_shunt=w.t_cold, r_sense=w.r_sense,
+                             t_lead=w.t_lead, f=f, c_couple=w.c_couple)
+    assert amp.e_n_at(f) > 1.2 * amp.e_n and amp.i_total(f) > 1.5 * amp.i_n       # 两个修正都不是小量
+    for name in ("amp_voltage", "amp_current", "lead"):
+        assert np.isclose(nb[name][0], amp.gain * ana["noise"][name], rtol=0.01, atol=0), name
+
+
+@pytest.mark.parametrize("R_f", [100.0, 1e3])
+def test_tia_input_inductance_acts_as_loop_inductance(lump, R_f):
+    """没有引线、没有旁路电容时，跨阻放大器的输入电感 R_f/(2π·GBW) 加上回路电感超过上限就振荡。"""
+    T_bath = 8.15
+    T0, I0 = lump.operating_point(T_bath, 0.5)
+    w = sp.Wiring(r_feedback=R_f)
+    L_max = lump.max_inductance(T0, I0, w.r_shunt)
+    stable = {}
+    for s in (0.7, 1.3):                                    # GBW 是临界值的 s 倍：s < 1 时等效电感超过上限
+        amp = sp.Amplifier("tia", 0.69e-9, 2.6e-12, gbw=s * R_f / (2 * np.pi * (L_max - w.l_loop)))
+        assert np.isclose(nz.tia_input_inductance(amp, R_f) + w.l_loop, L_max / s, rtol=0.03, atol=0)
+        stable[s] = sp.is_stable(sp.transient("tia", lump, T_bath, 0.5, amp, w, t_stop=400e-9))
+        poles = nz.tia_poles(lump, T0, I0, amp, w.r_series, w.r_shunt, R_f, l_loop=w.l_loop)
+        assert (poles.real.max() < 0) == stable[s]          # 线性化模型的极点给出同样的判断
+    assert not stable[0.7] and stable[1.3]
+
+
+def test_poles_agree_with_transients(lump):
+    """跨阻设计点：线性化模型的极点与 ngspice 瞬态对稳定性的判断一致，包括器件–电容回路电感超限的情形。"""
+    T_bath = 8.03
+    T0, I0 = lump.operating_point(T_bath, 0.5)
+    L_max = lump.max_inductance(T0, I0, 0.5)
+    for extra, expect in (({}, True), ({"c_bypass": 0.0}, False), ({"l_loop": 0.7 * L_max}, True), ({"l_loop": 1.3 * L_max}, False)):
+        w = sp.Wiring(**{**DESIGN, **extra})
+        r = sp.transient("tia", lump, T_bath, 0.5, AMP_D, w, t_step=2e-6, t_stop=30e-6, t_print=1e-8)
+        poles = nz.tia_poles(lump, T0, I0, AMP_D, w.r_series, w.r_shunt, w.r_feedback, r_lead=w.r_lead,
+                             c_bypass=w.c_bypass, l_line=w.l_tia, l_loop=w.l_loop)
+        assert sp.is_stable(r) == expect and (poles.real.max() < 0) == expect, extra
+
+
+def test_aborted_run_is_rejected(lump, monkeypatch):
+    """ngspice 中止（步长过小）或瞬态没有算到头时必须报错，不能把算出的那一段当结果。"""
+    blow_up = "\n".join(["* dv/dt = v^2: finite-time blow-up at t = 1 s", "C1 a 0 1 ic=1", "B1 0 a I = v(a)*v(a)",
+                         ".control", "tran 0.01 2 0 0.01 uic", "wrdata out.txt v(a)", ".endc", ".end", ""])
+    with pytest.raises(RuntimeError):
+        sp.run(blow_up)
+    short = np.zeros((10, 8))
+    short[:, 0] = np.linspace(0, 1e-9, 10)
+    monkeypatch.setattr(sp, "run", lambda *a, **k: short)
+    with pytest.raises(RuntimeError):
+        sp.transient("shunt", lump, 8.15, 0.5, AMP_V, sp.Wiring())

@@ -83,7 +83,7 @@ thz:
 
 # ---- M5：WP2 电路仿真、噪声预算、原理图、台架 ----
 frontend:
-  fraction: 0.5                   # 工作点 R/R_n（转变中点）
+  fraction: 0.5                   # 工作点 R/R_n（转变中点）；设计选择。稳定性余量另按沿转变最不利的工作点算
   bath_temperatures: [8.15, 8.03] # K，电压偏置的工作点（恒流在这两处都失控）；恒流的工作点取各薄膜的 M4 参考温度
   demo_bath_temperature: 8.15     # K，瞬态演示
   shunt_resistance: 0.5           # Ω，芯片上的分流电阻；ASSUMED（设计变量，扫描 0.05–4 Ω）
@@ -91,7 +91,9 @@ frontend:
   lead_inductance: 1.0e-6         # H，室温到低温端偏置引线的电感；ASSUMED（约 1 m 引线，量级）
   cold_temperature: 8.2           # K，分流电阻的温度
   sense_lead_resistance: 20.0     # Ω，两根电压引线合计；ASSUMED（磷青铜 AWG36 约 10 Ω/m，各约 1 m；扫描 0–40 Ω）
-  lead_temperature: 150.0         # K，跨越 300 K 和 8 K 的引线电阻的等效噪声温度；线性温度分布约 154 K，文献范围 154–200 K
+  lead_temperature: 150.0         # K，跨越 300 K 和 8 K 的引线电阻的等效噪声温度；ASSUMED（线性温度分布给 154 K，文献范围 154–200 K；取整到 150 K，扫描 150–200 K）
+  coupling_capacitance: 1.0e-6    # F，电压前放输入端的隔直电容；ASSUMED（论文 Fig. S1 画了电容但没给数值；扫描 0.1–10 μF）
+  bias_filter_capacitance: 1.0e-6 # F，偏置线低通的电容（2 kΩ 拆成两半，中点对地）；ASSUMED（设计建议，没有进网表）
   # 跨阻放大器方案（器件电流经引线流到室温的放大器）
   tia_feedback_resistance: 1000.0 # Ω；ASSUMED（设计变量）
   tia_line_inductance: 0.3e-6     # H，器件到放大器的引线电感；ASSUMED（约 1 m 同轴线，量级）
@@ -99,14 +101,21 @@ frontend:
   tia_bypass_capacitance: 0.47e-6 # F，芯片旁的旁路电容；ASSUMED（设计变量）
   thermal_link_factor: 1.0        # 热涨落噪声的修正因子 F；文献范围 0.43–1，取上限
   absorbed_power: 1.0e-9          # W，针尖接触时薄膜吸收的功率；ASSUMED（与 tip.power 相同；量级不确定，见 WP3）
-  preamp_gain: 100.0
+  preamp_gain: 100.0              # 电压前放的增益；ASSUMED（论文没有给；只影响输出端的数值，不影响折算到输入端的噪声和 NEP）
   amplifiers:
     # e_n、i_n：白噪声平台；fc_e、fc_i：1/f 拐角（从数据手册的噪声–频率图目测）；gbw：增益带宽积
     # r_in：电压前放输入端到地的电阻（给输入偏置电流提供直流回路；ASSUMED，按偏置电流的大小选）
     # r_fb：电压前放增益电阻网络的并联值 R_F ∥ R_G（ASSUMED，设计值；它的热噪声折算到输入端）
-    LMH6629: {e_n: 0.69e-9, i_n: 2.6e-12, fc_e: 0.9e+3, fc_i: 5.0e+3, gbw: 4.0e+9, r_in: 1.0e+3, r_fb: 5.0}   # TI SNOSB18I（2014-12）；偏置电流 15 μA
-    OPA211: {e_n: 1.1e-9, i_n: 1.7e-12, fc_e: 50.0, fc_i: 80.0, gbw: 80.0e+6, r_in: 1.0e+5, r_fb: 10.0}       # TI SBOS377L（2020-01）；G = 100 时 80 MHz；偏置电流 60 nA
-    SR560-class: {e_n: 4.0e-9, i_n: 0.0, fc_e: 0.0, fc_i: 0.0, gbw: 100.0e+6, r_in: 1.0e+8, r_fb: 0.0}        # 二手数值，未核对数据手册；带宽约 1 MHz；4 nV/√Hz 已是整机的输入噪声
+    # a0：直流开环增益（只用于跨阻放大器的单极点模型）
+    # LMH6629：TI SNOSB18I（2014-12）；偏置电流 15 μA；开环增益 78 dB（典型）；4 GHz 是 COMP 高的设置，最小稳定增益 10。
+    #   fc_i：电流噪声–频率图（Fig. 29）不是 1/f 形状，22 kHz 是让模型在 50 kHz（约 3.1 pA/√Hz）和 100 kHz（约 2.9）对上读图值，
+    #   读图误差约 ±10%；低于 10 kHz 时模型偏高
+    LMH6629: {e_n: 0.69e-9, i_n: 2.6e-12, fc_e: 0.9e+3, fc_i: 22.0e+3, gbw: 4.0e+9, r_in: 1.0e+3, r_fb: 5.0, a0: 7.9e+3}
+    # OPA211：TI SBOS377L（2020-01）；G = 100 时 80 MHz；偏置电流 60 nA；开环增益 130 dB（典型，10 kΩ 负载）。
+    #   电压噪声 2 / 1.4 / 1.1 nV/√Hz（10 Hz / 100 Hz / 1 kHz），电流噪声 3.2 / 1.7 pA/√Hz（10 Hz / 1 kHz）
+    OPA211: {e_n: 1.1e-9, i_n: 1.7e-12, fc_e: 50.0, fc_i: 26.0, gbw: 80.0e+6, r_in: 1.0e+5, r_fb: 10.0, a0: 3.2e+6}
+    # SR560-class：二手数值，未核对数据手册；带宽约 1 MHz；4 nV/√Hz 已是整机的输入噪声
+    SR560-class: {e_n: 4.0e-9, i_n: 0.0, fc_e: 0.0, fc_i: 0.0, gbw: 100.0e+6, r_in: 1.0e+8, r_fb: 0.0, a0: 1.0e+6}
   preamp: LMH6629
   tia: LMH6629
 
@@ -119,4 +128,6 @@ bench:                            # 室温台架：开关型 PTC 热敏电阻。
   tau: 30.0                       # s，热时间常数
   R_max: 1.0e+5                   # Ω
   sense_resistance: 10.0          # Ω，电压偏置时串联的电流取样电阻
-  series_resistance: 270.0        # Ω，演示跳变时串联的电阻（要大于 I–V 负阻段 |dV/dI| 的最小值，这组参数下是 160 Ω）
+  series_resistance: 270.0        # Ω，演示跳变时串联的电阻（取 I–V 负阻段 |dV/dI| 最小值的 1.5–2 倍；这组参数下最小值是 160 Ω，270 Ω 是 1.7 倍）
+  series_resistance_no_jump: 82.0 # Ω，演示不跳变时串联的电阻（不超过 |dV/dI| 最小值的 0.6 倍，这组参数下是 96 Ω）
+  supply_limit: 30.0              # V，电源的最高电压；预测的跳变电压要低于它

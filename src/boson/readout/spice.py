@@ -2,8 +2,10 @@
 
 器件用行为源实现集总模型（lumped.LumpedBridge）：
   电学：V = I·R(T, I)，R = R_n·[ε + (1 − ε)·½(1 + tanh((T + |I|/β_I − Tc*)/(2w)))]
-  热学：热节点的电压就是温度 (K)；电流代表功率，1 A = 1 nW（乘 KS），热导、热容同样乘 KS。
-        C·dT/dt = I·V + P_opt − G·(T − T_bath)
+  热学：热节点的电压是温度减去工作点温度 T₀（单位 K）；电流代表功率，1 A = 1 nW（乘 KS），
+        热导、热容同样乘 KS。C·dT/dt = I·V + P_opt − G·(T − T_bath)
+        节点存的是 T − T₀ 而不是 T：信号只有 μK 量级，存绝对温度（约 8 K）时 ngspice 的相对容差
+        （reltol × 8 K）比信号还大，步长控制不起作用。
 
 三种前端：
   current：论文的接法，偏置源串 2 kΩ（恒流），电压前放经隔直电容读器件电压。
@@ -43,6 +45,7 @@ class Amplifier:
     fc_e: float = 0.0          # 电压噪声的 1/f 拐角频率 (Hz)
     fc_i: float = 0.0          # 电流噪声的 1/f 拐角频率 (Hz)
     r_fb: float = 0.0          # 电压前放的增益电阻网络 R_F ∥ R_G (Ω)；它的热噪声和反相端电流噪声折算到输入端
+    a0: float = 1e6            # 直流开环增益（只用于跨阻放大器；单极点模型的极点在 gbw/a0）
 
     def e_n_at(self, f=None):
         """折算到输入端的电压噪声：运放的 e_n·√(1 + fc_e/f)，加上增益电阻网络的贡献。
@@ -108,15 +111,15 @@ def device(lump, T, I, wiring, top="d", bottom="0"):
     p_tfn = np.sqrt(4 * K_B * T**2 * lump.G * wiring.f_link)        # 热涨落噪声 (W/√Hz)
     lines = [
         f".param rn={lump.R_n:.9g} tc={lump.tc:.9g} w={lump.width:.9g} betai={lump.beta_I:.9g} fl={lump.floor:.9g}",
-        f".param gth={lump.G:.9g} cth={lump.C:.9g} ks={KS:g}",
+        f".param gth={lump.G:.9g} cth={lump.C:.9g} ks={KS:g} t0={T:.9g}",
         f"Vsen {top} dj 0",
         *_noise_gen("j", "dj", "dm", "v", e_j, wiring.noisy["device_johnson"]),
-        f"Bdev dm {bottom} V = I(Vsen)*rn*(fl + (1-fl)*0.5*(1+tanh((V(temp) + abs(I(Vsen))/betai - tc)/(2*w))))",
+        f"Bdev dm {bottom} V = I(Vsen)*rn*(fl + (1-fl)*0.5*(1+tanh((V(temp) + t0 + abs(I(Vsen))/betai - tc)/(2*w))))",
         # 焦耳热按器件端电压（含 Johnson 噪声电压）计算：这是电路实际交给器件的功率，
         # 噪声分析由此得到 TES 理论里电热反馈对 Johnson 噪声的放大（恒流）或抑制（电压偏置）
         f"Bheat 0 temp I = ks*(I(Vsen)*V(dj,{bottom}) + V(popt))",
         "Rth temp tbath {1/(ks*gth)} noisy=0",
-        f"Cth temp 0 {{ks*cth}} ic={T:.9g}",
+        "Cth temp 0 {ks*cth} ic=0",
         *_noise_gen("t", "temp", "0", "i", KS * p_tfn, wiring.noisy["thermal_fluctuation"]),
     ]
     return lines
@@ -143,7 +146,7 @@ def frontend(kind, lump, T_bath, T, I, amp, wiring):
     R = lump.R(T, I)
     w = wiring
     head = [f"* BOSON readout front end: {kind}; operating point T = {T:.5f} K, I = {I * 1e6:.3f} uA, R = {R:.4f} ohm",
-            f"Vtb tbath 0 DC {T_bath:.9g}"]
+            f"Vtb tbath 0 DC {T_bath - T:.9g}"]
     dev = device(lump, T, I, w)
     if kind == "current":
         Vb = I * (w.r_series + R)
@@ -161,7 +164,7 @@ def frontend(kind, lump, T_bath, T, I, amp, wiring):
                f"Lp s d {w.l_loop:g} ic={I:.9g}",
                *dev, *_preamp(amp, w, "d", I * R)]
     elif kind == "tia":
-        a0 = 1e6                                          # 运放的直流开环增益
+        a0 = amp.a0                                       # 运放的直流开环增益
         r_lead = max(w.r_lead, 1e-6)
         v_inv = I * w.r_feedback / (1 + a0)               # 反相端的直流电压（有限增益下不严格为 0）
         v_out = -a0 * v_inv
@@ -195,22 +198,25 @@ def netlist(kind, lump, T_bath, frac, amp, wiring, analysis, *, power_step=1e-12
     """完整网表（含 .control 段）。analysis = 'tran'（光功率台阶）、'ac'（光功率的小信号响应）或 'noise'。
 
     frac 是工作点 R/R_n。输出数据写到当前目录的 {out}.txt。瞬态：t_step 时刻加光功率台阶，算到 t_stop，
-    每隔 t_print 输出一个点；内部步长不超过 τ/10。
+    每隔 t_print 输出一个点；内部步长不超过 τ/10。v(temp) 是 T − T₀（T₀ 为工作点温度）。
     """
     T, I = lump.operating_point(T_bath, frac)
     lines = frontend(kind, lump, T_bath, T, I, amp, wiring)
-    opts = ".options reltol=1e-6 abstol=1e-13 vntol=1e-10 method=gear"
+    # 容差：热节点存的是 T − T₀（μK 量级），电压的绝对容差取 0.1 nK；相对容差不能再小，否则在很小的步长下
+    # 旁路电容的伴随电导 C/h 很大，牛顿迭代的收敛判断落到舍入误差以下，ngspice 报"Timestep too small"
+    opts = ".options reltol=1e-4 abstol=1e-13 vntol=1e-10 method=trap"
     probe = "v(d) v(temp) i(Vsen) v(out)"
     if analysis == "tran":
         t_step = t_step if t_step is not None else 5 * lump.tau
         t_stop = t_stop if t_stop is not None else 60 * lump.tau
         t_print = t_print if t_print is not None else lump.tau / 50
-        lines += [f"Vp popt 0 PWL(0 0 {t_step:.6e} 0 {t_step + lump.tau / 1000:.6e} {power_step:.6e})", opts,
+        # 光功率台阶用光滑的 tanh（上升时间约 τ），不用 PWL：PWL 的拐点是断点，ngspice 在断点处把步长缩得很小
+        lines += [f"Bp popt 0 V = {power_step:.6e}*0.5*(1 + tanh((time - {t_step:.6e})/{lump.tau / 5:.4e}))", opts,
                   ".control", f"tran {t_print:.4e} {t_stop:.6e} 0 {lump.tau / 10:.4e} uic",
                   f"wrdata {out}.txt {probe}", ".endc"]
     else:
         lines += ["Vp popt 0 DC 0 AC 1", opts,
-                  f".nodeset v(temp)={T:.9g} v(d)={I * lump.R(T, I):.9g}", ".control"]
+                  f".nodeset v(temp)=0 v(d)={I * lump.R(T, I):.9g}", ".control"]
         if analysis == "ac":
             lines += [f"ac dec 20 {f_range[0]:g} {f_range[1]:g}", f"wrdata {out}.txt v(out) v(d) i(Vsen)"]
         elif analysis == "noise":
@@ -222,28 +228,46 @@ def netlist(kind, lump, T_bath, frac, amp, wiring, analysis, *, power_step=1e-12
     return "\n".join(lines + [".end", ""])
 
 
-def run(text, out="out", timeout=300):
-    """在临时目录里运行 ngspice，返回输出数据（二维数组）。不收敛时抛出 RuntimeError。"""
+def run(text, out="out", timeout=900):
+    """在临时目录里运行 ngspice，返回输出数据（二维数组）。
+
+    仿真中止时抛出 RuntimeError：ngspice 在"Timestep too small"之后仍会把已算出的那一段写进输出文件，
+    所以不能只看输出文件是否存在。
+    """
     with tempfile.TemporaryDirectory() as tmp:
         (Path(tmp) / "run.cir").write_text(text)
         r = subprocess.run(["ngspice", "-b", "run.cir"], cwd=tmp, capture_output=True, text=True, timeout=timeout)
+        log = r.stdout + r.stderr
         f = Path(tmp) / f"{out}.txt"
-        if not f.exists():
-            msg = [l for l in (r.stdout + r.stderr).splitlines() if "rror" in l or "too small" in l or "aborted" in l]
-            raise RuntimeError("ngspice 没有输出：" + " | ".join(msg[:3]))
+        bad = [l.strip() for l in log.splitlines() if "too small" in l or "aborted" in l or "rror" in l]
+        if not f.exists() or "aborted" in log or "too small" in log:
+            raise RuntimeError("ngspice 仿真中止或没有输出：" + " | ".join(bad[:3]))
         return np.loadtxt(f)
 
 
 def transient(kind, lump, T_bath, frac, amp, wiring, **kw):
-    """光功率台阶的瞬态响应。返回字典：t、器件电压 V、温度 T、器件电流 I、前端输出 out。"""
+    """光功率台阶的瞬态响应。返回字典：t、器件电压 V、温度 T、温度变化 dT = T − T₀、器件电流 I、前端输出 out。"""
     d = run(netlist(kind, lump, T_bath, frac, amp, wiring, "tran", **kw))
-    return {"t": d[:, 0], "V": d[:, 1], "T": d[:, 3], "I": d[:, 5], "out": d[:, 7]}
+    t_stop = kw.get("t_stop") if kw.get("t_stop") is not None else 60 * lump.tau
+    if d[-1, 0] < 0.999 * t_stop:
+        raise RuntimeError(f"ngspice 瞬态只算到 {d[-1, 0]:.3e} s，没有到 {t_stop:.3e} s")
+    T0 = lump.operating_point(T_bath, frac)[0]
+    return {"t": d[:, 0], "V": d[:, 1], "T": T0 + d[:, 3], "dT": d[:, 3], "I": d[:, 5], "out": d[:, 7]}
 
 
-def is_stable(result, T0, tol=1e-4):
-    """瞬态的后 40% 里温度既不振荡也没有离开工作点（偏离和摆幅都小于 tol，单位 K）即视为稳定。"""
-    late = result["T"][result["t"] > 0.6 * result["t"][-1]]
-    return bool(np.ptp(late) < tol and abs(late[-1] - T0) < tol)
+def is_stable(result, tol=1e-4, power_step=1e-12):
+    """由光功率台阶的瞬态判断工作点是否稳定。三个条件都满足才算稳定：
+
+    1. 记录的后 30% 里温度的摆幅小于 tol（没有持续振荡）；
+    2. 结束时离工作点的距离小于 tol（没有失控到别的状态）；
+    3. 后 30% 的摆幅不超过此前 30% 的 1.05 倍（没有缓慢增长的振荡；摆幅小于 1e-3·tol 时不判）。
+    tol 的单位是 K，对应 1 pW 的台阶，按 power_step 成比例放大。光功率台阶必须加在记录的前 40% 之内。
+    """
+    t, dT = result["t"], result["dT"]
+    tol = tol * power_step / 1e-12
+    late, prev = dT[t > 0.7 * t[-1]], dT[(t > 0.4 * t[-1]) & (t <= 0.7 * t[-1])]
+    growing = np.ptp(late) > 1.05 * np.ptp(prev) and np.ptp(late) > 1e-3 * tol
+    return bool(np.ptp(late) < tol and abs(late[-1]) < tol and not growing)
 
 
 def responsivity(kind, lump, T_bath, frac, amp, wiring, **kw):

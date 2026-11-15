@@ -57,13 +57,13 @@ python scripts/run_m3.py
 python scripts/run_m4.py
 ```
 
-运行 M5（约 2 分钟），生成 `netlists/*.cir`、`figures/m5_*.png` 和 `reports/m5_results.json`。它读 `reports/m4_results.json` 和 `reports/m3_results.json`：
+运行 M5（4 核约 3 分钟），生成 `netlists/*.cir`、`figures/m5_*.png` 和 `reports/m5_results.json`。它读 `reports/m4_results.json` 和 `reports/m3_results.json`：
 
 ```bash
 python scripts/run_m5.py
 ```
 
-单独运行一个网表（输出写到当前目录的 `out.txt`，列的含义在网表开头的注释里）：
+单独运行一个网表（输出写到当前目录的 `out.txt`，列的含义在网表开头的注释里；`v(temp)` 是桥区温度相对工作点的变化）：
 
 ```bash
 ngspice -b netlists/shunt_tran_8.15K.cir

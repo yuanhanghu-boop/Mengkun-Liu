@@ -195,3 +195,11 @@ arXiv 论文读的是全文；条目里注明 not opened、search snippet 或 bi
 - Manufacturer data: Vishay PTCCL (docs 29085, 29086, 29087, 29072), PTCSC17, PTCSL20; TDK/EPCOS B59060 (A60), B598xx/B599xx, B59300; Murata POSISTOR PTGL/PRG and PTC basics pages; Bourns MF-R, MF-RX; NXP KTY81 — Search snippets only; manufacturer and distributor hosts are blocked and were not opened
 - MIL-PRF-23648 (thermistor test methods, para 4.8.11) — Search snippet only
 - MDPI J 6(3), 34 (bifurcation analysis of a PTC thermistor) and W. Preis, J. Electroceram. (2020), DOI 10.1007/s10832-020-00208-5 — Search snippets only
+
+### M5 评审时补充的文献（2026-11-15）
+
+评审代理为核对 Johnson 噪声在电热反馈下的处理而读的两篇，都从 arxiv.org 打开；标题和作者由 arXiv 的元数据核对。
+
+- D. McCammon, Thermal Equilibrium Calorimeters – An Introduction, arXiv:physics/0503045 (2005) — 第 2.4 节：偏置电流对 Johnson 噪声源做功，NEP_J² = 4kTP(1 + ω²τ²)/ℒ²；与本项目的做法（焦耳热按器件端电压计算）一致
+- S. L. Watkins, Athermal Phonon Sensors in Searches for Light Dark Matter, arXiv:2301.08699 (2023) — 式 2.70、2.71：TES 的 Johnson 噪声和电流噪声谱；其中 Johnson 噪声的非线性修正写成 (1 + β)²，本项目用 Irwin–Hilton 的 1 + 2β，两者使合计最多差 1.2%
+

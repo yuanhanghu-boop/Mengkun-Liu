@@ -13,17 +13,23 @@ def _bias(d, label_rs):
     return d.add(elm.Inductor2().right().label("$L_{lead}$"))
 
 
-def _preamp(d, at, label):
-    d += elm.Line().right().at(at).length(1.5)
+def _preamp(d, at, label, rsl="$R_{lead}$\n(sense leads)", rin="$R_{in}$"):
+    """电压前放的输入支路：电压引线的电阻、隔直电容、输入端到地的电阻（给输入偏置电流提供直流回路）。"""
+    d += elm.Line().right().at(at).length(1.0)
+    d += elm.Resistor().right().label(rsl)
     d += elm.Capacitor().right().label("$C_c$")
+    n = d.add(elm.Dot())
+    d += elm.Resistor().down().label(rin, "top")
+    d += elm.Ground()
+    d += elm.Line().right().at(n.center).length(1.8)
     amp = d.add(elm.Opamp(leads=False).anchor("in2").flip())
     d += elm.Line().right().at(amp.out).length(1.0).label("to lock-in", "right")
     d += elm.Line().left().at(amp.in1).length(0.5)
     d += elm.Ground()
-    d += elm.Label().at((amp.center[0], amp.center[1] - 1.9)).label(label, fontsize=10)
+    d += elm.Label().at((amp.center[0] + 0.3, amp.center[1] - 2.3)).label(label, fontsize=10)
 
 
-def draw_current(ax, rs="2 kΩ (300 K)", amp="voltage preamp"):
+def draw_current(ax, rs="2 kΩ (300 K)", amp="voltage preamp", **kw):
     """(a) 论文的接法：恒流偏置，电压前放读器件电压。"""
     d = schemdraw.Drawing(canvas=ax)
     d.config(unit=2.4, fontsize=11)
@@ -31,11 +37,11 @@ def draw_current(ax, rs="2 kΩ (300 K)", amp="voltage preamp"):
     top = d.add(elm.Dot().at(end.end))
     d += elm.ResistorVar().down().label("bridge\n$R(T, I)$", "bottom")
     d += elm.Ground()
-    _preamp(d, top.center, amp)
+    _preamp(d, top.center, amp, **kw)
     d.draw(show=False)
 
 
-def draw_shunt(ax, rs="2 kΩ (300 K)", rsh="$R_{sh}$ 0.5 Ω\n(on chip)", amp="voltage preamp"):
+def draw_shunt(ax, rs="2 kΩ (300 K)", rsh="$R_{sh}$ 0.5 Ω\n(on chip)", amp="voltage preamp", **kw):
     """(c) 芯片上的分流电阻给器件加电压偏置，仍用电压前放读器件电压。"""
     d = schemdraw.Drawing(canvas=ax)
     d.config(unit=2.4, fontsize=11)
@@ -47,7 +53,7 @@ def draw_shunt(ax, rs="2 kΩ (300 K)", rsh="$R_{sh}$ 0.5 Ω\n(on chip)", amp="vo
     top = d.add(elm.Dot())
     d += elm.ResistorVar().down().label("bridge", "bottom")
     d += elm.Ground()
-    _preamp(d, top.center, amp)
+    _preamp(d, top.center, amp, **kw)
     d.draw(show=False)
 
 
