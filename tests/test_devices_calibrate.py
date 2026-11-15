@@ -16,7 +16,7 @@ def cfg():
 
 def test_critical_current_fit():
     beta_I, tc, data = critical_current_fit()
-    assert np.isclose(beta_I, 503e-6, rtol=0.01) and np.isclose(tc, 8.452, atol=0.005) and data.shape == (7, 2)
+    assert np.isclose(beta_I, 503e-6, rtol=0.01, atol=0) and np.isclose(tc, 8.452, atol=0.005) and data.shape == (7, 2)
 
 
 def test_fig4_device_defaults_and_scaling(cfg):
@@ -25,11 +25,11 @@ def test_fig4_device_defaults_and_scaling(cfg):
     b = fig4_device(cfg, width=0.25e-6, thickness=50e-9, rho_scale=0.185, w=0.01)
     assert np.array_equal(a["geom"].mask, b["geom"].mask) and a["film"] == b["film"]
     assert a["law"].width == b["law"].width == 0.01 and a["beta_Ic"] == b["beta_Ic"]
-    assert np.isclose(a["beta_Ic"], critical_current_fit()[0], rtol=1e-12)        # 250 nm × 50 nm 就是拟合的器件
+    assert np.isclose(a["beta_Ic"], critical_current_fit()[0], rtol=1e-12, atol=0)        # 250 nm × 50 nm 就是拟合的器件
     c = fig4_device(cfg, width=0.1e-6, thickness=20e-9, h=12.5e-9, rho_scale=1.0)
-    assert np.isclose(c["beta_Ic"] / a["beta_Ic"], (0.1 / 0.25) * (20 / 50), rtol=1e-12)
-    assert np.isclose(c["film"].rho_n / a["film"].rho_n, 1 / 0.185, rtol=1e-12) and c["film"].thickness == 20e-9
-    assert np.isclose(np.median(a["pattern"][a["geom"].region == 1]), 1 / 0.25e-6, rtol=0.01)
+    assert np.isclose(c["beta_Ic"] / a["beta_Ic"], (0.1 / 0.25) * (20 / 50), rtol=1e-12, atol=0)
+    assert np.isclose(c["film"].rho_n / a["film"].rho_n, 1 / 0.185, rtol=1e-12, atol=0) and c["film"].thickness == 20e-9
+    assert np.isclose(np.median(a["pattern"][a["geom"].region == 1]), 1 / 0.25e-6, rtol=0.01, atol=0)
 
 
 def test_bridge_time_constant(cfg):
@@ -38,7 +38,7 @@ def test_bridge_time_constant(cfg):
     film = dev["film"]
     g = strip_geometry(25e-9, 1e-6, 0.5e-6, 8.5)
     g.region = np.ones(g.n, int)
-    assert np.isclose(bridge_time_constant({"geom": g, "film": film}), time_constant(film), rtol=1e-9)
+    assert np.isclose(bridge_time_constant({"geom": g, "film": film}), time_constant(film), rtol=1e-9, atol=0)
     assert 0.2 * time_constant(film) < bridge_time_constant(dev) < 0.8 * time_constant(film)
 
 
@@ -47,6 +47,6 @@ def test_lumped_calibration_matches_2d(cfg):
     fracs = np.linspace(0.86, 1.0, 8)
     lump, info = lumped_from_2d(cfg, T_ref=8.33, fracs=fracs)
     L = max(lump.loop_gain(*lump.operating_point(8.33, f)) for f in np.linspace(0.05, 0.95, 91))
-    assert np.isclose(L, info["L_max_2d"], rtol=1e-4)
+    assert np.isclose(L, info["L_max_2d"], rtol=1e-4, atol=0)
     assert fracs[0] < info["bias_over_Ic_at_L_max_2d"] < fracs[-1]
-    assert np.isclose(lump.tau * 1e9, info["tau_bridge_ns"], rtol=1e-9) and info["tau_bridge_ns"] < info["tau_film_ns"]
+    assert np.isclose(lump.tau * 1e9, info["tau_bridge_ns"], rtol=1e-9, atol=0) and info["tau_bridge_ns"] < info["tau_film_ns"]

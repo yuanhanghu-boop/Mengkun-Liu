@@ -10,8 +10,9 @@
   shunt  ：芯片上的分流电阻与器件并联（电压偏置），仍用电压前放读器件电压。
   tia    ：分流电阻提供电压偏置，器件电流流进跨阻放大器。
 
-噪声源：电阻的热噪声由 ngspice 按各自温度计算；器件 Johnson 噪声、热涨落噪声、放大器的
-电压和电流噪声，用"1 Ω 参考电阻的噪声 × 受控源增益"注入。
+噪声源：室温电阻（偏置串联电阻、反馈电阻）的热噪声由 ngspice 自己算（电路温度 300.15 K）；
+其余的——低温分流电阻、跨温区的引线电阻、器件 Johnson 噪声、热涨落噪声、放大器的电压和电流噪声——
+都用"1 Ω 参考电阻的噪声 × 受控源增益"注入，幅度在生成网表时算好。
 """
 from __future__ import annotations
 
@@ -38,7 +39,7 @@ class Amplifier:
     i_n: float                 # 输入电流噪声的白噪声平台 (A/√Hz)
     gbw: float = 45e6          # 增益带宽积 (Hz)
     gain: float = 100.0        # 电压前放的增益
-    r_in: float = 100e6        # 输入电阻 (Ω)
+    r_in: float = 100e6        # 电压前放输入端到地的电阻 (Ω)：给输入偏置电流提供直流回路；它的热噪声算在电流噪声里
     fc_e: float = 0.0          # 电压噪声的 1/f 拐角频率 (Hz)
     fc_i: float = 0.0          # 电流噪声的 1/f 拐角频率 (Hz)
 
@@ -49,6 +50,10 @@ class Amplifier:
     def i_n_at(self, f=None):
         return self.i_n if f is None else self.i_n * np.sqrt(1 + self.fc_i / f)
 
+    def i_total(self, f=None):
+        """电压前放输入端的总电流噪声：运放的电流噪声与输入电阻的热噪声电流（300.15 K）的方和根。"""
+        return np.sqrt(self.i_n_at(f) ** 2 + 4 * K_B * T_REF / self.r_in)
+
 
 @dataclass
 class Wiring:
@@ -58,20 +63,17 @@ class Wiring:
     l_lead: float = 1e-6           # 室温到低温端引线的电感 (H)
     r_shunt: float = 0.5           # 分流电阻 (Ω)，低温端
     l_loop: float = 0.1e-9         # 分流电阻–器件回路的电感 (H)
+    r_sense: float = 0.0           # 电压引线的电阻 (Ω)，串在电压前放的输入端（current、shunt 前端）
     r_lead: float = 0.0            # 器件到跨阻放大器之间的引线电阻 (Ω)（只对 tia 前端有意义）
     l_tia: float = 0.0             # 器件到跨阻放大器之间的引线电感 (H)（只对 tia 前端有意义）
     c_bypass: float = 0.0          # 器件低端到地的旁路电容 (F)（只对 tia 前端有意义；0 = 不加）
     t_cold: float = 8.2            # 低温端元件的温度 (K)
-    t_lead: float = 150.0          # 引线电阻的等效噪声温度 (K)
+    t_lead: float = 150.0          # 跨越室温和低温端的引线电阻的等效噪声温度 (K)
     c_couple: float = 1e-6         # 隔直电容 (F)
     r_feedback: float = 1e4        # 跨阻放大器的反馈电阻 (Ω)
     c_feedback: float = 0.0        # 反馈电容 (F)；0 = 不加
     f_link: float = 1.0            # 热涨落噪声的修正因子 F（0.43–1）
     noisy: dict = field(default_factory=lambda: {k: 1 for k in SOURCES})
-
-
-def _celsius(T):
-    return T - 273.15
 
 
 def _noise_gen(tag, node_p, node_n, kind, amplitude, on):
@@ -81,6 +83,16 @@ def _noise_gen(tag, node_p, node_n, kind, amplitude, on):
     src = (f"En{tag} {node_p} {node_n} nz{tag} 0 {g:.6e}" if kind == "v"
            else f"Gn{tag} {node_n} {node_p} nz{tag} 0 {g:.6e}")
     return [ref, src]
+
+
+def _resistor_at(tag, n1, n2, value, temperature, on):
+    """噪声温度为 temperature 的电阻：无噪声电阻串一个幅度 √(4·k_B·T·R) 的噪声电压源。
+
+    不用电阻的实例参数 temp：ngspice-42 的噪声分析对它不起作用，仍按电路温度 300.15 K 计算。
+    """
+    mid = f"{n1}x{tag}"
+    return [f"R{tag} {mid} {n2} {value:g} noisy=0",
+            *_noise_gen(tag, n1, mid, "v", np.sqrt(4 * K_B * temperature * value), on)]
 
 
 def device(lump, T, I, wiring, top="d", bottom="0"):
@@ -105,11 +117,12 @@ def device(lump, T, I, wiring, top="d", bottom="0"):
 
 
 def _preamp(amp, wiring, node_in, v_dc):
-    """电压前放：隔直电容（初始电压 v_dc）、输入电阻、输入噪声、单极点增益。输出节点 out。"""
+    """电压前放：电压引线的电阻、隔直电容（初始电压 v_dc）、输入电阻、输入噪声、单极点增益。输出节点 out。"""
     f_pole = amp.gbw / amp.gain
     return [
-        f"Cc {node_in} pin {wiring.c_couple:g} ic={v_dc:.9g}",
-        f"Rin pin 0 {amp.r_in:g} noisy=0",
+        *_resistor_at("sl", node_in, "psl", max(wiring.r_sense, 1e-6), wiring.t_lead, wiring.noisy["lead"]),
+        f"Cc psl pin {wiring.c_couple:g} ic={v_dc:.9g}",
+        f"Rin pin 0 {amp.r_in:g} noisy={wiring.noisy['amp_current']}",
         *_noise_gen("e", "pin2", "pin", "v", amp.e_n, wiring.noisy["amp_voltage"]),
         *_noise_gen("c", "pin", "0", "i", amp.i_n, wiring.noisy["amp_current"]),
         f"Gamp 0 px pin2 0 1m",
@@ -138,7 +151,7 @@ def frontend(kind, lump, T_bath, T, I, amp, wiring):
         net = [f"Vb nb 0 DC {Vb:.9g} AC 0",
                f"Rs nb nl {w.r_series:g} noisy={w.noisy['series']}",
                f"Ll nl s {w.l_lead:g} ic={I + I_sh:.9g}",
-               f"Rsh s 0 {w.r_shunt:g} temp={_celsius(w.t_cold):.2f} noisy={w.noisy['shunt']}",
+               *_resistor_at("sh", "s", "0", w.r_shunt, w.t_cold, w.noisy["shunt"]),
                f"Lp s d {w.l_loop:g} ic={I:.9g}",
                *dev, *_preamp(amp, w, "d", I * R)]
     elif kind == "tia":
@@ -152,11 +165,11 @@ def frontend(kind, lump, T_bath, T, I, amp, wiring):
         net = [f"Vb nb 0 DC {Vb:.9g} AC 0",
                f"Rs nb nl {w.r_series:g} noisy={w.noisy['series']}",
                f"Ll nl s {w.l_lead:g} ic={I + I_sh:.9g}",
-               f"Rsh s 0 {w.r_shunt:g} temp={_celsius(w.t_cold):.2f} noisy={w.noisy['shunt']}",
+               *_resistor_at("sh", "s", "0", w.r_shunt, w.t_cold, w.noisy["shunt"]),
                f"Lp s d {w.l_loop:g} ic={I:.9g}",
                *device(lump, T, I, w, top="d", bottom="dl"),
                *([f"Cbyp dl 0 {w.c_bypass:g} ic={v_inv + I * r_lead:.9g}"] if w.c_bypass > 0 else []),
-               f"Rlead dl nlt {r_lead:g} temp={_celsius(w.t_lead):.2f} noisy={w.noisy['lead']}",
+               *_resistor_at("ld", "dl", "nlt", r_lead, w.t_lead, w.noisy["lead"]),
                f"Lt nlt ninv {max(w.l_tia, 1e-15):g} ic={I:.9g}",
                *_noise_gen("e", "ninv2", "ninv", "v", amp.e_n, w.noisy["amp_voltage"]),
                *_noise_gen("c", "ninv", "0", "i", amp.i_n, w.noisy["amp_current"]),
@@ -251,7 +264,9 @@ def noise_breakdown(kind, lump, T_bath, frac, amp, wiring, freqs=(50e3, 100e3), 
         f, n = output_noise(kind, lump, T_bath, frac, amp, w, **kw)
         out[src] = np.interp(freqs, f, n)
     out["amp_voltage"] = out["amp_voltage"] * amp.e_n_at(freqs) / amp.e_n
-    if amp.i_n > 0:
-        out["amp_current"] = out["amp_current"] * amp.i_n_at(freqs) / amp.i_n
+    if kind == "tia":
+        out["amp_current"] = out["amp_current"] * amp.i_n_at(freqs) / amp.i_n if amp.i_n > 0 else out["amp_current"]
+    else:
+        out["amp_current"] = out["amp_current"] * amp.i_total(freqs) / amp.i_total()
     out["total"] = np.sqrt(sum(v**2 for v in out.values()))
     return out

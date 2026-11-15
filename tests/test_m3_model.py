@@ -15,7 +15,7 @@ def test_harmonics_match_bessel():
     """指数耦合的线性响应：X_n = 2·P0·e^(−A/λ)·I_n(A/λ)。"""
     p0, A, lam = 1e-9, 50e-9, 20e-9
     theta, P = power_waveform(p0, A, lam)
-    assert np.allclose(harmonics(theta, P, (1, 2, 3)), 2 * p0 * ive([1, 2, 3], A / lam), rtol=1e-10)
+    assert np.allclose(harmonics(theta, P, (1, 2, 3)), 2 * p0 * ive([1, 2, 3], A / lam), rtol=1e-10, atol=0)
 
 
 def test_demodulate_linear_and_saturating():
@@ -23,7 +23,7 @@ def test_demodulate_linear_and_saturating():
     p0, A, lam = 1.0, 50e-9, 20e-9
     P = np.linspace(0, 1, 201)
     x1, x2 = demodulate(P, 3.0 * P, p0, A, lam)
-    assert np.allclose([x1, x2], 6.0 * ive([1, 2], A / lam), rtol=1e-4)
+    assert np.allclose([x1, x2], 6.0 * ive([1, 2], A / lam), rtol=1e-4, atol=0)
     y1, y2 = demodulate(P, np.minimum(P, 0.02), p0, A, lam)
     assert y1 > 0 and y2 < 0
 
@@ -31,8 +31,8 @@ def test_demodulate_linear_and_saturating():
 def test_current_pattern(film):
     g = bowtie_geometry(25e-9, 0.8e-6, 0.25e-6, 1.0e-6, 0.6, 8.5, 8.5)
     k = current_pattern(g)
-    assert np.allclose(g.to_grid(k)[g.mask[:, g.nx // 2], g.nx // 2], 1 / 0.25e-6, rtol=5e-3)   # 桥中部：1/桥宽
-    assert np.allclose(k[g.region == 1], 1 / 0.25e-6, rtol=0.05)                                  # 桥端有电流集中
+    assert np.allclose(g.to_grid(k)[g.mask[:, g.nx // 2], g.nx // 2], 1 / 0.25e-6, rtol=5e-3, atol=0)   # 桥中部：1/桥宽
+    assert np.allclose(k[g.region == 1], 1 / 0.25e-6, rtol=0.05, atol=0)                                  # 桥端有电流集中
     assert k[g.region == 0].max() < 1.3 / 0.25e-6
 
 
@@ -43,12 +43,12 @@ def test_critical_current_shift(film):
     law, k = LogisticLaw(tc, w), current_pattern(g)
     I = 100e-6
     shift = I / (BETA_J * film.thickness * W)
-    assert np.allclose(bias_shift(k, I, film, BETA_J), shift, rtol=1e-6)
+    assert np.allclose(bias_shift(k, I, film, BETA_J), shift, rtol=1e-6, atol=0)
     gb = biased(g, law, k, I, film, BETA_J)
     s, _ = sheet_conductance(np.full(g.n, tc - shift), gb.rt, film)
     _, V, _ = solve_potential(gb, s, current=I)
     rn = film.rho_n / film.thickness * 2e-6 / W
-    assert np.isclose(V / I, rn * (film.rho_floor + (1 - film.rho_floor) * 0.5), rtol=1e-6)
+    assert np.isclose(V / I, rn * (film.rho_floor + (1 - film.rho_floor) * 0.5), rtol=1e-6, atol=0)
 
 
 def test_loop_gain_matches_lumped(film):
@@ -64,8 +64,8 @@ def test_loop_gain_matches_lumped(film):
     L, s_closed = loop_gain(sol, g, film)
     L_lumped = I**2 * dRdT / (film.h_sub * L_ * W)
     assert 0.02 < L_lumped < 0.9
-    assert np.isclose(L, L_lumped, rtol=0.02)
-    assert np.isclose(s_closed, I * dRdT / (1 - L), rtol=0.02)
+    assert np.isclose(L, L_lumped, rtol=0.02, atol=0)
+    assert np.isclose(s_closed, I * dRdT / (1 - L), rtol=0.02, atol=0)
 
 
 def test_transition_aware_damping_gives_same_solution(film):

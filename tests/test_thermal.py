@@ -16,14 +16,14 @@ def test_line_source_matches_analytic(film):
     dx = np.abs(geom.x - geom.x[i0])
     exact = (P / width) * L / (2 * film.kappa * film.thickness) * np.exp(-dx / L)
     sel = dx <= 1e-6
-    assert np.allclose(theta[sel], exact[sel], rtol=2e-3)
+    assert np.allclose(theta[sel], exact[sel], rtol=2e-3, atol=0)
 
 
 def test_tip_source_conserves_power(film):
     geom = strip_geometry(25e-9, 1e-6, 1e-6, film.tc_bulk)
     Q = tip_source(geom, 0.5e-6, 0.5e-6, 20e-9, 1e-9)
-    assert np.isclose(Q.sum(), 1e-9, rtol=1e-10)
+    assert np.isclose(Q.sum(), 1e-9, rtol=1e-10, atol=0)
 
 
 def test_healing_length_formula(film):
-    assert np.isclose(healing_length(film) ** 2 * film.h_sub, film.kappa * film.thickness)
+    assert np.isclose(healing_length(film) ** 2 * film.h_sub, film.kappa * film.thickness, atol=0)

@@ -90,20 +90,22 @@ frontend:
   loop_inductance: 0.1e-9         # H，分流电阻–器件回路的电感；ASSUMED（芯片上相邻布线约 100 μm，量级）
   lead_inductance: 1.0e-6         # H，室温到低温端偏置引线的电感；ASSUMED（约 1 m 引线，量级）
   cold_temperature: 8.2           # K，分流电阻的温度
+  sense_lead_resistance: 20.0     # Ω，两根电压引线合计；ASSUMED（磷青铜 AWG36 约 10 Ω/m，各约 1 m；扫描 0–40 Ω）
+  lead_temperature: 150.0         # K，跨越 300 K 和 8 K 的引线电阻的等效噪声温度；线性温度分布约 154 K，文献范围 154–200 K
   # 跨阻放大器方案（器件电流经引线流到室温的放大器）
   tia_feedback_resistance: 1000.0 # Ω；ASSUMED（设计变量）
   tia_line_inductance: 0.3e-6     # H，器件到放大器的引线电感；ASSUMED（约 1 m 同轴线，量级）
   tia_line_resistance: 1.0        # Ω，引线电阻兼阻尼电阻；ASSUMED（设计变量）
-  tia_line_temperature: 150.0     # K，引线电阻的等效噪声温度；ASSUMED（一端 8 K、一端 300 K 的中间值）
   tia_bypass_capacitance: 0.47e-6 # F，芯片旁的旁路电容；ASSUMED（设计变量）
   thermal_link_factor: 1.0        # 热涨落噪声的修正因子 F；文献范围 0.43–1，取上限
   absorbed_power: 1.0e-9          # W，针尖接触时薄膜吸收的功率；ASSUMED（与 tip.power 相同；量级不确定，见 WP3）
   preamp_gain: 100.0
   amplifiers:
     # e_n、i_n：白噪声平台；fc_e、fc_i：1/f 拐角（从数据手册的噪声–频率图目测）；gbw：增益带宽积
-    LMH6629: {e_n: 0.69e-9, i_n: 2.6e-12, fc_e: 0.9e+3, fc_i: 5.0e+3, gbw: 4.0e+9}   # TI SNOSB18I（2014-12）
-    OPA211: {e_n: 1.1e-9, i_n: 1.7e-12, fc_e: 50.0, fc_i: 80.0, gbw: 80.0e+6}        # TI SBOS377L（2020-01）；G = 100 时 80 MHz
-    SR560-class: {e_n: 4.0e-9, i_n: 0.0, fc_e: 0.0, fc_i: 0.0, gbw: 100.0e+6}        # 二手数值，未核对数据手册；带宽约 1 MHz
+    # r_in：电压前放输入端到地的电阻（给输入偏置电流提供直流回路；ASSUMED，按偏置电流的大小选）
+    LMH6629: {e_n: 0.69e-9, i_n: 2.6e-12, fc_e: 0.9e+3, fc_i: 5.0e+3, gbw: 4.0e+9, r_in: 1.0e+3}   # TI SNOSB18I（2014-12）；偏置电流 15 μA
+    OPA211: {e_n: 1.1e-9, i_n: 1.7e-12, fc_e: 50.0, fc_i: 80.0, gbw: 80.0e+6, r_in: 1.0e+5}        # TI SBOS377L（2020-01）；G = 100 时 80 MHz；偏置电流 60 nA
+    SR560-class: {e_n: 4.0e-9, i_n: 0.0, fc_e: 0.0, fc_i: 0.0, gbw: 100.0e+6, r_in: 1.0e+8}        # 二手数值，未核对数据手册；带宽约 1 MHz
   preamp: LMH6629
   tia: LMH6629
 

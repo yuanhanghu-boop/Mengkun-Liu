@@ -6,7 +6,9 @@ Vtb tbath 0 DC 8.15
 Vb nb 0 DC 0.978209567 AC 0
 Rs nb nl 2000 noisy=1
 Ll nl s 1e-06 ic=0.000489014462
-Rsh s 0 0.5 temp=-264.95 noisy=1
+Rsh sxsh 0 0.5 noisy=0
+Rnsh nzsh 0 1 noisy=1
+Ensh s sxsh nzsh 0 1.168753e-01
 Lp s d 1e-10 ic=0.000127728509
 .param rn=0.826545912 tc=8.45227219 w=0.01 betai=0.00050297619 fl=0.0001
 .param gth=1.39522116e-07 cth=1.71298188e-16 ks=1e+09
@@ -20,7 +22,9 @@ Cth temp 0 {ks*cth} ic=8.19832475
 Rnt nzt 0 1 noisy=1
 Gnt 0 temp nzt 0 1.767573e+05
 Cbyp dl 0 4.7e-07 ic=0.000127856238
-Rlead dl nlt 1 temp=-123.15 noisy=1
+Rld dlxld nlt 1 noisy=0
+Rnld nzld 0 1 noisy=1
+Enld dl dlxld nzld 0 7.069301e-01
 Lt nlt ninv 3e-07 ic=0.000127728509
 Rne nze 0 1 noisy=1
 Ene ninv2 ninv nze 0 5.359303e+00

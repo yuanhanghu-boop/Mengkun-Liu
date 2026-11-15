@@ -32,11 +32,15 @@ def _finish(resp, terms):
             "nep": total / abs(resp)}
 
 
-def voltage_readout(lump, T, I, amp, r_series, t_series=300.15, r_shunt=None, t_shunt=8.2, f_link=1.0, f=None):
+def voltage_readout(lump, T, I, amp, r_series, t_series=300.15, r_shunt=None, t_shunt=8.2, f_link=1.0, f=None,
+                    r_sense=0.0, t_lead=150.0, c_couple=None):
     """电压前放读器件电压。r_shunt = None 是论文的恒流接法；给了 r_shunt 就是芯片上分流的电压偏置。
 
     f 是信号频率 (Hz)，只用来算放大器噪声的 1/f 部分；None 表示只取白噪声平台。
-    返回字典：responsivity (V/W，器件节点)、noise（各项 V/√Hz，器件节点）、total、nep (W/√Hz)。
+    r_sense 是电压引线的电阻（串在前放输入端，不流过偏置电流），t_lead 是它的等效噪声温度。
+    c_couple 是隔直电容，给了 f 和 c_couple 时计入它的阻抗。放大器输入电阻 amp.r_in 与
+    "器件 + 电压引线 + 隔直电容"分压，并贡献热噪声电流。
+    返回字典：responsivity (V/W)、noise（各项 V/√Hz）、total，都折算到放大器输入端；nep (W/√Hz)。
     """
     ss, e_j, p_tfn = _device_terms(lump, T, I, f_link)
     Z, L = ss["Z"], ss["loop_gain"]
@@ -48,12 +52,16 @@ def voltage_readout(lump, T, I, amp, r_series, t_series=300.15, r_shunt=None, t_
         e_sh = np.sqrt(4 * K_B * t_shunt * r_shunt)
         load = {"series": e_s * r_shunt / (r_series + r_shunt), "shunt": e_sh * r_series / (r_series + r_shunt)}
     k = 1.0 / (Z + R_L)
-    terms = {name: abs(e * Z * k) for name, e in load.items()}        # 负载电阻的噪声电压分压到器件节点
-    terms["device_johnson"] = abs(e_j * R_L * k / (1 - L))
-    terms["thermal_fluctuation"] = abs(p_tfn * ss["A_P"] * R_L * k)
+    z_c = 1 / (2j * np.pi * f * c_couple) if f is not None and c_couple else 0.0
+    z_src = Z * R_L * k + r_sense + z_c                               # 从放大器输入端往回看的源阻抗
+    D = abs(amp.r_in / (amp.r_in + z_src))                            # 输入电阻的分压
+    terms = {name: abs(e * Z * k) * D for name, e in load.items()}    # 负载电阻的噪声电压分压到器件节点
+    terms["device_johnson"] = abs(e_j * R_L * k / (1 - L)) * D
+    terms["thermal_fluctuation"] = abs(p_tfn * ss["A_P"] * R_L * k) * D
+    terms["lead"] = np.sqrt(4 * K_B * t_lead * r_sense) * D
     terms["amp_voltage"] = amp.e_n_at(f)
-    terms["amp_current"] = abs(amp.i_n_at(f) * Z * R_L * k)
-    return _finish(ss["A_P"] * R_L * k, terms)
+    terms["amp_current"] = amp.i_total(f) * abs(z_src) * D
+    return _finish(ss["A_P"] * R_L * k * D, terms)
 
 
 def tia_readout(lump, T, I, amp, r_series, r_shunt, r_feedback, r_lead=0.0, t_series=300.15, t_shunt=8.2,

@@ -11,7 +11,7 @@ def test_strip_resistance_matches_analytic(film):
     s, _ = sheet_conductance(T, geom.tc, film)
     _, V, I = solve_potential(geom, s, current=10e-6)
     rho, _ = resistivity(9.0, film.tc_bulk, film)
-    assert np.isclose(V / I, rho / film.thickness * 2e-6 / 0.5e-6, rtol=1e-10)
+    assert np.isclose(V / I, rho / film.thickness * 2e-6 / 0.5e-6, rtol=1e-10, atol=0)
 
 
 def test_conductance_derivative(film):
@@ -21,12 +21,12 @@ def test_conductance_derivative(film):
     _, ds = sheet_conductance(T, film.tc_bulk, film)
     sp_, _ = sheet_conductance(T + eps, film.tc_bulk, film)
     sm_, _ = sheet_conductance(T - eps, film.tc_bulk, film)
-    assert np.allclose(ds, (sp_ - sm_) / (2 * eps), rtol=1e-5)
+    assert np.allclose(ds, (sp_ - sm_) / (2 * eps), rtol=1e-5, atol=0)
 
 
 def test_resistivity_limits(film):
     """远低于 Tc 时为下限 ε·ρ_n，远高于 Tc 时为 ρ_n。"""
     lo, _ = resistivity(film.tc_bulk - 2.0, film.tc_bulk, film)
     hi, _ = resistivity(film.tc_bulk + 2.0, film.tc_bulk, film)
-    assert np.isclose(lo, film.rho_floor * film.rho_n, rtol=1e-6)
-    assert np.isclose(hi, film.rho_n, rtol=1e-6)
+    assert np.isclose(lo, film.rho_floor * film.rho_n, rtol=1e-6, atol=0)
+    assert np.isclose(hi, film.rho_n, rtol=1e-6, atol=0)

@@ -49,6 +49,23 @@ class LumpedBolometer:
         L = self.loop_gain(T, I)
         return self.tau * (R_L + self.R(T, I) * (1 + self.beta(T, I))) / (L - 1) if L > 1 else np.inf
 
+    def ringing_inductance(self, T, I, R_L):
+        """串联电感在 (L₋, L₊) 之间时小信号响应是振荡的（衰减或增长）；返回 (L₋, L₊)，不存在时返回 None。
+
+        线性化的两个状态量 (δI, δT)：迹 = −a/L − (1 − ℒ)/τ，行列式 = D/(L·τ)，
+        a = R_L + R·(1 + β)，D = R·(1 + β + ℒ) + R_L·(1 − ℒ)。迹² < 4·行列式时特征值为复数。
+        L < L₋ 时响应单调（不振铃）；ℒ > 1 时稳定上限 max_inductance 落在 L₋ 与 L₊ 之间。
+        """
+        R, b, lg = self.R(T, I), self.beta(T, I), self.loop_gain(T, I)
+        a, D = R_L + R * (1 + b), R * (1 + b + lg) + R_L * (1 - lg)
+        # 以 x = 1/L 为未知数：a²x² + (2a(1 − ℒ) − 4D)·x/τ + (1 − ℒ)²/τ² = 0
+        p, q = (2 * a * (1 - lg) - 4 * D) / self.tau, (1 - lg) ** 2 / self.tau**2
+        disc = p * p - 4 * a * a * q
+        if disc <= 0 or p >= 0:
+            return None
+        x1, x2 = (-p - np.sqrt(disc)) / (2 * a * a), (-p + np.sqrt(disc)) / (2 * a * a)
+        return 1 / x2, (1 / x1 if x1 > 0 else np.inf)
+
     def current_responsivity(self, T, I, R_L):
         """零频电流响应度 dI/dP (A/W)：s_I = −(1/(I·R))·[1 − R_L/R + (1 + β + R_L/R)/ℒ]⁻¹。"""
         R, r = self.R(T, I), R_L / self.R(T, I)

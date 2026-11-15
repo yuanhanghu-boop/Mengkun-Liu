@@ -49,18 +49,19 @@ def amplifier(name, gain=None):
     a = FE["amplifiers"][name]
     return sp.Amplifier(name, float(a["e_n"]), float(a["i_n"]), gbw=float(a["gbw"]),
                         gain=float(gain if gain is not None else FE["preamp_gain"]),
-                        fc_e=float(a["fc_e"]), fc_i=float(a["fc_i"]))
+                        fc_e=float(a["fc_e"]), fc_i=float(a["fc_i"]), r_in=float(a["r_in"]))
 
 
 def wiring(**kw):
     base = dict(r_series=float(RD["series_resistance"]), l_lead=float(FE["lead_inductance"]),
                 r_shunt=float(FE["shunt_resistance"]), l_loop=float(FE["loop_inductance"]),
-                t_cold=float(FE["cold_temperature"]), f_link=float(FE["thermal_link_factor"]))
+                t_cold=float(FE["cold_temperature"]), f_link=float(FE["thermal_link_factor"]),
+                r_sense=float(FE["sense_lead_resistance"]), t_lead=float(FE["lead_temperature"]))
     return sp.Wiring(**{**base, **kw})
 
 
 TIA_LINE = dict(r_feedback=float(FE["tia_feedback_resistance"]), l_tia=float(FE["tia_line_inductance"]),
-                r_lead=float(FE["tia_line_resistance"]), t_lead=float(FE["tia_line_temperature"]))
+                r_lead=float(FE["tia_line_resistance"]))
 TIA_BYPASS = dict(TIA_LINE, c_bypass=float(FE["tia_bypass_capacitance"]))
 
 
@@ -74,6 +75,12 @@ def frontends():
         "shunt_remote": ("shunt", pre, wiring(l_loop=float(FE["lead_inductance"]))),
         "tia_no_bypass": ("tia", tia, wiring(**TIA_LINE)),
     }
+
+
+def analytic_voltage(lump, T, I, amp, w, f, r_shunt):
+    """电压前放两种接法的解析噪声预算（r_shunt = None 是恒流）。"""
+    return nz.voltage_readout(lump, T, I, amp, w.r_series, r_shunt=r_shunt, t_shunt=w.t_cold, f_link=w.f_link, f=f,
+                              r_sense=w.r_sense, t_lead=w.t_lead, c_couple=w.c_couple)
 
 
 def load_resistance(kind, w):
@@ -99,7 +106,8 @@ def transients(lump, T_bath):
                      "dI_end": r["I"][-1] - I0}
     for name in ("current", "shunt"):                       # 与 Python 集总模型（无电感）对比
         kind, amp, w = fe[name]
-        R_L = load_resistance(kind, w)
+        # ns 时间尺度上隔直电容相当于短路，前放的输入支路（电压引线 + 输入电阻）与偏置电路并联
+        R_L = 1 / (1 / load_resistance(kind, w) + 1 / (w.r_sense + amp.r_in))
         t_step = 5 * lump.tau
         _, T, I = lump.simulate(T0, 60 * lump.tau, T_bath, I0 * (R_L + lump.R(T0, I0)), R_L,
                                 lambda tt: 1e-12 if tt > t_step else 0.0, t_breaks=[t_step])
@@ -177,8 +185,7 @@ def budget_row(lump, T_bath, name, kind, amp, w, signal):
             a = nz.tia_readout(lump, T, I, amp, w.r_series, w.r_shunt, w.r_feedback, r_lead=w.r_lead, t_shunt=w.t_cold,
                                t_lead=w.t_lead, f_link=w.f_link, f=fr)
         else:
-            a = nz.voltage_readout(lump, T, I, amp, w.r_series, r_shunt=None if kind == "current" else w.r_shunt,
-                                   t_shunt=w.t_cold, f_link=w.f_link, f=fr)
+            a = analytic_voltage(lump, T, I, amp, w, fr, None if kind == "current" else w.r_shunt)
         ana.append(a["nep"])
     row["nep_analytic_W_rtHz"] = [r4(x) for x in ana]
     return row
@@ -189,8 +196,7 @@ def amplifier_comparison(lump, T_bath, kind, w):
     T, I = lump.operating_point(T_bath, FRAC)
     out = {}
     for name in FE["amplifiers"]:
-        a = nz.voltage_readout(lump, T, I, amplifier(name), w.r_series, r_shunt=None if kind == "current" else w.r_shunt,
-                               t_shunt=w.t_cold, f_link=w.f_link, f=FREQS[0])
+        a = analytic_voltage(lump, T, I, amplifier(name), w, FREQS[0], None if kind == "current" else w.r_shunt)
         out[name] = r4(a["nep"])
     return out
 
@@ -201,7 +207,7 @@ def shunt_design_curve(lump, T_bath, amp):
     R_max = lump.max_load_resistance(T, I)
     rs = np.geomspace(0.02, 0.98 * min(R_max, 50.0), 80)
     w = wiring()
-    res = [nz.voltage_readout(lump, T, I, amp, w.r_series, r_shunt=r, t_shunt=w.t_cold, f_link=w.f_link, f=FREQS[0]) for r in rs]
+    res = [analytic_voltage(lump, T, I, amp, w, FREQS[0], r) for r in rs]
     return {"R_shunt": rs, "nep": np.array([x["nep"] for x in res]), "resp": np.abs([x["responsivity"] for x in res]),
             "L_max": np.array([lump.max_inductance(T, I, r) for r in rs]), "R_max": R_max,
             "tfn_nep": np.sqrt(4 * 1.380649e-23 * T**2 * lump.G * w.f_link)}
@@ -238,9 +244,11 @@ def shunt_choices(lump, temps, amp):
             if r_sh >= R_max:
                 row[f"{T_bath} K"] = "unstable"
                 continue
-            a = nz.voltage_readout(lump, T, I, amp, w.r_series, r_shunt=r_sh, t_shunt=w.t_cold, f_link=w.f_link, f=FREQS[0])
+            a = analytic_voltage(lump, T, I, amp, w, FREQS[0], r_sh)
+            ring = lump.ringing_inductance(T, I, r_sh)
             row[f"{T_bath} K"] = {"nep_W_rtHz": r4(a["nep"]), "responsivity_V_per_W": r4(abs(a["responsivity"])),
-                                  "L_max_nH": r4(lump.max_inductance(T, I, r_sh) * 1e9), "R_shunt_over_limit": r4(r_sh / R_max),
+                                  "L_max_nH": r4(lump.max_inductance(T, I, r_sh) * 1e9),
+                                  "L_no_ringing_nH": r4(ring[0] * 1e9) if ring else None, "R_shunt_over_limit": r4(r_sh / R_max),
                                   "tau_eff_ns": r4(lump.tau_eff(T, I, r_sh) * 1e9)}
         out.append(row)
     return out

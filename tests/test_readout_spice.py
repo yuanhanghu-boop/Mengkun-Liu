@@ -9,7 +9,8 @@ from boson.readout import spice as sp
 from boson.readout.lumped import LumpedBridge
 
 pytestmark = pytest.mark.skipif(shutil.which("ngspice") is None, reason="需要 ngspice")
-AMP_V = sp.Amplifier("preamp", 0.69e-9, 2.6e-12, gbw=4e9, gain=100.0)
+AMP_V = sp.Amplifier("preamp", 0.69e-9, 2.6e-12, gbw=4e9, gain=100.0, r_in=1e3)
+AMP_HI = sp.Amplifier("preamp, high input resistance", 0.69e-9, 2.6e-12, gbw=4e9, gain=100.0)   # r_in = 100 MΩ：不加载器件
 AMP_T = sp.Amplifier("tia", 1.1e-9, 1.7e-12, gbw=45e6)
 
 
@@ -24,11 +25,11 @@ def test_transient_matches_python(lump):
     T0, I0 = lump.operating_point(T_bath, 0.5)
     t_step = 5 * lump.tau
     for kind, R_L, w in (("current", 2000.0, sp.Wiring(l_lead=1e-12)), ("shunt", 0.02, sp.Wiring(r_shunt=0.02, r_series=1e9, l_lead=1e-12, l_loop=1e-12))):
-        r = sp.transient(kind, lump, T_bath, 0.5, AMP_V, w)
+        r = sp.transient(kind, lump, T_bath, 0.5, AMP_HI, w)
         t, T, I = lump.simulate(T0, 60 * lump.tau, T_bath, I0 * (R_L + lump.R(T0, I0)), R_L,
                                 lambda tt: 1e-12 if tt > t_step else 0.0, t_breaks=[t_step])
-        assert np.isclose(r["T"][-1] - T0, T[-1] - T0, rtol=2e-3)
-        assert np.isclose(r["I"][-1] - I0, I[-1] - I0, rtol=2e-3)
+        assert np.isclose(r["T"][-1] - T0, T[-1] - T0, rtol=2e-3, atol=0)
+        assert np.isclose(r["I"][-1] - I0, I[-1] - I0, rtol=2e-3, atol=0)
     assert r["T"][-1] - T0 < 1e-4                                   # 电压偏置：温升只有 μK 量级
 
 
@@ -52,21 +53,21 @@ def test_responsivity_and_noise_match_analytic(lump, kind, T_bath, frac):
     """50 kHz 处的响应度和各噪声项：SPICE 的小信号分析 = 解析式。"""
     T, I = lump.operating_point(T_bath, frac)
     amp = AMP_T if kind == "tia" else AMP_V
-    w = sp.Wiring(r_feedback=200.0) if kind == "tia" else sp.Wiring()
+    w = sp.Wiring(r_feedback=200.0) if kind == "tia" else sp.Wiring(r_sense=20.0)
     f, H, _ = sp.responsivity(kind, lump, T_bath, frac, amp, w)
     H50 = abs(H[np.argmin(abs(f - 5e4))])
     nb = sp.noise_breakdown(kind, lump, T_bath, frac, amp, w, freqs=(5e4,))
-    if kind == "current":
-        ana, g = nz.voltage_readout(lump, T, I, amp, w.r_series), amp.gain
-    elif kind == "shunt":
-        ana, g = nz.voltage_readout(lump, T, I, amp, w.r_series, r_shunt=w.r_shunt, t_shunt=w.t_cold), amp.gain
+    if kind == "tia":
+        ana, g = nz.tia_readout(lump, T, I, amp, w.r_series, w.r_shunt, w.r_feedback, t_shunt=w.t_cold), 1.0
     else:
-        ana, g = nz.tia_readout(lump, T, I, amp, w.r_series, w.r_shunt, w.r_feedback), 1.0
-    assert np.isclose(H50, g * abs(ana["responsivity"]), rtol=0.01)
-    for name, v in ana["noise"].items():
-        if v * g > 1e-3 * ana["total"] * g:
-            assert np.isclose(nb[name][0], g * v, rtol=0.02), name
-    assert np.isclose(nb["total"][0], g * ana["total"], rtol=0.02)
+        ana = nz.voltage_readout(lump, T, I, amp, w.r_series, r_shunt=w.r_shunt if kind == "shunt" else None, t_shunt=w.t_cold,
+                                 r_sense=w.r_sense, t_lead=w.t_lead, f=5e4, c_couple=w.c_couple)
+        g = amp.gain
+    assert np.isclose(H50, g * abs(ana["responsivity"]), rtol=0.01, atol=0)
+    for name, v in ana["noise"].items():                    # 每一项都比，不设绝对容差
+        if v > 0:
+            assert np.isclose(nb[name][0], g * v, rtol=0.02, atol=0), name
+    assert np.isclose(nb["total"][0], g * ana["total"], rtol=0.02, atol=0)
 
 
 def test_tia_needs_bypass_capacitor(lump):

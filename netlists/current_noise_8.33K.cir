@@ -17,8 +17,11 @@ Rth temp tbath {1/(ks*gth)} noisy=0
 Cth temp 0 {ks*cth} ic=8.33952537
 Rnt nzt 0 1 noisy=1
 Gnt 0 temp nzt 0 1.798017e+05
-Cc d pin 1e-06 ic=2.34358656e-05
-Rin pin 0 1e+08 noisy=0
+Rsl dxsl psl 20 noisy=0
+Rnsl nzsl 0 1 noisy=1
+Ensl d dxsl nzsl 0 3.161487e+00
+Cc psl pin 1e-06 ic=2.34358656e-05
+Rin pin 0 1000 noisy=1
 Rne nze 0 1 noisy=1
 Ene pin2 pin nze 0 5.359303e+00
 Rnc nzc 0 1 noisy=1

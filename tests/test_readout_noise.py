@@ -30,9 +30,9 @@ def test_responsivity_matches_finite_difference(lump, T_bath, frac, R_L):
     (Ip, Vp), (Im, Vm) = (_steady(lump, T_bath, V_s, R_L, s * dP, T) for s in (1, -1))
     ss = nz.small_signal(lump, T, I)
     k = 1 / (ss["Z"] + R_L)
-    assert np.isclose((Vp - Vm) / (2 * dP), ss["A_P"] * R_L * k, rtol=1e-4)
-    assert np.isclose((Ip - Im) / (2 * dP), -ss["A_P"] * k, rtol=1e-4)
-    assert np.isclose(-ss["A_P"] * k, lump.current_responsivity(T, I, R_L), rtol=1e-10)   # Irwin & Hilton 的 s_I
+    assert np.isclose((Vp - Vm) / (2 * dP), ss["A_P"] * R_L * k, rtol=1e-4, atol=0)
+    assert np.isclose((Ip - Im) / (2 * dP), -ss["A_P"] * k, rtol=1e-4, atol=0)
+    assert np.isclose(-ss["A_P"] * k, lump.current_responsivity(T, I, R_L), rtol=1e-10, atol=0)   # Irwin & Hilton 的 s_I
 
 
 def test_noise_terms_match_tes_formulas(lump):
@@ -44,15 +44,16 @@ def test_noise_terms_match_tes_formulas(lump):
     out = nz.voltage_readout(lump, T, I, AMP, r_s, r_shunt=r_sh)
     s_I = abs(lump.current_responsivity(T, I, R_L))
     i_j = np.sqrt(4 * K_B * T * R * (1 + 2 * b)) * I * s_I / L           # S_I = 4kT·I²R·(1+2β)·|s_I|²/ℒ²
-    assert np.isclose(out["noise"]["device_johnson"], i_j * R_L, rtol=1e-9)
-    assert np.isclose(out["noise"]["thermal_fluctuation"], np.sqrt(4 * K_B * T**2 * lump.G) * s_I * R_L, rtol=1e-9)
-    assert np.isclose(out["nep"], out["total"] / (s_I * R_L), rtol=1e-9)
+    # 放大器输入电阻 100 MΩ 的分压只有 10⁻⁸ 量级
+    assert np.isclose(out["noise"]["device_johnson"], i_j * R_L, rtol=1e-7, atol=0)
+    assert np.isclose(out["noise"]["thermal_fluctuation"], np.sqrt(4 * K_B * T**2 * lump.G) * s_I * R_L, rtol=1e-7, atol=0)
+    assert np.isclose(out["nep"], out["total"] / (s_I * R_L), rtol=1e-7, atol=0)
     # 强反馈时负载电阻越接近稳定上限，响应度越高
     hi = nz.voltage_readout(lump, T, I, AMP, r_s, r_shunt=2.0)
     assert abs(hi["responsivity"]) > 3 * abs(out["responsivity"]) and hi["nep"] < out["nep"]
 
 
 def test_amplifier_corner_and_input_inductance():
-    assert np.isclose(AMP.e_n_at(900.0), AMP.e_n * np.sqrt(2))
+    assert np.isclose(AMP.e_n_at(900.0), AMP.e_n * np.sqrt(2), rtol=1e-12, atol=0)
     assert AMP.e_n_at(None) == AMP.e_n and AMP.e_n_at(1e9) < 1.001 * AMP.e_n
-    assert np.isclose(nz.tia_input_inductance(AMP, 1e3), 1e3 / (2 * np.pi * 4e9))
+    assert np.isclose(nz.tia_input_inductance(AMP, 1e3), 1e3 / (2 * np.pi * 4e9), rtol=1e-12, atol=0)

@@ -38,7 +38,7 @@ def test_energy_conservation(film, small_bridge):
         audit = energy_audit(sol, geom, film, T_BATH, q)
         assert audit["err_elec"] < 1e-9
         assert audit["err_therm"] < 1e-9
-        assert np.isclose(sol.I, I_BIAS, rtol=1e-9)
+        assert np.isclose(sol.I, I_BIAS, rtol=1e-9, atol=0)
 
 
 def test_adjoint_matches_direct_solve(film, small_bridge):
@@ -50,7 +50,7 @@ def test_adjoint_matches_direct_solve(film, small_bridge):
     for j, i in ((geom.ny // 2, geom.nx // 2), (geom.ny // 2 + 6, geom.nx // 4)):
         Q = tip_source(geom, geom.x[i], geom.y[j], A_TIP, P)
         on = solve(geom, film, T_BATH, "current", I_BIAS, Q=Q, x0=base.x)
-        assert np.isclose((on.signal - base.signal) / P, resp[j, i], rtol=1e-3)
+        assert np.isclose((on.signal - base.signal) / P, resp[j, i], rtol=1e-3, atol=0)
 
 
 def test_zero_bias_no_signal_and_polarity(film, small_bridge):
@@ -59,7 +59,7 @@ def test_zero_bias_no_signal_and_polarity(film, small_bridge):
     Q = tip_source(geom, *_center(geom), A_TIP, 1e-9)
     zero = solve(geom, film, T_BATH, "current", 0.0, Q=Q)
     assert zero.V == 0.0
-    assert np.allclose(zero.T, solve_temperature(geom, film, T_BATH, Q), rtol=1e-12)
+    assert np.allclose(zero.T, solve_temperature(geom, film, T_BATH, Q), rtol=1e-12, atol=0)
     assert np.all(response_map(zero, geom, film, A_TIP) == 0.0)
     pos = response_map(solve(geom, film, T_BATH, "current", I_BIAS), geom, film, A_TIP)
     neg = response_map(solve(geom, film, T_BATH, "current", -I_BIAS), geom, film, A_TIP)
