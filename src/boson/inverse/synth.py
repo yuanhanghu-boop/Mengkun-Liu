@@ -36,7 +36,7 @@ class SynthConfig:
     tc_lead: tuple = (8.30, 8.40)            # 展宽段的平均 Tc (K)
     bridge_offset: tuple = (-0.25, -0.05)    # 桥区平均 Tc 相对展宽段的偏移 (K)
     field_rms: tuple = (0.02, 0.06)          # 平滑随机起伏的方均根 (K)
-    field_corr: tuple = (100e-9, 400e-9)     # 随机起伏的相关长度 (m)
+    field_corr: tuple = (100e-9, 400e-9)     # 生成随机起伏用的高斯滤波宽度 σ (m)；自相关降到 1/e 的距离是 2σ
     n_defects: tuple = (0, 3)                # 缺陷个数（含两端）
     defect_depth: tuple = (0.15, 0.40)       # 缺陷中心的 Tc 降低量 (K)
     defect_radius: tuple = (50e-9, 120e-9)   # 缺陷的高斯半径 σ (m)
@@ -47,11 +47,13 @@ class SynthConfig:
         return g if tc_map is None else Geometry(self.h, g.mask, tc_map, g.region_map)
 
 
-def random_tc(cfg: SynthConfig, rng):
+def random_tc(cfg: SynthConfig, rng, offset_half_length=None, offset_smooth=100e-9):
     """随机 Tc 图。返回 (tc_map, defect_mask, defects)。
 
-    defect_mask：缺陷的 Tc 降低量超过其中心值一半的像素（半径 1.18σ 以内）。
+    defect_mask：每个缺陷自己的 Tc 降低量超过其中心值一半的像素（半径 1.18σ 以内）的并集。
     defects：[(x, y, 深度, σ), …]，坐标以器件中心为原点 (m)。
+    offset_half_length、offset_smooth：桥区偏移所在区域的半长（默认是窄桥的半长）和边界的高斯过渡宽度。
+    训练数据里这两个量是固定的；改它们只用来检验方法对"桥区边界的位置和形状"的依赖。
     """
     g = cfg.geometry()
     ny, nx = g.mask.shape
@@ -59,8 +61,9 @@ def random_tc(cfg: SynthConfig, rng):
     X, Y = np.meshgrid(x, y)
     tc = np.full((ny, nx), rng.uniform(*cfg.tc_lead))
     # 桥区的整体偏移：区域边界用 100 nm 的高斯平滑过渡
-    tc += rng.uniform(*cfg.bridge_offset) * gaussian_filter((np.abs(X) < cfg.bridge_length / 2).astype(float), 100e-9 / cfg.h)
-    # 平滑的随机起伏：白噪声经高斯滤波，再归一到给定的方均根
+    half = cfg.bridge_length / 2 if offset_half_length is None else offset_half_length
+    tc += rng.uniform(*cfg.bridge_offset) * gaussian_filter((np.abs(X) < half).astype(float), offset_smooth / cfg.h)
+    # 平滑的随机起伏：白噪声经高斯滤波（滤波核的 σ 取 field_corr），再把整片薄膜上的标准差归一到给定值；平均值没有扣掉
     corr = rng.uniform(*cfg.field_corr)
     f = gaussian_filter(rng.standard_normal((ny, nx)), corr / cfg.h, mode="reflect")
     tc += rng.uniform(*cfg.field_rms) * f / f[g.mask].std()
@@ -79,7 +82,10 @@ def random_tc(cfg: SynthConfig, rng):
 
 
 def forward_stack(geom, film: Film, temperatures, bias_current, tip_radius, tip_power=1.0):
-    """各浴温下的线性响应图，(N_T, ny, nx)，单位 V（tip_power = 1 时是 V/W）。薄膜之外为 0。
+    """各浴温下的线性响应图，(N_T, ny, nx)，单位 V（tip_power = 1 时是 V/W）。
+
+    薄膜之外、针尖核够得着的像素（离薄膜边缘约 5 个像素以内）也有信号：针尖在薄膜旁边时仍有一部分功率落在薄膜上，
+    紧邻边缘处可达整叠图最大值的约 20%。这里的方法都不使用这些像素。
 
     每个温度：先用不含自热的电学线性解作初值，再用 WP1 的牛顿迭代求电–热自洽稳态，最后用伴随法求响应图。
     """
@@ -93,21 +99,26 @@ def forward_stack(geom, film: Film, temperatures, bias_current, tip_radius, tip_
     return out
 
 
-def make_sample(seed, cfg: SynthConfig, film: Film):
-    """一个无噪声的样本。返回字典：tc、defect_mask、defects、stack（V）。"""
+def make_sample(seed, cfg: SynthConfig, film: Film, **tc_options):
+    """一个无噪声的样本。返回字典：tc、defect_mask、defects、stack（V）。tc_options 传给 random_tc。
+
+    stack 是线性响应（V/W）乘以 cfg.tip_power，不是该功率下的非线性解。
+    """
     rng = np.random.default_rng(seed)
-    tc, mask, defects = random_tc(cfg, rng)
+    tc, mask, defects = random_tc(cfg, rng, **tc_options)
     stack = forward_stack(cfg.geometry(tc), film, cfg.temperatures, cfg.bias_current, cfg.tip_radius, cfg.tip_power)
     return {"tc": tc.astype(np.float32), "defect_mask": mask, "defects": defects, "stack": stack.astype(np.float32)}
 
 
-def add_noise(stack, snr, rng, line_fraction=0.5):
-    """给无噪声的图加噪声。snr = 整叠图的最大信号 / 白噪声的标准差。
+def add_noise(stack, snr, rng, line_fraction=0.5, ref=None):
+    """给无噪声的图加噪声。snr = 参考信号 / 白噪声的标准差。
 
+    参考信号 ref 默认是这叠图的最大值。只取一部分温度做实验时，把 ref 设成完整温度序列的最大值，
+    这样"信噪比"在温度点多少不同的情形之间指的是同样大小的噪声。
     另加逐行的偏移（扫描的慢轴方向，每个温度、每一行一个随机常数），标准差是白噪声的 line_fraction 倍。
     返回 (带噪声的图, 白噪声的标准差)。
     """
-    sigma = float(np.abs(stack).max()) / snr
+    sigma = float(np.abs(stack).max() if ref is None else ref) / snr
     noisy = stack + sigma * rng.standard_normal(stack.shape)
     noisy = noisy + line_fraction * sigma * rng.standard_normal((*stack.shape[:2], 1))
     return noisy.astype(np.float32), sigma

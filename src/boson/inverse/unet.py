@@ -65,11 +65,14 @@ def predict(model, stack, mask, batch=32):
 
 def train(data, val, mask, snr_range, line_fraction, base=24, epochs=60, batch_size=16, lr=2e-3, seed=0,
           seg_weight=0.5, pos_weight=10.0, log=print):
-    """训练 U-Net。data、val 是字典：stack (N, N_T, ny, nx)（无噪声）、tc、defect_mask。
+    """训练 U-Net。data、val 是字典：stack (N, N_T, ny, nx)（无噪声）、tc、defect_mask，可选 ref (N,)。
+
+    ref 是定义信噪比用的参考信号（见 synth.add_noise）；没有给就用每叠图自己的最大值。
 
     每个批次现加噪声（信噪比在 snr_range 内对数均匀取，另加逐行偏移），并随机做左右、上下翻转
     （器件对两条中线都对称）。损失 = 薄膜内 Tc 的 Smooth-L1 + seg_weight × 缺陷的加权交叉熵。
-    返回 (模型, 训练记录)。验证指标是信噪比 30 时薄膜内 Tc 的方均根误差 (K)。
+    返回 (模型, 训练记录)。验证指标是信噪比 30 时全部薄膜像素上 Tc 的方均根误差 (K)：含缺陷，也含评估窗口之外的展宽段，
+    所以比报告里的"背景误差"大。
     """
     torch.manual_seed(seed)
     rng = np.random.default_rng(seed)
@@ -80,7 +83,9 @@ def train(data, val, mask, snr_range, line_fraction, base=24, epochs=60, batch_s
     m = torch.from_numpy(mask.astype(np.float32))[None]
     bce = nn.BCEWithLogitsLoss(reduction="none", pos_weight=torch.tensor(pos_weight))
     huber = nn.SmoothL1Loss(reduction="none", beta=0.25)
-    val_noisy = np.stack([add_noise(s, 30.0, np.random.default_rng(1000 + k), line_fraction)[0] for k, s in enumerate(val["stack"])])
+    ref = lambda d, i: None if d.get("ref") is None else d["ref"][i]
+    val_noisy = np.stack([add_noise(s, 30.0, np.random.default_rng(1000 + k), line_fraction, ref(val, k))[0]
+                          for k, s in enumerate(val["stack"])])
     history = []
     for epoch in range(1, epochs + 1):
         model.train()
@@ -89,7 +94,7 @@ def train(data, val, mask, snr_range, line_fraction, base=24, epochs=60, batch_s
         for k in range(0, len(order), batch_size):
             idx = np.sort(order[k:k + batch_size])
             snr = np.exp(rng.uniform(np.log(snr_range[0]), np.log(snr_range[1]), len(idx)))
-            noisy = np.stack([add_noise(data["stack"][i], s, rng, line_fraction)[0] for i, s in zip(idx, snr)])
+            noisy = np.stack([add_noise(data["stack"][i], s, rng, line_fraction, ref(data, i))[0] for i, s in zip(idx, snr)])
             x = torch.from_numpy(to_input(noisy, mask))
             t_tc = torch.from_numpy((data["tc"][idx] - TC_REF) / TC_SCALE).float()
             t_def = torch.from_numpy(data["defect_mask"][idx].astype(np.float32))
@@ -106,6 +111,6 @@ def train(data, val, mask, snr_range, line_fraction, base=24, epochs=60, batch_s
         if epoch % 5 == 0 or epoch == epochs:
             tc, _ = predict(model, val_noisy, mask)
             rmse = float(np.sqrt(np.mean((tc - val["tc"])[:, mask] ** 2)))
-            history.append({"epoch": epoch, "train_loss": total / len(order), "val_tc_rmse_K": rmse})
+            history.append({"epoch": epoch, "train_loss": total / len(order), "val_tc_rmse_all_film_K": rmse})
             log(f"    第 {epoch} 轮：训练损失 {total / len(order):.4f}，验证 Tc 方均根误差 {rmse * 1e3:.1f} mK")
     return model, history

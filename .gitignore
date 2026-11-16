@@ -5,3 +5,4 @@ __pycache__/
 .venv/
 # WP4 的合成数据由 scripts/run_m6.py 生成，体积大，不入库
 data/wp4/
+models/*.lock

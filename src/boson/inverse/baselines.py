@@ -14,6 +14,7 @@ import scipy.sparse as sp
 import scipy.sparse.linalg as spla
 from scipy.ndimage import gaussian_filter, label, median_filter
 
+from ..electrical import current_pattern
 from ..thermal import tip_kernel
 
 
@@ -30,6 +31,8 @@ def smooth_in_film(img, mask, sigma_px):
 def peak_temperature(stack, temps, mask, floor=0.05):
     """逐像素找信号最大的温度，用相邻三点的抛物线插值细化。返回 (ny, nx)，没有估计的像素是 NaN。
 
+    三个点都是正数时抛物线取在 ln S 上：峰两侧的信号按指数下降，对数上更接近抛物线。局部转变宽度 0.02 K、
+    温度间隔 0.04 K 时，插值误差的最大值由 4 mK 降到 1 mK（间隔 0.08 K 时由 18 mK 降到 4 mK）。
     没有估计：薄膜之外；信号最大值不到整叠图最大值的 floor 倍（信号太弱，峰的位置由噪声决定）。
     峰落在温度序列两端时取端点温度（真实的峰可能在序列之外）。温度序列必须等间距。
     """
@@ -38,9 +41,11 @@ def peak_temperature(stack, temps, mask, floor=0.05):
     top = np.take_along_axis(stack, k[None], 0)[0]
     lo, hi = np.clip(k - 1, 0, len(temps) - 1), np.clip(k + 1, 0, len(temps) - 1)
     y0, y2 = np.take_along_axis(stack, lo[None], 0)[0], np.take_along_axis(stack, hi[None], 0)[0]
-    curv = y0 - 2 * top + y2
+    pos = (y0 > 0) & (top > 0) & (y2 > 0)
+    a, b, c = (np.where(pos, np.log(np.where(pos, v, 1.0)), v) for v in (y0, top, y2))
+    curv = a - 2 * b + c
     inner = (k > 0) & (k < len(temps) - 1) & (curv < 0)
-    shift = np.where(inner, 0.5 * (y0 - y2) / np.where(inner, curv, 1.0), 0.0)
+    shift = np.where(inner, 0.5 * (a - c) / np.where(inner, curv, 1.0), 0.0)
     out = temps[k] + np.clip(shift, -0.5, 0.5) * (temps[1] - temps[0])
     return np.where(mask & (top > floor * stack.max()), out, np.nan)
 
@@ -73,28 +78,47 @@ def tip_operator(geom, tip_radius):
 
 
 class ThermalDeconvolver:
-    """基线二：按器件轮廓做的正则化反卷积（Tikhonov，即 Wiener 滤波的非平移不变形式）。
+    """基线二：按器件轮廓做的正则化反卷积（加权的 Tikhonov 正则化）。
 
-    归一化的热学算符 M̃ = I + (L_th/h)²·L，正向模型 S = K·M̃⁻¹·w̃。
-    估计 w̃ = argmin ‖K·M̃⁻¹·w̃ − S‖² + λ‖w̃‖²。令 u = M̃⁻¹·w̃（针尖核之前的"温度图"），正规方程化为
-      (KᵀK + λM̃²)·u = Kᵀ·S，w̃ = M̃·u，
-    左边是稀疏矩阵，直接分解。不计针尖核（K = I）时就是 w̃ = (I + λM̃²)⁻¹·M̃·S：在 M̃ 的本征基上每个分量
-    乘 m/(1 + λm²)（m 是本征值）。λ → 0 是直接求逆（噪声被放大到 m 倍，m 最大约 8(L_th/h)²）；λ 大时高空间
-    频率的分量被压掉。λ 相当于 Wiener 滤波里的噪声–信号功率比，由验证集选定。
+    归一化的热学算符 M̃ = I + (L_th/h)²·L，正向模型 S = K·M̃⁻¹·w̃。估计
+      w̃ = argmin ‖K·M̃⁻¹·w̃ − S‖² + λ·‖w̃/p‖²，
+    p 是先验权重：w̃ 正比于电流密度的平方，所以取 p = |j|²（均匀电导下的势流，只由轮廓决定；窄桥里归一成 1）。
+    电流密度小的地方（展宽段的宽处）信号本来就弱，按同样的绝对幅度惩罚会让那里的噪声被放大；除以 p 以后
+    各处按相对幅度惩罚，窄桥和展宽段可以共用一个 λ。prior = "flat" 时 p = 1（不加权）。
+    令 u = M̃⁻¹·w̃，正规方程是 (KᵀK + λ·M̃·P⁻²·M̃)·u = Kᵀ·S，w̃ = M̃·u，左边是稀疏矩阵，直接分解。
+
+    正则化的强弱用截止长度 l_c 表示：λ = [1 + (L_th/l_c)²]⁻²。在窄桥里（p = 1、不计针尖核）每个本征分量
+    乘 m/(1 + λm²)，m = 1 + (L_th·k)² 是 M̃ 的本征值；波数 k = 1/l_c 的分量正好在 λm² = 1 的分界上，
+    比它细的被压掉，比它粗的完全去模糊。l_c 只在窄桥里（p = 1）是这个含义：展宽段里惩罚是 λ/p²，分界变成
+    1 + (L_th·k)² = p·[1 + (L_th/l_c)²]，有效的截止长度约为 l_c/√p，比窄桥里粗几倍，这是加权有意造成的。
+    热化长度变了以后要重新选 l_c：l_c 不变时 λ 随 L_th 变，分界处的噪声放大倍数 [1 + (L_th/l_c)²]/2 也跟着变。
+    噪声和先验都是白的时候这就是 Wiener 滤波；这里的算符不是平移不变的，所以解稀疏方程而不用傅里叶变换。
     """
 
-    def __init__(self, geom, healing_length, tip_radius):
-        self.mask = geom.mask
+    def __init__(self, geom, healing_length, tip_radius, prior="current"):
+        self.mask, self.healing, self.h = geom.mask, healing_length, geom.h
         self.M = (sp.identity(geom.n) + (healing_length / geom.h) ** 2 * geom.L).tocsc()
         self.K = tip_operator(geom, tip_radius).tocsc()
+        if prior == "current":
+            j2 = geom.to_grid(current_pattern(geom) ** 2)
+            width = geom.mask.sum(axis=0)
+            narrow = j2[:, width == width.min()]                 # 最窄的截面（窄桥）：电流均匀，取中位数作为 1
+            self.p = (j2 / np.nanmedian(narrow))[geom.mask]      # 桥端的内角处电流集中，那里略大于 1
+        else:
+            self.p = np.ones(geom.n)
         self._lu = {}
 
-    def _factor(self, lam):
-        """lam = None：正向用的 M̃ 的分解；否则是 KᵀK + λM̃² 的分解。分解结果按 λ 缓存。"""
-        if lam not in self._lu:
-            A = self.M if lam is None else self.K.T @ self.K + lam * (self.M @ self.M)
-            self._lu[lam] = spla.splu(A.tocsc())
-        return self._lu[lam]
+    def lam(self, cutoff):
+        """截止长度 l_c (m) 对应的 λ。"""
+        return (1 + (self.healing / cutoff) ** 2) ** -2
+
+    def _factor(self, cutoff):
+        """cutoff = None：正向用的 M̃ 的分解；否则是 KᵀK + λ·M̃·P⁻²·M̃ 的分解。按截止长度缓存。"""
+        if cutoff not in self._lu:
+            A = self.M if cutoff is None else \
+                self.K.T @ self.K + self.lam(cutoff) * (self.M @ sp.diags(self.p**-2) @ self.M)
+            self._lu[cutoff] = spla.splu(A.tocsc())
+        return self._lu[cutoff]
 
     def _apply(self, fn, img):
         """把 fn 作用在薄膜像素上。fn 接受 (n, N) 的矩阵（每列一幅图），一次处理所有的图。"""
@@ -107,15 +131,18 @@ class ThermalDeconvolver:
         """正向：把单元灵敏度图 w̃ (…, ny, nx) 变成信号图 S = K·M̃⁻¹·w̃（薄膜内）。"""
         return self._apply(lambda v: self.K @ self._factor(None).solve(v), w)
 
-    def deconvolve(self, stack, lam):
-        """把信号图 (…, ny, nx) 反卷积成单元灵敏度图 w̃ 的估计。lam 必须大于 0。"""
-        lu = self._factor(float(lam))
+    def deconvolve(self, stack, cutoff):
+        """把信号图 (…, ny, nx) 反卷积成单元灵敏度图 w̃ 的估计。cutoff 是截止长度 l_c (m)，必须大于 0。"""
+        lu = self._factor(float(cutoff))
         return self._apply(lambda v: self.M @ lu.solve(self.K.T @ v), stack)
 
 
-def deconvolution_method(stack, temps, deconv: ThermalDeconvolver, lam, floor=0.05):
-    """基线二：先对每个温度的图做反卷积，再逐像素找峰。返回 Tc 的估计 (ny, nx)。"""
-    return peak_temperature(deconv.deconvolve(stack, lam), temps, deconv.mask, floor)
+def deconvolution_method(stack, temps, deconv: ThermalDeconvolver, cutoff):
+    """基线二：先对每个温度的图做反卷积，再逐像素找峰。返回 Tc 的估计 (ny, nx)。
+
+    找峰时不设信号下限：加权的正则化已经压住了弱信号区的噪声，再按绝对幅度筛掉弱的像素反而会丢掉展宽段。
+    """
+    return peak_temperature(deconv.deconvolve(stack, cutoff), temps, deconv.mask, floor=0.0)
 
 
 def fill_missing(tc_est, mask):
@@ -126,15 +153,36 @@ def fill_missing(tc_est, mask):
     return out
 
 
-def defect_score(tc_est, mask, window_px):
-    """由 Tc 图给出缺陷得分：局部背景（薄膜内 window_px × window_px 的中值）减去该像素的 Tc (K)。薄膜外为 0。"""
+def profile_defects(tc_est, mask, window_px, threshold, min_columns):
+    """由 Tc 图找缺陷（两条不训练的基线用）。返回 [(行, 列) 质心, …]（像素坐标）。
+
+    输运只看得见每个截面上最容易超导的那条通路，所以缺陷表现为沿电流方向的一段 Tc 凹陷。做法：
+    把 Tc 图沿薄膜的宽度方向取平均得到一条沿 x 的曲线，减去它的滑动中值（窗口 window_px 列），
+    凹陷超过 threshold (K) 并且连续 min_columns 列以上的一段算一个缺陷。
+    滑动中值对单调的台阶不起反应（窗口对称时，单调序列的中值就是中间那个值），所以桥区与展宽段之间的
+    Tc 台阶不会被当成缺陷；窗口要比缺陷长。质心按凹陷的深度加权。
+    """
     filled = fill_missing(tc_est, mask)
-    big = np.where(mask, filled, np.nanmedian(filled[mask]))          # 薄膜外先填成中位数，免得中值滤波被边界带偏
-    return np.where(mask, median_filter(big, size=window_px, mode="nearest") - big, 0.0)
+    n_film = np.maximum(mask.sum(axis=0), 1)
+    prof = np.where(mask, filled, 0.0).sum(axis=0) / n_film
+    dip = median_filter(prof, size=window_px, mode="nearest") - prof
+    hot = np.r_[False, dip > threshold, False]
+    start, stop = np.nonzero(hot[1:] & ~hot[:-1])[0], np.nonzero(~hot[1:] & hot[:-1])[0]
+    out = []
+    for a, b in zip(start, stop):
+        if b - a < min_columns:
+            continue
+        cols = np.arange(a, b)
+        col = float(cols @ dip[a:b] / dip[a:b].sum())
+        depth = np.where(mask[:, a:b], np.clip((prof[a:b] + dip[a:b])[None, :] - filled[:, a:b], 0.0, None), 0.0)
+        rows = np.arange(mask.shape[0])
+        row = float(rows @ depth.sum(axis=1) / depth.sum()) if depth.sum() > 0 else float(rows[mask[:, a:b].any(axis=1)].mean())
+        out.append((row, col))
+    return out
 
 
 def detect(score, threshold, min_pixels=4):
-    """把得分图二值化并找连通块。返回 [(行, 列) 质心, …]（像素坐标）。小于 min_pixels 的块丢掉。"""
+    """把得分图（U-Net 的缺陷概率图）二值化并找连通块。返回 [(行, 列) 质心, …]（像素坐标）。小于 min_pixels 的块丢掉。"""
     lab, n = label(score > threshold)
     out = []
     for k in range(1, n + 1):

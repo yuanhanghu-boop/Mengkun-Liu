@@ -87,10 +87,22 @@ python scripts/run_m6.py data
 python scripts/run_m6.py train
 ```
 
-评估三条基线并做消融（其中两个消融要另训练 U-Net），生成 `figures/m6_*.png` 和 `reports/m6_results.json`：
+评估三条基线并做消融，生成 `figures/m6_*.png` 和 `reports/m6_results.json`（4 核约 30 分钟；消融里要另外训练两个减少温度点的 U-Net，每个约 35 分钟，权重存在 `data/wp4/`，已有就直接读）：
 
 ```bash
 python scripts/run_m6.py eval
+```
+
+另外训练两个随机种子的 U-Net（每个约 35 分钟），把三个种子的结果补进 `reports/m6_results.json`：
+
+```bash
+python scripts/run_m6.py seeds
+```
+
+把结果文件里的数字排成报告用的表格（`reports/wp4_inversion.md` 里的表格都是这样生成的）：
+
+```bash
+python scripts/run_m6.py tables
 ```
 
 改了代码以后，先用很少的样本把流程走一遍（几分钟，结果写到 `data/wp4/quick/`，不覆盖正式结果）：
