@@ -203,3 +203,13 @@ arXiv 论文读的是全文；条目里注明 not opened、search snippet 或 bi
 - D. McCammon, Thermal Equilibrium Calorimeters – An Introduction, arXiv:physics/0503045 (2005) — 第 2.3 节（式 22）：偏置电流对 Johnson 噪声源做功；第 2.5 节表 2：NEP_J² = 4kTP(1 + ω²τ²)/ℒ²。与本项目的做法（焦耳热按器件端电压计算）一致
 - S. L. Watkins, Athermal Phonon Sensors in Searches for Light Dark Matter, arXiv:2301.08699 (2023) — 式 2.70、2.71：TES 的 Johnson 噪声和电流噪声谱；其中 Johnson 噪声的非线性修正写成 (1 + β)²，本项目用 Irwin–Hilton 的 1 + 2β，两者使合计最多差 1.2%
 - J. W. Appel et al., The Cosmology Large Angular Scale Surveyor (CLASS): 38 GHz detector array of bolometric polarimeters, arXiv:1408.4789 (2014) — 式 7：回路电感的稳定条件（R_sh ≪ R、ℒ ≫ 1 的极限）。M5 文献核对时引用过但漏登；评审代理从 arxiv.org 打开核对，标题和作者由 arXiv 的元数据核对
+
+### M6 报告里引用的论文原文（2026-11-16）
+
+出处：Jing et al., arXiv:2504.14547 的 PDF（从 arxiv.org 下载），用 pdftotext 提取文本后查到的原句。
+
+- 正文，Fig. 2 的讨论："two defects (labeled in Fig. 2(a)) appear in NFPC mapping at the top and bottom sections of the weak-link nanobridge, exhibiting lower NFPC responses"。
+- 正文，同一段："the generation of photocurrent signal is not confined to the size of the tip apex or the weak-link nanobridge but expands to the bulk of the sample. This is due to the finite diffusion or thermal length of quasiparticles at the micrometer scale."。前文另有 "The typical thermal length scale is on the order of sub-microns to microns"。
+- SI 第 8 节（Fig. S8）："we assume the characteristic thermalization length scale l_D = 0.5 µm"。
+- 正文，极化激元成像的讨论："the spatial resolution perpendicular to the bridge is effectively set by the bridge width (see supplemental materials)"。这句话说的是用窄桥探测 hBN 里的极化激元时的分辨率，不是 Tc 成像；M6 的报告没有引用它。
+

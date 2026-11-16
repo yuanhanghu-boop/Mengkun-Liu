@@ -292,12 +292,12 @@ def estimates(bench, d, snr, method, param, seed0, model=None, sub=None, line=No
 
     噪声按完整的温度序列加（信噪比的参考信号是 20 个温度里的最大值），再按 sub 取出一部分温度。
     param：论文做法是平滑宽度（像素），反卷积是截止长度 (m)。snr = None 时不加噪声。
-    line、ref 传给 noisy（消融和分辨率测试用）。
+    line、ref 传给 noisy（消融和分辨率测试用）；ref 可以是一个数，也可以每个样本一个。
     返回 (Tc 估计 (N, ny, nx)，论文做法和反卷积的已填补；U-Net 的缺陷概率图或 None)。
     """
     from boson.inverse import unet
     temps = bench.temps if sub is None else bench.temps[sub]
-    stacks = d["stack"] if snr is None else np.stack([noisy(s, snr, seed0 + i, line, ref) for i, s in enumerate(d["stack"])])
+    stacks = d["stack"] if snr is None else np.stack([noisy(s, snr, seed0 + i, line, ref[i] if np.ndim(ref) else ref) for i, s in enumerate(d["stack"])])
     if sub is not None:
         stacks = stacks[:, sub]
     if method == "unet":
@@ -361,7 +361,8 @@ def reference_map(t, bench, names):
     return flat
 
 
-def test_with(bench, test, chosen, model, sub=None, label="", methods=METHODS, keep=False, main=None, line=None, truth_width=None):
+def test_with(bench, test, chosen, model, sub=None, label="", methods=METHODS, keep=False, main=None, line=None, truth_width=None,
+              noise_ref=None):
     """用选定的参数在测试集上评估。返回 {信噪比: {方法: 指标}}；keep 为真时另返回各方法的估计图、检出结果、真值和逐样本记录。
 
     每个信噪比下另有：region_mean_reference（只知道窄桥和展宽段各自的平均 Tc；窄桥内部和两端的参照值按各自的平均算）、
@@ -369,6 +370,8 @@ def test_with(bench, test, chosen, model, sub=None, label="", methods=METHODS, k
     main 是主结果的逐样本记录 {(信噪比, 方法): Tally}：给了就对每种方法另算 difference_from_main_mK，即本情形减主结果的误差之差
     和它的配对自助法标准差。这要求 test 的第 i 个样本与主测试集的第 i 个样本同种子（只差被改动的那一项）。
     line：逐行偏移的比例（默认取参数文件的）；truth_width：数据的局部转变宽度（只影响缺陷的分类）。
+    noise_ref：每个样本的噪声参考信号。默认是该样本自己的最大信号，即"信噪比相同"；物理条件变了以后最大信号也变，
+    给主测试集同一个样本的最大信号，就是"噪声的绝对大小相同"。
     """
     truth = [bench.truth(test, i, truth_width) for i in range(len(test["tc"]))]
     results, maps, kept = {}, {}, {}
@@ -379,7 +382,7 @@ def test_with(bench, test, chosen, model, sub=None, label="", methods=METHODS, k
             if method not in chosen[key] or (method == "unet" and model is None):
                 continue
             c = chosen[key][method]
-            est, prob = estimates(bench, test, snr, method, c["param"], 8_000_000, model, sub, line)
+            est, prob = estimates(bench, test, snr, method, c["param"], 8_000_000, model, sub, line, noise_ref)
             found = detections(method, est, prob, c["detector"])
             tally = Tally()
             for e, f, t in zip(est, found, truth):
@@ -444,32 +447,38 @@ def train_unet(path, sub=None, epochs=None, seed=None):
             "line_fraction": LINE, "noise_reference": "maximum of the full temperature series",
             "data_fingerprint": fingerprint(bench.cfg, bench.film), "threads": 4}
     lock = Path(path).with_suffix(".lock")                     # 训练期间存在；进程被杀掉以后要手工删掉
-
-    def ready():
-        try:
-            return Path(path).exists() and torch.load(path, weights_only=False)["meta"] == meta
-        except Exception:                                      # 文件正在写
-            return False
-    while lock.exists() and not ready():
-        time.sleep(30)                                         # 另一个进程正在训练这个网络：等它把权重写出来
-    if Path(path).exists():
-        saved = torch.load(path, weights_only=False)
-        if saved["meta"] == meta:
+    Path(path).parent.mkdir(parents=True, exist_ok=True)
+    told = False
+    while True:
+        saved = None
+        if Path(path).exists():
+            try:
+                saved = torch.load(path, weights_only=False)
+            except Exception:                                  # 另一个进程正在写这个文件
+                saved = None
+        if saved is not None and saved["meta"] == meta:
             model = unet.UNet(len(temps) + 1, meta["base_channels"])
             model.load_state_dict(saved["state"])
             return model, saved["history"], {**meta, "torch": saved.get("torch")}
-        if not QUICK and Path(path).parent == MODELS:
-            raise SystemExit(f"{path} 的训练设定与现在的不同。入库的权重是参照，不自动覆盖；确认要重新训练就先删掉它。")
-        print(f"  {path} 的训练设定与现在的不同，重新训练并覆盖")
-    torch.set_num_threads(meta["threads"])
-    train, val = load_split("train"), load_split("val")
-    full = lambda d: np.abs(d["stack"]).reshape(len(d["stack"]), -1).max(axis=1)
-    pick = lambda d: {"stack": d["stack"] if sub is None else d["stack"][:, sub], "tc": d["tc"], "defect_mask": d["defect_mask"],
-                      "ref": full(d)}
-    t0 = time.time()
-    Path(path).parent.mkdir(parents=True, exist_ok=True)
-    lock.touch()
+        try:
+            lock.touch(exist_ok=False)                         # 原子地占住：两个进程不会同时训练同一个网络
+            break
+        except FileExistsError:
+            if not told:
+                print(f"  {lock} 存在：另一个进程正在训练这个网络，等它写出权重。如果并没有进程在训练（上次被中断），请删掉这个文件")
+                told = True
+            time.sleep(30)
     try:
+        if saved is not None:                                  # 文件在，但训练设定不同
+            if not QUICK and Path(path).parent == MODELS:
+                raise SystemExit(f"{path} 的训练设定与现在的不同。入库的权重是参照，不自动覆盖；确认要重新训练就先删掉它。")
+            print(f"  {path} 的训练设定与现在的不同，重新训练并覆盖")
+        torch.set_num_threads(meta["threads"])
+        train, val = load_split("train"), load_split("val")
+        full = lambda d: np.abs(d["stack"]).reshape(len(d["stack"]), -1).max(axis=1)
+        pick = lambda d: {"stack": d["stack"] if sub is None else d["stack"][:, sub], "tc": d["tc"], "defect_mask": d["defect_mask"],
+                          "ref": full(d)}
+        t0 = time.time()
         model, history = unet.train(pick(train), pick(val), bench.mask, meta["snr_train"], LINE, meta["base_channels"], epochs,
                                     meta["batch_size"], meta["learning_rate"], meta["seed"])
         print(f"  训练 {len(temps)} 个温度的 U-Net（种子 {meta['seed']}）：{time.time() - t0:.0f} s")
@@ -562,7 +571,8 @@ def mtf_curves(bench, chosen, model, n_noise=2):
 
 # ---------------------------------------------------------------- 其他检查
 def noise_free_limit(bench, test, n=100):
-    """反卷积这条路线在没有噪声时的极限：对无噪声的图做几乎不加正则化的反卷积（截止长度 5 nm），再逐像素找峰。"""
+    """反卷积这条路线在没有噪声时的误差：对无噪声的图做几乎不加正则化的反卷积（截止长度 5 nm），再逐像素找峰。
+    这是一个算例，不是经过优化的下限（独立复核试过 0.5–5 nm，结果不变）。只用前 n 个测试样本。"""
     d = head(test, n)
     est, _ = estimates(bench, d, None, "deconv", 5e-9, 0)
     tally = Tally()
@@ -773,6 +783,21 @@ def stage_eval():
         ablation[name] = res
         cases[name] = {"what": what, "n_samples": int(len(data["tc"])), "seeds": [int(data["seeds"][0]), int(data["seeds"][-1])], **more}
 
+    peak = lambda d: np.abs(d["stack"]).reshape(len(d["stack"]), -1).max(axis=1)
+    main_peak = peak(test)
+
+    def mismatch(name, what, data, **kw):
+        """数据的物理条件与方法的假设不同（参数和 U-Net 沿用主结果的），算两遍。
+        第一遍信噪比相同：噪声按这份数据自己的最大信号定标，是观测到的数据质量相同时的比较。
+        第二遍噪声的绝对大小相同：噪声按主测试集同一个样本的最大信号定标，是同一台仪器上的比较，信号变弱或变强也算在内。"""
+        ratio = peak(data) / main_peak[:len(data["tc"])]
+        more = {"peak_signal_ratio_to_main": [r4(float(np.median(ratio))), r4(float(ratio.min())), r4(float(ratio.max()))]}
+        case(name, what + "；信噪比相同（噪声按这份数据自己的最大信号定标）", data,
+             test_with(bench, data, chosen, model, main=tallies, label=name + "，", **kw), **more)
+        case(name + "_same_absolute_noise", what + "；噪声的绝对大小与主测试集的同一个样本相同", data,
+             test_with(bench, data, chosen, model, main=tallies, label=name + "（噪声绝对大小相同），", noise_ref=main_peak[:len(data["tc"])], **kw),
+             **more)
+
     keys = SEED_KEYS
     # 1. 温度点更少：各方法重新选参数，U-Net 重新训练（轮数与主结果相同）；噪声仍按 20 个温度的最大信号定标。
     #    隔几个取一个时从第一个温度取起，所以序列的上端变低（5 个温度时到 8.44 K，展宽段里有一部分 Tc 比它高）。
@@ -792,7 +817,7 @@ def stage_eval():
         case(name, f"只用 {len(sub)} 个温度（{span(sub)}，间隔 {(bench.temps[1] - bench.temps[0]) * step:.2f} K）；各方法重新选参数，U-Net 重新训练",
              test, res_sub, temperatures_K=[float(t) for t in bench.temps[sub]], chosen=chosen_sub, other_offsets=others)
 
-    # 2. 模型失配。测试数据与主测试集的前 n_extra 个样本同种子（Tc 图相同，只差被改动的那一项），所以可以配对比较。
+    # 2. 模型失配。测试数据与主测试集的前 n_extra 个样本同种子（随机数相同，只差被改动的那一项），所以可以配对比较。
     L0 = healing_length(film) * 1e6
     for L in (0.5e-6, 1.5e-6):                                # 热化长度比 0.86 μm 短或长
         tag, um = f"{L * 1e6:g}um", f"{L * 1e6:g} μm"
@@ -803,8 +828,7 @@ def stage_eval():
         chosen_l = tune(bench_l, val_l, None, methods=("deconv",))    # 认为热化长度是 L 的人，会在按 L 生成的合成数据上选截止长度
         picked = {snr: {"cutoff_nm": r4(1e9 * c["deconv"]["param"]), "lambda": c["deconv"]["lambda"], "detector": c["deconv"]["detector"]}
                   for snr, c in chosen_l.items()}
-        case(f"true_healing_length_{tag}", f"数据的热化长度是 {um}，方法仍按 {L0:.2f} μm（参数和 U-Net 沿用主结果的）", test_l,
-             test_with(bench, test_l, chosen, model, main=tallies, label=f"真实热化长度 {tag}，"))
+        mismatch(f"true_healing_length_{tag}", f"数据的热化长度是 {um}，方法仍按 {L0:.2f} μm（参数和 U-Net 沿用主结果的）", test_l)
         case(f"true_healing_length_{tag}_deconvolution_knows_it",
              f"数据的热化长度是 {um}，反卷积也按 {um}；截止长度在同样设定的验证数据上重新选", test_l,
              test_with(bench_l, test_l, chosen_l, None, methods=("deconv",), main=tallies, label=f"真实热化长度 {tag}（反卷积也按 {tag}），"),
@@ -814,17 +838,21 @@ def stage_eval():
              head(test, n_extra), test_with(bench_l, head(test, n_extra), chosen_l, None, methods=("deconv",), main=tallies,
                                             label=f"反卷积按热化长度 {tag}，"), chosen=picked)
     test_w = generate(f"{pre}paired_width_0.04K", SEED0["test"] + np.arange(n_extra), film=dataclasses.replace(film, transition_width=0.04))
-    case("transition_width_0.04K", "数据的局部转变宽度是 0.04 K，方法仍按 0.02 K（参数和 U-Net 沿用主结果的）", test_w,
-         test_with(bench, test_w, chosen, model, main=tallies, truth_width=0.04, label="转变宽度 0.04 K，"))
+    mismatch("transition_width_0.04K", "数据的局部转变宽度是 0.04 K，方法仍按 0.02 K（参数和 U-Net 沿用主结果的）", test_w, truth_width=0.04)
     for name, what, opts in (                                  # 桥区边界的形状和位置与训练数据不同
             ("bridge_boundary_25nm", "桥区与展宽段之间的 Tc 过渡宽 25 nm（主结果和训练数据是 100 nm）", {"offset_smooth": 25e-9}),
             ("bridge_boundary_moved_150nm", "Tc 偏低的区域向两侧各多伸出 150 nm", {"offset_half_length": bench.cfg.bridge_length / 2 + 150e-9})):
         test_b = generate(f"{pre}paired_{name}", SEED0["test"] + np.arange(n_extra), tc_options=opts)
-        case(name, what + "；参数和 U-Net 沿用主结果的", test_b, test_with(bench, test_b, chosen, model, main=tallies, label=name + "，"))
+        mismatch(name, what + "；参数和 U-Net 沿用主结果的", test_b)
     for lf in (0.0, 1.0):                                      # 3. 逐行偏移的大小与训练和选参数时不同
         case(f"line_noise_fraction_{lf:g}", f"逐行偏移的标准差是白噪声的 {lf:g} 倍（主结果、选参数和训练都是 {LINE:g} 倍）；参数和 U-Net 沿用主结果的",
              test, test_with(bench, test, chosen, model, main=tallies, line=lf, label=f"逐行偏移 {lf:g} 倍，"))
     extra["cases"] = cases                                     # U-Net 的训练随机性（另外两个种子）由 stage_seeds 补进结果文件
+    extra["main_on_paired_samples"] = {
+        "what": f"主结果只在前 {n_extra} 个测试样本上的背景误差 (mK)；模型失配的消融是与它配对比较的",
+        "n_samples": n_extra,
+        "errors": {snr: {m: {k: r4(1e3 * tallies[(snr, m)].head(n_extra).rmse(k + "_background")) for k in ("roi", "bridge_core", "bridge_ends", "taper")}
+                         for m in METHODS if (snr, m) in tallies} for snr in results}}
 
     pick = fig_examples(bench, maps, truth)
     fig_metrics(results, mtf, ablation, limit, cases)
@@ -865,15 +893,16 @@ def stage_eval():
 def stage_seeds():
     """U-Net 的训练随机性：另外训练两个随机种子的网络（其余完全相同），各自在验证集上选阈值、在测试集上评估，
     把三个种子的结果写进 m6_results.json 的 ablation_settings.unet_seeds。要先运行 eval；eval 重跑以后这一步也要重跑
-    （网络已经训练好的话只要几分钟）。"""
+    （网络已经训练好的话只要几分钟）。训练要一个多小时，所以写之前重新读一遍结果文件，不覆盖这期间别的改动。"""
     path = OUT_REP / "m6_results.json"
-    out = json.loads(path.read_text())
     bench = Bench()
     val, test = load_split("val"), load_split("test")
-    seeds = {"0": out["results"]}
+    seeds = {}
     for seed in (1, 2):
         model_s, _, _ = train_unet(DATA / f"unet_seed{seed}.pt", seed=seed)
         seeds[str(seed)] = test_with(bench, test, tune(bench, val, model_s, methods=("unet",)), model_s, methods=("unet",), label=f"种子 {seed}，")
+    out = json.loads(path.read_text())
+    seeds = {"0": out["results"], **seeds}
     out["ablation_settings"]["unet_seeds"] = {snr: {k: [seeds[s][snr]["unet"][k] for s in seeds] for k in SEED_KEYS} for snr in out["results"]}
     path.write_text(json.dumps(out, indent=2, ensure_ascii=False))
 
@@ -898,7 +927,7 @@ def stage_tables():
         for m in METHODS:
             print(f"| {snr} | {LABELS[m]} | " + " | ".join(rmse(res[snr][m], k) for k, _ in REGIONS) + " |")
     print("| — | 参照：只知道区域平均 | " + " | ".join(rmse(res[snrs[0]]["region_mean_reference"], k, False) for k, _ in REGIONS) + " |")
-    print("| 无噪声 | 反卷积的极限（截止长度 5 nm） | " + " | ".join(pm(out["deconvolution_noise_free_limit"].get(f"tc_rmse_{k}_background_mK"), None)
+    print("| 无噪声 | 反卷积，截止长度 5 nm（前 100 个样本） | " + " | ".join(pm(out["deconvolution_noise_free_limit"].get(f"tc_rmse_{k}_background_mK"), None)
                                                      for k, _ in REGIONS) + " |")
 
     print("\n### 表 2 U-Net 减反卷积的误差之差 (mK)，配对自助法\n")
@@ -961,6 +990,11 @@ def stage_tables():
         for snr in snrs:
             print(f"| {name} | {snr} | " + " | ".join(cell(case[snr].get(m)) for m in METHODS)
                   + f" | {rmse(case[snr]['region_mean_reference'], 'roi', False)} |")
+        if name == "主结果" and "main_on_paired_samples" in out["ablation_settings"]:
+            mp = out["ablation_settings"]["main_on_paired_samples"]
+            for snr in snrs:
+                print(f"| 主结果（只算前 {mp['n_samples']} 个样本，模型失配的消融与它配对） | {snr} | "
+                      + " | ".join(" / ".join(f"{mp['errors'][snr][m][k]:.3g}" for k, _ in REGIONS) for m in METHODS) + " | — |")
 
     print("\n### 表 9 消融减主结果的误差之差 (mK)，同一批样本上配对比较，± 是配对自助法的标准差：评估窗口 / 窄桥内部 / 窄桥两端 / 展宽段\n")
     print("| 情形 | 信噪比 | " + " | ".join(LABELS[m] for m in METHODS) + " |\n|---|---|---|---|---|")

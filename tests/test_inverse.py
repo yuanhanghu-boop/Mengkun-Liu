@@ -112,20 +112,28 @@ def test_peak_temperature_interpolates_between_grid_points():
 
 
 def test_deconvolution_sharpens_a_tc_step(small):
-    """沿桥的 Tc 台阶：逐点找峰把台阶两侧的水平互相拉近、台阶的位置也偏了；反卷积（无噪声）的误差不到它的一半。"""
+    """沿桥的 Tc 台阶（无噪声）。台阶 0.06 K，小于局部转变的半高全宽 0.07 K：两侧的峰重叠，逐点找峰把两侧的水平
+    拉到一起，只还原出台阶的约四分之一；反卷积还原出九成。台阶 0.15 K 时两侧的峰分得开，逐点找峰也能还原。"""
     cfg, film = small
     g0 = cfg.geometry()
     x = g0.x - g0.x.mean()
-    tc = np.broadcast_to(np.where(x < 0, 8.10, 8.25), g0.mask.shape).copy()
-    g = cfg.geometry(tc)
-    stack = synth.forward_stack(g, film, cfg.temperatures, cfg.bias_current, cfg.tip_radius)
-    row = g.ny // 2
-    paper = bl.fill_missing(bl.paper_method(stack, cfg.temperatures, g.mask), g.mask)
-    dec = bl.ThermalDeconvolver(g, healing_length(film), cfg.tip_radius)
-    sharp = bl.fill_missing(bl.deconvolution_method(stack, cfg.temperatures, dec, 20e-9), g.mask)
-    centre = np.abs(x) < 0.5e-6
-    err = lambda est: np.sqrt(np.mean((est[row] - tc[row])[centre] ** 2))
-    assert err(sharp) < 0.5 * err(paper) and err(sharp) < 0.02
+    row = g0.ny // 2
+    near = (np.abs(x) < 0.5e-6) & (np.abs(x) > 0.03e-6)            # 不算紧挨台阶的那个像素
+    left, right = (x < -0.1e-6) & (x > -0.3e-6), (x > 0.1e-6) & (x < 0.3e-6)
+    for lo, hi, peaks_overlap in ((8.15, 8.21, True), (8.10, 8.25, False)):
+        tc = np.broadcast_to(np.where(x < 0, lo, hi), g0.mask.shape).copy()
+        g = cfg.geometry(tc)
+        stack = synth.forward_stack(g, film, cfg.temperatures, cfg.bias_current, cfg.tip_radius)
+        paper = bl.fill_missing(bl.paper_method(stack, cfg.temperatures, g.mask), g.mask)
+        dec = bl.ThermalDeconvolver(g, healing_length(film), cfg.tip_radius)
+        sharp = bl.fill_missing(bl.deconvolution_method(stack, cfg.temperatures, dec, 20e-9), g.mask)
+        err = lambda est: np.sqrt(np.mean((est[row] - tc[row])[near] ** 2))
+        step = lambda est: est[row][right].mean() - est[row][left].mean()
+        assert step(sharp) > 0.85 * (hi - lo) and err(sharp) < 0.01
+        if peaks_overlap:
+            assert step(paper) < 0.4 * (hi - lo) and err(sharp) < 0.5 * err(paper)
+        else:
+            assert step(paper) > 0.9 * (hi - lo)
 
 
 def test_noise_definition(small):
