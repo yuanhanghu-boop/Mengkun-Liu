@@ -2304,6 +2304,16 @@
     ],
     "paper_fig2b_digitized": 0.65
   },
+  "defect_contrast_in_raw_maps": {
+    "what": "无噪声的图上，桥上别处信号最大的那个温度，强缺陷所在位置的信号 / 别处的信号（只含一个窄桥缺陷的样本）",
+    "n_samples": 37,
+    "median": 0.8544,
+    "quartiles": [
+      0.779,
+      0.9339
+    ],
+    "fraction_below_1": 0.8649
+  },
   "ablation": {
     "10_temperatures": {
       "10": {
@@ -5308,6 +5318,1007 @@
         }
       }
     },
+    "true_healing_length_0.5um_same_absolute_noise": {
+      "10": {
+        "paper": {
+          "tc_rmse_bridge_mK": 70.56,
+          "tc_rmse_bridge_annulus_mK": 72.16,
+          "tc_rmse_bridge_background_mK": 27.42,
+          "tc_rmse_bridge_background_sd_mK": 1.412,
+          "tc_rmse_bridge_core_mK": 73.1,
+          "tc_rmse_bridge_core_annulus_mK": 71.71,
+          "tc_rmse_bridge_core_background_mK": 15.34,
+          "tc_rmse_bridge_core_background_sd_mK": 0.6992,
+          "tc_rmse_bridge_core_defect_mK": 208.6,
+          "tc_rmse_bridge_defect_mK": 201.4,
+          "tc_rmse_bridge_ends_mK": 65.19,
+          "tc_rmse_bridge_ends_annulus_mK": 73.49,
+          "tc_rmse_bridge_ends_background_mK": 41.0,
+          "tc_rmse_bridge_ends_background_sd_mK": 2.412,
+          "tc_rmse_bridge_ends_defect_mK": 179.8,
+          "tc_rmse_in_bridge_strong_mK": 211.6,
+          "tc_rmse_in_bridge_strong_sd_mK": 19.18,
+          "tc_rmse_in_bridge_weak_mK": 208.1,
+          "tc_rmse_in_bridge_weak_sd_mK": 19.6,
+          "tc_rmse_in_taper_mK": 185.7,
+          "tc_rmse_in_taper_sd_mK": 18.37,
+          "tc_rmse_roi_mK": 64.78,
+          "tc_rmse_roi_annulus_mK": 76.46,
+          "tc_rmse_roi_background_mK": 57.8,
+          "tc_rmse_roi_background_sd_mK": 2.447,
+          "tc_rmse_roi_defect_mK": 197.6,
+          "tc_rmse_taper_mK": 63.32,
+          "tc_rmse_taper_annulus_mK": 85.07,
+          "tc_rmse_taper_background_mK": 61.85,
+          "tc_rmse_taper_background_sd_mK": 2.741,
+          "tc_rmse_taper_defect_mK": 178.6,
+          "tc_bias_roi_background_mK": -17.81,
+          "tc_bias_bridge_background_mK": -6.136,
+          "tc_bias_taper_background_mK": -19.99,
+          "tc_bias_bridge_core_background_mK": 1.492,
+          "defects_found": 66,
+          "defects_matched": 7,
+          "precision": 0.1061,
+          "recall": 0.07143,
+          "precision_100nm": 0.07576,
+          "recall_100nm": 0.05102,
+          "precision_sd": 0.04042,
+          "recall_sd": 0.02515,
+          "recall_by_kind": {
+            "bridge_strong": 0.06349,
+            "bridge_weak": 0.09524,
+            "taper": 0.07143
+          },
+          "true_by_kind": {
+            "bridge_strong": 63,
+            "bridge_weak": 21,
+            "taper": 14
+          },
+          "recall_by_transition_drop": {
+            "bin0": 0.0,
+            "bin1": 0.1667,
+            "bin2": 0.0,
+            "bin3": 0.04545,
+            "bin4": 0.1176,
+            "bin5": 0.07692
+          },
+          "true_by_transition_drop": {
+            "bin0": 9,
+            "bin1": 12,
+            "bin2": 11,
+            "bin3": 22,
+            "bin4": 17,
+            "bin5": 13
+          },
+          "recall_by_kind_sd": {
+            "bridge_strong": 0.02885,
+            "bridge_weak": 0.06488,
+            "taper": 0.07533
+          },
+          "chance_precision": 0.03636,
+          "chance_recall": 0.02449,
+          "difference_from_main_mK": {
+            "roi": [
+              -17.56,
+              2.755
+            ],
+            "bridge_core": [
+              -1.859,
+              0.281
+            ],
+            "bridge_ends": [
+              -3.75,
+              0.6417
+            ],
+            "taper": [
+              -19.23,
+              3.054
+            ]
+          }
+        },
+        "deconv": {
+          "tc_rmse_bridge_mK": 59.96,
+          "tc_rmse_bridge_annulus_mK": 71.77,
+          "tc_rmse_bridge_background_mK": 44.15,
+          "tc_rmse_bridge_background_sd_mK": 3.402,
+          "tc_rmse_bridge_core_mK": 53.47,
+          "tc_rmse_bridge_core_annulus_mK": 57.52,
+          "tc_rmse_bridge_core_background_mK": 37.08,
+          "tc_rmse_bridge_core_background_sd_mK": 4.912,
+          "tc_rmse_bridge_core_defect_mK": 114.5,
+          "tc_rmse_bridge_defect_mK": 122.7,
+          "tc_rmse_bridge_ends_mK": 71.19,
+          "tc_rmse_bridge_ends_annulus_mK": 103.1,
+          "tc_rmse_bridge_ends_background_mK": 54.61,
+          "tc_rmse_bridge_ends_background_sd_mK": 3.54,
+          "tc_rmse_bridge_ends_defect_mK": 143.5,
+          "tc_rmse_in_bridge_strong_mK": 122.2,
+          "tc_rmse_in_bridge_strong_sd_mK": 7.728,
+          "tc_rmse_in_bridge_weak_mK": 166.2,
+          "tc_rmse_in_bridge_weak_sd_mK": 10.81,
+          "tc_rmse_in_taper_mK": 211.6,
+          "tc_rmse_in_taper_sd_mK": 20.51,
+          "tc_rmse_roi_mK": 102.9,
+          "tc_rmse_roi_annulus_mK": 90.93,
+          "tc_rmse_roi_background_mK": 102.3,
+          "tc_rmse_roi_background_sd_mK": 6.955,
+          "tc_rmse_roi_defect_mK": 142.0,
+          "tc_rmse_taper_mK": 110.7,
+          "tc_rmse_taper_annulus_mK": 122.7,
+          "tc_rmse_taper_background_mK": 109.8,
+          "tc_rmse_taper_background_sd_mK": 7.697,
+          "tc_rmse_taper_defect_mK": 210.0,
+          "tc_bias_roi_background_mK": -6.701,
+          "tc_bias_bridge_background_mK": -0.5335,
+          "tc_bias_taper_background_mK": -7.856,
+          "tc_bias_bridge_core_background_mK": -4.04,
+          "defects_found": 163,
+          "defects_matched": 55,
+          "precision": 0.3374,
+          "recall": 0.5612,
+          "precision_100nm": 0.2822,
+          "recall_100nm": 0.4694,
+          "precision_sd": 0.04357,
+          "recall_sd": 0.04113,
+          "recall_by_kind": {
+            "bridge_strong": 0.7619,
+            "bridge_weak": 0.2381,
+            "taper": 0.1429
+          },
+          "true_by_kind": {
+            "bridge_strong": 63,
+            "bridge_weak": 21,
+            "taper": 14
+          },
+          "recall_by_transition_drop": {
+            "bin0": 0.1111,
+            "bin1": 0.3333,
+            "bin2": 0.5455,
+            "bin3": 0.7273,
+            "bin4": 0.8824,
+            "bin5": 0.8462
+          },
+          "true_by_transition_drop": {
+            "bin0": 9,
+            "bin1": 12,
+            "bin2": 11,
+            "bin3": 22,
+            "bin4": 17,
+            "bin5": 13
+          },
+          "recall_by_kind_sd": {
+            "bridge_strong": 0.04771,
+            "bridge_weak": 0.09628,
+            "taper": 0.09884
+          },
+          "chance_precision": 0.1153,
+          "chance_recall": 0.1918,
+          "difference_from_main_mK": {
+            "roi": [
+              75.34,
+              7.011
+            ],
+            "bridge_core": [
+              23.92,
+              4.812
+            ],
+            "bridge_ends": [
+              22.14,
+              2.975
+            ],
+            "taper": [
+              82.04,
+              7.709
+            ]
+          }
+        },
+        "unet": {
+          "tc_rmse_bridge_mK": 46.83,
+          "tc_rmse_bridge_annulus_mK": 52.21,
+          "tc_rmse_bridge_background_mK": 25.65,
+          "tc_rmse_bridge_background_sd_mK": 1.007,
+          "tc_rmse_bridge_core_mK": 45.49,
+          "tc_rmse_bridge_core_annulus_mK": 50.74,
+          "tc_rmse_bridge_core_background_mK": 22.78,
+          "tc_rmse_bridge_core_background_sd_mK": 0.9026,
+          "tc_rmse_bridge_core_defect_mK": 112.8,
+          "tc_rmse_bridge_defect_mK": 119.9,
+          "tc_rmse_bridge_ends_mK": 49.39,
+          "tc_rmse_bridge_ends_annulus_mK": 56.36,
+          "tc_rmse_bridge_ends_background_mK": 30.14,
+          "tc_rmse_bridge_ends_background_sd_mK": 1.493,
+          "tc_rmse_bridge_ends_defect_mK": 138.2,
+          "tc_rmse_in_bridge_strong_mK": 120.5,
+          "tc_rmse_in_bridge_strong_sd_mK": 13.57,
+          "tc_rmse_in_bridge_weak_mK": 171.3,
+          "tc_rmse_in_bridge_weak_sd_mK": 11.95,
+          "tc_rmse_in_taper_mK": 173.3,
+          "tc_rmse_in_taper_sd_mK": 17.89,
+          "tc_rmse_roi_mK": 38.12,
+          "tc_rmse_roi_annulus_mK": 52.83,
+          "tc_rmse_roi_background_mK": 32.31,
+          "tc_rmse_roi_background_sd_mK": 0.892,
+          "tc_rmse_roi_defect_mK": 130.5,
+          "tc_rmse_taper_mK": 35.72,
+          "tc_rmse_taper_annulus_mK": 54.16,
+          "tc_rmse_taper_background_mK": 33.41,
+          "tc_rmse_taper_background_sd_mK": 1.019,
+          "tc_rmse_taper_defect_mK": 171.7,
+          "tc_bias_roi_background_mK": -0.3524,
+          "tc_bias_bridge_background_mK": 8.534,
+          "tc_bias_taper_background_mK": -2.016,
+          "tc_bias_bridge_core_background_mK": 3.007,
+          "defects_found": 49,
+          "defects_matched": 44,
+          "precision": 0.898,
+          "recall": 0.449,
+          "precision_100nm": 0.7959,
+          "recall_100nm": 0.398,
+          "precision_sd": 0.04577,
+          "recall_sd": 0.04289,
+          "recall_by_kind": {
+            "bridge_strong": 0.6667,
+            "bridge_weak": 0.04762,
+            "taper": 0.07143
+          },
+          "true_by_kind": {
+            "bridge_strong": 63,
+            "bridge_weak": 21,
+            "taper": 14
+          },
+          "recall_by_transition_drop": {
+            "bin0": 0.0,
+            "bin1": 0.08333,
+            "bin2": 0.2727,
+            "bin3": 0.5909,
+            "bin4": 0.7647,
+            "bin5": 1.0
+          },
+          "true_by_transition_drop": {
+            "bin0": 9,
+            "bin1": 12,
+            "bin2": 11,
+            "bin3": 22,
+            "bin4": 17,
+            "bin5": 13
+          },
+          "recall_by_kind_sd": {
+            "bridge_strong": 0.0587,
+            "bridge_weak": 0.04647,
+            "taper": 0.07533
+          },
+          "chance_precision": 0.2082,
+          "chance_recall": 0.1041,
+          "difference_from_main_mK": {
+            "roi": [
+              6.877,
+              0.6439
+            ],
+            "bridge_core": [
+              1.917,
+              0.6877
+            ],
+            "bridge_ends": [
+              8.365,
+              1.07
+            ],
+            "taper": [
+              7.259,
+              0.712
+            ]
+          }
+        },
+        "region_mean_reference": {
+          "tc_rmse_bridge_mK": 83.76,
+          "tc_rmse_bridge_annulus_mK": 92.55,
+          "tc_rmse_bridge_background_mK": 32.2,
+          "tc_rmse_bridge_core_mK": 82.67,
+          "tc_rmse_bridge_core_annulus_mK": 85.57,
+          "tc_rmse_bridge_core_background_mK": 21.41,
+          "tc_rmse_bridge_core_defect_mK": 230.7,
+          "tc_rmse_bridge_defect_mK": 235.3,
+          "tc_rmse_bridge_ends_mK": 72.67,
+          "tc_rmse_bridge_ends_annulus_mK": 92.4,
+          "tc_rmse_bridge_ends_background_mK": 35.67,
+          "tc_rmse_bridge_ends_defect_mK": 216.3,
+          "tc_rmse_in_bridge_strong_mK": 245.5,
+          "tc_rmse_in_bridge_weak_mK": 240.2,
+          "tc_rmse_in_taper_mK": 211.0,
+          "tc_rmse_roi_mK": 51.49,
+          "tc_rmse_roi_annulus_mK": 88.74,
+          "tc_rmse_roi_background_mK": 35.63,
+          "tc_rmse_roi_defect_mK": 232.1,
+          "tc_rmse_taper_mK": 40.04,
+          "tc_rmse_taper_annulus_mK": 79.84,
+          "tc_rmse_taper_background_mK": 36.24,
+          "tc_rmse_taper_defect_mK": 216.3
+        },
+        "unet_minus_deconvolution_mK": {
+          "roi": [
+            -70.01,
+            6.907
+          ],
+          "bridge_core": [
+            -14.3,
+            5.117
+          ],
+          "bridge_ends": [
+            -24.47,
+            3.578
+          ],
+          "taper": [
+            -76.43,
+            7.575
+          ]
+        }
+      },
+      "30": {
+        "paper": {
+          "tc_rmse_bridge_mK": 69.91,
+          "tc_rmse_bridge_annulus_mK": 70.69,
+          "tc_rmse_bridge_background_mK": 27.3,
+          "tc_rmse_bridge_background_sd_mK": 1.435,
+          "tc_rmse_bridge_core_mK": 72.39,
+          "tc_rmse_bridge_core_annulus_mK": 70.06,
+          "tc_rmse_bridge_core_background_mK": 15.0,
+          "tc_rmse_bridge_core_background_sd_mK": 0.6889,
+          "tc_rmse_bridge_core_defect_mK": 207.2,
+          "tc_rmse_bridge_defect_mK": 199.9,
+          "tc_rmse_bridge_ends_mK": 64.67,
+          "tc_rmse_bridge_ends_annulus_mK": 72.53,
+          "tc_rmse_bridge_ends_background_mK": 40.99,
+          "tc_rmse_bridge_ends_background_sd_mK": 2.451,
+          "tc_rmse_bridge_ends_defect_mK": 177.8,
+          "tc_rmse_in_bridge_strong_mK": 211.0,
+          "tc_rmse_in_bridge_strong_sd_mK": 19.21,
+          "tc_rmse_in_bridge_weak_mK": 201.0,
+          "tc_rmse_in_bridge_weak_sd_mK": 21.11,
+          "tc_rmse_in_taper_mK": 189.6,
+          "tc_rmse_in_taper_sd_mK": 18.84,
+          "tc_rmse_roi_mK": 56.35,
+          "tc_rmse_roi_annulus_mK": 73.32,
+          "tc_rmse_roi_background_mK": 47.65,
+          "tc_rmse_roi_background_sd_mK": 1.994,
+          "tc_rmse_roi_defect_mK": 197.8,
+          "tc_rmse_taper_mK": 52.57,
+          "tc_rmse_taper_annulus_mK": 78.75,
+          "tc_rmse_taper_background_mK": 50.55,
+          "tc_rmse_taper_background_sd_mK": 2.213,
+          "tc_rmse_taper_defect_mK": 187.4,
+          "tc_bias_roi_background_mK": -13.67,
+          "tc_bias_bridge_background_mK": -6.328,
+          "tc_bias_taper_background_mK": -15.04,
+          "tc_bias_bridge_core_background_mK": 1.325,
+          "defects_found": 9,
+          "defects_matched": 5,
+          "precision": 0.5556,
+          "recall": 0.05102,
+          "precision_100nm": 0.4444,
+          "recall_100nm": 0.04082,
+          "precision_sd": 0.204,
+          "recall_sd": 0.02169,
+          "recall_by_kind": {
+            "bridge_strong": 0.06349,
+            "bridge_weak": 0.04762,
+            "taper": 0.0
+          },
+          "true_by_kind": {
+            "bridge_strong": 63,
+            "bridge_weak": 21,
+            "taper": 14
+          },
+          "recall_by_transition_drop": {
+            "bin0": 0.0,
+            "bin1": 0.08333,
+            "bin2": 0.0,
+            "bin3": 0.04545,
+            "bin4": 0.05882,
+            "bin5": 0.1538
+          },
+          "true_by_transition_drop": {
+            "bin0": 9,
+            "bin1": 12,
+            "bin2": 11,
+            "bin3": 22,
+            "bin4": 17,
+            "bin5": 13
+          },
+          "recall_by_kind_sd": {
+            "bridge_strong": 0.03037,
+            "bridge_weak": 0.0477,
+            "taper": 0.0
+          },
+          "chance_precision": 0.1667,
+          "chance_recall": 0.01531,
+          "difference_from_main_mK": {
+            "roi": [
+              -27.03,
+              2.63
+            ],
+            "bridge_core": [
+              -2.012,
+              0.2589
+            ],
+            "bridge_ends": [
+              -3.601,
+              0.5166
+            ],
+            "taper": [
+              -29.78,
+              2.92
+            ]
+          }
+        },
+        "deconv": {
+          "tc_rmse_bridge_mK": 48.44,
+          "tc_rmse_bridge_annulus_mK": 57.06,
+          "tc_rmse_bridge_background_mK": 28.82,
+          "tc_rmse_bridge_background_sd_mK": 2.721,
+          "tc_rmse_bridge_core_mK": 46.0,
+          "tc_rmse_bridge_core_annulus_mK": 46.88,
+          "tc_rmse_bridge_core_background_mK": 26.5,
+          "tc_rmse_bridge_core_background_sd_mK": 3.648,
+          "tc_rmse_bridge_core_defect_mK": 111.6,
+          "tc_rmse_bridge_defect_mK": 117.3,
+          "tc_rmse_bridge_ends_mK": 52.98,
+          "tc_rmse_bridge_ends_annulus_mK": 79.97,
+          "tc_rmse_bridge_ends_background_mK": 32.59,
+          "tc_rmse_bridge_ends_background_sd_mK": 3.019,
+          "tc_rmse_bridge_ends_defect_mK": 132.2,
+          "tc_rmse_in_bridge_strong_mK": 116.0,
+          "tc_rmse_in_bridge_strong_sd_mK": 7.985,
+          "tc_rmse_in_bridge_weak_mK": 162.8,
+          "tc_rmse_in_bridge_weak_sd_mK": 11.0,
+          "tc_rmse_in_taper_mK": 210.4,
+          "tc_rmse_in_taper_sd_mK": 18.31,
+          "tc_rmse_roi_mK": 73.5,
+          "tc_rmse_roi_annulus_mK": 72.11,
+          "tc_rmse_roi_background_mK": 71.45,
+          "tc_rmse_roi_background_sd_mK": 4.25,
+          "tc_rmse_roi_defect_mK": 137.9,
+          "tc_rmse_taper_mK": 78.33,
+          "tc_rmse_taper_annulus_mK": 97.13,
+          "tc_rmse_taper_background_mK": 76.84,
+          "tc_rmse_taper_background_sd_mK": 4.704,
+          "tc_rmse_taper_defect_mK": 209.1,
+          "tc_bias_roi_background_mK": -0.1095,
+          "tc_bias_bridge_background_mK": -1.014,
+          "tc_bias_taper_background_mK": 0.05991,
+          "tc_bias_bridge_core_background_mK": -3.262,
+          "defects_found": 143,
+          "defects_matched": 43,
+          "precision": 0.3007,
+          "recall": 0.4388,
+          "precision_100nm": 0.2587,
+          "recall_100nm": 0.3776,
+          "precision_sd": 0.04195,
+          "recall_sd": 0.04258,
+          "recall_by_kind": {
+            "bridge_strong": 0.5714,
+            "bridge_weak": 0.2381,
+            "taper": 0.1429
+          },
+          "true_by_kind": {
+            "bridge_strong": 63,
+            "bridge_weak": 21,
+            "taper": 14
+          },
+          "recall_by_transition_drop": {
+            "bin0": 0.1111,
+            "bin1": 0.3333,
+            "bin2": 0.4545,
+            "bin3": 0.5,
+            "bin4": 0.7059,
+            "bin5": 0.6154
+          },
+          "true_by_transition_drop": {
+            "bin0": 9,
+            "bin1": 12,
+            "bin2": 11,
+            "bin3": 22,
+            "bin4": 17,
+            "bin5": 13
+          },
+          "recall_by_kind_sd": {
+            "bridge_strong": 0.05936,
+            "bridge_weak": 0.09521,
+            "taper": 0.09884
+          },
+          "chance_precision": 0.0993,
+          "chance_recall": 0.1449,
+          "difference_from_main_mK": {
+            "roi": [
+              48.06,
+              4.192
+            ],
+            "bridge_core": [
+              15.69,
+              3.584
+            ],
+            "bridge_ends": [
+              11.88,
+              2.63
+            ],
+            "taper": [
+              52.22,
+              4.605
+            ]
+          }
+        },
+        "unet": {
+          "tc_rmse_bridge_mK": 38.42,
+          "tc_rmse_bridge_annulus_mK": 44.93,
+          "tc_rmse_bridge_background_mK": 19.52,
+          "tc_rmse_bridge_background_sd_mK": 0.7016,
+          "tc_rmse_bridge_core_mK": 38.7,
+          "tc_rmse_bridge_core_annulus_mK": 45.6,
+          "tc_rmse_bridge_core_background_mK": 18.95,
+          "tc_rmse_bridge_core_background_sd_mK": 0.9011,
+          "tc_rmse_bridge_core_defect_mK": 94.68,
+          "tc_rmse_bridge_defect_mK": 99.53,
+          "tc_rmse_bridge_ends_mK": 37.85,
+          "tc_rmse_bridge_ends_annulus_mK": 42.9,
+          "tc_rmse_bridge_ends_background_mK": 20.5,
+          "tc_rmse_bridge_ends_background_sd_mK": 0.638,
+          "tc_rmse_bridge_ends_defect_mK": 112.1,
+          "tc_rmse_in_bridge_strong_mK": 93.95,
+          "tc_rmse_in_bridge_strong_sd_mK": 5.999,
+          "tc_rmse_in_bridge_weak_mK": 153.1,
+          "tc_rmse_in_bridge_weak_sd_mK": 10.92,
+          "tc_rmse_in_taper_mK": 183.0,
+          "tc_rmse_in_taper_sd_mK": 18.78,
+          "tc_rmse_roi_mK": 30.47,
+          "tc_rmse_roi_annulus_mK": 47.56,
+          "tc_rmse_roi_background_mK": 24.04,
+          "tc_rmse_roi_background_sd_mK": 0.7695,
+          "tc_rmse_roi_defect_mK": 117.9,
+          "tc_rmse_taper_mK": 28.23,
+          "tc_rmse_taper_annulus_mK": 52.82,
+          "tc_rmse_taper_background_mK": 24.79,
+          "tc_rmse_taper_background_sd_mK": 0.8622,
+          "tc_rmse_taper_defect_mK": 180.8,
+          "tc_bias_roi_background_mK": 9.177,
+          "tc_bias_bridge_background_mK": 2.075,
+          "tc_bias_taper_background_mK": 10.51,
+          "tc_bias_bridge_core_background_mK": -3.906,
+          "defects_found": 70,
+          "defects_matched": 57,
+          "precision": 0.8143,
+          "recall": 0.5816,
+          "precision_100nm": 0.7857,
+          "recall_100nm": 0.5612,
+          "precision_sd": 0.05076,
+          "recall_sd": 0.03829,
+          "recall_by_kind": {
+            "bridge_strong": 0.8413,
+            "bridge_weak": 0.1429,
+            "taper": 0.07143
+          },
+          "true_by_kind": {
+            "bridge_strong": 63,
+            "bridge_weak": 21,
+            "taper": 14
+          },
+          "recall_by_transition_drop": {
+            "bin0": 0.0,
+            "bin1": 0.25,
+            "bin2": 0.7273,
+            "bin3": 0.8182,
+            "bin4": 0.8824,
+            "bin5": 0.9231
+          },
+          "true_by_transition_drop": {
+            "bin0": 9,
+            "bin1": 12,
+            "bin2": 11,
+            "bin3": 22,
+            "bin4": 17,
+            "bin5": 13
+          },
+          "recall_by_kind_sd": {
+            "bridge_strong": 0.03886,
+            "bridge_weak": 0.07581,
+            "taper": 0.07533
+          },
+          "chance_precision": 0.1814,
+          "chance_recall": 0.1296,
+          "difference_from_main_mK": {
+            "roi": [
+              3.762,
+              0.3513
+            ],
+            "bridge_core": [
+              1.83,
+              0.5691
+            ],
+            "bridge_ends": [
+              3.325,
+              0.5689
+            ],
+            "taper": [
+              3.982,
+              0.4066
+            ]
+          }
+        },
+        "region_mean_reference": {
+          "tc_rmse_bridge_mK": 83.76,
+          "tc_rmse_bridge_annulus_mK": 92.55,
+          "tc_rmse_bridge_background_mK": 32.2,
+          "tc_rmse_bridge_core_mK": 82.67,
+          "tc_rmse_bridge_core_annulus_mK": 85.57,
+          "tc_rmse_bridge_core_background_mK": 21.41,
+          "tc_rmse_bridge_core_defect_mK": 230.7,
+          "tc_rmse_bridge_defect_mK": 235.3,
+          "tc_rmse_bridge_ends_mK": 72.67,
+          "tc_rmse_bridge_ends_annulus_mK": 92.4,
+          "tc_rmse_bridge_ends_background_mK": 35.67,
+          "tc_rmse_bridge_ends_defect_mK": 216.3,
+          "tc_rmse_in_bridge_strong_mK": 245.5,
+          "tc_rmse_in_bridge_weak_mK": 240.2,
+          "tc_rmse_in_taper_mK": 211.0,
+          "tc_rmse_roi_mK": 51.49,
+          "tc_rmse_roi_annulus_mK": 88.74,
+          "tc_rmse_roi_background_mK": 35.63,
+          "tc_rmse_roi_defect_mK": 232.1,
+          "tc_rmse_taper_mK": 40.04,
+          "tc_rmse_taper_annulus_mK": 79.84,
+          "tc_rmse_taper_background_mK": 36.24,
+          "tc_rmse_taper_defect_mK": 216.3
+        },
+        "unet_minus_deconvolution_mK": {
+          "roi": [
+            -47.41,
+            4.203
+          ],
+          "bridge_core": [
+            -7.545,
+            3.763
+          ],
+          "bridge_ends": [
+            -12.09,
+            3.138
+          ],
+          "taper": [
+            -52.05,
+            4.614
+          ]
+        }
+      },
+      "100": {
+        "paper": {
+          "tc_rmse_bridge_mK": 69.69,
+          "tc_rmse_bridge_annulus_mK": 69.35,
+          "tc_rmse_bridge_background_mK": 27.17,
+          "tc_rmse_bridge_background_sd_mK": 1.45,
+          "tc_rmse_bridge_core_mK": 72.22,
+          "tc_rmse_bridge_core_annulus_mK": 68.88,
+          "tc_rmse_bridge_core_background_mK": 14.83,
+          "tc_rmse_bridge_core_background_sd_mK": 0.6848,
+          "tc_rmse_bridge_core_defect_mK": 207.3,
+          "tc_rmse_bridge_defect_mK": 200.0,
+          "tc_rmse_bridge_ends_mK": 64.34,
+          "tc_rmse_bridge_ends_annulus_mK": 70.74,
+          "tc_rmse_bridge_ends_background_mK": 40.88,
+          "tc_rmse_bridge_ends_background_sd_mK": 2.482,
+          "tc_rmse_bridge_ends_defect_mK": 177.5,
+          "tc_rmse_in_bridge_strong_mK": 211.0,
+          "tc_rmse_in_bridge_strong_sd_mK": 19.18,
+          "tc_rmse_in_bridge_weak_mK": 201.4,
+          "tc_rmse_in_bridge_weak_sd_mK": 21.3,
+          "tc_rmse_in_taper_mK": 191.8,
+          "tc_rmse_in_taper_sd_mK": 19.31,
+          "tc_rmse_roi_mK": 55.52,
+          "tc_rmse_roi_annulus_mK": 72.6,
+          "tc_rmse_roi_background_mK": 46.62,
+          "tc_rmse_roi_background_sd_mK": 1.969,
+          "tc_rmse_roi_defect_mK": 198.1,
+          "tc_rmse_taper_mK": 51.55,
+          "tc_rmse_taper_annulus_mK": 79.2,
+          "tc_rmse_taper_background_mK": 49.42,
+          "tc_rmse_taper_background_sd_mK": 2.187,
+          "tc_rmse_taper_defect_mK": 189.4,
+          "tc_bias_roi_background_mK": -13.17,
+          "tc_bias_bridge_background_mK": -6.359,
+          "tc_bias_taper_background_mK": -14.45,
+          "tc_bias_bridge_core_background_mK": 1.274,
+          "defects_found": 12,
+          "defects_matched": 8,
+          "precision": 0.6667,
+          "recall": 0.08163,
+          "precision_100nm": 0.1667,
+          "recall_100nm": 0.02041,
+          "precision_sd": 0.1291,
+          "recall_sd": 0.02568,
+          "recall_by_kind": {
+            "bridge_strong": 0.127,
+            "bridge_weak": 0.0,
+            "taper": 0.0
+          },
+          "true_by_kind": {
+            "bridge_strong": 63,
+            "bridge_weak": 21,
+            "taper": 14
+          },
+          "recall_by_transition_drop": {
+            "bin0": 0.0,
+            "bin1": 0.0,
+            "bin2": 0.0,
+            "bin3": 0.09091,
+            "bin4": 0.1765,
+            "bin5": 0.2308
+          },
+          "true_by_transition_drop": {
+            "bin0": 9,
+            "bin1": 12,
+            "bin2": 11,
+            "bin3": 22,
+            "bin4": 17,
+            "bin5": 13
+          },
+          "recall_by_kind_sd": {
+            "bridge_strong": 0.03895,
+            "bridge_weak": 0.0,
+            "taper": 0.0
+          },
+          "chance_precision": 0.1583,
+          "chance_recall": 0.01939,
+          "difference_from_main_mK": {
+            "roi": [
+              -27.65,
+              2.613
+            ],
+            "bridge_core": [
+              -2.074,
+              0.2596
+            ],
+            "bridge_ends": [
+              -3.45,
+              0.4921
+            ],
+            "taper": [
+              -30.48,
+              2.899
+            ]
+          }
+        },
+        "deconv": {
+          "tc_rmse_bridge_mK": 42.62,
+          "tc_rmse_bridge_annulus_mK": 50.92,
+          "tc_rmse_bridge_background_mK": 15.31,
+          "tc_rmse_bridge_background_sd_mK": 2.122,
+          "tc_rmse_bridge_core_mK": 41.92,
+          "tc_rmse_bridge_core_annulus_mK": 43.83,
+          "tc_rmse_bridge_core_background_mK": 15.61,
+          "tc_rmse_bridge_core_background_sd_mK": 3.015,
+          "tc_rmse_bridge_core_defect_mK": 112.7,
+          "tc_rmse_bridge_defect_mK": 118.4,
+          "tc_rmse_bridge_ends_mK": 43.98,
+          "tc_rmse_bridge_ends_annulus_mK": 67.73,
+          "tc_rmse_bridge_ends_background_mK": 14.75,
+          "tc_rmse_bridge_ends_background_sd_mK": 0.8748,
+          "tc_rmse_bridge_ends_defect_mK": 133.2,
+          "tc_rmse_in_bridge_strong_mK": 115.4,
+          "tc_rmse_in_bridge_strong_sd_mK": 7.889,
+          "tc_rmse_in_bridge_weak_mK": 168.9,
+          "tc_rmse_in_bridge_weak_sd_mK": 12.18,
+          "tc_rmse_in_taper_mK": 203.3,
+          "tc_rmse_in_taper_sd_mK": 20.27,
+          "tc_rmse_roi_mK": 77.02,
+          "tc_rmse_roi_annulus_mK": 74.47,
+          "tc_rmse_roi_background_mK": 75.18,
+          "tc_rmse_roi_background_sd_mK": 3.79,
+          "tc_rmse_roi_defect_mK": 138.3,
+          "tc_rmse_taper_mK": 83.18,
+          "tc_rmse_taper_annulus_mK": 109.4,
+          "tc_rmse_taper_background_mK": 81.65,
+          "tc_rmse_taper_background_sd_mK": 4.18,
+          "tc_rmse_taper_defect_mK": 207.8,
+          "tc_bias_roi_background_mK": -2.318,
+          "tc_bias_bridge_background_mK": -0.2854,
+          "tc_bias_taper_background_mK": -2.698,
+          "tc_bias_bridge_core_background_mK": -2.4,
+          "defects_found": 119,
+          "defects_matched": 56,
+          "precision": 0.4706,
+          "recall": 0.5714,
+          "precision_100nm": 0.4286,
+          "recall_100nm": 0.5204,
+          "precision_sd": 0.04219,
+          "recall_sd": 0.04228,
+          "recall_by_kind": {
+            "bridge_strong": 0.7619,
+            "bridge_weak": 0.2857,
+            "taper": 0.1429
+          },
+          "true_by_kind": {
+            "bridge_strong": 63,
+            "bridge_weak": 21,
+            "taper": 14
+          },
+          "recall_by_transition_drop": {
+            "bin0": 0.1111,
+            "bin1": 0.4167,
+            "bin2": 0.4545,
+            "bin3": 0.7273,
+            "bin4": 0.8824,
+            "bin5": 0.9231
+          },
+          "true_by_transition_drop": {
+            "bin0": 9,
+            "bin1": 12,
+            "bin2": 11,
+            "bin3": 22,
+            "bin4": 17,
+            "bin5": 13
+          },
+          "recall_by_kind_sd": {
+            "bridge_strong": 0.04506,
+            "bridge_weak": 0.1063,
+            "taper": 0.09884
+          },
+          "chance_precision": 0.1277,
+          "chance_recall": 0.1551,
+          "difference_from_main_mK": {
+            "roi": [
+              54.64,
+              3.499
+            ],
+            "bridge_core": [
+              6.12,
+              2.852
+            ],
+            "bridge_ends": [
+              1.156,
+              0.4104
+            ],
+            "taper": [
+              59.8,
+              3.843
+            ]
+          }
+        },
+        "unet": {
+          "tc_rmse_bridge_mK": 37.59,
+          "tc_rmse_bridge_annulus_mK": 45.35,
+          "tc_rmse_bridge_background_mK": 19.1,
+          "tc_rmse_bridge_background_sd_mK": 0.7145,
+          "tc_rmse_bridge_core_mK": 38.25,
+          "tc_rmse_bridge_core_annulus_mK": 46.47,
+          "tc_rmse_bridge_core_background_mK": 18.66,
+          "tc_rmse_bridge_core_background_sd_mK": 0.93,
+          "tc_rmse_bridge_core_defect_mK": 92.58,
+          "tc_rmse_bridge_defect_mK": 96.35,
+          "tc_rmse_bridge_ends_mK": 36.22,
+          "tc_rmse_bridge_ends_annulus_mK": 41.84,
+          "tc_rmse_bridge_ends_background_mK": 19.86,
+          "tc_rmse_bridge_ends_background_sd_mK": 0.6885,
+          "tc_rmse_bridge_ends_defect_mK": 106.3,
+          "tc_rmse_in_bridge_strong_mK": 90.06,
+          "tc_rmse_in_bridge_strong_sd_mK": 5.284,
+          "tc_rmse_in_bridge_weak_mK": 149.6,
+          "tc_rmse_in_bridge_weak_sd_mK": 11.04,
+          "tc_rmse_in_taper_mK": 186.2,
+          "tc_rmse_in_taper_sd_mK": 19.17,
+          "tc_rmse_roi_mK": 29.9,
+          "tc_rmse_roi_annulus_mK": 48.11,
+          "tc_rmse_roi_background_mK": 23.36,
+          "tc_rmse_roi_background_sd_mK": 0.8035,
+          "tc_rmse_roi_defect_mK": 116.6,
+          "tc_rmse_taper_mK": 27.73,
+          "tc_rmse_taper_annulus_mK": 53.64,
+          "tc_rmse_taper_background_mK": 24.07,
+          "tc_rmse_taper_background_sd_mK": 0.8886,
+          "tc_rmse_taper_defect_mK": 184.0,
+          "tc_bias_roi_background_mK": 11.17,
+          "tc_bias_bridge_background_mK": 0.9585,
+          "tc_bias_taper_background_mK": 13.08,
+          "tc_bias_bridge_core_background_mK": -5.216,
+          "defects_found": 65,
+          "defects_matched": 57,
+          "precision": 0.8769,
+          "recall": 0.5816,
+          "precision_100nm": 0.8308,
+          "recall_100nm": 0.551,
+          "precision_sd": 0.03926,
+          "recall_sd": 0.03829,
+          "recall_by_kind": {
+            "bridge_strong": 0.8571,
+            "bridge_weak": 0.09524,
+            "taper": 0.07143
+          },
+          "true_by_kind": {
+            "bridge_strong": 63,
+            "bridge_weak": 21,
+            "taper": 14
+          },
+          "recall_by_transition_drop": {
+            "bin0": 0.0,
+            "bin1": 0.1667,
+            "bin2": 0.7273,
+            "bin3": 0.8636,
+            "bin4": 0.8824,
+            "bin5": 0.9231
+          },
+          "true_by_transition_drop": {
+            "bin0": 9,
+            "bin1": 12,
+            "bin2": 11,
+            "bin3": 22,
+            "bin4": 17,
+            "bin5": 13
+          },
+          "recall_by_kind_sd": {
+            "bridge_strong": 0.03807,
+            "bridge_weak": 0.06518,
+            "taper": 0.07533
+          },
+          "chance_precision": 0.1769,
+          "chance_recall": 0.1173,
+          "difference_from_main_mK": {
+            "roi": [
+              4.062,
+              0.3638
+            ],
+            "bridge_core": [
+              2.136,
+              0.5827
+            ],
+            "bridge_ends": [
+              3.149,
+              0.5895
+            ],
+            "taper": [
+              4.311,
+              0.4166
+            ]
+          }
+        },
+        "region_mean_reference": {
+          "tc_rmse_bridge_mK": 83.76,
+          "tc_rmse_bridge_annulus_mK": 92.55,
+          "tc_rmse_bridge_background_mK": 32.2,
+          "tc_rmse_bridge_core_mK": 82.67,
+          "tc_rmse_bridge_core_annulus_mK": 85.57,
+          "tc_rmse_bridge_core_background_mK": 21.41,
+          "tc_rmse_bridge_core_defect_mK": 230.7,
+          "tc_rmse_bridge_defect_mK": 235.3,
+          "tc_rmse_bridge_ends_mK": 72.67,
+          "tc_rmse_bridge_ends_annulus_mK": 92.4,
+          "tc_rmse_bridge_ends_background_mK": 35.67,
+          "tc_rmse_bridge_ends_defect_mK": 216.3,
+          "tc_rmse_in_bridge_strong_mK": 245.5,
+          "tc_rmse_in_bridge_weak_mK": 240.2,
+          "tc_rmse_in_taper_mK": 211.0,
+          "tc_rmse_roi_mK": 51.49,
+          "tc_rmse_roi_annulus_mK": 88.74,
+          "tc_rmse_roi_background_mK": 35.63,
+          "tc_rmse_roi_defect_mK": 232.1,
+          "tc_rmse_taper_mK": 40.04,
+          "tc_rmse_taper_annulus_mK": 79.84,
+          "tc_rmse_taper_background_mK": 36.24,
+          "tc_rmse_taper_defect_mK": 216.3
+        },
+        "unet_minus_deconvolution_mK": {
+          "roi": [
+            -51.82,
+            3.656
+          ],
+          "bridge_core": [
+            3.049,
+            2.94
+          ],
+          "bridge_ends": [
+            5.116,
+            0.9632
+          ],
+          "taper": [
+            -57.57,
+            4.007
+          ]
+        }
+      }
+    },
     "true_healing_length_0.5um_deconvolution_knows_it": {
       "10": {
         "deconv": {
@@ -7047,6 +8058,1007 @@
           "taper": [
             14.67,
             1.432
+          ]
+        }
+      }
+    },
+    "true_healing_length_1.5um_same_absolute_noise": {
+      "10": {
+        "paper": {
+          "tc_rmse_bridge_mK": 80.03,
+          "tc_rmse_bridge_annulus_mK": 87.47,
+          "tc_rmse_bridge_background_mK": 33.15,
+          "tc_rmse_bridge_background_sd_mK": 1.575,
+          "tc_rmse_bridge_core_mK": 81.44,
+          "tc_rmse_bridge_core_annulus_mK": 81.98,
+          "tc_rmse_bridge_core_background_mK": 21.06,
+          "tc_rmse_bridge_core_background_sd_mK": 1.381,
+          "tc_rmse_bridge_core_defect_mK": 228.7,
+          "tc_rmse_bridge_defect_mK": 222.5,
+          "tc_rmse_bridge_ends_mK": 77.14,
+          "tc_rmse_bridge_ends_annulus_mK": 102.0,
+          "tc_rmse_bridge_ends_background_mK": 47.73,
+          "tc_rmse_bridge_ends_background_sd_mK": 2.657,
+          "tc_rmse_bridge_ends_defect_mK": 204.1,
+          "tc_rmse_in_bridge_strong_mK": 230.8,
+          "tc_rmse_in_bridge_strong_sd_mK": 19.21,
+          "tc_rmse_in_bridge_weak_mK": 240.6,
+          "tc_rmse_in_bridge_weak_sd_mK": 23.3,
+          "tc_rmse_in_taper_mK": 170.1,
+          "tc_rmse_in_taper_sd_mK": 20.87,
+          "tc_rmse_roi_mK": 99.65,
+          "tc_rmse_roi_annulus_mK": 88.19,
+          "tc_rmse_roi_background_mK": 96.0,
+          "tc_rmse_roi_background_sd_mK": 6.228,
+          "tc_rmse_roi_defect_mK": 214.4,
+          "tc_rmse_taper_mK": 103.8,
+          "tc_rmse_taper_annulus_mK": 89.74,
+          "tc_rmse_taper_background_mK": 103.6,
+          "tc_rmse_taper_background_sd_mK": 6.924,
+          "tc_rmse_taper_defect_mK": 171.0,
+          "tc_bias_roi_background_mK": -51.65,
+          "tc_bias_bridge_background_mK": -6.316,
+          "tc_bias_taper_background_mK": -60.14,
+          "tc_bias_bridge_core_background_mK": 0.4147,
+          "defects_found": 1,
+          "defects_matched": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "precision_100nm": 0.0,
+          "recall_100nm": 0.0,
+          "precision_sd": 0.0,
+          "recall_sd": 0.0,
+          "recall_by_kind": {
+            "bridge_strong": 0.0,
+            "bridge_weak": 0.0,
+            "taper": 0.0
+          },
+          "true_by_kind": {
+            "bridge_strong": 63,
+            "bridge_weak": 21,
+            "taper": 14
+          },
+          "recall_by_transition_drop": {
+            "bin0": 0.0,
+            "bin1": 0.0,
+            "bin2": 0.0,
+            "bin3": 0.0,
+            "bin4": 0.0,
+            "bin5": 0.0
+          },
+          "true_by_transition_drop": {
+            "bin0": 9,
+            "bin1": 12,
+            "bin2": 11,
+            "bin3": 22,
+            "bin4": 17,
+            "bin5": 13
+          },
+          "recall_by_kind_sd": {
+            "bridge_strong": 0.0,
+            "bridge_weak": 0.0,
+            "taper": 0.0
+          },
+          "chance_precision": 0.0,
+          "chance_recall": 0.0,
+          "difference_from_main_mK": {
+            "roi": [
+              20.64,
+              2.591
+            ],
+            "bridge_core": [
+              3.86,
+              1.017
+            ],
+            "bridge_ends": [
+              2.978,
+              0.8814
+            ],
+            "taper": [
+              22.53,
+              2.864
+            ]
+          }
+        },
+        "deconv": {
+          "tc_rmse_bridge_mK": 47.2,
+          "tc_rmse_bridge_annulus_mK": 55.12,
+          "tc_rmse_bridge_background_mK": 21.3,
+          "tc_rmse_bridge_background_sd_mK": 0.9909,
+          "tc_rmse_bridge_core_mK": 46.63,
+          "tc_rmse_bridge_core_annulus_mK": 48.65,
+          "tc_rmse_bridge_core_background_mK": 12.78,
+          "tc_rmse_bridge_core_background_sd_mK": 0.505,
+          "tc_rmse_bridge_core_defect_mK": 129.4,
+          "tc_rmse_bridge_defect_mK": 126.5,
+          "tc_rmse_bridge_ends_mK": 48.31,
+          "tc_rmse_bridge_ends_annulus_mK": 70.93,
+          "tc_rmse_bridge_ends_background_mK": 31.24,
+          "tc_rmse_bridge_ends_background_sd_mK": 1.743,
+          "tc_rmse_bridge_ends_defect_mK": 117.9,
+          "tc_rmse_in_bridge_strong_mK": 127.0,
+          "tc_rmse_in_bridge_strong_sd_mK": 9.037,
+          "tc_rmse_in_bridge_weak_mK": 169.8,
+          "tc_rmse_in_bridge_weak_sd_mK": 17.06,
+          "tc_rmse_in_taper_mK": 184.1,
+          "tc_rmse_in_taper_sd_mK": 18.15,
+          "tc_rmse_roi_mK": 38.61,
+          "tc_rmse_roi_annulus_mK": 58.2,
+          "tc_rmse_roi_background_mK": 31.77,
+          "tc_rmse_roi_background_sd_mK": 2.342,
+          "tc_rmse_roi_defect_mK": 138.5,
+          "tc_rmse_taper_mK": 36.24,
+          "tc_rmse_taper_annulus_mK": 64.4,
+          "tc_rmse_taper_background_mK": 33.37,
+          "tc_rmse_taper_background_sd_mK": 2.603,
+          "tc_rmse_taper_defect_mK": 184.6,
+          "tc_bias_roi_background_mK": -6.9,
+          "tc_bias_bridge_background_mK": -6.31,
+          "tc_bias_taper_background_mK": -7.011,
+          "tc_bias_bridge_core_background_mK": -3.611,
+          "defects_found": 53,
+          "defects_matched": 46,
+          "precision": 0.8679,
+          "recall": 0.4694,
+          "precision_100nm": 0.7358,
+          "recall_100nm": 0.398,
+          "precision_sd": 0.04443,
+          "recall_sd": 0.03687,
+          "recall_by_kind": {
+            "bridge_strong": 0.6825,
+            "bridge_weak": 0.09524,
+            "taper": 0.07143
+          },
+          "true_by_kind": {
+            "bridge_strong": 63,
+            "bridge_weak": 21,
+            "taper": 14
+          },
+          "recall_by_transition_drop": {
+            "bin0": 0.0,
+            "bin1": 0.1667,
+            "bin2": 0.5455,
+            "bin3": 0.5455,
+            "bin4": 0.7059,
+            "bin5": 1.0
+          },
+          "true_by_transition_drop": {
+            "bin0": 9,
+            "bin1": 12,
+            "bin2": 11,
+            "bin3": 22,
+            "bin4": 17,
+            "bin5": 13
+          },
+          "recall_by_kind_sd": {
+            "bridge_strong": 0.05251,
+            "bridge_weak": 0.06618,
+            "taper": 0.07533
+          },
+          "chance_precision": 0.2019,
+          "chance_recall": 0.1092,
+          "difference_from_main_mK": {
+            "roi": [
+              4.786,
+              2.019
+            ],
+            "bridge_core": [
+              -0.3825,
+              0.618
+            ],
+            "bridge_ends": [
+              -1.234,
+              1.022
+            ],
+            "taper": [
+              5.563,
+              2.334
+            ]
+          }
+        },
+        "unet": {
+          "tc_rmse_bridge_mK": 48.6,
+          "tc_rmse_bridge_annulus_mK": 46.14,
+          "tc_rmse_bridge_background_mK": 26.07,
+          "tc_rmse_bridge_background_sd_mK": 0.9548,
+          "tc_rmse_bridge_core_mK": 49.28,
+          "tc_rmse_bridge_core_annulus_mK": 42.52,
+          "tc_rmse_bridge_core_background_mK": 24.92,
+          "tc_rmse_bridge_core_background_sd_mK": 1.002,
+          "tc_rmse_bridge_core_defect_mK": 129.7,
+          "tc_rmse_bridge_defect_mK": 130.6,
+          "tc_rmse_bridge_ends_mK": 47.22,
+          "tc_rmse_bridge_ends_annulus_mK": 55.49,
+          "tc_rmse_bridge_ends_background_mK": 28.03,
+          "tc_rmse_bridge_ends_background_sd_mK": 1.541,
+          "tc_rmse_bridge_ends_defect_mK": 133.0,
+          "tc_rmse_in_bridge_strong_mK": 133.0,
+          "tc_rmse_in_bridge_strong_sd_mK": 13.57,
+          "tc_rmse_in_bridge_weak_mK": 168.8,
+          "tc_rmse_in_bridge_weak_sd_mK": 11.6,
+          "tc_rmse_in_taper_mK": 158.3,
+          "tc_rmse_in_taper_sd_mK": 18.8,
+          "tc_rmse_roi_mK": 43.96,
+          "tc_rmse_roi_annulus_mK": 46.37,
+          "tc_rmse_roi_background_mK": 39.42,
+          "tc_rmse_roi_background_sd_mK": 0.8369,
+          "tc_rmse_roi_defect_mK": 135.6,
+          "tc_rmse_taper_mK": 42.78,
+          "tc_rmse_taper_annulus_mK": 46.89,
+          "tc_rmse_taper_background_mK": 41.44,
+          "tc_rmse_taper_background_sd_mK": 0.9272,
+          "tc_rmse_taper_defect_mK": 156.7,
+          "tc_bias_roi_background_mK": -24.68,
+          "tc_bias_bridge_background_mK": 0.02668,
+          "tc_bias_taper_background_mK": -29.3,
+          "tc_bias_bridge_core_background_mK": -1.4,
+          "defects_found": 46,
+          "defects_matched": 38,
+          "precision": 0.8261,
+          "recall": 0.3878,
+          "precision_100nm": 0.6739,
+          "recall_100nm": 0.3163,
+          "precision_sd": 0.05922,
+          "recall_sd": 0.04072,
+          "recall_by_kind": {
+            "bridge_strong": 0.5238,
+            "bridge_weak": 0.1905,
+            "taper": 0.07143
+          },
+          "true_by_kind": {
+            "bridge_strong": 63,
+            "bridge_weak": 21,
+            "taper": 14
+          },
+          "recall_by_transition_drop": {
+            "bin0": 0.0,
+            "bin1": 0.3333,
+            "bin2": 0.1818,
+            "bin3": 0.4091,
+            "bin4": 0.6471,
+            "bin5": 0.8462
+          },
+          "true_by_transition_drop": {
+            "bin0": 9,
+            "bin1": 12,
+            "bin2": 11,
+            "bin3": 22,
+            "bin4": 17,
+            "bin5": 13
+          },
+          "recall_by_kind_sd": {
+            "bridge_strong": 0.06249,
+            "bridge_weak": 0.08957,
+            "taper": 0.07533
+          },
+          "chance_precision": 0.1761,
+          "chance_recall": 0.08265,
+          "difference_from_main_mK": {
+            "roi": [
+              13.98,
+              0.816
+            ],
+            "bridge_core": [
+              4.06,
+              0.8463
+            ],
+            "bridge_ends": [
+              6.245,
+              1.37
+            ],
+            "taper": [
+              15.29,
+              0.9117
+            ]
+          }
+        },
+        "region_mean_reference": {
+          "tc_rmse_bridge_mK": 83.76,
+          "tc_rmse_bridge_annulus_mK": 92.55,
+          "tc_rmse_bridge_background_mK": 32.2,
+          "tc_rmse_bridge_core_mK": 82.67,
+          "tc_rmse_bridge_core_annulus_mK": 85.57,
+          "tc_rmse_bridge_core_background_mK": 21.41,
+          "tc_rmse_bridge_core_defect_mK": 230.7,
+          "tc_rmse_bridge_defect_mK": 235.3,
+          "tc_rmse_bridge_ends_mK": 72.67,
+          "tc_rmse_bridge_ends_annulus_mK": 92.4,
+          "tc_rmse_bridge_ends_background_mK": 35.67,
+          "tc_rmse_bridge_ends_defect_mK": 216.3,
+          "tc_rmse_in_bridge_strong_mK": 245.5,
+          "tc_rmse_in_bridge_weak_mK": 240.2,
+          "tc_rmse_in_taper_mK": 211.0,
+          "tc_rmse_roi_mK": 51.49,
+          "tc_rmse_roi_annulus_mK": 88.74,
+          "tc_rmse_roi_background_mK": 35.63,
+          "tc_rmse_roi_defect_mK": 232.1,
+          "tc_rmse_taper_mK": 40.04,
+          "tc_rmse_taper_annulus_mK": 79.84,
+          "tc_rmse_taper_background_mK": 36.24,
+          "tc_rmse_taper_defect_mK": 216.3
+        },
+        "unet_minus_deconvolution_mK": {
+          "roi": [
+            7.646,
+            2.287
+          ],
+          "bridge_core": [
+            12.14,
+            0.8882
+          ],
+          "bridge_ends": [
+            -3.217,
+            1.992
+          ],
+          "taper": [
+            8.072,
+            2.564
+          ]
+        }
+      },
+      "30": {
+        "paper": {
+          "tc_rmse_bridge_mK": 79.99,
+          "tc_rmse_bridge_annulus_mK": 87.3,
+          "tc_rmse_bridge_background_mK": 32.81,
+          "tc_rmse_bridge_background_sd_mK": 1.557,
+          "tc_rmse_bridge_core_mK": 81.41,
+          "tc_rmse_bridge_core_annulus_mK": 81.56,
+          "tc_rmse_bridge_core_background_mK": 20.8,
+          "tc_rmse_bridge_core_background_sd_mK": 1.403,
+          "tc_rmse_bridge_core_defect_mK": 229.0,
+          "tc_rmse_bridge_defect_mK": 222.9,
+          "tc_rmse_bridge_ends_mK": 77.07,
+          "tc_rmse_bridge_ends_annulus_mK": 102.5,
+          "tc_rmse_bridge_ends_background_mK": 47.26,
+          "tc_rmse_bridge_ends_background_sd_mK": 2.649,
+          "tc_rmse_bridge_ends_defect_mK": 204.7,
+          "tc_rmse_in_bridge_strong_mK": 231.2,
+          "tc_rmse_in_bridge_strong_sd_mK": 19.38,
+          "tc_rmse_in_bridge_weak_mK": 240.5,
+          "tc_rmse_in_bridge_weak_sd_mK": 23.3,
+          "tc_rmse_in_taper_mK": 170.3,
+          "tc_rmse_in_taper_sd_mK": 21.0,
+          "tc_rmse_roi_mK": 99.88,
+          "tc_rmse_roi_annulus_mK": 87.9,
+          "tc_rmse_roi_background_mK": 96.24,
+          "tc_rmse_roi_background_sd_mK": 6.296,
+          "tc_rmse_roi_defect_mK": 214.8,
+          "tc_rmse_taper_mK": 104.1,
+          "tc_rmse_taper_annulus_mK": 89.18,
+          "tc_rmse_taper_background_mK": 103.9,
+          "tc_rmse_taper_background_sd_mK": 6.996,
+          "tc_rmse_taper_defect_mK": 171.3,
+          "tc_bias_roi_background_mK": -51.91,
+          "tc_bias_bridge_background_mK": -6.378,
+          "tc_bias_taper_background_mK": -60.43,
+          "tc_bias_bridge_core_background_mK": 0.2932,
+          "defects_found": 0,
+          "defects_matched": 0,
+          "precision": null,
+          "recall": 0.0,
+          "precision_100nm": null,
+          "recall_100nm": 0.0,
+          "precision_sd": null,
+          "recall_sd": 0.0,
+          "recall_by_kind": {
+            "bridge_strong": 0.0,
+            "bridge_weak": 0.0,
+            "taper": 0.0
+          },
+          "true_by_kind": {
+            "bridge_strong": 63,
+            "bridge_weak": 21,
+            "taper": 14
+          },
+          "recall_by_transition_drop": {
+            "bin0": 0.0,
+            "bin1": 0.0,
+            "bin2": 0.0,
+            "bin3": 0.0,
+            "bin4": 0.0,
+            "bin5": 0.0
+          },
+          "true_by_transition_drop": {
+            "bin0": 9,
+            "bin1": 12,
+            "bin2": 11,
+            "bin3": 22,
+            "bin4": 17,
+            "bin5": 13
+          },
+          "recall_by_kind_sd": {
+            "bridge_strong": 0.0,
+            "bridge_weak": 0.0,
+            "taper": 0.0
+          },
+          "chance_precision": null,
+          "chance_recall": 0.0,
+          "difference_from_main_mK": {
+            "roi": [
+              21.56,
+              2.554
+            ],
+            "bridge_core": [
+              3.789,
+              1.05
+            ],
+            "bridge_ends": [
+              2.673,
+              0.8665
+            ],
+            "taper": [
+              23.56,
+              2.823
+            ]
+          }
+        },
+        "deconv": {
+          "tc_rmse_bridge_mK": 41.81,
+          "tc_rmse_bridge_annulus_mK": 48.14,
+          "tc_rmse_bridge_background_mK": 16.91,
+          "tc_rmse_bridge_background_sd_mK": 0.6829,
+          "tc_rmse_bridge_core_mK": 41.7,
+          "tc_rmse_bridge_core_annulus_mK": 43.45,
+          "tc_rmse_bridge_core_background_mK": 11.49,
+          "tc_rmse_bridge_core_background_sd_mK": 0.4557,
+          "tc_rmse_bridge_core_defect_mK": 115.7,
+          "tc_rmse_bridge_defect_mK": 115.2,
+          "tc_rmse_bridge_ends_mK": 42.02,
+          "tc_rmse_bridge_ends_annulus_mK": 59.96,
+          "tc_rmse_bridge_ends_background_mK": 23.72,
+          "tc_rmse_bridge_ends_background_sd_mK": 1.24,
+          "tc_rmse_bridge_ends_defect_mK": 113.5,
+          "tc_rmse_in_bridge_strong_mK": 112.1,
+          "tc_rmse_in_bridge_strong_sd_mK": 6.817,
+          "tc_rmse_in_bridge_weak_mK": 167.0,
+          "tc_rmse_in_bridge_weak_sd_mK": 14.32,
+          "tc_rmse_in_taper_mK": 183.0,
+          "tc_rmse_in_taper_sd_mK": 18.36,
+          "tc_rmse_roi_mK": 34.51,
+          "tc_rmse_roi_annulus_mK": 51.99,
+          "tc_rmse_roi_background_mK": 27.81,
+          "tc_rmse_roi_background_sd_mK": 1.517,
+          "tc_rmse_roi_defect_mK": 129.6,
+          "tc_rmse_taper_mK": 32.51,
+          "tc_rmse_taper_annulus_mK": 59.5,
+          "tc_rmse_taper_background_mK": 29.41,
+          "tc_rmse_taper_background_sd_mK": 1.68,
+          "tc_rmse_taper_defect_mK": 182.7,
+          "tc_bias_roi_background_mK": -6.822,
+          "tc_bias_bridge_background_mK": -5.686,
+          "tc_bias_taper_background_mK": -7.035,
+          "tc_bias_bridge_core_background_mK": -3.667,
+          "defects_found": 46,
+          "defects_matched": 42,
+          "precision": 0.913,
+          "recall": 0.4286,
+          "precision_100nm": 0.8478,
+          "recall_100nm": 0.398,
+          "precision_sd": 0.0402,
+          "recall_sd": 0.0418,
+          "recall_by_kind": {
+            "bridge_strong": 0.6349,
+            "bridge_weak": 0.04762,
+            "taper": 0.07143
+          },
+          "true_by_kind": {
+            "bridge_strong": 63,
+            "bridge_weak": 21,
+            "taper": 14
+          },
+          "recall_by_transition_drop": {
+            "bin0": 0.0,
+            "bin1": 0.08333,
+            "bin2": 0.4545,
+            "bin3": 0.6364,
+            "bin4": 0.7059,
+            "bin5": 0.6923
+          },
+          "true_by_transition_drop": {
+            "bin0": 9,
+            "bin1": 12,
+            "bin2": 11,
+            "bin3": 22,
+            "bin4": 17,
+            "bin5": 13
+          },
+          "recall_by_kind_sd": {
+            "bridge_strong": 0.0566,
+            "bridge_weak": 0.0477,
+            "taper": 0.07533
+          },
+          "chance_precision": 0.1978,
+          "chance_recall": 0.09286,
+          "difference_from_main_mK": {
+            "roi": [
+              4.43,
+              1.218
+            ],
+            "bridge_core": [
+              0.6886,
+              0.1455
+            ],
+            "bridge_ends": [
+              3.011,
+              0.5046
+            ],
+            "taper": [
+              4.784,
+              1.372
+            ]
+          }
+        },
+        "unet": {
+          "tc_rmse_bridge_mK": 44.76,
+          "tc_rmse_bridge_annulus_mK": 40.65,
+          "tc_rmse_bridge_background_mK": 22.89,
+          "tc_rmse_bridge_background_sd_mK": 0.8107,
+          "tc_rmse_bridge_core_mK": 45.61,
+          "tc_rmse_bridge_core_annulus_mK": 37.92,
+          "tc_rmse_bridge_core_background_mK": 21.74,
+          "tc_rmse_bridge_core_background_sd_mK": 0.7819,
+          "tc_rmse_bridge_core_defect_mK": 122.7,
+          "tc_rmse_bridge_defect_mK": 123.2,
+          "tc_rmse_bridge_ends_mK": 43.01,
+          "tc_rmse_bridge_ends_annulus_mK": 47.82,
+          "tc_rmse_bridge_ends_background_mK": 24.8,
+          "tc_rmse_bridge_ends_background_sd_mK": 1.392,
+          "tc_rmse_bridge_ends_defect_mK": 124.6,
+          "tc_rmse_in_bridge_strong_mK": 123.8,
+          "tc_rmse_in_bridge_strong_sd_mK": 12.29,
+          "tc_rmse_in_bridge_weak_mK": 167.1,
+          "tc_rmse_in_bridge_weak_sd_mK": 11.56,
+          "tc_rmse_in_taper_mK": 158.7,
+          "tc_rmse_in_taper_sd_mK": 19.05,
+          "tc_rmse_roi_mK": 43.38,
+          "tc_rmse_roi_annulus_mK": 42.26,
+          "tc_rmse_roi_background_mK": 39.37,
+          "tc_rmse_roi_background_sd_mK": 0.875,
+          "tc_rmse_roi_defect_mK": 129.8,
+          "tc_rmse_taper_mK": 43.05,
+          "tc_rmse_taper_annulus_mK": 45.57,
+          "tc_rmse_taper_background_mK": 41.74,
+          "tc_rmse_taper_background_sd_mK": 0.9587,
+          "tc_rmse_taper_defect_mK": 157.2,
+          "tc_bias_roi_background_mK": -26.15,
+          "tc_bias_bridge_background_mK": -0.4929,
+          "tc_bias_taper_background_mK": -30.95,
+          "tc_bias_bridge_core_background_mK": -1.491,
+          "defects_found": 81,
+          "defects_matched": 56,
+          "precision": 0.6914,
+          "recall": 0.5714,
+          "precision_100nm": 0.6173,
+          "recall_100nm": 0.5102,
+          "precision_sd": 0.05063,
+          "recall_sd": 0.03889,
+          "recall_by_kind": {
+            "bridge_strong": 0.7937,
+            "bridge_weak": 0.2381,
+            "taper": 0.07143
+          },
+          "true_by_kind": {
+            "bridge_strong": 63,
+            "bridge_weak": 21,
+            "taper": 14
+          },
+          "recall_by_transition_drop": {
+            "bin0": 0.1111,
+            "bin1": 0.3333,
+            "bin2": 0.6364,
+            "bin3": 0.7727,
+            "bin4": 0.8235,
+            "bin5": 0.9231
+          },
+          "true_by_transition_drop": {
+            "bin0": 9,
+            "bin1": 12,
+            "bin2": 11,
+            "bin3": 22,
+            "bin4": 17,
+            "bin5": 13
+          },
+          "recall_by_kind_sd": {
+            "bridge_strong": 0.04203,
+            "bridge_weak": 0.09586,
+            "taper": 0.07533
+          },
+          "chance_precision": 0.1605,
+          "chance_recall": 0.1327,
+          "difference_from_main_mK": {
+            "roi": [
+              19.09,
+              1.018
+            ],
+            "bridge_core": [
+              4.622,
+              0.6442
+            ],
+            "bridge_ends": [
+              7.63,
+              1.332
+            ],
+            "taper": [
+              20.93,
+              1.14
+            ]
+          }
+        },
+        "region_mean_reference": {
+          "tc_rmse_bridge_mK": 83.76,
+          "tc_rmse_bridge_annulus_mK": 92.55,
+          "tc_rmse_bridge_background_mK": 32.2,
+          "tc_rmse_bridge_core_mK": 82.67,
+          "tc_rmse_bridge_core_annulus_mK": 85.57,
+          "tc_rmse_bridge_core_background_mK": 21.41,
+          "tc_rmse_bridge_core_defect_mK": 230.7,
+          "tc_rmse_bridge_defect_mK": 235.3,
+          "tc_rmse_bridge_ends_mK": 72.67,
+          "tc_rmse_bridge_ends_annulus_mK": 92.4,
+          "tc_rmse_bridge_ends_background_mK": 35.67,
+          "tc_rmse_bridge_ends_defect_mK": 216.3,
+          "tc_rmse_in_bridge_strong_mK": 245.5,
+          "tc_rmse_in_bridge_weak_mK": 240.2,
+          "tc_rmse_in_taper_mK": 211.0,
+          "tc_rmse_roi_mK": 51.49,
+          "tc_rmse_roi_annulus_mK": 88.74,
+          "tc_rmse_roi_background_mK": 35.63,
+          "tc_rmse_roi_defect_mK": 232.1,
+          "tc_rmse_taper_mK": 40.04,
+          "tc_rmse_taper_annulus_mK": 79.84,
+          "tc_rmse_taper_background_mK": 36.24,
+          "tc_rmse_taper_defect_mK": 216.3
+        },
+        "unet_minus_deconvolution_mK": {
+          "roi": [
+            11.56,
+            1.537
+          ],
+          "bridge_core": [
+            10.25,
+            0.6397
+          ],
+          "bridge_ends": [
+            1.084,
+            1.659
+          ],
+          "taper": [
+            12.33,
+            1.724
+          ]
+        }
+      },
+      "100": {
+        "paper": {
+          "tc_rmse_bridge_mK": 79.95,
+          "tc_rmse_bridge_annulus_mK": 87.15,
+          "tc_rmse_bridge_background_mK": 32.63,
+          "tc_rmse_bridge_background_sd_mK": 1.544,
+          "tc_rmse_bridge_core_mK": 81.33,
+          "tc_rmse_bridge_core_annulus_mK": 81.42,
+          "tc_rmse_bridge_core_background_mK": 20.5,
+          "tc_rmse_bridge_core_background_sd_mK": 1.352,
+          "tc_rmse_bridge_core_defect_mK": 229.0,
+          "tc_rmse_bridge_defect_mK": 223.1,
+          "tc_rmse_bridge_ends_mK": 77.09,
+          "tc_rmse_bridge_ends_annulus_mK": 102.3,
+          "tc_rmse_bridge_ends_background_mK": 47.15,
+          "tc_rmse_bridge_ends_background_sd_mK": 2.652,
+          "tc_rmse_bridge_ends_defect_mK": 205.3,
+          "tc_rmse_in_bridge_strong_mK": 231.4,
+          "tc_rmse_in_bridge_strong_sd_mK": 19.42,
+          "tc_rmse_in_bridge_weak_mK": 240.4,
+          "tc_rmse_in_bridge_weak_sd_mK": 23.29,
+          "tc_rmse_in_taper_mK": 170.4,
+          "tc_rmse_in_taper_sd_mK": 21.06,
+          "tc_rmse_roi_mK": 99.79,
+          "tc_rmse_roi_annulus_mK": 87.6,
+          "tc_rmse_roi_background_mK": 96.15,
+          "tc_rmse_roi_background_sd_mK": 6.306,
+          "tc_rmse_roi_defect_mK": 214.9,
+          "tc_rmse_taper_mK": 104.0,
+          "tc_rmse_taper_annulus_mK": 88.57,
+          "tc_rmse_taper_background_mK": 103.8,
+          "tc_rmse_taper_background_sd_mK": 7.006,
+          "tc_rmse_taper_defect_mK": 171.4,
+          "tc_bias_roi_background_mK": -51.87,
+          "tc_bias_bridge_background_mK": -6.457,
+          "tc_bias_taper_background_mK": -60.37,
+          "tc_bias_bridge_core_background_mK": 0.1719,
+          "defects_found": 0,
+          "defects_matched": 0,
+          "precision": null,
+          "recall": 0.0,
+          "precision_100nm": null,
+          "recall_100nm": 0.0,
+          "precision_sd": null,
+          "recall_sd": 0.0,
+          "recall_by_kind": {
+            "bridge_strong": 0.0,
+            "bridge_weak": 0.0,
+            "taper": 0.0
+          },
+          "true_by_kind": {
+            "bridge_strong": 63,
+            "bridge_weak": 21,
+            "taper": 14
+          },
+          "recall_by_transition_drop": {
+            "bin0": 0.0,
+            "bin1": 0.0,
+            "bin2": 0.0,
+            "bin3": 0.0,
+            "bin4": 0.0,
+            "bin5": 0.0
+          },
+          "true_by_transition_drop": {
+            "bin0": 9,
+            "bin1": 12,
+            "bin2": 11,
+            "bin3": 22,
+            "bin4": 17,
+            "bin5": 13
+          },
+          "recall_by_kind_sd": {
+            "bridge_strong": 0.0,
+            "bridge_weak": 0.0,
+            "taper": 0.0
+          },
+          "chance_precision": null,
+          "chance_recall": 0.0,
+          "difference_from_main_mK": {
+            "roi": [
+              21.88,
+              2.577
+            ],
+            "bridge_core": [
+              3.604,
+              0.986
+            ],
+            "bridge_ends": [
+              2.818,
+              0.867
+            ],
+            "taper": [
+              23.91,
+              2.849
+            ]
+          }
+        },
+        "deconv": {
+          "tc_rmse_bridge_mK": 39.9,
+          "tc_rmse_bridge_annulus_mK": 44.34,
+          "tc_rmse_bridge_background_mK": 13.78,
+          "tc_rmse_bridge_background_sd_mK": 0.5505,
+          "tc_rmse_bridge_core_mK": 40.59,
+          "tc_rmse_bridge_core_annulus_mK": 41.76,
+          "tc_rmse_bridge_core_background_mK": 10.58,
+          "tc_rmse_bridge_core_background_sd_mK": 0.4433,
+          "tc_rmse_bridge_core_defect_mK": 113.4,
+          "tc_rmse_bridge_defect_mK": 113.6,
+          "tc_rmse_bridge_ends_mK": 38.48,
+          "tc_rmse_bridge_ends_annulus_mK": 51.24,
+          "tc_rmse_bridge_ends_background_mK": 18.17,
+          "tc_rmse_bridge_ends_background_sd_mK": 0.9787,
+          "tc_rmse_bridge_ends_defect_mK": 114.3,
+          "tc_rmse_in_bridge_strong_mK": 110.2,
+          "tc_rmse_in_bridge_strong_sd_mK": 7.061,
+          "tc_rmse_in_bridge_weak_mK": 165.5,
+          "tc_rmse_in_bridge_weak_sd_mK": 13.95,
+          "tc_rmse_in_taper_mK": 183.0,
+          "tc_rmse_in_taper_sd_mK": 18.3,
+          "tc_rmse_roi_mK": 32.31,
+          "tc_rmse_roi_annulus_mK": 48.11,
+          "tc_rmse_roi_background_mK": 25.32,
+          "tc_rmse_roi_background_sd_mK": 1.201,
+          "tc_rmse_roi_defect_mK": 128.4,
+          "tc_rmse_taper_mK": 30.21,
+          "tc_rmse_taper_annulus_mK": 55.42,
+          "tc_rmse_taper_background_mK": 26.94,
+          "tc_rmse_taper_background_sd_mK": 1.327,
+          "tc_rmse_taper_defect_mK": 182.4,
+          "tc_bias_roi_background_mK": -6.958,
+          "tc_bias_bridge_background_mK": -5.277,
+          "tc_bias_taper_background_mK": -7.272,
+          "tc_bias_bridge_core_background_mK": -3.921,
+          "defects_found": 69,
+          "defects_matched": 56,
+          "precision": 0.8116,
+          "recall": 0.5714,
+          "precision_100nm": 0.7536,
+          "recall_100nm": 0.5306,
+          "precision_sd": 0.04852,
+          "recall_sd": 0.03908,
+          "recall_by_kind": {
+            "bridge_strong": 0.8254,
+            "bridge_weak": 0.1429,
+            "taper": 0.07143
+          },
+          "true_by_kind": {
+            "bridge_strong": 63,
+            "bridge_weak": 21,
+            "taper": 14
+          },
+          "recall_by_transition_drop": {
+            "bin0": 0.0,
+            "bin1": 0.25,
+            "bin2": 0.6364,
+            "bin3": 0.8182,
+            "bin4": 0.8824,
+            "bin5": 0.9231
+          },
+          "true_by_transition_drop": {
+            "bin0": 9,
+            "bin1": 12,
+            "bin2": 11,
+            "bin3": 22,
+            "bin4": 17,
+            "bin5": 13
+          },
+          "recall_by_kind_sd": {
+            "bridge_strong": 0.04061,
+            "bridge_weak": 0.07848,
+            "taper": 0.07533
+          },
+          "chance_precision": 0.1942,
+          "chance_recall": 0.1367,
+          "difference_from_main_mK": {
+            "roi": [
+              4.783,
+              0.8333
+            ],
+            "bridge_core": [
+              1.093,
+              0.1343
+            ],
+            "bridge_ends": [
+              4.58,
+              0.4941
+            ],
+            "taper": [
+              5.084,
+              0.9342
+            ]
+          }
+        },
+        "unet": {
+          "tc_rmse_bridge_mK": 44.16,
+          "tc_rmse_bridge_annulus_mK": 39.94,
+          "tc_rmse_bridge_background_mK": 22.32,
+          "tc_rmse_bridge_background_sd_mK": 0.7702,
+          "tc_rmse_bridge_core_mK": 45.11,
+          "tc_rmse_bridge_core_annulus_mK": 37.62,
+          "tc_rmse_bridge_core_background_mK": 21.25,
+          "tc_rmse_bridge_core_background_sd_mK": 0.7469,
+          "tc_rmse_bridge_core_defect_mK": 121.6,
+          "tc_rmse_bridge_defect_mK": 122.0,
+          "tc_rmse_bridge_ends_mK": 42.19,
+          "tc_rmse_bridge_ends_annulus_mK": 46.14,
+          "tc_rmse_bridge_ends_background_mK": 24.13,
+          "tc_rmse_bridge_ends_background_sd_mK": 1.332,
+          "tc_rmse_bridge_ends_defect_mK": 123.2,
+          "tc_rmse_in_bridge_strong_mK": 122.1,
+          "tc_rmse_in_bridge_strong_sd_mK": 11.77,
+          "tc_rmse_in_bridge_weak_mK": 167.0,
+          "tc_rmse_in_bridge_weak_sd_mK": 11.69,
+          "tc_rmse_in_taper_mK": 159.4,
+          "tc_rmse_in_taper_sd_mK": 19.14,
+          "tc_rmse_roi_mK": 43.52,
+          "tc_rmse_roi_annulus_mK": 41.86,
+          "tc_rmse_roi_background_mK": 39.6,
+          "tc_rmse_roi_background_sd_mK": 0.8896,
+          "tc_rmse_roi_defect_mK": 129.0,
+          "tc_rmse_taper_mK": 43.36,
+          "tc_rmse_taper_annulus_mK": 45.75,
+          "tc_rmse_taper_background_mK": 42.05,
+          "tc_rmse_taper_background_sd_mK": 0.9738,
+          "tc_rmse_taper_defect_mK": 158.0,
+          "tc_bias_roi_background_mK": -26.56,
+          "tc_bias_bridge_background_mK": -0.6342,
+          "tc_bias_taper_background_mK": -31.41,
+          "tc_bias_bridge_core_background_mK": -1.56,
+          "defects_found": 75,
+          "defects_matched": 54,
+          "precision": 0.72,
+          "recall": 0.551,
+          "precision_100nm": 0.64,
+          "recall_100nm": 0.4898,
+          "precision_sd": 0.05124,
+          "recall_sd": 0.03823,
+          "recall_by_kind": {
+            "bridge_strong": 0.7937,
+            "bridge_weak": 0.1429,
+            "taper": 0.07143
+          },
+          "true_by_kind": {
+            "bridge_strong": 63,
+            "bridge_weak": 21,
+            "taper": 14
+          },
+          "recall_by_transition_drop": {
+            "bin0": 0.0,
+            "bin1": 0.25,
+            "bin2": 0.6364,
+            "bin3": 0.8182,
+            "bin4": 0.7647,
+            "bin5": 0.9231
+          },
+          "true_by_transition_drop": {
+            "bin0": 9,
+            "bin1": 12,
+            "bin2": 11,
+            "bin3": 22,
+            "bin4": 17,
+            "bin5": 13
+          },
+          "recall_by_kind_sd": {
+            "bridge_strong": 0.04373,
+            "bridge_weak": 0.07875,
+            "taper": 0.07533
+          },
+          "chance_precision": 0.156,
+          "chance_recall": 0.1194,
+          "difference_from_main_mK": {
+            "roi": [
+              20.3,
+              1.055
+            ],
+            "bridge_core": [
+              4.722,
+              0.6046
+            ],
+            "bridge_ends": [
+              7.412,
+              1.241
+            ],
+            "taper": [
+              22.29,
+              1.183
+            ]
+          }
+        },
+        "region_mean_reference": {
+          "tc_rmse_bridge_mK": 83.76,
+          "tc_rmse_bridge_annulus_mK": 92.55,
+          "tc_rmse_bridge_background_mK": 32.2,
+          "tc_rmse_bridge_core_mK": 82.67,
+          "tc_rmse_bridge_core_annulus_mK": 85.57,
+          "tc_rmse_bridge_core_background_mK": 21.41,
+          "tc_rmse_bridge_core_defect_mK": 230.7,
+          "tc_rmse_bridge_defect_mK": 235.3,
+          "tc_rmse_bridge_ends_mK": 72.67,
+          "tc_rmse_bridge_ends_annulus_mK": 92.4,
+          "tc_rmse_bridge_ends_background_mK": 35.67,
+          "tc_rmse_bridge_ends_defect_mK": 216.3,
+          "tc_rmse_in_bridge_strong_mK": 245.5,
+          "tc_rmse_in_bridge_weak_mK": 240.2,
+          "tc_rmse_in_taper_mK": 211.0,
+          "tc_rmse_roi_mK": 51.49,
+          "tc_rmse_roi_annulus_mK": 88.74,
+          "tc_rmse_roi_background_mK": 35.63,
+          "tc_rmse_roi_defect_mK": 232.1,
+          "tc_rmse_taper_mK": 40.04,
+          "tc_rmse_taper_annulus_mK": 79.84,
+          "tc_rmse_taper_background_mK": 36.24,
+          "tc_rmse_taper_defect_mK": 216.3
+        },
+        "unet_minus_deconvolution_mK": {
+          "roi": [
+            14.28,
+            1.295
+          ],
+          "bridge_core": [
+            10.66,
+            0.5869
+          ],
+          "bridge_ends": [
+            5.955,
+            1.494
+          ],
+          "taper": [
+            15.12,
+            1.449
           ]
         }
       }
@@ -8794,6 +10806,1007 @@
         }
       }
     },
+    "transition_width_0.04K_same_absolute_noise": {
+      "10": {
+        "paper": {
+          "tc_rmse_bridge_mK": 73.82,
+          "tc_rmse_bridge_annulus_mK": 74.9,
+          "tc_rmse_bridge_background_mK": 28.65,
+          "tc_rmse_bridge_background_sd_mK": 1.3,
+          "tc_rmse_bridge_core_mK": 77.09,
+          "tc_rmse_bridge_core_annulus_mK": 75.86,
+          "tc_rmse_bridge_core_background_mK": 19.55,
+          "tc_rmse_bridge_core_background_sd_mK": 0.8813,
+          "tc_rmse_bridge_core_defect_mK": 217.8,
+          "tc_rmse_bridge_defect_mK": 211.1,
+          "tc_rmse_bridge_ends_mK": 66.82,
+          "tc_rmse_bridge_ends_annulus_mK": 72.0,
+          "tc_rmse_bridge_ends_background_mK": 40.13,
+          "tc_rmse_bridge_ends_background_sd_mK": 2.352,
+          "tc_rmse_bridge_ends_defect_mK": 191.2,
+          "tc_rmse_in_bridge_strong_mK": 221.1,
+          "tc_rmse_in_bridge_strong_sd_mK": 17.48,
+          "tc_rmse_in_bridge_weak_mK": 207.4,
+          "tc_rmse_in_bridge_weak_sd_mK": 38.07,
+          "tc_rmse_in_taper_mK": 172.8,
+          "tc_rmse_in_taper_sd_mK": 18.43,
+          "tc_rmse_roi_mK": 76.69,
+          "tc_rmse_roi_annulus_mK": 77.8,
+          "tc_rmse_roi_background_mK": 71.17,
+          "tc_rmse_roi_background_sd_mK": 3.016,
+          "tc_rmse_roi_defect_mK": 204.6,
+          "tc_rmse_taper_mK": 77.36,
+          "tc_rmse_taper_annulus_mK": 83.75,
+          "tc_rmse_taper_background_mK": 76.55,
+          "tc_rmse_taper_background_sd_mK": 3.352,
+          "tc_rmse_taper_defect_mK": 170.8,
+          "tc_bias_roi_background_mK": -37.34,
+          "tc_bias_bridge_background_mK": -3.645,
+          "tc_bias_taper_background_mK": -43.65,
+          "tc_bias_bridge_core_background_mK": 3.604,
+          "defects_found": 60,
+          "defects_matched": 2,
+          "precision": 0.03333,
+          "recall": 0.02041,
+          "precision_100nm": 0.03333,
+          "recall_100nm": 0.02041,
+          "precision_sd": 0.02421,
+          "recall_sd": 0.01404,
+          "recall_by_kind": {
+            "bridge_strong": 0.02667,
+            "bridge_weak": 0.0,
+            "taper": 0.0
+          },
+          "true_by_kind": {
+            "bridge_strong": 75,
+            "bridge_weak": 9,
+            "taper": 14
+          },
+          "recall_by_transition_drop": {
+            "bin0": 0.0,
+            "bin1": 0.0,
+            "bin2": 0.0,
+            "bin3": 0.0,
+            "bin4": 0.0,
+            "bin5": 0.08696
+          },
+          "true_by_transition_drop": {
+            "bin0": 4,
+            "bin1": 5,
+            "bin2": 16,
+            "bin3": 15,
+            "bin4": 21,
+            "bin5": 23
+          },
+          "recall_by_kind_sd": {
+            "bridge_strong": 0.01849,
+            "bridge_weak": 0.0,
+            "taper": 0.0
+          },
+          "chance_precision": 0.02,
+          "chance_recall": 0.01224,
+          "difference_from_main_mK": {
+            "roi": [
+              -4.196,
+              1.951
+            ],
+            "bridge_core": [
+              2.351,
+              0.4949
+            ],
+            "bridge_ends": [
+              -4.624,
+              1.018
+            ],
+            "taper": [
+              -4.53,
+              2.152
+            ]
+          }
+        },
+        "deconv": {
+          "tc_rmse_bridge_mK": 61.69,
+          "tc_rmse_bridge_annulus_mK": 67.99,
+          "tc_rmse_bridge_background_mK": 47.74,
+          "tc_rmse_bridge_background_sd_mK": 2.949,
+          "tc_rmse_bridge_core_mK": 57.77,
+          "tc_rmse_bridge_core_annulus_mK": 58.8,
+          "tc_rmse_bridge_core_background_mK": 41.99,
+          "tc_rmse_bridge_core_background_sd_mK": 3.501,
+          "tc_rmse_bridge_core_defect_mK": 121.7,
+          "tc_rmse_bridge_defect_mK": 124.3,
+          "tc_rmse_bridge_ends_mK": 68.85,
+          "tc_rmse_bridge_ends_annulus_mK": 89.88,
+          "tc_rmse_bridge_ends_background_mK": 56.63,
+          "tc_rmse_bridge_ends_background_sd_mK": 3.609,
+          "tc_rmse_bridge_ends_defect_mK": 131.7,
+          "tc_rmse_in_bridge_strong_mK": 128.6,
+          "tc_rmse_in_bridge_strong_sd_mK": 7.465,
+          "tc_rmse_in_bridge_weak_mK": 161.5,
+          "tc_rmse_in_bridge_weak_sd_mK": 27.17,
+          "tc_rmse_in_taper_mK": 191.7,
+          "tc_rmse_in_taper_sd_mK": 17.32,
+          "tc_rmse_roi_mK": 42.43,
+          "tc_rmse_roi_annulus_mK": 68.13,
+          "tc_rmse_roi_background_mK": 35.85,
+          "tc_rmse_roi_background_sd_mK": 1.037,
+          "tc_rmse_roi_defect_mK": 138.3,
+          "tc_rmse_taper_mK": 36.32,
+          "tc_rmse_taper_annulus_mK": 68.44,
+          "tc_rmse_taper_background_mK": 33.15,
+          "tc_rmse_taper_background_sd_mK": 1.072,
+          "tc_rmse_taper_defect_mK": 190.7,
+          "tc_bias_roi_background_mK": -0.5355,
+          "tc_bias_bridge_background_mK": -4.118,
+          "tc_bias_taper_background_mK": 0.1352,
+          "tc_bias_bridge_core_background_mK": -5.444,
+          "defects_found": 145,
+          "defects_matched": 55,
+          "precision": 0.3793,
+          "recall": 0.5612,
+          "precision_100nm": 0.3172,
+          "recall_100nm": 0.4694,
+          "precision_sd": 0.04115,
+          "recall_sd": 0.04086,
+          "recall_by_kind": {
+            "bridge_strong": 0.72,
+            "bridge_weak": 0.0,
+            "taper": 0.07143
+          },
+          "true_by_kind": {
+            "bridge_strong": 75,
+            "bridge_weak": 9,
+            "taper": 14
+          },
+          "recall_by_transition_drop": {
+            "bin0": 0.0,
+            "bin1": 0.0,
+            "bin2": 0.6875,
+            "bin3": 0.6667,
+            "bin4": 0.7143,
+            "bin5": 0.7826
+          },
+          "true_by_transition_drop": {
+            "bin0": 4,
+            "bin1": 5,
+            "bin2": 16,
+            "bin3": 15,
+            "bin4": 21,
+            "bin5": 23
+          },
+          "recall_by_kind_sd": {
+            "bridge_strong": 0.0457,
+            "bridge_weak": 0.0,
+            "taper": 0.07533
+          },
+          "chance_precision": 0.1655,
+          "chance_recall": 0.2449,
+          "difference_from_main_mK": {
+            "roi": [
+              8.866,
+              0.9713
+            ],
+            "bridge_core": [
+              28.83,
+              3.285
+            ],
+            "bridge_ends": [
+              24.16,
+              3.505
+            ],
+            "taper": [
+              5.35,
+              0.7218
+            ]
+          }
+        },
+        "unet": {
+          "tc_rmse_bridge_mK": 52.19,
+          "tc_rmse_bridge_annulus_mK": 59.32,
+          "tc_rmse_bridge_background_mK": 39.56,
+          "tc_rmse_bridge_background_sd_mK": 1.231,
+          "tc_rmse_bridge_core_mK": 54.92,
+          "tc_rmse_bridge_core_annulus_mK": 61.65,
+          "tc_rmse_bridge_core_background_mK": 42.5,
+          "tc_rmse_bridge_core_background_sd_mK": 1.448,
+          "tc_rmse_bridge_core_defect_mK": 103.3,
+          "tc_rmse_bridge_defect_mK": 106.3,
+          "tc_rmse_bridge_ends_mK": 46.25,
+          "tc_rmse_bridge_ends_annulus_mK": 51.77,
+          "tc_rmse_bridge_ends_background_mK": 33.61,
+          "tc_rmse_bridge_ends_background_sd_mK": 1.756,
+          "tc_rmse_bridge_ends_defect_mK": 114.1,
+          "tc_rmse_in_bridge_strong_mK": 113.2,
+          "tc_rmse_in_bridge_strong_sd_mK": 13.09,
+          "tc_rmse_in_bridge_weak_mK": 135.7,
+          "tc_rmse_in_bridge_weak_sd_mK": 20.65,
+          "tc_rmse_in_taper_mK": 179.0,
+          "tc_rmse_in_taper_sd_mK": 19.22,
+          "tc_rmse_roi_mK": 40.49,
+          "tc_rmse_roi_annulus_mK": 59.4,
+          "tc_rmse_roi_background_mK": 35.53,
+          "tc_rmse_roi_background_sd_mK": 0.6868,
+          "tc_rmse_roi_defect_mK": 121.2,
+          "tc_rmse_taper_mK": 37.13,
+          "tc_rmse_taper_annulus_mK": 59.57,
+          "tc_rmse_taper_background_mK": 34.72,
+          "tc_rmse_taper_background_sd_mK": 0.7851,
+          "tc_rmse_taper_defect_mK": 175.1,
+          "tc_bias_roi_background_mK": -4.236,
+          "tc_bias_bridge_background_mK": -9.73,
+          "tc_bias_taper_background_mK": -3.208,
+          "tc_bias_bridge_core_background_mK": -15.95,
+          "defects_found": 107,
+          "defects_matched": 53,
+          "precision": 0.4953,
+          "recall": 0.5408,
+          "precision_100nm": 0.3832,
+          "recall_100nm": 0.4184,
+          "precision_sd": 0.05165,
+          "recall_sd": 0.04283,
+          "recall_by_kind": {
+            "bridge_strong": 0.6667,
+            "bridge_weak": 0.2222,
+            "taper": 0.07143
+          },
+          "true_by_kind": {
+            "bridge_strong": 75,
+            "bridge_weak": 9,
+            "taper": 14
+          },
+          "recall_by_transition_drop": {
+            "bin0": 0.0,
+            "bin1": 0.4,
+            "bin2": 0.4375,
+            "bin3": 0.4,
+            "bin4": 0.7619,
+            "bin5": 0.913
+          },
+          "true_by_transition_drop": {
+            "bin0": 4,
+            "bin1": 5,
+            "bin2": 16,
+            "bin3": 15,
+            "bin4": 21,
+            "bin5": 23
+          },
+          "recall_by_kind_sd": {
+            "bridge_strong": 0.04952,
+            "bridge_weak": 0.1567,
+            "taper": 0.07533
+          },
+          "chance_precision": 0.1897,
+          "chance_recall": 0.2071,
+          "difference_from_main_mK": {
+            "roi": [
+              10.09,
+              0.4003
+            ],
+            "bridge_core": [
+              21.64,
+              1.075
+            ],
+            "bridge_ends": [
+              11.84,
+              1.403
+            ],
+            "taper": [
+              8.57,
+              0.4173
+            ]
+          }
+        },
+        "region_mean_reference": {
+          "tc_rmse_bridge_mK": 83.76,
+          "tc_rmse_bridge_annulus_mK": 92.55,
+          "tc_rmse_bridge_background_mK": 32.2,
+          "tc_rmse_bridge_core_mK": 82.67,
+          "tc_rmse_bridge_core_annulus_mK": 85.57,
+          "tc_rmse_bridge_core_background_mK": 21.41,
+          "tc_rmse_bridge_core_defect_mK": 230.7,
+          "tc_rmse_bridge_defect_mK": 235.3,
+          "tc_rmse_bridge_ends_mK": 72.67,
+          "tc_rmse_bridge_ends_annulus_mK": 92.4,
+          "tc_rmse_bridge_ends_background_mK": 35.67,
+          "tc_rmse_bridge_ends_defect_mK": 216.3,
+          "tc_rmse_in_bridge_strong_mK": 245.7,
+          "tc_rmse_in_bridge_weak_mK": 225.9,
+          "tc_rmse_in_taper_mK": 211.0,
+          "tc_rmse_roi_mK": 51.49,
+          "tc_rmse_roi_annulus_mK": 88.74,
+          "tc_rmse_roi_background_mK": 35.63,
+          "tc_rmse_roi_defect_mK": 232.1,
+          "tc_rmse_taper_mK": 40.04,
+          "tc_rmse_taper_annulus_mK": 79.84,
+          "tc_rmse_taper_background_mK": 36.24,
+          "tc_rmse_taper_defect_mK": 216.3
+        },
+        "unet_minus_deconvolution_mK": {
+          "roi": [
+            -0.3202,
+            0.9316
+          ],
+          "bridge_core": [
+            0.5125,
+            3.928
+          ],
+          "bridge_ends": [
+            -23.02,
+            4.169
+          ],
+          "taper": [
+            1.571,
+            0.9173
+          ]
+        }
+      },
+      "30": {
+        "paper": {
+          "tc_rmse_bridge_mK": 73.42,
+          "tc_rmse_bridge_annulus_mK": 73.95,
+          "tc_rmse_bridge_background_mK": 28.49,
+          "tc_rmse_bridge_background_sd_mK": 1.305,
+          "tc_rmse_bridge_core_mK": 76.51,
+          "tc_rmse_bridge_core_annulus_mK": 74.79,
+          "tc_rmse_bridge_core_background_mK": 19.14,
+          "tc_rmse_bridge_core_background_sd_mK": 0.8925,
+          "tc_rmse_bridge_core_defect_mK": 216.6,
+          "tc_rmse_bridge_defect_mK": 210.3,
+          "tc_rmse_bridge_ends_mK": 66.79,
+          "tc_rmse_bridge_ends_annulus_mK": 71.41,
+          "tc_rmse_bridge_ends_background_mK": 40.15,
+          "tc_rmse_bridge_ends_background_sd_mK": 2.361,
+          "tc_rmse_bridge_ends_defect_mK": 191.3,
+          "tc_rmse_in_bridge_strong_mK": 220.4,
+          "tc_rmse_in_bridge_strong_sd_mK": 17.7,
+          "tc_rmse_in_bridge_weak_mK": 205.2,
+          "tc_rmse_in_bridge_weak_sd_mK": 38.83,
+          "tc_rmse_in_taper_mK": 173.0,
+          "tc_rmse_in_taper_sd_mK": 19.51,
+          "tc_rmse_roi_mK": 72.89,
+          "tc_rmse_roi_annulus_mK": 76.86,
+          "tc_rmse_roi_background_mK": 66.86,
+          "tc_rmse_roi_background_sd_mK": 2.968,
+          "tc_rmse_roi_defect_mK": 204.0,
+          "tc_rmse_taper_mK": 72.76,
+          "tc_rmse_taper_annulus_mK": 82.83,
+          "tc_rmse_taper_background_mK": 71.8,
+          "tc_rmse_taper_background_sd_mK": 3.296,
+          "tc_rmse_taper_defect_mK": 171.4,
+          "tc_bias_roi_background_mK": -34.57,
+          "tc_bias_bridge_background_mK": -4.028,
+          "tc_bias_taper_background_mK": -40.29,
+          "tc_bias_bridge_core_background_mK": 3.309,
+          "defects_found": 10,
+          "defects_matched": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "precision_100nm": 0.0,
+          "recall_100nm": 0.0,
+          "precision_sd": 0.0,
+          "recall_sd": 0.0,
+          "recall_by_kind": {
+            "bridge_strong": 0.0,
+            "bridge_weak": 0.0,
+            "taper": 0.0
+          },
+          "true_by_kind": {
+            "bridge_strong": 75,
+            "bridge_weak": 9,
+            "taper": 14
+          },
+          "recall_by_transition_drop": {
+            "bin0": 0.0,
+            "bin1": 0.0,
+            "bin2": 0.0,
+            "bin3": 0.0,
+            "bin4": 0.0,
+            "bin5": 0.0
+          },
+          "true_by_transition_drop": {
+            "bin0": 4,
+            "bin1": 5,
+            "bin2": 16,
+            "bin3": 15,
+            "bin4": 21,
+            "bin5": 23
+          },
+          "recall_by_kind_sd": {
+            "bridge_strong": 0.0,
+            "bridge_weak": 0.0,
+            "taper": 0.0
+          },
+          "chance_precision": 0.0,
+          "chance_recall": 0.0,
+          "difference_from_main_mK": {
+            "roi": [
+              -7.814,
+              1.75
+            ],
+            "bridge_core": [
+              2.127,
+              0.4733
+            ],
+            "bridge_ends": [
+              -4.444,
+              0.7838
+            ],
+            "taper": [
+              -8.527,
+              1.933
+            ]
+          }
+        },
+        "deconv": {
+          "tc_rmse_bridge_mK": 48.71,
+          "tc_rmse_bridge_annulus_mK": 53.1,
+          "tc_rmse_bridge_background_mK": 33.47,
+          "tc_rmse_bridge_background_sd_mK": 2.001,
+          "tc_rmse_bridge_core_mK": 45.62,
+          "tc_rmse_bridge_core_annulus_mK": 45.96,
+          "tc_rmse_bridge_core_background_mK": 28.52,
+          "tc_rmse_bridge_core_background_sd_mK": 1.608,
+          "tc_rmse_bridge_core_defect_mK": 106.9,
+          "tc_rmse_bridge_defect_mK": 110.9,
+          "tc_rmse_bridge_ends_mK": 54.36,
+          "tc_rmse_bridge_ends_annulus_mK": 70.15,
+          "tc_rmse_bridge_ends_background_mK": 40.88,
+          "tc_rmse_bridge_ends_background_sd_mK": 3.073,
+          "tc_rmse_bridge_ends_defect_mK": 121.6,
+          "tc_rmse_in_bridge_strong_mK": 114.0,
+          "tc_rmse_in_bridge_strong_sd_mK": 6.898,
+          "tc_rmse_in_bridge_weak_mK": 161.4,
+          "tc_rmse_in_bridge_weak_sd_mK": 25.41,
+          "tc_rmse_in_taper_mK": 188.2,
+          "tc_rmse_in_taper_sd_mK": 18.46,
+          "tc_rmse_roi_mK": 35.52,
+          "tc_rmse_roi_annulus_mK": 56.69,
+          "tc_rmse_roi_background_mK": 28.94,
+          "tc_rmse_roi_background_sd_mK": 0.9349,
+          "tc_rmse_roi_defect_mK": 127.6,
+          "tc_rmse_taper_mK": 31.54,
+          "tc_rmse_taper_annulus_mK": 63.8,
+          "tc_rmse_taper_background_mK": 28.02,
+          "tc_rmse_taper_background_sd_mK": 1.006,
+          "tc_rmse_taper_defect_mK": 187.1,
+          "tc_bias_roi_background_mK": -0.7081,
+          "tc_bias_bridge_background_mK": -3.223,
+          "tc_bias_taper_background_mK": -0.2373,
+          "tc_bias_bridge_core_background_mK": -3.991,
+          "defects_found": 143,
+          "defects_matched": 60,
+          "precision": 0.4196,
+          "recall": 0.6122,
+          "precision_100nm": 0.3497,
+          "recall_100nm": 0.5102,
+          "precision_sd": 0.04893,
+          "recall_sd": 0.03828,
+          "recall_by_kind": {
+            "bridge_strong": 0.7733,
+            "bridge_weak": 0.1111,
+            "taper": 0.07143
+          },
+          "true_by_kind": {
+            "bridge_strong": 75,
+            "bridge_weak": 9,
+            "taper": 14
+          },
+          "recall_by_transition_drop": {
+            "bin0": 0.0,
+            "bin1": 0.2,
+            "bin2": 0.5625,
+            "bin3": 0.6,
+            "bin4": 0.8571,
+            "bin5": 0.9565
+          },
+          "true_by_transition_drop": {
+            "bin0": 4,
+            "bin1": 5,
+            "bin2": 16,
+            "bin3": 15,
+            "bin4": 21,
+            "bin5": 23
+          },
+          "recall_by_kind_sd": {
+            "bridge_strong": 0.04059,
+            "bridge_weak": 0.1224,
+            "taper": 0.07533
+          },
+          "chance_precision": 0.1706,
+          "chance_recall": 0.249,
+          "difference_from_main_mK": {
+            "roi": [
+              5.562,
+              0.6791
+            ],
+            "bridge_core": [
+              17.72,
+              1.64
+            ],
+            "bridge_ends": [
+              20.18,
+              3.027
+            ],
+            "taper": [
+              3.392,
+              0.4666
+            ]
+          }
+        },
+        "unet": {
+          "tc_rmse_bridge_mK": 42.8,
+          "tc_rmse_bridge_annulus_mK": 53.02,
+          "tc_rmse_bridge_background_mK": 30.89,
+          "tc_rmse_bridge_background_sd_mK": 1.02,
+          "tc_rmse_bridge_core_mK": 46.31,
+          "tc_rmse_bridge_core_annulus_mK": 55.76,
+          "tc_rmse_bridge_core_background_mK": 34.97,
+          "tc_rmse_bridge_core_background_sd_mK": 1.242,
+          "tc_rmse_bridge_core_defect_mK": 85.88,
+          "tc_rmse_bridge_defect_mK": 87.8,
+          "tc_rmse_bridge_ends_mK": 34.75,
+          "tc_rmse_bridge_ends_annulus_mK": 43.89,
+          "tc_rmse_bridge_ends_background_mK": 21.68,
+          "tc_rmse_bridge_ends_background_sd_mK": 1.223,
+          "tc_rmse_bridge_ends_defect_mK": 93.03,
+          "tc_rmse_in_bridge_strong_mK": 91.74,
+          "tc_rmse_in_bridge_strong_sd_mK": 9.364,
+          "tc_rmse_in_bridge_weak_mK": 127.2,
+          "tc_rmse_in_bridge_weak_sd_mK": 18.64,
+          "tc_rmse_in_taper_mK": 182.8,
+          "tc_rmse_in_taper_sd_mK": 20.38,
+          "tc_rmse_roi_mK": 32.83,
+          "tc_rmse_roi_annulus_mK": 54.26,
+          "tc_rmse_roi_background_mK": 27.41,
+          "tc_rmse_roi_background_sd_mK": 0.7145,
+          "tc_rmse_roi_defect_mK": 109.3,
+          "tc_rmse_taper_mK": 29.95,
+          "tc_rmse_taper_annulus_mK": 56.86,
+          "tc_rmse_taper_background_mK": 26.71,
+          "tc_rmse_taper_background_sd_mK": 0.825,
+          "tc_rmse_taper_defect_mK": 178.6,
+          "tc_bias_roi_background_mK": -0.8426,
+          "tc_bias_bridge_background_mK": -14.23,
+          "tc_bias_taper_background_mK": 1.663,
+          "tc_bias_bridge_core_background_mK": -22.76,
+          "defects_found": 124,
+          "defects_matched": 63,
+          "precision": 0.5081,
+          "recall": 0.6429,
+          "precision_100nm": 0.4516,
+          "recall_100nm": 0.5714,
+          "precision_sd": 0.04633,
+          "recall_sd": 0.0407,
+          "recall_by_kind": {
+            "bridge_strong": 0.76,
+            "bridge_weak": 0.5556,
+            "taper": 0.07143
+          },
+          "true_by_kind": {
+            "bridge_strong": 75,
+            "bridge_weak": 9,
+            "taper": 14
+          },
+          "recall_by_transition_drop": {
+            "bin0": 0.5,
+            "bin1": 0.6,
+            "bin2": 0.4375,
+            "bin3": 0.8,
+            "bin4": 0.8095,
+            "bin5": 0.913
+          },
+          "true_by_transition_drop": {
+            "bin0": 4,
+            "bin1": 5,
+            "bin2": 16,
+            "bin3": 15,
+            "bin4": 21,
+            "bin5": 23
+          },
+          "recall_by_kind_sd": {
+            "bridge_strong": 0.04373,
+            "bridge_weak": 0.2027,
+            "taper": 0.07533
+          },
+          "chance_precision": 0.1823,
+          "chance_recall": 0.2306,
+          "difference_from_main_mK": {
+            "roi": [
+              7.136,
+              0.4292
+            ],
+            "bridge_core": [
+              17.85,
+              1.013
+            ],
+            "bridge_ends": [
+              4.509,
+              1.161
+            ],
+            "taper": [
+              5.901,
+              0.4737
+            ]
+          }
+        },
+        "region_mean_reference": {
+          "tc_rmse_bridge_mK": 83.76,
+          "tc_rmse_bridge_annulus_mK": 92.55,
+          "tc_rmse_bridge_background_mK": 32.2,
+          "tc_rmse_bridge_core_mK": 82.67,
+          "tc_rmse_bridge_core_annulus_mK": 85.57,
+          "tc_rmse_bridge_core_background_mK": 21.41,
+          "tc_rmse_bridge_core_defect_mK": 230.7,
+          "tc_rmse_bridge_defect_mK": 235.3,
+          "tc_rmse_bridge_ends_mK": 72.67,
+          "tc_rmse_bridge_ends_annulus_mK": 92.4,
+          "tc_rmse_bridge_ends_background_mK": 35.67,
+          "tc_rmse_bridge_ends_defect_mK": 216.3,
+          "tc_rmse_in_bridge_strong_mK": 245.7,
+          "tc_rmse_in_bridge_weak_mK": 225.9,
+          "tc_rmse_in_taper_mK": 211.0,
+          "tc_rmse_roi_mK": 51.49,
+          "tc_rmse_roi_annulus_mK": 88.74,
+          "tc_rmse_roi_background_mK": 35.63,
+          "tc_rmse_roi_defect_mK": 232.1,
+          "tc_rmse_taper_mK": 40.04,
+          "tc_rmse_taper_annulus_mK": 79.84,
+          "tc_rmse_taper_background_mK": 36.24,
+          "tc_rmse_taper_defect_mK": 216.3
+        },
+        "unet_minus_deconvolution_mK": {
+          "roi": [
+            -1.534,
+            0.7475
+          ],
+          "bridge_core": [
+            6.452,
+            2.165
+          ],
+          "bridge_ends": [
+            -19.2,
+            3.32
+          ],
+          "taper": [
+            -1.307,
+            0.7828
+          ]
+        }
+      },
+      "100": {
+        "paper": {
+          "tc_rmse_bridge_mK": 73.25,
+          "tc_rmse_bridge_annulus_mK": 73.66,
+          "tc_rmse_bridge_background_mK": 28.36,
+          "tc_rmse_bridge_background_sd_mK": 1.302,
+          "tc_rmse_bridge_core_mK": 76.32,
+          "tc_rmse_bridge_core_annulus_mK": 74.44,
+          "tc_rmse_bridge_core_background_mK": 19.07,
+          "tc_rmse_bridge_core_background_sd_mK": 0.8998,
+          "tc_rmse_bridge_core_defect_mK": 216.2,
+          "tc_rmse_bridge_defect_mK": 210.0,
+          "tc_rmse_bridge_ends_mK": 66.68,
+          "tc_rmse_bridge_ends_annulus_mK": 71.3,
+          "tc_rmse_bridge_ends_background_mK": 39.95,
+          "tc_rmse_bridge_ends_background_sd_mK": 2.364,
+          "tc_rmse_bridge_ends_defect_mK": 191.3,
+          "tc_rmse_in_bridge_strong_mK": 220.0,
+          "tc_rmse_in_bridge_strong_sd_mK": 17.75,
+          "tc_rmse_in_bridge_weak_mK": 205.1,
+          "tc_rmse_in_bridge_weak_sd_mK": 38.85,
+          "tc_rmse_in_taper_mK": 173.4,
+          "tc_rmse_in_taper_sd_mK": 20.15,
+          "tc_rmse_roi_mK": 71.92,
+          "tc_rmse_roi_annulus_mK": 76.67,
+          "tc_rmse_roi_background_mK": 65.75,
+          "tc_rmse_roi_background_sd_mK": 3.007,
+          "tc_rmse_roi_defect_mK": 203.8,
+          "tc_rmse_taper_mK": 71.6,
+          "tc_rmse_taper_annulus_mK": 82.83,
+          "tc_rmse_taper_background_mK": 70.59,
+          "tc_rmse_taper_background_sd_mK": 3.339,
+          "tc_rmse_taper_defect_mK": 172.1,
+          "tc_bias_roi_background_mK": -33.92,
+          "tc_bias_bridge_background_mK": -4.02,
+          "tc_bias_taper_background_mK": -39.52,
+          "tc_bias_bridge_core_background_mK": 3.262,
+          "defects_found": 0,
+          "defects_matched": 0,
+          "precision": null,
+          "recall": 0.0,
+          "precision_100nm": null,
+          "recall_100nm": 0.0,
+          "precision_sd": null,
+          "recall_sd": 0.0,
+          "recall_by_kind": {
+            "bridge_strong": 0.0,
+            "bridge_weak": 0.0,
+            "taper": 0.0
+          },
+          "true_by_kind": {
+            "bridge_strong": 75,
+            "bridge_weak": 9,
+            "taper": 14
+          },
+          "recall_by_transition_drop": {
+            "bin0": 0.0,
+            "bin1": 0.0,
+            "bin2": 0.0,
+            "bin3": 0.0,
+            "bin4": 0.0,
+            "bin5": 0.0
+          },
+          "true_by_transition_drop": {
+            "bin0": 4,
+            "bin1": 5,
+            "bin2": 16,
+            "bin3": 15,
+            "bin4": 21,
+            "bin5": 23
+          },
+          "recall_by_kind_sd": {
+            "bridge_strong": 0.0,
+            "bridge_weak": 0.0,
+            "taper": 0.0
+          },
+          "chance_precision": null,
+          "chance_recall": 0.0,
+          "difference_from_main_mK": {
+            "roi": [
+              -8.518,
+              1.727
+            ],
+            "bridge_core": [
+              2.174,
+              0.4813
+            ],
+            "bridge_ends": [
+              -4.38,
+              0.7061
+            ],
+            "taper": [
+              -9.309,
+              1.907
+            ]
+          }
+        },
+        "deconv": {
+          "tc_rmse_bridge_mK": 38.23,
+          "tc_rmse_bridge_annulus_mK": 42.55,
+          "tc_rmse_bridge_background_mK": 18.02,
+          "tc_rmse_bridge_background_sd_mK": 0.4324,
+          "tc_rmse_bridge_core_mK": 38.06,
+          "tc_rmse_bridge_core_annulus_mK": 38.21,
+          "tc_rmse_bridge_core_background_mK": 16.67,
+          "tc_rmse_bridge_core_background_sd_mK": 0.4277,
+          "tc_rmse_bridge_core_defect_mK": 100.5,
+          "tc_rmse_bridge_defect_mK": 102.8,
+          "tc_rmse_bridge_ends_mK": 38.58,
+          "tc_rmse_bridge_ends_annulus_mK": 53.41,
+          "tc_rmse_bridge_ends_background_mK": 20.24,
+          "tc_rmse_bridge_ends_background_sd_mK": 0.7225,
+          "tc_rmse_bridge_ends_defect_mK": 109.1,
+          "tc_rmse_in_bridge_strong_mK": 105.7,
+          "tc_rmse_in_bridge_strong_sd_mK": 6.612,
+          "tc_rmse_in_bridge_weak_mK": 159.3,
+          "tc_rmse_in_bridge_weak_sd_mK": 24.03,
+          "tc_rmse_in_taper_mK": 187.0,
+          "tc_rmse_in_taper_sd_mK": 19.18,
+          "tc_rmse_roi_mK": 29.57,
+          "tc_rmse_roi_annulus_mK": 47.7,
+          "tc_rmse_roi_background_mK": 22.38,
+          "tc_rmse_roi_background_sd_mK": 0.8727,
+          "tc_rmse_roi_defect_mK": 121.4,
+          "tc_rmse_taper_mK": 27.09,
+          "tc_rmse_taper_annulus_mK": 57.32,
+          "tc_rmse_taper_background_mK": 23.11,
+          "tc_rmse_taper_background_sd_mK": 0.9932,
+          "tc_rmse_taper_defect_mK": 185.4,
+          "tc_bias_roi_background_mK": -0.5239,
+          "tc_bias_bridge_background_mK": -2.521,
+          "tc_bias_taper_background_mK": -0.1499,
+          "tc_bias_bridge_core_background_mK": -3.624,
+          "defects_found": 92,
+          "defects_matched": 60,
+          "precision": 0.6522,
+          "recall": 0.6122,
+          "precision_100nm": 0.5652,
+          "recall_100nm": 0.5306,
+          "precision_sd": 0.05202,
+          "recall_sd": 0.04006,
+          "recall_by_kind": {
+            "bridge_strong": 0.76,
+            "bridge_weak": 0.2222,
+            "taper": 0.07143
+          },
+          "true_by_kind": {
+            "bridge_strong": 75,
+            "bridge_weak": 9,
+            "taper": 14
+          },
+          "recall_by_transition_drop": {
+            "bin0": 0.25,
+            "bin1": 0.2,
+            "bin2": 0.4375,
+            "bin3": 0.7333,
+            "bin4": 0.8571,
+            "bin5": 0.913
+          },
+          "true_by_transition_drop": {
+            "bin0": 4,
+            "bin1": 5,
+            "bin2": 16,
+            "bin3": 15,
+            "bin4": 21,
+            "bin5": 23
+          },
+          "recall_by_kind_sd": {
+            "bridge_strong": 0.045,
+            "bridge_weak": 0.157,
+            "taper": 0.07533
+          },
+          "chance_precision": 0.1793,
+          "chance_recall": 0.1684,
+          "difference_from_main_mK": {
+            "roi": [
+              1.847,
+              0.2732
+            ],
+            "bridge_core": [
+              7.175,
+              0.4999
+            ],
+            "bridge_ends": [
+              6.644,
+              0.5007
+            ],
+            "taper": [
+              1.257,
+              0.2721
+            ]
+          }
+        },
+        "unet": {
+          "tc_rmse_bridge_mK": 40.42,
+          "tc_rmse_bridge_annulus_mK": 51.69,
+          "tc_rmse_bridge_background_mK": 28.38,
+          "tc_rmse_bridge_background_sd_mK": 1.001,
+          "tc_rmse_bridge_core_mK": 43.85,
+          "tc_rmse_bridge_core_annulus_mK": 54.28,
+          "tc_rmse_bridge_core_background_mK": 32.49,
+          "tc_rmse_bridge_core_background_sd_mK": 1.245,
+          "tc_rmse_bridge_core_defect_mK": 81.55,
+          "tc_rmse_bridge_defect_mK": 83.6,
+          "tc_rmse_bridge_ends_mK": 32.5,
+          "tc_rmse_bridge_ends_annulus_mK": 43.1,
+          "tc_rmse_bridge_ends_background_mK": 18.87,
+          "tc_rmse_bridge_ends_background_sd_mK": 1.113,
+          "tc_rmse_bridge_ends_defect_mK": 89.12,
+          "tc_rmse_in_bridge_strong_mK": 86.72,
+          "tc_rmse_in_bridge_strong_sd_mK": 8.334,
+          "tc_rmse_in_bridge_weak_mK": 127.9,
+          "tc_rmse_in_bridge_weak_sd_mK": 18.13,
+          "tc_rmse_in_taper_mK": 184.6,
+          "tc_rmse_in_taper_sd_mK": 20.71,
+          "tc_rmse_roi_mK": 30.43,
+          "tc_rmse_roi_annulus_mK": 53.31,
+          "tc_rmse_roi_background_mK": 24.58,
+          "tc_rmse_roi_background_sd_mK": 0.7816,
+          "tc_rmse_roi_defect_mK": 107.2,
+          "tc_rmse_taper_mK": 27.5,
+          "tc_rmse_taper_annulus_mK": 56.67,
+          "tc_rmse_taper_background_mK": 23.8,
+          "tc_rmse_taper_background_sd_mK": 0.9066,
+          "tc_rmse_taper_defect_mK": 180.6,
+          "tc_bias_roi_background_mK": -0.6222,
+          "tc_bias_bridge_background_mK": -15.17,
+          "tc_bias_taper_background_mK": 2.101,
+          "tc_bias_bridge_core_background_mK": -24.09,
+          "defects_found": 93,
+          "defects_matched": 63,
+          "precision": 0.6774,
+          "recall": 0.6429,
+          "precision_100nm": 0.6344,
+          "recall_100nm": 0.602,
+          "precision_sd": 0.05321,
+          "recall_sd": 0.03902,
+          "recall_by_kind": {
+            "bridge_strong": 0.7733,
+            "bridge_weak": 0.4444,
+            "taper": 0.07143
+          },
+          "true_by_kind": {
+            "bridge_strong": 75,
+            "bridge_weak": 9,
+            "taper": 14
+          },
+          "recall_by_transition_drop": {
+            "bin0": 0.25,
+            "bin1": 0.6,
+            "bin2": 0.375,
+            "bin3": 0.8,
+            "bin4": 0.9048,
+            "bin5": 0.913
+          },
+          "true_by_transition_drop": {
+            "bin0": 4,
+            "bin1": 5,
+            "bin2": 16,
+            "bin3": 15,
+            "bin4": 21,
+            "bin5": 23
+          },
+          "recall_by_kind_sd": {
+            "bridge_strong": 0.04062,
+            "bridge_weak": 0.1947,
+            "taper": 0.07533
+          },
+          "chance_precision": 0.1624,
+          "chance_recall": 0.1541,
+          "difference_from_main_mK": {
+            "roi": [
+              5.286,
+              0.4634
+            ],
+            "bridge_core": [
+              15.97,
+              1.055
+            ],
+            "bridge_ends": [
+              2.153,
+              1.03
+            ],
+            "taper": [
+              4.042,
+              0.5248
+            ]
+          }
+        },
+        "region_mean_reference": {
+          "tc_rmse_bridge_mK": 83.76,
+          "tc_rmse_bridge_annulus_mK": 92.55,
+          "tc_rmse_bridge_background_mK": 32.2,
+          "tc_rmse_bridge_core_mK": 82.67,
+          "tc_rmse_bridge_core_annulus_mK": 85.57,
+          "tc_rmse_bridge_core_background_mK": 21.41,
+          "tc_rmse_bridge_core_defect_mK": 230.7,
+          "tc_rmse_bridge_defect_mK": 235.3,
+          "tc_rmse_bridge_ends_mK": 72.67,
+          "tc_rmse_bridge_ends_annulus_mK": 92.4,
+          "tc_rmse_bridge_ends_background_mK": 35.67,
+          "tc_rmse_bridge_ends_defect_mK": 216.3,
+          "tc_rmse_in_bridge_strong_mK": 245.7,
+          "tc_rmse_in_bridge_weak_mK": 225.9,
+          "tc_rmse_in_taper_mK": 211.0,
+          "tc_rmse_roi_mK": 51.49,
+          "tc_rmse_roi_annulus_mK": 88.74,
+          "tc_rmse_roi_background_mK": 35.63,
+          "tc_rmse_roi_defect_mK": 232.1,
+          "tc_rmse_taper_mK": 40.04,
+          "tc_rmse_taper_annulus_mK": 79.84,
+          "tc_rmse_taper_background_mK": 36.24,
+          "tc_rmse_taper_defect_mK": 216.3
+        },
+        "unet_minus_deconvolution_mK": {
+          "roi": [
+            2.2,
+            0.6727
+          ],
+          "bridge_core": [
+            15.83,
+            1.363
+          ],
+          "bridge_ends": [
+            -1.368,
+            1.184
+          ],
+          "taper": [
+            0.6964,
+            0.7579
+          ]
+        }
+      }
+    },
     "bridge_boundary_25nm": {
       "10": {
         "paper": {
@@ -9795,6 +12808,1007 @@
         }
       }
     },
+    "bridge_boundary_25nm_same_absolute_noise": {
+      "10": {
+        "paper": {
+          "tc_rmse_bridge_mK": 73.6,
+          "tc_rmse_bridge_annulus_mK": 76.99,
+          "tc_rmse_bridge_background_mK": 25.1,
+          "tc_rmse_bridge_background_sd_mK": 1.324,
+          "tc_rmse_bridge_core_mK": 75.37,
+          "tc_rmse_bridge_core_annulus_mK": 73.64,
+          "tc_rmse_bridge_core_background_mK": 17.82,
+          "tc_rmse_bridge_core_background_sd_mK": 0.8542,
+          "tc_rmse_bridge_core_defect_mK": 214.1,
+          "tc_rmse_bridge_defect_mK": 212.9,
+          "tc_rmse_bridge_ends_mK": 69.9,
+          "tc_rmse_bridge_ends_annulus_mK": 86.19,
+          "tc_rmse_bridge_ends_background_mK": 34.52,
+          "tc_rmse_bridge_ends_background_sd_mK": 2.313,
+          "tc_rmse_bridge_ends_defect_mK": 209.5,
+          "tc_rmse_in_bridge_strong_mK": 221.7,
+          "tc_rmse_in_bridge_strong_sd_mK": 18.72,
+          "tc_rmse_in_bridge_weak_mK": 226.5,
+          "tc_rmse_in_bridge_weak_sd_mK": 19.93,
+          "tc_rmse_in_taper_mK": 174.6,
+          "tc_rmse_in_taper_sd_mK": 19.43,
+          "tc_rmse_roi_mK": 82.2,
+          "tc_rmse_roi_annulus_mK": 83.4,
+          "tc_rmse_roi_background_mK": 77.08,
+          "tc_rmse_roi_background_sd_mK": 4.299,
+          "tc_rmse_roi_defect_mK": 206.6,
+          "tc_rmse_taper_mK": 84.13,
+          "tc_rmse_taper_annulus_mK": 95.86,
+          "tc_rmse_taper_background_mK": 83.28,
+          "tc_rmse_taper_background_sd_mK": 4.788,
+          "tc_rmse_taper_defect_mK": 174.2,
+          "tc_bias_roi_background_mK": -30.35,
+          "tc_bias_bridge_background_mK": -3.679,
+          "tc_bias_taper_background_mK": -35.34,
+          "tc_bias_bridge_core_background_mK": -2.662,
+          "defects_found": 15,
+          "defects_matched": 1,
+          "precision": 0.06667,
+          "recall": 0.0102,
+          "precision_100nm": 0.0,
+          "recall_100nm": 0.0,
+          "precision_sd": 0.06862,
+          "recall_sd": 0.01027,
+          "recall_by_kind": {
+            "bridge_strong": 0.0,
+            "bridge_weak": 0.04762,
+            "taper": 0.0
+          },
+          "true_by_kind": {
+            "bridge_strong": 63,
+            "bridge_weak": 21,
+            "taper": 14
+          },
+          "recall_by_transition_drop": {
+            "bin0": 0.0,
+            "bin1": 0.08333,
+            "bin2": 0.0,
+            "bin3": 0.0,
+            "bin4": 0.0,
+            "bin5": 0.0
+          },
+          "true_by_transition_drop": {
+            "bin0": 9,
+            "bin1": 12,
+            "bin2": 11,
+            "bin3": 22,
+            "bin4": 17,
+            "bin5": 13
+          },
+          "recall_by_kind_sd": {
+            "bridge_strong": 0.0,
+            "bridge_weak": 0.0477,
+            "taper": 0.0
+          },
+          "chance_precision": 0.06,
+          "chance_recall": 0.009184,
+          "difference_from_main_mK": {
+            "roi": [
+              1.711,
+              1.164
+            ],
+            "bridge_core": [
+              0.6192,
+              0.3325
+            ],
+            "bridge_ends": [
+              -10.23,
+              2.005
+            ],
+            "taper": [
+              2.199,
+              1.295
+            ]
+          }
+        },
+        "deconv": {
+          "tc_rmse_bridge_mK": 48.76,
+          "tc_rmse_bridge_annulus_mK": 59.41,
+          "tc_rmse_bridge_background_mK": 27.04,
+          "tc_rmse_bridge_background_sd_mK": 1.207,
+          "tc_rmse_bridge_core_mK": 42.79,
+          "tc_rmse_bridge_core_annulus_mK": 46.06,
+          "tc_rmse_bridge_core_background_mK": 13.13,
+          "tc_rmse_bridge_core_background_sd_mK": 0.7359,
+          "tc_rmse_bridge_core_defect_mK": 116.8,
+          "tc_rmse_bridge_defect_mK": 120.5,
+          "tc_rmse_bridge_ends_mK": 58.91,
+          "tc_rmse_bridge_ends_annulus_mK": 87.81,
+          "tc_rmse_bridge_ends_background_mK": 41.66,
+          "tc_rmse_bridge_ends_background_sd_mK": 2.152,
+          "tc_rmse_bridge_ends_defect_mK": 130.3,
+          "tc_rmse_in_bridge_strong_mK": 117.9,
+          "tc_rmse_in_bridge_strong_sd_mK": 7.013,
+          "tc_rmse_in_bridge_weak_mK": 170.6,
+          "tc_rmse_in_bridge_weak_sd_mK": 12.98,
+          "tc_rmse_in_taper_mK": 195.6,
+          "tc_rmse_in_taper_sd_mK": 16.65,
+          "tc_rmse_roi_mK": 35.14,
+          "tc_rmse_roi_annulus_mK": 61.26,
+          "tc_rmse_roi_background_mK": 27.07,
+          "tc_rmse_roi_background_sd_mK": 1.061,
+          "tc_rmse_roi_defect_mK": 136.5,
+          "tc_rmse_taper_mK": 31.0,
+          "tc_rmse_taper_annulus_mK": 65.11,
+          "tc_rmse_taper_background_mK": 27.08,
+          "tc_rmse_taper_background_sd_mK": 1.226,
+          "tc_rmse_taper_defect_mK": 195.1,
+          "tc_bias_roi_background_mK": 2.764,
+          "tc_bias_bridge_background_mK": 0.1702,
+          "tc_bias_taper_background_mK": 3.25,
+          "tc_bias_bridge_core_background_mK": -3.644,
+          "defects_found": 77,
+          "defects_matched": 53,
+          "precision": 0.6883,
+          "recall": 0.5408,
+          "precision_100nm": 0.6104,
+          "recall_100nm": 0.4796,
+          "precision_sd": 0.0601,
+          "recall_sd": 0.04191,
+          "recall_by_kind": {
+            "bridge_strong": 0.7778,
+            "bridge_weak": 0.1905,
+            "taper": 0.0
+          },
+          "true_by_kind": {
+            "bridge_strong": 63,
+            "bridge_weak": 21,
+            "taper": 14
+          },
+          "recall_by_transition_drop": {
+            "bin0": 0.0,
+            "bin1": 0.3333,
+            "bin2": 0.6364,
+            "bin3": 0.7273,
+            "bin4": 0.8235,
+            "bin5": 0.9231
+          },
+          "true_by_transition_drop": {
+            "bin0": 9,
+            "bin1": 12,
+            "bin2": 11,
+            "bin3": 22,
+            "bin4": 17,
+            "bin5": 13
+          },
+          "recall_by_kind_sd": {
+            "bridge_strong": 0.04857,
+            "bridge_weak": 0.08697,
+            "taper": 0.0
+          },
+          "chance_precision": 0.1857,
+          "chance_recall": 0.1459,
+          "difference_from_main_mK": {
+            "roi": [
+              0.08689,
+              0.1619
+            ],
+            "bridge_core": [
+              -0.02875,
+              0.07906
+            ],
+            "bridge_ends": [
+              9.186,
+              1.846
+            ],
+            "taper": [
+              -0.727,
+              0.1246
+            ]
+          }
+        },
+        "unet": {
+          "tc_rmse_bridge_mK": 47.82,
+          "tc_rmse_bridge_annulus_mK": 49.14,
+          "tc_rmse_bridge_background_mK": 30.08,
+          "tc_rmse_bridge_background_sd_mK": 1.196,
+          "tc_rmse_bridge_core_mK": 43.53,
+          "tc_rmse_bridge_core_annulus_mK": 41.8,
+          "tc_rmse_bridge_core_background_mK": 22.1,
+          "tc_rmse_bridge_core_background_sd_mK": 1.097,
+          "tc_rmse_bridge_core_defect_mK": 112.0,
+          "tc_rmse_bridge_defect_mK": 117.6,
+          "tc_rmse_bridge_ends_mK": 55.41,
+          "tc_rmse_bridge_ends_annulus_mK": 66.31,
+          "tc_rmse_bridge_ends_background_mK": 40.66,
+          "tc_rmse_bridge_ends_background_sd_mK": 1.803,
+          "tc_rmse_bridge_ends_defect_mK": 132.2,
+          "tc_rmse_in_bridge_strong_mK": 118.7,
+          "tc_rmse_in_bridge_strong_sd_mK": 13.78,
+          "tc_rmse_in_bridge_weak_mK": 164.8,
+          "tc_rmse_in_bridge_weak_sd_mK": 11.89,
+          "tc_rmse_in_taper_mK": 183.2,
+          "tc_rmse_in_taper_sd_mK": 19.74,
+          "tc_rmse_roi_mK": 34.43,
+          "tc_rmse_roi_annulus_mK": 51.34,
+          "tc_rmse_roi_background_mK": 27.63,
+          "tc_rmse_roi_background_sd_mK": 0.7348,
+          "tc_rmse_roi_defect_mK": 130.8,
+          "tc_rmse_taper_mK": 30.35,
+          "tc_rmse_taper_annulus_mK": 55.81,
+          "tc_rmse_taper_background_mK": 27.15,
+          "tc_rmse_taper_background_sd_mK": 0.8309,
+          "tc_rmse_taper_defect_mK": 180.1,
+          "tc_bias_roi_background_mK": 1.082,
+          "tc_bias_bridge_background_mK": 4.795,
+          "tc_bias_taper_background_mK": 0.3874,
+          "tc_bias_bridge_core_background_mK": -5.638,
+          "defects_found": 60,
+          "defects_matched": 46,
+          "precision": 0.7667,
+          "recall": 0.4694,
+          "precision_100nm": 0.6333,
+          "recall_100nm": 0.3878,
+          "precision_sd": 0.05299,
+          "recall_sd": 0.03773,
+          "recall_by_kind": {
+            "bridge_strong": 0.6349,
+            "bridge_weak": 0.2381,
+            "taper": 0.07143
+          },
+          "true_by_kind": {
+            "bridge_strong": 63,
+            "bridge_weak": 21,
+            "taper": 14
+          },
+          "recall_by_transition_drop": {
+            "bin0": 0.0,
+            "bin1": 0.4167,
+            "bin2": 0.3636,
+            "bin3": 0.5455,
+            "bin4": 0.7059,
+            "bin5": 0.9231
+          },
+          "true_by_transition_drop": {
+            "bin0": 9,
+            "bin1": 12,
+            "bin2": 11,
+            "bin3": 22,
+            "bin4": 17,
+            "bin5": 13
+          },
+          "recall_by_kind_sd": {
+            "bridge_strong": 0.06044,
+            "bridge_weak": 0.09709,
+            "taper": 0.07533
+          },
+          "chance_precision": 0.1917,
+          "chance_recall": 0.1173,
+          "difference_from_main_mK": {
+            "roi": [
+              2.195,
+              0.2545
+            ],
+            "bridge_core": [
+              1.24,
+              0.6014
+            ],
+            "bridge_ends": [
+              18.88,
+              1.458
+            ],
+            "taper": [
+              0.9944,
+              0.198
+            ]
+          }
+        },
+        "region_mean_reference": {
+          "tc_rmse_bridge_mK": 80.54,
+          "tc_rmse_bridge_annulus_mK": 88.24,
+          "tc_rmse_bridge_background_mK": 27.69,
+          "tc_rmse_bridge_core_mK": 82.65,
+          "tc_rmse_bridge_core_annulus_mK": 85.44,
+          "tc_rmse_bridge_core_background_mK": 21.43,
+          "tc_rmse_bridge_core_defect_mK": 230.7,
+          "tc_rmse_bridge_defect_mK": 230.3,
+          "tc_rmse_bridge_ends_mK": 68.99,
+          "tc_rmse_bridge_ends_annulus_mK": 87.7,
+          "tc_rmse_bridge_ends_background_mK": 31.86,
+          "tc_rmse_bridge_ends_defect_mK": 209.1,
+          "tc_rmse_in_bridge_strong_mK": 240.0,
+          "tc_rmse_in_bridge_weak_mK": 236.8,
+          "tc_rmse_in_taper_mK": 210.3,
+          "tc_rmse_roi_mK": 49.44,
+          "tc_rmse_roi_annulus_mK": 83.86,
+          "tc_rmse_roi_background_mK": 33.67,
+          "tc_rmse_roi_defect_mK": 227.5,
+          "tc_rmse_taper_mK": 38.39,
+          "tc_rmse_taper_annulus_mK": 73.41,
+          "tc_rmse_taper_background_mK": 34.68,
+          "tc_rmse_taper_defect_mK": 213.7
+        },
+        "unet_minus_deconvolution_mK": {
+          "roi": [
+            0.5606,
+            0.6048
+          ],
+          "bridge_core": [
+            8.968,
+            1.161
+          ],
+          "bridge_ends": [
+            -1.0,
+            1.676
+          ],
+          "taper": [
+            0.072,
+            0.7209
+          ]
+        }
+      },
+      "30": {
+        "paper": {
+          "tc_rmse_bridge_mK": 73.49,
+          "tc_rmse_bridge_annulus_mK": 77.8,
+          "tc_rmse_bridge_background_mK": 24.71,
+          "tc_rmse_bridge_background_sd_mK": 1.289,
+          "tc_rmse_bridge_core_mK": 75.22,
+          "tc_rmse_bridge_core_annulus_mK": 73.35,
+          "tc_rmse_bridge_core_background_mK": 17.57,
+          "tc_rmse_bridge_core_background_sd_mK": 0.8259,
+          "tc_rmse_bridge_core_defect_mK": 213.8,
+          "tc_rmse_bridge_defect_mK": 212.4,
+          "tc_rmse_bridge_ends_mK": 69.89,
+          "tc_rmse_bridge_ends_annulus_mK": 89.71,
+          "tc_rmse_bridge_ends_background_mK": 33.95,
+          "tc_rmse_bridge_ends_background_sd_mK": 2.277,
+          "tc_rmse_bridge_ends_defect_mK": 208.2,
+          "tc_rmse_in_bridge_strong_mK": 221.8,
+          "tc_rmse_in_bridge_strong_sd_mK": 18.78,
+          "tc_rmse_in_bridge_weak_mK": 222.6,
+          "tc_rmse_in_bridge_weak_sd_mK": 20.38,
+          "tc_rmse_in_taper_mK": 181.9,
+          "tc_rmse_in_taper_sd_mK": 19.47,
+          "tc_rmse_roi_mK": 81.15,
+          "tc_rmse_roi_annulus_mK": 84.26,
+          "tc_rmse_roi_background_mK": 75.8,
+          "tc_rmse_roi_background_sd_mK": 4.492,
+          "tc_rmse_roi_defect_mK": 207.1,
+          "tc_rmse_taper_mK": 82.88,
+          "tc_rmse_taper_annulus_mK": 96.84,
+          "tc_rmse_taper_background_mK": 81.9,
+          "tc_rmse_taper_background_sd_mK": 4.995,
+          "tc_rmse_taper_defect_mK": 180.5,
+          "tc_bias_roi_background_mK": -29.32,
+          "tc_bias_bridge_background_mK": -3.751,
+          "tc_bias_taper_background_mK": -34.1,
+          "tc_bias_bridge_core_background_mK": -2.699,
+          "defects_found": 7,
+          "defects_matched": 3,
+          "precision": 0.4286,
+          "recall": 0.03061,
+          "precision_100nm": 0.1429,
+          "recall_100nm": 0.0102,
+          "precision_sd": 0.2148,
+          "recall_sd": 0.01711,
+          "recall_by_kind": {
+            "bridge_strong": 0.01587,
+            "bridge_weak": 0.04762,
+            "taper": 0.07143
+          },
+          "true_by_kind": {
+            "bridge_strong": 63,
+            "bridge_weak": 21,
+            "taper": 14
+          },
+          "recall_by_transition_drop": {
+            "bin0": 0.0,
+            "bin1": 0.08333,
+            "bin2": 0.0,
+            "bin3": 0.0,
+            "bin4": 0.0,
+            "bin5": 0.07692
+          },
+          "true_by_transition_drop": {
+            "bin0": 9,
+            "bin1": 12,
+            "bin2": 11,
+            "bin3": 22,
+            "bin4": 17,
+            "bin5": 13
+          },
+          "recall_by_kind_sd": {
+            "bridge_strong": 0.01535,
+            "bridge_weak": 0.0477,
+            "taper": 0.06357
+          },
+          "chance_precision": 0.1,
+          "chance_recall": 0.007143,
+          "difference_from_main_mK": {
+            "roi": [
+              1.122,
+              1.343
+            ],
+            "bridge_core": [
+              0.5611,
+              0.3029
+            ],
+            "bridge_ends": [
+              -10.64,
+              1.913
+            ],
+            "taper": [
+              1.566,
+              1.492
+            ]
+          }
+        },
+        "deconv": {
+          "tc_rmse_bridge_mK": 42.13,
+          "tc_rmse_bridge_annulus_mK": 47.67,
+          "tc_rmse_bridge_background_mK": 20.31,
+          "tc_rmse_bridge_background_sd_mK": 0.9217,
+          "tc_rmse_bridge_core_mK": 39.51,
+          "tc_rmse_bridge_core_annulus_mK": 40.74,
+          "tc_rmse_bridge_core_background_mK": 10.87,
+          "tc_rmse_bridge_core_background_sd_mK": 0.4376,
+          "tc_rmse_bridge_core_defect_mK": 109.9,
+          "tc_rmse_bridge_defect_mK": 112.1,
+          "tc_rmse_bridge_ends_mK": 46.93,
+          "tc_rmse_bridge_ends_annulus_mK": 63.96,
+          "tc_rmse_bridge_ends_background_mK": 30.69,
+          "tc_rmse_bridge_ends_background_sd_mK": 1.64,
+          "tc_rmse_bridge_ends_defect_mK": 117.9,
+          "tc_rmse_in_bridge_strong_mK": 109.5,
+          "tc_rmse_in_bridge_strong_sd_mK": 6.928,
+          "tc_rmse_in_bridge_weak_mK": 164.4,
+          "tc_rmse_in_bridge_weak_sd_mK": 11.33,
+          "tc_rmse_in_taper_mK": 192.2,
+          "tc_rmse_in_taper_sd_mK": 18.23,
+          "tc_rmse_roi_mK": 31.72,
+          "tc_rmse_roi_annulus_mK": 53.13,
+          "tc_rmse_roi_background_mK": 23.89,
+          "tc_rmse_roi_background_sd_mK": 1.044,
+          "tc_rmse_roi_defect_mK": 129.7,
+          "tc_rmse_taper_mK": 28.67,
+          "tc_rmse_taper_annulus_mK": 63.42,
+          "tc_rmse_taper_background_mK": 24.5,
+          "tc_rmse_taper_background_sd_mK": 1.192,
+          "tc_rmse_taper_defect_mK": 192.1,
+          "tc_bias_roi_background_mK": 2.108,
+          "tc_bias_bridge_background_mK": -1.88,
+          "tc_bias_taper_background_mK": 2.855,
+          "tc_bias_bridge_core_background_mK": -3.395,
+          "defects_found": 56,
+          "defects_matched": 43,
+          "precision": 0.7679,
+          "recall": 0.4388,
+          "precision_100nm": 0.7321,
+          "recall_100nm": 0.4184,
+          "precision_sd": 0.06156,
+          "recall_sd": 0.04312,
+          "recall_by_kind": {
+            "bridge_strong": 0.619,
+            "bridge_weak": 0.1905,
+            "taper": 0.0
+          },
+          "true_by_kind": {
+            "bridge_strong": 63,
+            "bridge_weak": 21,
+            "taper": 14
+          },
+          "recall_by_transition_drop": {
+            "bin0": 0.0,
+            "bin1": 0.3333,
+            "bin2": 0.3636,
+            "bin3": 0.5909,
+            "bin4": 0.8235,
+            "bin5": 0.6154
+          },
+          "true_by_transition_drop": {
+            "bin0": 9,
+            "bin1": 12,
+            "bin2": 11,
+            "bin3": 22,
+            "bin4": 17,
+            "bin5": 13
+          },
+          "recall_by_kind_sd": {
+            "bridge_strong": 0.06125,
+            "bridge_weak": 0.09102,
+            "taper": 0.0
+          },
+          "chance_precision": 0.1893,
+          "chance_recall": 0.1082,
+          "difference_from_main_mK": {
+            "roi": [
+              0.5056,
+              0.1047
+            ],
+            "bridge_core": [
+              0.06931,
+              0.04707
+            ],
+            "bridge_ends": [
+              9.982,
+              1.224
+            ],
+            "taper": [
+              -0.1248,
+              0.09277
+            ]
+          }
+        },
+        "unet": {
+          "tc_rmse_bridge_mK": 40.92,
+          "tc_rmse_bridge_annulus_mK": 41.29,
+          "tc_rmse_bridge_background_mK": 25.13,
+          "tc_rmse_bridge_background_sd_mK": 0.9573,
+          "tc_rmse_bridge_core_mK": 37.83,
+          "tc_rmse_bridge_core_annulus_mK": 36.32,
+          "tc_rmse_bridge_core_background_mK": 18.76,
+          "tc_rmse_bridge_core_background_sd_mK": 0.9001,
+          "tc_rmse_bridge_core_defect_mK": 98.01,
+          "tc_rmse_bridge_defect_mK": 102.4,
+          "tc_rmse_bridge_ends_mK": 46.47,
+          "tc_rmse_bridge_ends_annulus_mK": 53.4,
+          "tc_rmse_bridge_ends_background_mK": 33.68,
+          "tc_rmse_bridge_ends_background_sd_mK": 1.368,
+          "tc_rmse_bridge_ends_defect_mK": 114.0,
+          "tc_rmse_in_bridge_strong_mK": 99.34,
+          "tc_rmse_in_bridge_strong_sd_mK": 9.518,
+          "tc_rmse_in_bridge_weak_mK": 156.4,
+          "tc_rmse_in_bridge_weak_sd_mK": 11.27,
+          "tc_rmse_in_taper_mK": 187.3,
+          "tc_rmse_in_taper_sd_mK": 20.87,
+          "tc_rmse_roi_mK": 29.97,
+          "tc_rmse_roi_annulus_mK": 46.55,
+          "tc_rmse_roi_background_mK": 23.13,
+          "tc_rmse_roi_background_sd_mK": 0.8184,
+          "tc_rmse_roi_defect_mK": 120.7,
+          "tc_rmse_taper_mK": 26.68,
+          "tc_rmse_taper_annulus_mK": 56.33,
+          "tc_rmse_taper_background_mK": 22.73,
+          "tc_rmse_taper_background_sd_mK": 0.9247,
+          "tc_rmse_taper_defect_mK": 183.7,
+          "tc_bias_roi_background_mK": 2.635,
+          "tc_bias_bridge_background_mK": 1.342,
+          "tc_bias_taper_background_mK": 2.877,
+          "tc_bias_bridge_core_background_mK": -8.126,
+          "defects_found": 89,
+          "defects_matched": 57,
+          "precision": 0.6404,
+          "recall": 0.5816,
+          "precision_100nm": 0.618,
+          "recall_100nm": 0.5612,
+          "precision_sd": 0.0491,
+          "recall_sd": 0.03786,
+          "recall_by_kind": {
+            "bridge_strong": 0.8095,
+            "bridge_weak": 0.2381,
+            "taper": 0.07143
+          },
+          "true_by_kind": {
+            "bridge_strong": 63,
+            "bridge_weak": 21,
+            "taper": 14
+          },
+          "recall_by_transition_drop": {
+            "bin0": 0.1111,
+            "bin1": 0.3333,
+            "bin2": 0.6364,
+            "bin3": 0.8182,
+            "bin4": 0.8235,
+            "bin5": 0.9231
+          },
+          "true_by_transition_drop": {
+            "bin0": 9,
+            "bin1": 12,
+            "bin2": 11,
+            "bin3": 22,
+            "bin4": 17,
+            "bin5": 13
+          },
+          "recall_by_kind_sd": {
+            "bridge_strong": 0.04167,
+            "bridge_weak": 0.09831,
+            "taper": 0.07533
+          },
+          "chance_precision": 0.182,
+          "chance_recall": 0.1653,
+          "difference_from_main_mK": {
+            "roi": [
+              2.851,
+              0.3053
+            ],
+            "bridge_core": [
+              1.642,
+              0.4901
+            ],
+            "bridge_ends": [
+              16.51,
+              1.308
+            ],
+            "taper": [
+              1.921,
+              0.2608
+            ]
+          }
+        },
+        "region_mean_reference": {
+          "tc_rmse_bridge_mK": 80.54,
+          "tc_rmse_bridge_annulus_mK": 88.24,
+          "tc_rmse_bridge_background_mK": 27.69,
+          "tc_rmse_bridge_core_mK": 82.65,
+          "tc_rmse_bridge_core_annulus_mK": 85.44,
+          "tc_rmse_bridge_core_background_mK": 21.43,
+          "tc_rmse_bridge_core_defect_mK": 230.7,
+          "tc_rmse_bridge_defect_mK": 230.3,
+          "tc_rmse_bridge_ends_mK": 68.99,
+          "tc_rmse_bridge_ends_annulus_mK": 87.7,
+          "tc_rmse_bridge_ends_background_mK": 31.86,
+          "tc_rmse_bridge_ends_defect_mK": 209.1,
+          "tc_rmse_in_bridge_strong_mK": 240.0,
+          "tc_rmse_in_bridge_weak_mK": 236.8,
+          "tc_rmse_in_taper_mK": 210.3,
+          "tc_rmse_roi_mK": 49.44,
+          "tc_rmse_roi_annulus_mK": 83.86,
+          "tc_rmse_roi_background_mK": 33.67,
+          "tc_rmse_roi_defect_mK": 227.5,
+          "tc_rmse_taper_mK": 38.39,
+          "tc_rmse_taper_annulus_mK": 73.41,
+          "tc_rmse_taper_background_mK": 34.68,
+          "tc_rmse_taper_defect_mK": 213.7
+        },
+        "unet_minus_deconvolution_mK": {
+          "roi": [
+            -0.763,
+            0.5831
+          ],
+          "bridge_core": [
+            7.893,
+            0.7673
+          ],
+          "bridge_ends": [
+            2.993,
+            1.364
+          ],
+          "taper": [
+            -1.77,
+            0.6962
+          ]
+        }
+      },
+      "100": {
+        "paper": {
+          "tc_rmse_bridge_mK": 73.48,
+          "tc_rmse_bridge_annulus_mK": 78.52,
+          "tc_rmse_bridge_background_mK": 24.6,
+          "tc_rmse_bridge_background_sd_mK": 1.284,
+          "tc_rmse_bridge_core_mK": 75.06,
+          "tc_rmse_bridge_core_annulus_mK": 73.03,
+          "tc_rmse_bridge_core_background_mK": 17.47,
+          "tc_rmse_bridge_core_background_sd_mK": 0.822,
+          "tc_rmse_bridge_core_defect_mK": 213.5,
+          "tc_rmse_bridge_defect_mK": 212.0,
+          "tc_rmse_bridge_ends_mK": 70.23,
+          "tc_rmse_bridge_ends_annulus_mK": 92.93,
+          "tc_rmse_bridge_ends_background_mK": 33.82,
+          "tc_rmse_bridge_ends_background_sd_mK": 2.273,
+          "tc_rmse_bridge_ends_defect_mK": 207.8,
+          "tc_rmse_in_bridge_strong_mK": 221.8,
+          "tc_rmse_in_bridge_strong_sd_mK": 18.78,
+          "tc_rmse_in_bridge_weak_mK": 220.2,
+          "tc_rmse_in_bridge_weak_sd_mK": 21.02,
+          "tc_rmse_in_taper_mK": 194.6,
+          "tc_rmse_in_taper_sd_mK": 23.83,
+          "tc_rmse_roi_mK": 81.21,
+          "tc_rmse_roi_annulus_mK": 84.94,
+          "tc_rmse_roi_background_mK": 75.74,
+          "tc_rmse_roi_background_sd_mK": 4.623,
+          "tc_rmse_roi_defect_mK": 208.6,
+          "tc_rmse_taper_mK": 82.95,
+          "tc_rmse_taper_annulus_mK": 97.46,
+          "tc_rmse_taper_background_mK": 81.84,
+          "tc_rmse_taper_background_sd_mK": 5.138,
+          "tc_rmse_taper_defect_mK": 191.7,
+          "tc_bias_roi_background_mK": -29.28,
+          "tc_bias_bridge_background_mK": -3.748,
+          "tc_bias_taper_background_mK": -34.05,
+          "tc_bias_bridge_core_background_mK": -2.693,
+          "defects_found": 3,
+          "defects_matched": 2,
+          "precision": 0.6667,
+          "recall": 0.02041,
+          "precision_100nm": 0.3333,
+          "recall_100nm": 0.0102,
+          "precision_sd": 0.3087,
+          "recall_sd": 0.01421,
+          "recall_by_kind": {
+            "bridge_strong": 0.01587,
+            "bridge_weak": 0.04762,
+            "taper": 0.0
+          },
+          "true_by_kind": {
+            "bridge_strong": 63,
+            "bridge_weak": 21,
+            "taper": 14
+          },
+          "recall_by_transition_drop": {
+            "bin0": 0.0,
+            "bin1": 0.08333,
+            "bin2": 0.0,
+            "bin3": 0.0,
+            "bin4": 0.0,
+            "bin5": 0.07692
+          },
+          "true_by_transition_drop": {
+            "bin0": 9,
+            "bin1": 12,
+            "bin2": 11,
+            "bin3": 22,
+            "bin4": 17,
+            "bin5": 13
+          },
+          "recall_by_kind_sd": {
+            "bridge_strong": 0.01535,
+            "bridge_weak": 0.0477,
+            "taper": 0.0
+          },
+          "chance_precision": 0.2333,
+          "chance_recall": 0.007143,
+          "difference_from_main_mK": {
+            "roi": [
+              1.47,
+              1.416
+            ],
+            "bridge_core": [
+              0.5745,
+              0.3131
+            ],
+            "bridge_ends": [
+              -10.51,
+              1.91
+            ],
+            "taper": [
+              1.944,
+              1.572
+            ]
+          }
+        },
+        "deconv": {
+          "tc_rmse_bridge_mK": 39.12,
+          "tc_rmse_bridge_annulus_mK": 42.09,
+          "tc_rmse_bridge_background_mK": 15.45,
+          "tc_rmse_bridge_background_sd_mK": 0.7009,
+          "tc_rmse_bridge_core_mK": 38.5,
+          "tc_rmse_bridge_core_annulus_mK": 37.46,
+          "tc_rmse_bridge_core_background_mK": 9.608,
+          "tc_rmse_bridge_core_background_sd_mK": 0.4298,
+          "tc_rmse_bridge_core_defect_mK": 109.1,
+          "tc_rmse_bridge_defect_mK": 110.1,
+          "tc_rmse_bridge_ends_mK": 40.33,
+          "tc_rmse_bridge_ends_annulus_mK": 53.52,
+          "tc_rmse_bridge_ends_background_mK": 22.41,
+          "tc_rmse_bridge_ends_background_sd_mK": 1.198,
+          "tc_rmse_bridge_ends_defect_mK": 113.0,
+          "tc_rmse_in_bridge_strong_mK": 107.8,
+          "tc_rmse_in_bridge_strong_sd_mK": 7.045,
+          "tc_rmse_in_bridge_weak_mK": 160.2,
+          "tc_rmse_in_bridge_weak_sd_mK": 11.46,
+          "tc_rmse_in_taper_mK": 191.2,
+          "tc_rmse_in_taper_sd_mK": 18.89,
+          "tc_rmse_roi_mK": 29.46,
+          "tc_rmse_roi_annulus_mK": 48.68,
+          "tc_rmse_roi_background_mK": 21.27,
+          "tc_rmse_roi_background_sd_mK": 1.035,
+          "tc_rmse_roi_defect_mK": 128.0,
+          "tc_rmse_taper_mK": 26.62,
+          "tc_rmse_taper_annulus_mK": 60.59,
+          "tc_rmse_taper_background_mK": 22.19,
+          "tc_rmse_taper_background_sd_mK": 1.167,
+          "tc_rmse_taper_defect_mK": 190.9,
+          "tc_bias_roi_background_mK": 1.719,
+          "tc_bias_bridge_background_mK": -3.086,
+          "tc_bias_taper_background_mK": 2.618,
+          "tc_bias_bridge_core_background_mK": -3.376,
+          "defects_found": 76,
+          "defects_matched": 57,
+          "precision": 0.75,
+          "recall": 0.5816,
+          "precision_100nm": 0.7237,
+          "recall_100nm": 0.5612,
+          "precision_sd": 0.05744,
+          "recall_sd": 0.04108,
+          "recall_by_kind": {
+            "bridge_strong": 0.8254,
+            "bridge_weak": 0.2381,
+            "taper": 0.0
+          },
+          "true_by_kind": {
+            "bridge_strong": 63,
+            "bridge_weak": 21,
+            "taper": 14
+          },
+          "recall_by_transition_drop": {
+            "bin0": 0.1111,
+            "bin1": 0.3333,
+            "bin2": 0.7273,
+            "bin3": 0.7727,
+            "bin4": 0.8824,
+            "bin5": 0.9231
+          },
+          "true_by_transition_drop": {
+            "bin0": 9,
+            "bin1": 12,
+            "bin2": 11,
+            "bin3": 22,
+            "bin4": 17,
+            "bin5": 13
+          },
+          "recall_by_kind_sd": {
+            "bridge_strong": 0.04099,
+            "bridge_weak": 0.09912,
+            "taper": 0.0
+          },
+          "chance_precision": 0.1737,
+          "chance_recall": 0.1347,
+          "difference_from_main_mK": {
+            "roi": [
+              0.7335,
+              0.09832
+            ],
+            "bridge_core": [
+              0.1178,
+              0.0338
+            ],
+            "bridge_ends": [
+              8.817,
+              0.8807
+            ],
+            "taper": [
+              0.3383,
+              0.08429
+            ]
+          }
+        },
+        "unet": {
+          "tc_rmse_bridge_mK": 39.62,
+          "tc_rmse_bridge_annulus_mK": 40.13,
+          "tc_rmse_bridge_background_mK": 24.08,
+          "tc_rmse_bridge_background_sd_mK": 0.8982,
+          "tc_rmse_bridge_core_mK": 36.99,
+          "tc_rmse_bridge_core_annulus_mK": 36.02,
+          "tc_rmse_bridge_core_background_mK": 18.16,
+          "tc_rmse_bridge_core_background_sd_mK": 0.8505,
+          "tc_rmse_bridge_core_defect_mK": 95.77,
+          "tc_rmse_bridge_defect_mK": 99.63,
+          "tc_rmse_bridge_ends_mK": 44.42,
+          "tc_rmse_bridge_ends_annulus_mK": 50.41,
+          "tc_rmse_bridge_ends_background_mK": 32.08,
+          "tc_rmse_bridge_ends_background_sd_mK": 1.262,
+          "tc_rmse_bridge_ends_defect_mK": 109.8,
+          "tc_rmse_in_bridge_strong_mK": 95.65,
+          "tc_rmse_in_bridge_strong_sd_mK": 8.663,
+          "tc_rmse_in_bridge_weak_mK": 154.8,
+          "tc_rmse_in_bridge_weak_sd_mK": 11.14,
+          "tc_rmse_in_taper_mK": 189.5,
+          "tc_rmse_in_taper_sd_mK": 21.7,
+          "tc_rmse_roi_mK": 29.08,
+          "tc_rmse_roi_annulus_mK": 46.25,
+          "tc_rmse_roi_background_mK": 22.08,
+          "tc_rmse_roi_background_sd_mK": 0.8257,
+          "tc_rmse_roi_defect_mK": 119.3,
+          "tc_rmse_taper_mK": 25.92,
+          "tc_rmse_taper_annulus_mK": 57.35,
+          "tc_rmse_taper_background_mK": 21.68,
+          "tc_rmse_taper_background_sd_mK": 0.9329,
+          "tc_rmse_taper_defect_mK": 185.7,
+          "tc_bias_roi_background_mK": 2.28,
+          "tc_bias_bridge_background_mK": 0.3047,
+          "tc_bias_taper_background_mK": 2.65,
+          "tc_bias_bridge_core_background_mK": -8.722,
+          "defects_found": 87,
+          "defects_matched": 59,
+          "precision": 0.6782,
+          "recall": 0.602,
+          "precision_100nm": 0.6322,
+          "recall_100nm": 0.5612,
+          "precision_sd": 0.04838,
+          "recall_sd": 0.04055,
+          "recall_by_kind": {
+            "bridge_strong": 0.8413,
+            "bridge_weak": 0.2381,
+            "taper": 0.07143
+          },
+          "true_by_kind": {
+            "bridge_strong": 63,
+            "bridge_weak": 21,
+            "taper": 14
+          },
+          "recall_by_transition_drop": {
+            "bin0": 0.1111,
+            "bin1": 0.3333,
+            "bin2": 0.7273,
+            "bin3": 0.8182,
+            "bin4": 0.8824,
+            "bin5": 0.9231
+          },
+          "true_by_transition_drop": {
+            "bin0": 9,
+            "bin1": 12,
+            "bin2": 11,
+            "bin3": 22,
+            "bin4": 17,
+            "bin5": 13
+          },
+          "recall_by_kind_sd": {
+            "bridge_strong": 0.04069,
+            "bridge_weak": 0.09831,
+            "taper": 0.07533
+          },
+          "chance_precision": 0.1782,
+          "chance_recall": 0.1582,
+          "difference_from_main_mK": {
+            "roi": [
+              2.779,
+              0.3098
+            ],
+            "bridge_core": [
+              1.64,
+              0.4522
+            ],
+            "bridge_ends": [
+              15.37,
+              1.183
+            ],
+            "taper": [
+              1.918,
+              0.2831
+            ]
+          }
+        },
+        "region_mean_reference": {
+          "tc_rmse_bridge_mK": 80.54,
+          "tc_rmse_bridge_annulus_mK": 88.24,
+          "tc_rmse_bridge_background_mK": 27.69,
+          "tc_rmse_bridge_core_mK": 82.65,
+          "tc_rmse_bridge_core_annulus_mK": 85.44,
+          "tc_rmse_bridge_core_background_mK": 21.43,
+          "tc_rmse_bridge_core_defect_mK": 230.7,
+          "tc_rmse_bridge_defect_mK": 230.3,
+          "tc_rmse_bridge_ends_mK": 68.99,
+          "tc_rmse_bridge_ends_annulus_mK": 87.7,
+          "tc_rmse_bridge_ends_background_mK": 31.86,
+          "tc_rmse_bridge_ends_defect_mK": 209.1,
+          "tc_rmse_in_bridge_strong_mK": 240.0,
+          "tc_rmse_in_bridge_weak_mK": 236.8,
+          "tc_rmse_in_taper_mK": 210.3,
+          "tc_rmse_roi_mK": 49.44,
+          "tc_rmse_roi_annulus_mK": 83.86,
+          "tc_rmse_roi_background_mK": 33.67,
+          "tc_rmse_roi_defect_mK": 227.5,
+          "tc_rmse_taper_mK": 38.39,
+          "tc_rmse_taper_annulus_mK": 73.41,
+          "tc_rmse_taper_background_mK": 34.68,
+          "tc_rmse_taper_defect_mK": 213.7
+        },
+        "unet_minus_deconvolution_mK": {
+          "roi": [
+            0.8063,
+            0.5786
+          ],
+          "bridge_core": [
+            8.555,
+            0.7106
+          ],
+          "bridge_ends": [
+            9.674,
+            1.109
+          ],
+          "taper": [
+            -0.5096,
+            0.6745
+          ]
+        }
+      }
+    },
     "bridge_boundary_moved_150nm": {
       "10": {
         "paper": {
@@ -10792,6 +14806,1007 @@
           "taper": [
             -0.09616,
             0.6791
+          ]
+        }
+      }
+    },
+    "bridge_boundary_moved_150nm_same_absolute_noise": {
+      "10": {
+        "paper": {
+          "tc_rmse_bridge_mK": 71.62,
+          "tc_rmse_bridge_annulus_mK": 74.26,
+          "tc_rmse_bridge_background_mK": 20.11,
+          "tc_rmse_bridge_background_sd_mK": 0.973,
+          "tc_rmse_bridge_core_mK": 75.67,
+          "tc_rmse_bridge_core_annulus_mK": 73.96,
+          "tc_rmse_bridge_core_background_mK": 18.18,
+          "tc_rmse_bridge_core_background_sd_mK": 0.9574,
+          "tc_rmse_bridge_core_defect_mK": 214.7,
+          "tc_rmse_bridge_defect_mK": 211.5,
+          "tc_rmse_bridge_ends_mK": 62.74,
+          "tc_rmse_bridge_ends_annulus_mK": 75.13,
+          "tc_rmse_bridge_ends_background_mK": 23.18,
+          "tc_rmse_bridge_ends_background_sd_mK": 1.518,
+          "tc_rmse_bridge_ends_defect_mK": 202.0,
+          "tc_rmse_in_bridge_strong_mK": 220.2,
+          "tc_rmse_in_bridge_strong_sd_mK": 18.02,
+          "tc_rmse_in_bridge_weak_mK": 223.9,
+          "tc_rmse_in_bridge_weak_sd_mK": 17.88,
+          "tc_rmse_in_taper_mK": 172.4,
+          "tc_rmse_in_taper_sd_mK": 19.46,
+          "tc_rmse_roi_mK": 118.3,
+          "tc_rmse_roi_annulus_mK": 80.68,
+          "tc_rmse_roi_background_mK": 117.0,
+          "tc_rmse_roi_background_sd_mK": 5.562,
+          "tc_rmse_roi_defect_mK": 205.1,
+          "tc_rmse_taper_mK": 127.0,
+          "tc_rmse_taper_annulus_mK": 93.13,
+          "tc_rmse_taper_background_mK": 127.2,
+          "tc_rmse_taper_background_sd_mK": 6.152,
+          "tc_rmse_taper_defect_mK": 172.4,
+          "tc_bias_roi_background_mK": -72.46,
+          "tc_bias_bridge_background_mK": -1.657,
+          "tc_bias_taper_background_mK": -85.71,
+          "tc_bias_bridge_core_background_mK": -2.218,
+          "defects_found": 14,
+          "defects_matched": 1,
+          "precision": 0.07143,
+          "recall": 0.0102,
+          "precision_100nm": 0.0,
+          "recall_100nm": 0.0,
+          "precision_sd": 0.07271,
+          "recall_sd": 0.01005,
+          "recall_by_kind": {
+            "bridge_strong": 0.01587,
+            "bridge_weak": 0.0,
+            "taper": 0.0
+          },
+          "true_by_kind": {
+            "bridge_strong": 63,
+            "bridge_weak": 21,
+            "taper": 14
+          },
+          "recall_by_transition_drop": {
+            "bin0": 0.0,
+            "bin1": 0.0,
+            "bin2": 0.0,
+            "bin3": 0.04545,
+            "bin4": 0.0,
+            "bin5": 0.0
+          },
+          "true_by_transition_drop": {
+            "bin0": 9,
+            "bin1": 12,
+            "bin2": 11,
+            "bin3": 22,
+            "bin4": 17,
+            "bin5": 13
+          },
+          "recall_by_kind_sd": {
+            "bridge_strong": 0.01534,
+            "bridge_weak": 0.0,
+            "taper": 0.0
+          },
+          "chance_precision": 0.03571,
+          "chance_recall": 0.005102,
+          "difference_from_main_mK": {
+            "roi": [
+              41.64,
+              2.886
+            ],
+            "bridge_core": [
+              0.9769,
+              0.4616
+            ],
+            "bridge_ends": [
+              -21.57,
+              2.13
+            ],
+            "taper": [
+              46.11,
+              3.175
+            ]
+          }
+        },
+        "deconv": {
+          "tc_rmse_bridge_mK": 41.16,
+          "tc_rmse_bridge_annulus_mK": 47.34,
+          "tc_rmse_bridge_background_mK": 13.33,
+          "tc_rmse_bridge_background_sd_mK": 0.5329,
+          "tc_rmse_bridge_core_mK": 42.61,
+          "tc_rmse_bridge_core_annulus_mK": 45.77,
+          "tc_rmse_bridge_core_background_mK": 13.2,
+          "tc_rmse_bridge_core_background_sd_mK": 0.6223,
+          "tc_rmse_bridge_core_defect_mK": 116.2,
+          "tc_rmse_bridge_defect_mK": 117.1,
+          "tc_rmse_bridge_ends_mK": 38.09,
+          "tc_rmse_bridge_ends_annulus_mK": 51.73,
+          "tc_rmse_bridge_ends_background_mK": 13.55,
+          "tc_rmse_bridge_ends_background_sd_mK": 0.6872,
+          "tc_rmse_bridge_ends_defect_mK": 119.5,
+          "tc_rmse_in_bridge_strong_mK": 114.8,
+          "tc_rmse_in_bridge_strong_sd_mK": 7.147,
+          "tc_rmse_in_bridge_weak_mK": 165.8,
+          "tc_rmse_in_bridge_weak_sd_mK": 13.37,
+          "tc_rmse_in_taper_mK": 200.7,
+          "tc_rmse_in_taper_sd_mK": 15.76,
+          "tc_rmse_roi_mK": 38.5,
+          "tc_rmse_roi_annulus_mK": 59.13,
+          "tc_rmse_roi_background_mK": 31.89,
+          "tc_rmse_roi_background_sd_mK": 1.092,
+          "tc_rmse_roi_defect_mK": 135.0,
+          "tc_rmse_taper_mK": 37.83,
+          "tc_rmse_taper_annulus_mK": 78.92,
+          "tc_rmse_taper_background_mK": 34.26,
+          "tc_rmse_taper_background_sd_mK": 1.202,
+          "tc_rmse_taper_defect_mK": 198.7,
+          "tc_bias_roi_background_mK": 5.682,
+          "tc_bias_bridge_background_mK": -2.121,
+          "tc_bias_taper_background_mK": 7.142,
+          "tc_bias_bridge_core_background_mK": -4.003,
+          "defects_found": 62,
+          "defects_matched": 51,
+          "precision": 0.8226,
+          "recall": 0.5204,
+          "precision_100nm": 0.7581,
+          "recall_100nm": 0.4796,
+          "precision_sd": 0.05374,
+          "recall_sd": 0.03982,
+          "recall_by_kind": {
+            "bridge_strong": 0.746,
+            "bridge_weak": 0.1429,
+            "taper": 0.07143
+          },
+          "true_by_kind": {
+            "bridge_strong": 63,
+            "bridge_weak": 21,
+            "taper": 14
+          },
+          "recall_by_transition_drop": {
+            "bin0": 0.0,
+            "bin1": 0.25,
+            "bin2": 0.6364,
+            "bin3": 0.5909,
+            "bin4": 0.8235,
+            "bin5": 1.0
+          },
+          "true_by_transition_drop": {
+            "bin0": 9,
+            "bin1": 12,
+            "bin2": 11,
+            "bin3": 22,
+            "bin4": 17,
+            "bin5": 13
+          },
+          "recall_by_kind_sd": {
+            "bridge_strong": 0.05309,
+            "bridge_weak": 0.07748,
+            "taper": 0.07533
+          },
+          "chance_precision": 0.1758,
+          "chance_recall": 0.1112,
+          "difference_from_main_mK": {
+            "roi": [
+              4.901,
+              0.4514
+            ],
+            "bridge_core": [
+              0.04201,
+              0.3425
+            ],
+            "bridge_ends": [
+              -18.93,
+              2.182
+            ],
+            "taper": [
+              6.456,
+              0.5664
+            ]
+          }
+        },
+        "unet": {
+          "tc_rmse_bridge_mK": 43.57,
+          "tc_rmse_bridge_annulus_mK": 44.02,
+          "tc_rmse_bridge_background_mK": 21.52,
+          "tc_rmse_bridge_background_sd_mK": 0.825,
+          "tc_rmse_bridge_core_mK": 43.55,
+          "tc_rmse_bridge_core_annulus_mK": 42.02,
+          "tc_rmse_bridge_core_background_mK": 20.13,
+          "tc_rmse_bridge_core_background_sd_mK": 0.9516,
+          "tc_rmse_bridge_core_defect_mK": 114.7,
+          "tc_rmse_bridge_defect_mK": 118.5,
+          "tc_rmse_bridge_ends_mK": 43.61,
+          "tc_rmse_bridge_ends_annulus_mK": 49.48,
+          "tc_rmse_bridge_ends_background_mK": 23.81,
+          "tc_rmse_bridge_ends_background_sd_mK": 1.032,
+          "tc_rmse_bridge_ends_defect_mK": 128.8,
+          "tc_rmse_in_bridge_strong_mK": 120.4,
+          "tc_rmse_in_bridge_strong_sd_mK": 14.77,
+          "tc_rmse_in_bridge_weak_mK": 165.7,
+          "tc_rmse_in_bridge_weak_sd_mK": 10.75,
+          "tc_rmse_in_taper_mK": 176.4,
+          "tc_rmse_in_taper_sd_mK": 18.4,
+          "tc_rmse_roi_mK": 34.97,
+          "tc_rmse_roi_annulus_mK": 47.55,
+          "tc_rmse_roi_background_mK": 28.7,
+          "tc_rmse_roi_background_sd_mK": 0.8244,
+          "tc_rmse_roi_defect_mK": 130.2,
+          "tc_rmse_taper_mK": 32.57,
+          "tc_rmse_taper_annulus_mK": 54.45,
+          "tc_rmse_taper_background_mK": 29.85,
+          "tc_rmse_taper_background_sd_mK": 0.9023,
+          "tc_rmse_taper_defect_mK": 174.8,
+          "tc_bias_roi_background_mK": -3.06,
+          "tc_bias_bridge_background_mK": 2.465,
+          "tc_bias_taper_background_mK": -4.095,
+          "tc_bias_bridge_core_background_mK": -2.388,
+          "defects_found": 53,
+          "defects_matched": 41,
+          "precision": 0.7736,
+          "recall": 0.4184,
+          "precision_100nm": 0.6981,
+          "recall_100nm": 0.3776,
+          "precision_sd": 0.05671,
+          "recall_sd": 0.03879,
+          "recall_by_kind": {
+            "bridge_strong": 0.619,
+            "bridge_weak": 0.04762,
+            "taper": 0.07143
+          },
+          "true_by_kind": {
+            "bridge_strong": 63,
+            "bridge_weak": 21,
+            "taper": 14
+          },
+          "recall_by_transition_drop": {
+            "bin0": 0.0,
+            "bin1": 0.08333,
+            "bin2": 0.3636,
+            "bin3": 0.5,
+            "bin4": 0.6471,
+            "bin5": 1.0
+          },
+          "true_by_transition_drop": {
+            "bin0": 9,
+            "bin1": 12,
+            "bin2": 11,
+            "bin3": 22,
+            "bin4": 17,
+            "bin5": 13
+          },
+          "recall_by_kind_sd": {
+            "bridge_strong": 0.05715,
+            "bridge_weak": 0.04689,
+            "taper": 0.07533
+          },
+          "chance_precision": 0.1698,
+          "chance_recall": 0.09184,
+          "difference_from_main_mK": {
+            "roi": [
+              3.263,
+              0.4147
+            ],
+            "bridge_core": [
+              -0.7245,
+              0.3969
+            ],
+            "bridge_ends": [
+              2.026,
+              1.025
+            ],
+            "taper": [
+              3.698,
+              0.4566
+            ]
+          }
+        },
+        "region_mean_reference": {
+          "tc_rmse_bridge_mK": 79.23,
+          "tc_rmse_bridge_annulus_mK": 86.4,
+          "tc_rmse_bridge_background_mK": 25.9,
+          "tc_rmse_bridge_core_mK": 82.65,
+          "tc_rmse_bridge_core_annulus_mK": 85.44,
+          "tc_rmse_bridge_core_background_mK": 21.43,
+          "tc_rmse_bridge_core_defect_mK": 230.7,
+          "tc_rmse_bridge_defect_mK": 228.1,
+          "tc_rmse_bridge_ends_mK": 65.28,
+          "tc_rmse_bridge_ends_annulus_mK": 81.59,
+          "tc_rmse_bridge_ends_background_mK": 27.43,
+          "tc_rmse_bridge_ends_defect_mK": 203.3,
+          "tc_rmse_in_bridge_strong_mK": 239.0,
+          "tc_rmse_in_bridge_weak_mK": 239.1,
+          "tc_rmse_in_taper_mK": 217.3,
+          "tc_rmse_roi_mK": 58.13,
+          "tc_rmse_roi_annulus_mK": 92.25,
+          "tc_rmse_roi_background_mK": 45.39,
+          "tc_rmse_roi_defect_mK": 228.0,
+          "tc_rmse_taper_mK": 51.8,
+          "tc_rmse_taper_annulus_mK": 103.9,
+          "tc_rmse_taper_background_mK": 48.17,
+          "tc_rmse_taper_defect_mK": 227.3
+        },
+        "unet_minus_deconvolution_mK": {
+          "roi": [
+            -3.185,
+            0.74
+          ],
+          "bridge_core": [
+            6.932,
+            0.7876
+          ],
+          "bridge_ends": [
+            10.26,
+            1.038
+          ],
+          "taper": [
+            -4.407,
+            0.8414
+          ]
+        }
+      },
+      "30": {
+        "paper": {
+          "tc_rmse_bridge_mK": 71.49,
+          "tc_rmse_bridge_annulus_mK": 74.04,
+          "tc_rmse_bridge_background_mK": 19.94,
+          "tc_rmse_bridge_background_sd_mK": 0.9585,
+          "tc_rmse_bridge_core_mK": 75.49,
+          "tc_rmse_bridge_core_annulus_mK": 73.63,
+          "tc_rmse_bridge_core_background_mK": 17.94,
+          "tc_rmse_bridge_core_background_sd_mK": 0.9149,
+          "tc_rmse_bridge_core_defect_mK": 214.4,
+          "tc_rmse_bridge_defect_mK": 211.2,
+          "tc_rmse_bridge_ends_mK": 62.75,
+          "tc_rmse_bridge_ends_annulus_mK": 75.23,
+          "tc_rmse_bridge_ends_background_mK": 23.11,
+          "tc_rmse_bridge_ends_background_sd_mK": 1.527,
+          "tc_rmse_bridge_ends_defect_mK": 202.1,
+          "tc_rmse_in_bridge_strong_mK": 220.0,
+          "tc_rmse_in_bridge_strong_sd_mK": 18.06,
+          "tc_rmse_in_bridge_weak_mK": 224.1,
+          "tc_rmse_in_bridge_weak_sd_mK": 17.87,
+          "tc_rmse_in_taper_mK": 172.7,
+          "tc_rmse_in_taper_sd_mK": 19.7,
+          "tc_rmse_roi_mK": 117.7,
+          "tc_rmse_roi_annulus_mK": 80.73,
+          "tc_rmse_roi_background_mK": 116.4,
+          "tc_rmse_roi_background_sd_mK": 5.594,
+          "tc_rmse_roi_defect_mK": 205.0,
+          "tc_rmse_taper_mK": 126.3,
+          "tc_rmse_taper_annulus_mK": 93.66,
+          "tc_rmse_taper_background_mK": 126.5,
+          "tc_rmse_taper_background_sd_mK": 6.197,
+          "tc_rmse_taper_defect_mK": 172.5,
+          "tc_bias_roi_background_mK": -72.28,
+          "tc_bias_bridge_background_mK": -1.712,
+          "tc_bias_taper_background_mK": -85.49,
+          "tc_bias_bridge_core_background_mK": -2.228,
+          "defects_found": 1,
+          "defects_matched": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "precision_100nm": 0.0,
+          "recall_100nm": 0.0,
+          "precision_sd": 0.0,
+          "recall_sd": 0.0,
+          "recall_by_kind": {
+            "bridge_strong": 0.0,
+            "bridge_weak": 0.0,
+            "taper": 0.0
+          },
+          "true_by_kind": {
+            "bridge_strong": 63,
+            "bridge_weak": 21,
+            "taper": 14
+          },
+          "recall_by_transition_drop": {
+            "bin0": 0.0,
+            "bin1": 0.0,
+            "bin2": 0.0,
+            "bin3": 0.0,
+            "bin4": 0.0,
+            "bin5": 0.0
+          },
+          "true_by_transition_drop": {
+            "bin0": 9,
+            "bin1": 12,
+            "bin2": 11,
+            "bin3": 22,
+            "bin4": 17,
+            "bin5": 13
+          },
+          "recall_by_kind_sd": {
+            "bridge_strong": 0.0,
+            "bridge_weak": 0.0,
+            "taper": 0.0
+          },
+          "chance_precision": 0.0,
+          "chance_recall": 0.0,
+          "difference_from_main_mK": {
+            "roi": [
+              41.67,
+              2.826
+            ],
+            "bridge_core": [
+              0.9288,
+              0.4292
+            ],
+            "bridge_ends": [
+              -21.48,
+              2.112
+            ],
+            "taper": [
+              46.15,
+              3.119
+            ]
+          }
+        },
+        "deconv": {
+          "tc_rmse_bridge_mK": 38.26,
+          "tc_rmse_bridge_annulus_mK": 42.01,
+          "tc_rmse_bridge_background_mK": 11.08,
+          "tc_rmse_bridge_background_sd_mK": 0.4286,
+          "tc_rmse_bridge_core_mK": 39.48,
+          "tc_rmse_bridge_core_annulus_mK": 40.64,
+          "tc_rmse_bridge_core_background_mK": 10.98,
+          "tc_rmse_bridge_core_background_sd_mK": 0.433,
+          "tc_rmse_bridge_core_defect_mK": 109.8,
+          "tc_rmse_bridge_defect_mK": 111.3,
+          "tc_rmse_bridge_ends_mK": 35.68,
+          "tc_rmse_bridge_ends_annulus_mK": 45.83,
+          "tc_rmse_bridge_ends_background_mK": 11.25,
+          "tc_rmse_bridge_ends_background_sd_mK": 0.5763,
+          "tc_rmse_bridge_ends_defect_mK": 115.4,
+          "tc_rmse_in_bridge_strong_mK": 108.5,
+          "tc_rmse_in_bridge_strong_sd_mK": 7.025,
+          "tc_rmse_in_bridge_weak_mK": 162.1,
+          "tc_rmse_in_bridge_weak_sd_mK": 11.92,
+          "tc_rmse_in_taper_mK": 192.4,
+          "tc_rmse_in_taper_sd_mK": 17.64,
+          "tc_rmse_roi_mK": 33.23,
+          "tc_rmse_roi_annulus_mK": 52.57,
+          "tc_rmse_roi_background_mK": 26.13,
+          "tc_rmse_roi_background_sd_mK": 1.032,
+          "tc_rmse_roi_defect_mK": 128.8,
+          "tc_rmse_taper_mK": 31.91,
+          "tc_rmse_taper_annulus_mK": 70.27,
+          "tc_rmse_taper_background_mK": 28.07,
+          "tc_rmse_taper_background_sd_mK": 1.139,
+          "tc_rmse_taper_defect_mK": 190.6,
+          "tc_bias_roi_background_mK": 3.776,
+          "tc_bias_bridge_background_mK": -2.268,
+          "tc_bias_taper_background_mK": 4.908,
+          "tc_bias_bridge_core_background_mK": -3.716,
+          "defects_found": 53,
+          "defects_matched": 45,
+          "precision": 0.8491,
+          "recall": 0.4592,
+          "precision_100nm": 0.8113,
+          "recall_100nm": 0.4388,
+          "precision_sd": 0.06092,
+          "recall_sd": 0.04199,
+          "recall_by_kind": {
+            "bridge_strong": 0.6349,
+            "bridge_weak": 0.1905,
+            "taper": 0.07143
+          },
+          "true_by_kind": {
+            "bridge_strong": 63,
+            "bridge_weak": 21,
+            "taper": 14
+          },
+          "recall_by_transition_drop": {
+            "bin0": 0.0,
+            "bin1": 0.3333,
+            "bin2": 0.3636,
+            "bin3": 0.6364,
+            "bin4": 0.8235,
+            "bin5": 0.6154
+          },
+          "true_by_transition_drop": {
+            "bin0": 9,
+            "bin1": 12,
+            "bin2": 11,
+            "bin3": 22,
+            "bin4": 17,
+            "bin5": 13
+          },
+          "recall_by_kind_sd": {
+            "bridge_strong": 0.0598,
+            "bridge_weak": 0.08628,
+            "taper": 0.07533
+          },
+          "chance_precision": 0.1698,
+          "chance_recall": 0.09184,
+          "difference_from_main_mK": {
+            "roi": [
+              2.752,
+              0.3149
+            ],
+            "bridge_core": [
+              0.1773,
+              0.05337
+            ],
+            "bridge_ends": [
+              -9.463,
+              1.119
+            ],
+            "taper": [
+              3.445,
+              0.3732
+            ]
+          }
+        },
+        "unet": {
+          "tc_rmse_bridge_mK": 38.7,
+          "tc_rmse_bridge_annulus_mK": 38.51,
+          "tc_rmse_bridge_background_mK": 19.49,
+          "tc_rmse_bridge_background_sd_mK": 0.7292,
+          "tc_rmse_bridge_core_mK": 38.45,
+          "tc_rmse_bridge_core_annulus_mK": 36.96,
+          "tc_rmse_bridge_core_background_mK": 17.93,
+          "tc_rmse_bridge_core_background_sd_mK": 0.7633,
+          "tc_rmse_bridge_core_defect_mK": 101.2,
+          "tc_rmse_bridge_defect_mK": 105.1,
+          "tc_rmse_bridge_ends_mK": 39.2,
+          "tc_rmse_bridge_ends_annulus_mK": 42.79,
+          "tc_rmse_bridge_ends_background_mK": 22.02,
+          "tc_rmse_bridge_ends_background_sd_mK": 0.9599,
+          "tc_rmse_bridge_ends_defect_mK": 115.4,
+          "tc_rmse_in_bridge_strong_mK": 101.7,
+          "tc_rmse_in_bridge_strong_sd_mK": 9.554,
+          "tc_rmse_in_bridge_weak_mK": 160.4,
+          "tc_rmse_in_bridge_weak_sd_mK": 11.34,
+          "tc_rmse_in_taper_mK": 182.1,
+          "tc_rmse_in_taper_sd_mK": 19.8,
+          "tc_rmse_roi_mK": 30.34,
+          "tc_rmse_roi_annulus_mK": 44.4,
+          "tc_rmse_roi_background_mK": 23.72,
+          "tc_rmse_roi_background_sd_mK": 0.795,
+          "tc_rmse_roi_defect_mK": 121.6,
+          "tc_rmse_taper_mK": 27.96,
+          "tc_rmse_taper_annulus_mK": 55.08,
+          "tc_rmse_taper_background_mK": 24.43,
+          "tc_rmse_taper_background_sd_mK": 0.8619,
+          "tc_rmse_taper_defect_mK": 180.1,
+          "tc_bias_roi_background_mK": -1.301,
+          "tc_bias_bridge_background_mK": 1.092,
+          "tc_bias_taper_background_mK": -1.749,
+          "tc_bias_bridge_core_background_mK": -3.733,
+          "defects_found": 100,
+          "defects_matched": 53,
+          "precision": 0.53,
+          "recall": 0.5408,
+          "precision_100nm": 0.46,
+          "recall_100nm": 0.4694,
+          "precision_sd": 0.05715,
+          "recall_sd": 0.03908,
+          "recall_by_kind": {
+            "bridge_strong": 0.7778,
+            "bridge_weak": 0.1429,
+            "taper": 0.07143
+          },
+          "true_by_kind": {
+            "bridge_strong": 63,
+            "bridge_weak": 21,
+            "taper": 14
+          },
+          "recall_by_transition_drop": {
+            "bin0": 0.1111,
+            "bin1": 0.1667,
+            "bin2": 0.6364,
+            "bin3": 0.7273,
+            "bin4": 0.8235,
+            "bin5": 0.9231
+          },
+          "true_by_transition_drop": {
+            "bin0": 9,
+            "bin1": 12,
+            "bin2": 11,
+            "bin3": 22,
+            "bin4": 17,
+            "bin5": 13
+          },
+          "recall_by_kind_sd": {
+            "bridge_strong": 0.05065,
+            "bridge_weak": 0.07616,
+            "taper": 0.07533
+          },
+          "chance_precision": 0.13,
+          "chance_recall": 0.1327,
+          "difference_from_main_mK": {
+            "roi": [
+              3.441,
+              0.3947
+            ],
+            "bridge_core": [
+              0.8032,
+              0.3669
+            ],
+            "bridge_ends": [
+              4.847,
+              0.8504
+            ],
+            "taper": [
+              3.617,
+              0.4351
+            ]
+          }
+        },
+        "region_mean_reference": {
+          "tc_rmse_bridge_mK": 79.23,
+          "tc_rmse_bridge_annulus_mK": 86.4,
+          "tc_rmse_bridge_background_mK": 25.9,
+          "tc_rmse_bridge_core_mK": 82.65,
+          "tc_rmse_bridge_core_annulus_mK": 85.44,
+          "tc_rmse_bridge_core_background_mK": 21.43,
+          "tc_rmse_bridge_core_defect_mK": 230.7,
+          "tc_rmse_bridge_defect_mK": 228.1,
+          "tc_rmse_bridge_ends_mK": 65.28,
+          "tc_rmse_bridge_ends_annulus_mK": 81.59,
+          "tc_rmse_bridge_ends_background_mK": 27.43,
+          "tc_rmse_bridge_ends_defect_mK": 203.3,
+          "tc_rmse_in_bridge_strong_mK": 239.0,
+          "tc_rmse_in_bridge_weak_mK": 239.1,
+          "tc_rmse_in_taper_mK": 217.3,
+          "tc_rmse_roi_mK": 58.13,
+          "tc_rmse_roi_annulus_mK": 92.25,
+          "tc_rmse_roi_background_mK": 45.39,
+          "tc_rmse_roi_defect_mK": 228.0,
+          "tc_rmse_taper_mK": 51.8,
+          "tc_rmse_taper_annulus_mK": 103.9,
+          "tc_rmse_taper_background_mK": 48.17,
+          "tc_rmse_taper_defect_mK": 227.3
+        },
+        "unet_minus_deconvolution_mK": {
+          "roi": [
+            -2.419,
+            0.6368
+          ],
+          "bridge_core": [
+            6.946,
+            0.6083
+          ],
+          "bridge_ends": [
+            10.78,
+            0.9261
+          ],
+          "taper": [
+            -3.644,
+            0.7182
+          ]
+        }
+      },
+      "100": {
+        "paper": {
+          "tc_rmse_bridge_mK": 71.44,
+          "tc_rmse_bridge_annulus_mK": 73.9,
+          "tc_rmse_bridge_background_mK": 19.83,
+          "tc_rmse_bridge_background_sd_mK": 0.9542,
+          "tc_rmse_bridge_core_mK": 75.42,
+          "tc_rmse_bridge_core_annulus_mK": 73.49,
+          "tc_rmse_bridge_core_background_mK": 17.79,
+          "tc_rmse_bridge_core_background_sd_mK": 0.8935,
+          "tc_rmse_bridge_core_defect_mK": 214.3,
+          "tc_rmse_bridge_defect_mK": 211.2,
+          "tc_rmse_bridge_ends_mK": 62.73,
+          "tc_rmse_bridge_ends_annulus_mK": 75.11,
+          "tc_rmse_bridge_ends_background_mK": 23.05,
+          "tc_rmse_bridge_ends_background_sd_mK": 1.54,
+          "tc_rmse_bridge_ends_defect_mK": 202.1,
+          "tc_rmse_in_bridge_strong_mK": 219.9,
+          "tc_rmse_in_bridge_strong_sd_mK": 18.07,
+          "tc_rmse_in_bridge_weak_mK": 224.1,
+          "tc_rmse_in_bridge_weak_sd_mK": 17.86,
+          "tc_rmse_in_taper_mK": 172.7,
+          "tc_rmse_in_taper_sd_mK": 19.84,
+          "tc_rmse_roi_mK": 117.3,
+          "tc_rmse_roi_annulus_mK": 81.1,
+          "tc_rmse_roi_background_mK": 115.9,
+          "tc_rmse_roi_background_sd_mK": 5.567,
+          "tc_rmse_roi_defect_mK": 205.0,
+          "tc_rmse_taper_mK": 125.8,
+          "tc_rmse_taper_annulus_mK": 94.9,
+          "tc_rmse_taper_background_mK": 126.0,
+          "tc_rmse_taper_background_sd_mK": 6.171,
+          "tc_rmse_taper_defect_mK": 172.7,
+          "tc_bias_roi_background_mK": -72.07,
+          "tc_bias_bridge_background_mK": -1.74,
+          "tc_bias_taper_background_mK": -85.24,
+          "tc_bias_bridge_core_background_mK": -2.242,
+          "defects_found": 1,
+          "defects_matched": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "precision_100nm": 0.0,
+          "recall_100nm": 0.0,
+          "precision_sd": 0.0,
+          "recall_sd": 0.0,
+          "recall_by_kind": {
+            "bridge_strong": 0.0,
+            "bridge_weak": 0.0,
+            "taper": 0.0
+          },
+          "true_by_kind": {
+            "bridge_strong": 63,
+            "bridge_weak": 21,
+            "taper": 14
+          },
+          "recall_by_transition_drop": {
+            "bin0": 0.0,
+            "bin1": 0.0,
+            "bin2": 0.0,
+            "bin3": 0.0,
+            "bin4": 0.0,
+            "bin5": 0.0
+          },
+          "true_by_transition_drop": {
+            "bin0": 9,
+            "bin1": 12,
+            "bin2": 11,
+            "bin3": 22,
+            "bin4": 17,
+            "bin5": 13
+          },
+          "recall_by_kind_sd": {
+            "bridge_strong": 0.0,
+            "bridge_weak": 0.0,
+            "taper": 0.0
+          },
+          "chance_precision": 0.0,
+          "chance_recall": 0.0,
+          "difference_from_main_mK": {
+            "roi": [
+              41.67,
+              2.816
+            ],
+            "bridge_core": [
+              0.8907,
+              0.4089
+            ],
+            "bridge_ends": [
+              -21.28,
+              2.089
+            ],
+            "taper": [
+              46.14,
+              3.112
+            ]
+          }
+        },
+        "deconv": {
+          "tc_rmse_bridge_mK": 37.13,
+          "tc_rmse_bridge_annulus_mK": 38.27,
+          "tc_rmse_bridge_background_mK": 9.69,
+          "tc_rmse_bridge_background_sd_mK": 0.4331,
+          "tc_rmse_bridge_core_mK": 38.47,
+          "tc_rmse_bridge_core_annulus_mK": 37.37,
+          "tc_rmse_bridge_core_background_mK": 9.697,
+          "tc_rmse_bridge_core_background_sd_mK": 0.423,
+          "tc_rmse_bridge_core_defect_mK": 109.0,
+          "tc_rmse_bridge_defect_mK": 110.3,
+          "tc_rmse_bridge_ends_mK": 34.3,
+          "tc_rmse_bridge_ends_annulus_mK": 40.84,
+          "tc_rmse_bridge_ends_background_mK": 9.678,
+          "tc_rmse_bridge_ends_background_sd_mK": 0.5781,
+          "tc_rmse_bridge_ends_defect_mK": 114.1,
+          "tc_rmse_in_bridge_strong_mK": 107.6,
+          "tc_rmse_in_bridge_strong_sd_mK": 7.102,
+          "tc_rmse_in_bridge_weak_mK": 160.3,
+          "tc_rmse_in_bridge_weak_sd_mK": 11.56,
+          "tc_rmse_in_taper_mK": 191.7,
+          "tc_rmse_in_taper_sd_mK": 18.21,
+          "tc_rmse_roi_mK": 29.66,
+          "tc_rmse_roi_annulus_mK": 46.49,
+          "tc_rmse_roi_background_mK": 21.78,
+          "tc_rmse_roi_background_sd_mK": 0.9957,
+          "tc_rmse_roi_defect_mK": 128.1,
+          "tc_rmse_taper_mK": 27.57,
+          "tc_rmse_taper_annulus_mK": 60.64,
+          "tc_rmse_taper_background_mK": 23.35,
+          "tc_rmse_taper_background_sd_mK": 1.099,
+          "tc_rmse_taper_defect_mK": 190.5,
+          "tc_bias_roi_background_mK": 2.665,
+          "tc_bias_bridge_background_mK": -2.443,
+          "tc_bias_taper_background_mK": 3.621,
+          "tc_bias_bridge_core_background_mK": -3.645,
+          "defects_found": 77,
+          "defects_matched": 59,
+          "precision": 0.7662,
+          "recall": 0.602,
+          "precision_100nm": 0.7403,
+          "recall_100nm": 0.5816,
+          "precision_sd": 0.05593,
+          "recall_sd": 0.04014,
+          "recall_by_kind": {
+            "bridge_strong": 0.8413,
+            "bridge_weak": 0.2381,
+            "taper": 0.07143
+          },
+          "true_by_kind": {
+            "bridge_strong": 63,
+            "bridge_weak": 21,
+            "taper": 14
+          },
+          "recall_by_transition_drop": {
+            "bin0": 0.2222,
+            "bin1": 0.25,
+            "bin2": 0.7273,
+            "bin3": 0.8182,
+            "bin4": 0.8824,
+            "bin5": 0.9231
+          },
+          "true_by_transition_drop": {
+            "bin0": 9,
+            "bin1": 12,
+            "bin2": 11,
+            "bin3": 22,
+            "bin4": 17,
+            "bin5": 13
+          },
+          "recall_by_kind_sd": {
+            "bridge_strong": 0.03914,
+            "bridge_weak": 0.09204,
+            "taper": 0.07533
+          },
+          "chance_precision": 0.1662,
+          "chance_recall": 0.1306,
+          "difference_from_main_mK": {
+            "roi": [
+              1.241,
+              0.1513
+            ],
+            "bridge_core": [
+              0.207,
+              0.04238
+            ],
+            "bridge_ends": [
+              -3.913,
+              0.5061
+            ],
+            "taper": [
+              1.503,
+              0.1833
+            ]
+          }
+        },
+        "unet": {
+          "tc_rmse_bridge_mK": 37.92,
+          "tc_rmse_bridge_annulus_mK": 37.91,
+          "tc_rmse_bridge_background_mK": 19.18,
+          "tc_rmse_bridge_background_sd_mK": 0.75,
+          "tc_rmse_bridge_core_mK": 37.64,
+          "tc_rmse_bridge_core_annulus_mK": 36.48,
+          "tc_rmse_bridge_core_background_mK": 17.57,
+          "tc_rmse_bridge_core_background_sd_mK": 0.744,
+          "tc_rmse_bridge_core_defect_mK": 98.8,
+          "tc_rmse_bridge_defect_mK": 102.7,
+          "tc_rmse_bridge_ends_mK": 38.47,
+          "tc_rmse_bridge_ends_annulus_mK": 41.87,
+          "tc_rmse_bridge_ends_background_mK": 21.77,
+          "tc_rmse_bridge_ends_background_sd_mK": 1.034,
+          "tc_rmse_bridge_ends_defect_mK": 112.9,
+          "tc_rmse_in_bridge_strong_mK": 98.36,
+          "tc_rmse_in_bridge_strong_sd_mK": 8.667,
+          "tc_rmse_in_bridge_weak_mK": 160.2,
+          "tc_rmse_in_bridge_weak_sd_mK": 11.45,
+          "tc_rmse_in_taper_mK": 184.0,
+          "tc_rmse_in_taper_sd_mK": 20.44,
+          "tc_rmse_roi_mK": 29.55,
+          "tc_rmse_roi_annulus_mK": 44.22,
+          "tc_rmse_roi_background_mK": 22.79,
+          "tc_rmse_roi_background_sd_mK": 0.7888,
+          "tc_rmse_roi_defect_mK": 120.4,
+          "tc_rmse_taper_mK": 27.17,
+          "tc_rmse_taper_annulus_mK": 55.53,
+          "tc_rmse_taper_background_mK": 23.4,
+          "tc_rmse_taper_background_sd_mK": 0.8502,
+          "tc_rmse_taper_defect_mK": 182.0,
+          "tc_bias_roi_background_mK": -1.458,
+          "tc_bias_bridge_background_mK": 0.498,
+          "tc_bias_taper_background_mK": -1.824,
+          "tc_bias_bridge_core_background_mK": -4.198,
+          "defects_found": 94,
+          "defects_matched": 53,
+          "precision": 0.5638,
+          "recall": 0.5408,
+          "precision_100nm": 0.5106,
+          "recall_100nm": 0.4898,
+          "precision_sd": 0.05276,
+          "recall_sd": 0.03652,
+          "recall_by_kind": {
+            "bridge_strong": 0.7937,
+            "bridge_weak": 0.09524,
+            "taper": 0.07143
+          },
+          "true_by_kind": {
+            "bridge_strong": 63,
+            "bridge_weak": 21,
+            "taper": 14
+          },
+          "recall_by_transition_drop": {
+            "bin0": 0.0,
+            "bin1": 0.1667,
+            "bin2": 0.7273,
+            "bin3": 0.7273,
+            "bin4": 0.8235,
+            "bin5": 0.9231
+          },
+          "true_by_transition_drop": {
+            "bin0": 9,
+            "bin1": 12,
+            "bin2": 11,
+            "bin3": 22,
+            "bin4": 17,
+            "bin5": 13
+          },
+          "recall_by_kind_sd": {
+            "bridge_strong": 0.04618,
+            "bridge_weak": 0.06303,
+            "taper": 0.07533
+          },
+          "chance_precision": 0.1351,
+          "chance_recall": 0.1296,
+          "difference_from_main_mK": {
+            "roi": [
+              3.491,
+              0.4297
+            ],
+            "bridge_core": [
+              1.051,
+              0.3913
+            ],
+            "bridge_ends": [
+              5.06,
+              0.8822
+            ],
+            "taper": [
+              3.639,
+              0.4733
+            ]
+          }
+        },
+        "region_mean_reference": {
+          "tc_rmse_bridge_mK": 79.23,
+          "tc_rmse_bridge_annulus_mK": 86.4,
+          "tc_rmse_bridge_background_mK": 25.9,
+          "tc_rmse_bridge_core_mK": 82.65,
+          "tc_rmse_bridge_core_annulus_mK": 85.44,
+          "tc_rmse_bridge_core_background_mK": 21.43,
+          "tc_rmse_bridge_core_defect_mK": 230.7,
+          "tc_rmse_bridge_defect_mK": 228.1,
+          "tc_rmse_bridge_ends_mK": 65.28,
+          "tc_rmse_bridge_ends_annulus_mK": 81.59,
+          "tc_rmse_bridge_ends_background_mK": 27.43,
+          "tc_rmse_bridge_ends_defect_mK": 203.3,
+          "tc_rmse_in_bridge_strong_mK": 239.0,
+          "tc_rmse_in_bridge_weak_mK": 239.1,
+          "tc_rmse_in_taper_mK": 217.3,
+          "tc_rmse_roi_mK": 58.13,
+          "tc_rmse_roi_annulus_mK": 92.25,
+          "tc_rmse_roi_background_mK": 45.39,
+          "tc_rmse_roi_defect_mK": 228.0,
+          "tc_rmse_taper_mK": 51.8,
+          "tc_rmse_taper_annulus_mK": 103.9,
+          "tc_rmse_taper_background_mK": 48.17,
+          "tc_rmse_taper_defect_mK": 227.3
+        },
+        "unet_minus_deconvolution_mK": {
+          "roi": [
+            1.012,
+            0.6066
+          ],
+          "bridge_core": [
+            7.877,
+            0.5797
+          ],
+          "bridge_ends": [
+            12.1,
+            0.9881
+          ],
+          "taper": [
+            0.04762,
+            0.6714
           ]
         }
       }
@@ -13495,11 +18510,29 @@
         }
       },
       "true_healing_length_0.5um": {
-        "what": "数据的热化长度是 0.5 μm，方法仍按 0.86 μm（参数和 U-Net 沿用主结果的）",
+        "what": "数据的热化长度是 0.5 μm，方法仍按 0.86 μm（参数和 U-Net 沿用主结果的）；信噪比相同（噪声按这份数据自己的最大信号定标）",
         "n_samples": 100,
         "seeds": [
           200000,
           200099
+        ],
+        "peak_signal_ratio_to_main": [
+          0.548,
+          0.4842,
+          0.5981
+        ]
+      },
+      "true_healing_length_0.5um_same_absolute_noise": {
+        "what": "数据的热化长度是 0.5 μm，方法仍按 0.86 μm（参数和 U-Net 沿用主结果的）；噪声的绝对大小与主测试集的同一个样本相同",
+        "n_samples": 100,
+        "seeds": [
+          200000,
+          200099
+        ],
+        "peak_signal_ratio_to_main": [
+          0.548,
+          0.4842,
+          0.5981
         ]
       },
       "true_healing_length_0.5um_deconvolution_knows_it": {
@@ -13577,11 +18610,29 @@
         }
       },
       "true_healing_length_1.5um": {
-        "what": "数据的热化长度是 1.5 μm，方法仍按 0.86 μm（参数和 U-Net 沿用主结果的）",
+        "what": "数据的热化长度是 1.5 μm，方法仍按 0.86 μm（参数和 U-Net 沿用主结果的）；信噪比相同（噪声按这份数据自己的最大信号定标）",
         "n_samples": 100,
         "seeds": [
           200000,
           200099
+        ],
+        "peak_signal_ratio_to_main": [
+          1.678,
+          1.56,
+          2.039
+        ]
+      },
+      "true_healing_length_1.5um_same_absolute_noise": {
+        "what": "数据的热化长度是 1.5 μm，方法仍按 0.86 μm（参数和 U-Net 沿用主结果的）；噪声的绝对大小与主测试集的同一个样本相同",
+        "n_samples": 100,
+        "seeds": [
+          200000,
+          200099
+        ],
+        "peak_signal_ratio_to_main": [
+          1.678,
+          1.56,
+          2.039
         ]
       },
       "true_healing_length_1.5um_deconvolution_knows_it": {
@@ -13659,27 +18710,81 @@
         }
       },
       "transition_width_0.04K": {
-        "what": "数据的局部转变宽度是 0.04 K，方法仍按 0.02 K（参数和 U-Net 沿用主结果的）",
+        "what": "数据的局部转变宽度是 0.04 K，方法仍按 0.02 K（参数和 U-Net 沿用主结果的）；信噪比相同（噪声按这份数据自己的最大信号定标）",
         "n_samples": 100,
         "seeds": [
           200000,
           200099
+        ],
+        "peak_signal_ratio_to_main": [
+          0.6403,
+          0.5341,
+          0.7998
+        ]
+      },
+      "transition_width_0.04K_same_absolute_noise": {
+        "what": "数据的局部转变宽度是 0.04 K，方法仍按 0.02 K（参数和 U-Net 沿用主结果的）；噪声的绝对大小与主测试集的同一个样本相同",
+        "n_samples": 100,
+        "seeds": [
+          200000,
+          200099
+        ],
+        "peak_signal_ratio_to_main": [
+          0.6403,
+          0.5341,
+          0.7998
         ]
       },
       "bridge_boundary_25nm": {
-        "what": "桥区与展宽段之间的 Tc 过渡宽 25 nm（主结果和训练数据是 100 nm）；参数和 U-Net 沿用主结果的",
+        "what": "桥区与展宽段之间的 Tc 过渡宽 25 nm（主结果和训练数据是 100 nm）；参数和 U-Net 沿用主结果的；信噪比相同（噪声按这份数据自己的最大信号定标）",
         "n_samples": 100,
         "seeds": [
           200000,
           200099
+        ],
+        "peak_signal_ratio_to_main": [
+          1.03,
+          0.881,
+          1.184
+        ]
+      },
+      "bridge_boundary_25nm_same_absolute_noise": {
+        "what": "桥区与展宽段之间的 Tc 过渡宽 25 nm（主结果和训练数据是 100 nm）；参数和 U-Net 沿用主结果的；噪声的绝对大小与主测试集的同一个样本相同",
+        "n_samples": 100,
+        "seeds": [
+          200000,
+          200099
+        ],
+        "peak_signal_ratio_to_main": [
+          1.03,
+          0.881,
+          1.184
         ]
       },
       "bridge_boundary_moved_150nm": {
-        "what": "Tc 偏低的区域向两侧各多伸出 150 nm；参数和 U-Net 沿用主结果的",
+        "what": "Tc 偏低的区域向两侧各多伸出 150 nm；参数和 U-Net 沿用主结果的；信噪比相同（噪声按这份数据自己的最大信号定标）",
         "n_samples": 100,
         "seeds": [
           200000,
           200099
+        ],
+        "peak_signal_ratio_to_main": [
+          1.112,
+          0.9181,
+          1.341
+        ]
+      },
+      "bridge_boundary_moved_150nm_same_absolute_noise": {
+        "what": "Tc 偏低的区域向两侧各多伸出 150 nm；参数和 U-Net 沿用主结果的；噪声的绝对大小与主测试集的同一个样本相同",
+        "n_samples": 100,
+        "seeds": [
+          200000,
+          200099
+        ],
+        "peak_signal_ratio_to_main": [
+          1.112,
+          0.9181,
+          1.341
         ]
       },
       "line_noise_fraction_0": {
@@ -13696,6 +18801,170 @@
         "seeds": [
           200000,
           200199
+        ]
+      }
+    },
+    "main_on_paired_samples": {
+      "what": "主结果只在前 100 个测试样本上的背景误差 (mK)；模型失配的消融是与它配对比较的",
+      "n_samples": 100,
+      "errors": {
+        "10": {
+          "paper": {
+            "roi": 75.36,
+            "bridge_core": 17.2,
+            "bridge_ends": 44.75,
+            "taper": 81.08
+          },
+          "deconv": {
+            "roi": 26.98,
+            "bridge_core": 13.16,
+            "bridge_ends": 32.48,
+            "taper": 27.8
+          },
+          "unet": {
+            "roi": 25.44,
+            "bridge_core": 20.86,
+            "bridge_ends": 21.78,
+            "taper": 26.15
+          }
+        },
+        "30": {
+          "paper": {
+            "roi": 74.68,
+            "bridge_core": 17.01,
+            "bridge_ends": 44.59,
+            "taper": 80.33
+          },
+          "deconv": {
+            "roi": 23.38,
+            "bridge_core": 10.8,
+            "bridge_ends": 20.71,
+            "taper": 24.63
+          },
+          "unet": {
+            "roi": 20.27,
+            "bridge_core": 17.12,
+            "bridge_ends": 17.17,
+            "taper": 20.81
+          }
+        },
+        "100": {
+          "paper": {
+            "roi": 74.27,
+            "bridge_core": 16.9,
+            "bridge_ends": 44.33,
+            "taper": 79.9
+          },
+          "deconv": {
+            "roi": 20.54,
+            "bridge_core": 9.49,
+            "bridge_ends": 13.59,
+            "taper": 21.85
+          },
+          "unet": {
+            "roi": 19.3,
+            "bridge_core": 16.52,
+            "bridge_ends": 16.71,
+            "taper": 19.76
+          }
+        }
+      }
+    },
+    "unet_seeds": {
+      "10": {
+        "tc_rmse_roi_background_mK": [
+          25.81,
+          25.66,
+          25.34
+        ],
+        "tc_rmse_bridge_core_background_mK": [
+          21.23,
+          21.5,
+          21.33
+        ],
+        "tc_rmse_bridge_ends_background_mK": [
+          21.97,
+          23.98,
+          21.95
+        ],
+        "tc_rmse_taper_background_mK": [
+          26.53,
+          26.21,
+          25.98
+        ],
+        "precision": [
+          0.9688,
+          0.848,
+          0.7832
+        ],
+        "recall": [
+          0.4286,
+          0.4885,
+          0.5161
+        ]
+      },
+      "30": {
+        "tc_rmse_roi_background_mK": [
+          20.47,
+          20.12,
+          19.25
+        ],
+        "tc_rmse_bridge_core_background_mK": [
+          17.26,
+          17.17,
+          16.37
+        ],
+        "tc_rmse_bridge_ends_background_mK": [
+          17.39,
+          18.61,
+          17.74
+        ],
+        "tc_rmse_taper_background_mK": [
+          21.0,
+          20.54,
+          19.65
+        ],
+        "precision": [
+          0.869,
+          0.9469,
+          0.7529
+        ],
+        "recall": [
+          0.5806,
+          0.4931,
+          0.5899
+        ]
+      },
+      "100": {
+        "tc_rmse_roi_background_mK": [
+          19.42,
+          19.03,
+          17.48
+        ],
+        "tc_rmse_bridge_core_background_mK": [
+          16.73,
+          16.58,
+          15.49
+        ],
+        "tc_rmse_bridge_ends_background_mK": [
+          17.03,
+          17.73,
+          17.06
+        ],
+        "tc_rmse_taper_background_mK": [
+          19.86,
+          19.38,
+          17.73
+        ],
+        "precision": [
+          0.8571,
+          0.7543,
+          0.7975
+        ],
+        "recall": [
+          0.5806,
+          0.6083,
+          0.5991
         ]
       }
     }

@@ -87,13 +87,13 @@ python scripts/run_m6.py data
 python scripts/run_m6.py train
 ```
 
-评估三条基线并做消融，生成 `figures/m6_*.png` 和 `reports/m6_results.json`（4 核约 30 分钟；消融里要另外训练两个减少温度点的 U-Net，每个约 35 分钟，权重存在 `data/wp4/`，已有就直接读）：
+评估三条基线并做消融，生成 `figures/m6_*.png` 和 `reports/m6_results.json`（4 核约 20 分钟；消融里要另外训练两个减少温度点的 U-Net，每个约 35 分钟，权重存在 `data/wp4/`，已有就直接读）：
 
 ```bash
 python scripts/run_m6.py eval
 ```
 
-另外训练两个随机种子的 U-Net（每个约 35 分钟），把三个种子的结果补进 `reports/m6_results.json`：
+另外训练两个随机种子的 U-Net（每个约 30 分钟），把三个种子的结果补进 `reports/m6_results.json`（`eval` 重跑以后这一步也要重跑，网络已有时只要 1 分钟）：
 
 ```bash
 python scripts/run_m6.py seeds
