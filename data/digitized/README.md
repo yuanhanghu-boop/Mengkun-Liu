@@ -1,7 +1,7 @@
 # 数字化数据
 
 这里的所有文件都是从论文图中数字化得到的（`digitized`），**不是原始数据**。
-来源：Jing et al., arXiv:2504.14547。生成方法见 `scripts/digitize_paper_figures.py`；论文图片有版权，不放进仓库。
+来源：Jing et al., arXiv:2504.14547（v1；截至 2026-11-16 arXiv 上只有这一个版本，数字化脚本里的像素坐标按这一版的图定）。生成方法见 `scripts/digitize_paper_figures.py`；论文图片有版权，不放进仓库。
 
 | 文件 | 论文图 | 内容 | 精度 |
 | --- | --- | --- | --- |

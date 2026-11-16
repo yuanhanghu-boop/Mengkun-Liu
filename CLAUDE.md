@@ -33,7 +33,7 @@ WP1 电–热正向模型（地基）→ WP2 读出前端稳定性与噪声、WP
 - 仓库：`yuanhanghu-boop/Mengkun-Liu`，其根目录即简介第 7 节的 `boson-modeling/`（不再套子目录）。
 - 文档和代码注释用简体中文；变量名、函数名用英文。
 - 内部计算统一 SI 单位；图中可用 K、μm、nW。
-- 依赖：Python ≥ 3.10、numpy、scipy、matplotlib、pyyaml、pytest；WP2 加 ngspice、PySpice、schemdraw；WP4 加 PyTorch。
+- 依赖：Python ≥ 3.10、numpy、scipy、matplotlib、pyyaml、pytest；WP2 加 ngspice（经子进程调用，没有用 PySpice，D30）、schemdraw；WP4 加 PyTorch。
 - 每个物理模块配最小单元测试（能量守恒、网格收敛、与解析解对比）。
 - 每个参数在 `docs/assumptions.md` 有来源或标 ASSUMED；关键决策写入 `docs/decisions.md`。
 - 论文 PDF 从 arxiv.org 获取（云端环境 `mengkun-liu` 已放行该域名）；论文图片有版权，不入库，只入库数字化脚本和 `data/digitized/` 的 CSV。
