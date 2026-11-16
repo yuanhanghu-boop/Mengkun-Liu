@@ -11,7 +11,7 @@
 | M3 临界电流、谐波解调、几何扫参（WP1） | 完成，见 `reports/wp1_report.md` |
 | M4 集总稳定性（WP2）、THz 可行性（WP3） | 完成，见 `reports/wp2_noise_budget.md`、`reports/wp3_feasibility_memo.md` |
 | M5 电路仿真、噪声预算、原理图、台架测试计划（WP2） | 完成，见 `reports/wp2_noise_budget.md`、`reports/wp2_bench_test_plan.md` |
-| M6 合成数据、三条反演基线、评估指标（WP4） | 完成（只有合成数据；真实数据的验证尚未做），见 `reports/wp4_inversion.md` |
+| M6 合成数据、三条反演基线、评估指标（WP4） | 完成，经两轮独立评审后修订（只有合成数据；真实数据的验证尚未做），见 `reports/wp4_inversion.md` |
 
 M1 的材料参数和 R(T) 都是 `ASSUMED`。M2 改用论文图数字化的 R(T) 和器件轮廓（`data/digitized/`，不是原始数据），热学参数仍是 `ASSUMED`。结果只能看趋势，不能当作定量预测。出处见 `docs/assumptions.md`，文献清单见 `docs/references.md`。WP3 的数字用的是占位的针尖模型，并以论文的红外实验为锚点，不确定度是量级的。M4 的文献核对发现 M3 基准用的薄膜方块电阻（0.26 Ω）低于文献范围，见 `reports/wp1_report.md` 末尾的更正。M5 的电路寄生参数（回路电感、引线电感和电阻）都是 `ASSUMED` 的量级；台架分析脚本附带的演示用的是模型生成的数据，不是测量结果。M6 的反演全部在 WP1 模型生成的合成数据上评估，随机 Tc 图和噪声的分布都是 `ASSUMED`，指标不能当作真实数据上的预期。
 
@@ -75,7 +75,7 @@ python scripts/run_m5.py
 ngspice -b netlists/shunt_tran_8.15K.cir
 ```
 
-运行 M6。三步可以分开做，也可以用 `all` 连着做；只在本机 CPU 上算，不用外部算力。合成数据写到 `data/wp4/`（约 1.2 GB，不入库）：
+运行 M6。四步（`data`、`train`、`eval`、`seeds`）可以分开做，也可以用 `all` 连着做；只在本机 CPU 上算，不用外部算力。合成数据写到 `data/wp4/`（约 1.2 GB，不入库）：
 
 ```bash
 python scripts/run_m6.py data
@@ -99,10 +99,10 @@ python scripts/run_m6.py eval
 python scripts/run_m6.py seeds
 ```
 
-把结果文件里的数字排成报告用的表格（`reports/wp4_inversion.md` 里的表格都是这样生成的）：
+把结果文件里的数字排成表格（`reports/m6_tables.md` 就是这样生成的，报告正文里的数取自这些表）：
 
 ```bash
-python scripts/run_m6.py tables
+python scripts/run_m6.py tables > reports/m6_tables.md
 ```
 
 改了代码以后，先用很少的样本把流程走一遍（几分钟，结果写到 `data/wp4/quick/`，不覆盖正式结果）：

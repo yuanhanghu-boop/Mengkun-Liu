@@ -585,6 +585,32 @@ def loop_gain_stats(bench, test, n=6):
     return {"samples": n, "max_over_temperatures": [r4(v) for v in peak], "median": r4(float(np.median(peak)))}
 
 
+def defect_contrast(bench, test):
+    """缺陷在原始的图上是亮还是暗（无噪声的图）。
+
+    取窄桥里只有一个缺陷、它是强缺陷而且在窄桥内部的样本。在"桥上离缺陷 0.25 μm 以外的地方信号最大"的那个温度上，
+    算缺陷所在那一列的信号（沿宽度平均）与那些远处的列的平均信号之比。小于 1 表示缺陷是暗的。
+    """
+    rows = np.nonzero(bench.mask[:, bench.geom.nx // 2])[0]
+    cols = np.nonzero(bench.reg["bridge_core"][rows[0]])[0]
+    ratios = []
+    for i in range(len(test["tc"])):
+        inside = [(c, k) for _, c, k, *_ in bench.truth(test, i)["defects"] if k != "taper"]
+        if len(inside) != 1 or inside[0][1] != "bridge_strong":
+            continue
+        col = int(round(inside[0][0]))
+        far = [c for c in cols if abs(c - col) * bench.h > 0.25e-6]
+        if col not in cols or len(far) < 4:
+            continue
+        prof = test["stack"][i][:, rows, :].mean(axis=1)             # (温度, x)
+        k = int(np.argmax(prof[:, far].mean(axis=1)))
+        ratios.append(float(prof[k, col] / prof[k, far].mean()))
+    ratios = np.array(ratios)
+    return {"what": "无噪声的图上，桥上别处信号最大的那个温度，强缺陷所在位置的信号 / 别处的信号（只含一个窄桥缺陷的样本）",
+            "n_samples": int(len(ratios)), "median": r4(float(np.median(ratios))),
+            "quartiles": [r4(float(q)) for q in np.percentile(ratios, [25, 75])], "fraction_below_1": r4(float((ratios < 1).mean()))}
+
+
 def smear_length(bench, est_all, min_step=0.05):
     """逐点找峰的图上，桥区偏低的 Tc 伸进展宽段多远：沿器件轴线，估计值越过"桥区水平与展宽段水平的中点"的位置
     减去窄桥端点的位置 (m)。每个样本两端各算一次；两个水平相差不到 min_step (K) 的不算。返回各端的结果。"""
@@ -830,6 +856,7 @@ def stage_eval():
             "n_ends": int(len(smear)), "median": r4(float(np.median(smear)) * 1e6) if len(smear) else None,
             "quartiles": [r4(float(q) * 1e6) for q in np.percentile(smear, [25, 75])] if len(smear) else None,
             "paper_fig2b_digitized": 0.65},
+        "defect_contrast_in_raw_maps": defect_contrast(bench, test),
         "ablation": ablation, "ablation_settings": extra, "example_samples": pick,
     }
     (OUT_REP / "m6_results.json").write_text(json.dumps(out, indent=2, ensure_ascii=False))
@@ -969,6 +996,10 @@ def stage_tables():
     sm, lg = out["paper_method_smear_beyond_bridge_end_um"], out["device"]["loop_gain"]
     print(f"\n逐点找峰的图上桥区伸进展宽段的长度：中位数 {sm['median']} μm（四分位 {sm['quartiles']}，{sm['n_ends']} 个桥端）；论文 Fig. 2(b) 数字化值 {sm['paper_fig2b_digitized']} μm")
     print(f"回路增益（各浴温里的最大值，{lg['samples']} 个样本）：{lg['max_over_temperatures']}")
+    if "defect_contrast_in_raw_maps" in out:
+        dc = out["defect_contrast_in_raw_maps"]
+        print(f"强缺陷处的信号 / 桥上别处的信号（别处信号最大的温度上）：中位数 {dc['median']}（四分位 {dc['quartiles']}，{dc['n_samples']} 个样本，"
+              f"{100 * dc['fraction_below_1']:.0f}% 小于 1）")
 
 
 if __name__ == "__main__":
@@ -983,4 +1014,5 @@ if __name__ == "__main__":
         stage_seeds()
     if STAGE == "tables":
         stage_tables()
-    print(f"完成（{STAGE}），用时 {time.time() - t0:.0f} s")
+    if STAGE != "tables":
+        print(f"完成（{STAGE}），用时 {time.time() - t0:.0f} s")
