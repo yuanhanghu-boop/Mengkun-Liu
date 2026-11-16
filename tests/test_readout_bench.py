@@ -111,7 +111,7 @@ def test_step_time_constant_matches_tes_formula(ptc):
     assert np.isclose(y0, I[0], rtol=1e-4, atol=0) and np.isclose(y_inf, I[-1], rtol=1e-4, atol=0)
 
 
-def test_step_fit_ignores_rows_before_the_step(ptc):
+def test_step_fit_ignores_rows_before_the_step(ptc, clean):
     """记录里有台阶之前的读数、电压慢慢调过去、读数有噪声时，拟合不给出错的或负的时间常数。"""
     ref = bench.fit_step(*step_record(ptc, 14.0, R_SENSE, pre=0.0)[:2])[0]
     assert np.isclose(ref, ptc.tau_eff(*bench.stable_state(ptc, T_AMB, 14.0, R_SENSE), R_SENSE), rtol=0.05, atol=0)   # 3% 的台阶偏小约 4%
@@ -123,6 +123,8 @@ def test_step_fit_ignores_rows_before_the_step(ptc):
     assert bench.fit_step(t, I)[0] > 1.05 * ref
     tau, _, _, t0 = bench.fit_step(t, I, V)
     assert np.isclose(tau, ref, rtol=0.01, atol=0) and t0 == 13.0
+    _, res = bench.analyze(dict(clean, steps=[(14.0, t, I, V)]), T_AMB, R_SENSE, R_max=ptc.R_max)   # 台阶的第 4 项是电源电压
+    assert res["steps"][0]["tau_eff"] == tau and res["steps"][0]["valid"]
     # 噪声 0.3%（计划要求的精度）：20 次里没有离谱的值，散布约 6%
     t, I, _ = step_record(ptc, 14.0, R_SENSE)
     rng = np.random.default_rng(2)
@@ -304,6 +306,83 @@ def test_pipeline_with_power_law_dissipation(ptc):
     assert sw["jump_between_V"][0] <= V_s[i] <= sw["jump_between_V"][1]
 
 
+def test_sweep_verdicts_beyond_range_and_near_critical(ptc, clean):
+    """预测的跳变电压高于扫描的最高电压：扫描范围内不跳变。阻值略高于临界值、回滞小于步长：判断不了，不说"不是跳变"。"""
+    sw = bench.synthetic_dataset(ptc, T_AMB, R_SENSE, [390.0, 180.0], np.random.default_rng(0), noise=0.0)["sweeps"]
+    assert bench.load_line_jump(ptc, T_AMB, 390.0)["V_supply"] > 30.0                # 真实的跳变在 34.6 V，扫描只到 30 V
+    up_only = {k: v for k, v in sw[0].items() if k != "down"}
+    _, res = bench.analyze(dict(clean, sweeps=[up_only, sw[0], sw[1]]), T_AMB, R_SENSE, R_max=ptc.R_max)
+    for s in res["sweeps"][:2]:                                                     # 有没有降压扫描都一样
+        assert s["jump"] is False and s["jump_basis"] == "jump_above_sweep_range" and s["jump_between_V"] is None
+        assert s["predicted_jump_V"] > s["V_supply_max"] == 30.0
+    assert sum("高于这次扫描的最高电压" in w for w in res["warnings"]) == 2
+    near = res["sweeps"][2]                                                         # 180 Ω：真实的回滞只有 0.16 V，扫描步长 0.5 V
+    true = bench.load_line_jump(ptc, T_AMB, 180.0)
+    assert 0.1 < true["V_supply"] - true["V_return"] < 0.25 and near["hysteresis_between_V"] == []
+    assert near["jump"] is None and near["jump_basis"] == "hysteresis_below_step" and near["ratio_to_min_dVdI"] > 1.0
+    # 只有升压扫描时同样判断不了
+    _, res = bench.analyze(dict(clean, sweeps=[{k: v for k, v in sw[1].items() if k != "down"}]), T_AMB, R_SENSE, R_max=ptc.R_max)
+    assert res["sweeps"][0]["jump"] is None and res["sweeps"][0]["jump_basis"] == "near_critical"
+
+
+def test_step_fit_survives_noisy_voltage_column_and_bad_readings(ptc):
+    """同时记录的电源电压有 0.1% 的噪声或一个坏读数、电流里有一个坏读数时，拟合的起点不被带偏。"""
+    ref = bench.fit_step(*step_record(ptc, 14.0, R_SENSE, pre=0.0)[:2])[0]
+    t, I, V = step_record(ptc, 14.0, R_SENSE, ramp=3.0)
+    rng = np.random.default_rng(5)
+    for trial in range(10):
+        tau = bench.fit_step(t, I, V * (1 + 1e-3 * rng.standard_normal(len(V))))[0]
+        assert np.isclose(tau, ref, rtol=0.03, atol=0), trial
+    glitch = V.copy()
+    glitch[np.searchsorted(t, 100.0)] *= 1.005                                      # 台阶之后 90 s 处电压读数跳了 0.5%
+    assert np.isclose(bench.fit_step(t, I, glitch)[0], ref, rtol=0.03, atol=0)
+    t, I, _ = step_record(ptc, 14.0, R_SENSE)
+    for k, factor in ((5, 1.06), (5, 0.0), (120, 1.06)):                            # 台阶之前或之后的一个坏读数（偏高 6%，或者掉成 0）
+        bad = I.copy()
+        bad[k] *= factor
+        assert np.isclose(bench.fit_step(t, bad)[0], ref, rtol=0.05, atol=0), (k, factor)
+
+
+def test_resistor_table_respects_supply_limit(ptc, clean):
+    """演示跳变的电阻：1.5–2 倍，并且预测的跳变电压低于电源上限的 95%。没有合适的阻值时给出可用的范围。"""
+    V, I = clean["iv"][1], clean["iv"][2]
+    role = lambda limit: {r["R"]: r["role"] for r in bench.resistor_table(V, I, V_limit=limit)}
+    assert role(30.0)[270.0] == "jump" and role(30.0)[82.0] == "no_jump"
+    assert role(30.0)[220.0] == ""                                                 # 1.35 倍：会跳变，但回滞太小，不推荐
+    assert role(24.0)[270.0] == "" and role(26.0)[270.0] == ""                     # 25.5 V 跳变：超过 24 V，也超过 26 V 的 95%
+    assert role(27.5)[270.0] == "jump"
+    lo, hi = bench.jump_window(V, I, 30.0)
+    z = bench.negative_slope(V, I)[0]
+    assert np.isclose(lo, 1.5 * z, rtol=1e-12, atol=0) and lo < 270.0 < hi <= 2.0 * z + 1e-9
+    assert bench.jump_from_iv(V, I, hi)["V_supply"] < 0.95 * 30.0 <= bench.jump_from_iv(V, I, 1.03 * hi)["V_supply"] or hi > 1.99 * z
+    lo, hi = bench.jump_window(V, I, 24.0)                                          # 上限低于下限：1.5 倍的电阻也到不了
+    assert hi < lo and bench.jump_from_iv(V, I, hi)["V_supply"] < 0.95 * 24.0
+
+
+def test_calibration_fit_quality_and_short_sampling(ptc, clean):
+    """R_max 给错时标定点与拟合式对不上，要有警告；采样间隔太长（响应时间不到采样间隔的 2 倍）的台阶不进入平均。"""
+    steep = PTCThermistor(R25=50.0, T_ref=353.15, a=0.30, G=8e-3, C=0.24, R_max=1e5)
+    data = bench.synthetic_dataset(steep, T_AMB, R_SENSE, [], np.random.default_rng(0), noise=0.0)
+    _, good = bench.analyze(data, T_AMB, R_SENSE, R_max=1e5)
+    _, wrong = bench.analyze(data, T_AMB, R_SENSE, R_max=1e6)                        # setup.yaml 里漏了 R_max，用了默认值
+    assert good["rt_rms_residual"] < 1e-6 and not any("R_max" in w for w in good["warnings"])
+    assert wrong["rt_rms_residual"] > 0.1 and any("R_max" in w for w in wrong["warnings"])
+    assert np.isclose(good["a"], 0.30, rtol=1e-6, atol=0) and wrong["a"] < 0.27
+    t, I, _ = step_record(ptc, 22.0, R_SENSE, dt=2.0)                                # τ_eff 约 2.7 s，每 2 s 一个点
+    _, res = bench.analyze(dict(clean, steps=[(22.0, t, I)]), T_AMB, R_SENSE, R_max=ptc.R_max)
+    assert not res["steps"][0]["valid"] and res["tau"] is None and any("采样间隔" in w for w in res["warnings"])
+
+
+def test_supply_display_offset_is_reported_separately(ptc, clean):
+    """电源显示比实际高 0.3 V：反推的取样电阻不受影响，偏移单独报告并警告。"""
+    Vs, V, I = clean["iv"]
+    _, res = bench.analyze(dict(clean, iv=(Vs + 0.3, V, I)), T_AMB, R_SENSE, R_max=ptc.R_max)
+    assert np.isclose(res["sense_resistance_from_data"], R_SENSE, rtol=0.02, atol=0)
+    assert np.isclose(res["supply_offset"], 0.3, rtol=0.05, atol=0) and any("系统地高" in w for w in res["warnings"])
+    _, res = bench.analyze(clean, T_AMB, R_SENSE, R_max=ptc.R_max)
+    assert abs(res["supply_offset"]) < 1e-6 and res["warnings"] == []
+
+
 def test_script_reads_synthetic_flag_from_every_file(script, tmp_path, capsys, monkeypatch):
     """脚本一级：SYNTHETIC 标记从 setup.yaml 和每个 CSV 读，并点出带标记的文件；数据格式的新旧两种写法都能读。"""
     demo = tmp_path / "demo"
@@ -360,3 +439,47 @@ def test_script_demo_refuses_real_data_and_reports_no_deleted_files(script, tmp_
     out = capsys.readouterr().out
     assert "不是测量结果" in out and "--keep" in out
     assert "bench_analysis.png" not in out and "bench_results.json" not in out and "输出：" not in out
+
+
+def test_script_options_and_output_folder_guard(script, tmp_path, capsys, monkeypatch):
+    """脚本一级：setup.yaml 里的 supply_limit、candidate_resistors、R_max 和台阶文件的第三列都起作用；
+    示例不写进放着实测结果的目录。"""
+    monkeypatch.setattr(script.bench, "plot_analysis", lambda *a, **k: None)
+    demo = tmp_path / "demo"
+    script.main(["--demo", "--keep", str(demo)])
+    base = json.loads((demo / "bench_results.json").read_text(encoding="utf-8"))
+    setup = yaml.safe_load((demo / "setup.yaml").read_text(encoding="utf-8"))
+
+    def rerun(**change):
+        (demo / "setup.yaml").write_text(yaml.safe_dump({**setup, **change}), encoding="utf-8")
+        script.main([str(demo)])
+        return json.loads((demo / "bench_results.json").read_text(encoding="utf-8"))
+
+    roles = lambda res: {r["R"]: r["role"] for r in res["resistor_table"]}
+    assert roles(base)[270.0] == "jump" and base["supply_limit_V"] == 30.0
+    low = rerun(supply_limit=24.0)
+    assert low["supply_limit_V"] == 24.0 and roles(low)[270.0] == "" and "没有适合演示跳变的" in capsys.readouterr().out
+    assert sorted(roles(rerun(candidate_resistors=[75.0, 250.0]))) == [75.0, 250.0]
+    assert rerun(R_max=1.0e3)["a_per_K"] != base["a_per_K"]                           # R_max 进了 R(T) 的拟合
+    # 台阶文件加第三列（电源电压）：读进来并交给拟合
+    seen = []
+    real_fit = script.bench.fit_step
+    monkeypatch.setattr(script.bench, "fit_step", lambda t, y, V=None: (seen.append(V is not None), real_fit(t, y, V))[1])
+    rerun()
+    assert seen == [False, False, False]
+    rows = (demo / "step_14V.csv").read_text(encoding="utf-8").splitlines()
+    (demo / "step_14V.csv").write_text("\n".join([rows[0], rows[1] + ",V_supply", *(r + (",14.0" if float(r.split(",")[0]) < 10 else ",14.42")
+                                                                                   for r in rows[2:])]) + "\n", encoding="utf-8")
+    seen.clear()
+    rerun()
+    assert sorted(seen) == [False, False, True]
+    capsys.readouterr()
+    # 放着实测分析结果（synthetic_demo 为 false 的 bench_results.json）的目录：拒绝写入示例，原文件不动
+    mine = tmp_path / "mine"
+    mine.mkdir()
+    (mine / "bench_results.json").write_text('{"synthetic_demo": false, "tau_s": 31.0}', encoding="utf-8")
+    (mine / "notes.txt").write_text("measured 2026-11-20", encoding="utf-8")
+    with pytest.raises(SystemExit) as stop:
+        script.main(["--demo", "--keep", str(mine)])
+    assert "bench_results.json" in str(stop.value) and "notes.txt" in str(stop.value)
+    assert json.loads((mine / "bench_results.json").read_text(encoding="utf-8"))["tau_s"] == 31.0 and len(list(mine.iterdir())) == 2

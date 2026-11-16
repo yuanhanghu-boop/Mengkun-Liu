@@ -25,7 +25,7 @@ from boson.params import load_config
 from boson.readout import bench, schematic
 from boson.readout import noise as nz
 from boson.readout import spice as sp
-from boson.readout.lumped import LumpedBridge, PTCThermistor
+from boson.readout.lumped import LumpedBridge
 
 CFG = load_config()
 RD, FE, BN = CFG["readout"], CFG["frontend"], CFG["bench"]
@@ -119,12 +119,12 @@ def worst_case(lump, T_bath, r_shunt=None):
     return float(R_max), float(L_max)
 
 
-def load_resistance(kind, w):
-    """器件看到的直流负载电阻。"""
+def load_resistance(kind, w, amp=None):
+    """器件看到的直流负载电阻。跨阻前端要给 amp：运放反相端的直流输入电阻 R_f/(1 + a0) 也串在回路里。"""
     if kind == "current":
         return w.r_series
     par = w.r_series * w.r_shunt / (w.r_series + w.r_shunt)
-    return par + (max(w.r_lead, 1e-6) if kind == "tia" else 0.0)
+    return par + (max(w.r_lead, 1e-6) + w.r_feedback / (1 + amp.a0) if kind == "tia" else 0.0)
 
 
 # ---------------------------------------------------------------- 瞬态
@@ -211,7 +211,7 @@ def budget_row(lump, T_bath, name, kind, amp, w, signal):
     """一个工作点、一种前端的噪声预算（ngspice），并与解析式对照。不稳定时只返回原因。"""
     T, I = lump.operating_point(T_bath, FRAC)
     ss = nz.small_signal(lump, T, I)
-    R_L = load_resistance(kind, w)
+    R_L = load_resistance(kind, w, amp)
     row = {"frontend": name, "T_bath_K": T_bath, "T_K": r4(T), "I_uA": r4(I * 1e6), "R_ohm": r4(ss["R"]),
            "loop_gain": r4(ss["loop_gain"]), "beta": r4(ss["beta"]), "Z_ohm": r4(ss["Z"]), "load_resistance_ohm": r4(R_L),
            "max_load_resistance_ohm": r4(lump.max_load_resistance(T, I)),
@@ -290,19 +290,32 @@ def tia_parasitic_scan(lump, temps):
         return sp.is_stable(sp.transient("tia", lump, T_bath, FRAC, amp, w, t_step=2e-6, t_stop=t_stop, t_print=t_stop / 3000))
 
     flags = pmap(one, [(g, T_bath) for g in grid for T_bath in temps])
+    r_in = TIA_BYPASS["r_feedback"] / (1 + amp.a0)                    # 运放反相端的直流输入电阻
     out = []
     for k, (L, C) in enumerate(grid):
         w = wiring(**{**TIA_BYPASS, "l_tia": L, "c_bypass": C})
         ops = [lump.operating_point(T_bath, FRAC) for T_bath in temps]
-        f, H, _ = sp.responsivity("tia", lump, temps[0], FRAC, amp, w)
-        h = np.interp(FREQS, f, np.abs(H))
+        t_stop = 2e-6 + max(28e-6, 40 * 2 * np.pi * np.sqrt((L + L_amp) * C))
+        growth = [tia_growth(lump, *op, amp, w) for op in ops]
+        # 沿整个转变（R/R_n = 0.05–0.95）的极点：有一个工作点不稳定就算不稳定
+        worst = [max(tia_growth(lump, *op, amp, w) for op in (lump.operating_point(T_bath, f) for f in FR) if op is not None)
+                 for T_bath in temps]
+        ratio = []
+        for T_bath in temps:                                          # 100 kHz 与 50 kHz 的响应之比，每个温度各算
+            f, H, _ = sp.responsivity("tia", lump, T_bath, FRAC, amp, w)
+            h = np.interp(FREQS, f, np.abs(H))
+            ratio.append(r4(h[1] / h[0]))
+        r_line = w.r_lead + r_in
         out.append({"line_inductance_uH": r4(L * 1e6), "bypass_capacitance_uF": r4(C * 1e6),
                     "stable": flags[k * len(temps):(k + 1) * len(temps)],
-                    "stable_from_poles": [tia_growth(lump, *op, amp, w) < 0 for op in ops],
-                    "pole_growth_rate_per_s": [r4(tia_growth(lump, *op, amp, w)) for op in ops],
-                    "load_peak_ohm": r4(w.r_shunt + max(w.r_lead, (L + L_amp) / (C * w.r_lead))),
+                    "stable_from_poles": [g < 0 for g in growth],
+                    "stable_from_poles_worst_case": [g < 0 for g in worst],
+                    "pole_growth_rate_per_s": [r4(g) for g in growth],
+                    # 增长或衰减慢到瞬态分辨不出来（低于 0.2/t_stop）的点：以极点为准
+                    "marginal_for_transient": [bool(abs(g) < 0.2 / t_stop) for g in growth],
+                    "load_peak_estimate_ohm": r4(w.r_shunt + max(r_line, (L + L_amp) / (C * r_line))),
                     "resonance_kHz": r4(1e-3 / (2 * np.pi * np.sqrt((L + L_amp) * C))),
-                    "response_100k_over_50k": r4(h[1] / h[0]),
+                    "response_100k_over_50k": ratio,
                     "nep_analytic_W_rtHz": [[r4(analytic_tia(lump, *op, amp, w, fr)["nep"]) for fr in FREQS] for op in ops]})
     return out
 
@@ -330,11 +343,12 @@ def tia_capacitor_loop_limit(lump, temps):
 def offset_sensitivity(lump, temps):
     """跨阻放大器直流耦合时运放失调电压 V_os 的影响（集总模型的非线性稳态）。
 
-    V_os 串在器件的偏置回路里：I·(R_L + R(T, I)) = V_th − V_os，R_L 是分流电阻（并 2 kΩ）加引线电阻。
+    V_os 串在器件的偏置回路里：I·(R_L + R(T, I)) = V_th − V_os，R_L 是分流电阻（并 2 kΩ）、引线电阻和
+    运放反相端的直流输入电阻 R_f/(1 + a0) 之和。
     小信号：dI/dV_os = −1/(R_L + Z)，Z 是器件的小信号阻抗（ℒ > 1 时为负），不是静态电阻 R。
     """
     w = wiring(**TIA_BYPASS)
-    R_L, out = load_resistance("tia", w), {}
+    R_L, out = load_resistance("tia", w, amplifier(FE["tia"], tia=True)), {}
     for T_bath in temps:
         T0, I0 = lump.operating_point(T_bath, FRAC)
         V_th = I0 * (R_L + lump.R(T0, I0))
@@ -346,7 +360,8 @@ def offset_sensitivity(lump, temps):
         for v in (-150e-6, -30e-6, 30e-6, 150e-6):            # 典型失调电压下稳态的 R/R_n 和电流变化
             st = [x for x in lump.steady_states(T_bath, V_th - v, R_L) if x[2]]
             reach[f"{v * 1e6:+.0f} uV"] = [{"R_over_Rn": r4(lump.R(T, I) / lump.R_n), "dI_uA": r4((I - I0) * 1e6)} for T, I, _ in st]
-        out[f"{T_bath} K"] = {"dI_per_uV_uA": r4(-1e-6 / (R_L + nz.small_signal(lump, T0, I0)["Z"]) * 1e6),
+        out[f"{T_bath} K"] = {"load_resistance_ohm": r4(R_L),
+                              "dI_per_uV_uA": r4(-1e-6 / (R_L + nz.small_signal(lump, T0, I0)["Z"]) * 1e6),
                               "ohmic_estimate_uA_per_uV": r4(-1e-6 / (R_L + lump.R(T0, I0)) * 1e6),
                               "offset_to_reach_0.4_and_0.6_uV": [r4(need[0.4] * 1e6), r4(need[0.6] * 1e6)],
                               "steady_state_at_offset": reach,
@@ -406,6 +421,9 @@ def write_netlists(films):
         head = [text[0],
                 f"* generated by scripts/run_m5.py (do not edit); front end '{name}', analysis '{analysis}', T_bath = {T_bath} K",
                 f"* run: ngspice -b <this file>   ->  out.txt columns: {cols[analysis]}",
+                *(["* amplifier voltage and current noise sources are white (plateau values); the budget in the report multiplies",
+                   "* these two terms by their 1/f factors (spice.noise_breakdown): this file is under 1 % low at 50 kHz and",
+                   "* not valid below about 10 kHz"] if analysis == "noise" else []),
                 "* thermal node: v(temp) is the bridge temperature minus the operating-point temperature (K);",
                 "*               1 A in the thermal circuit = 1 nW"]
         fn = f"{name}_{analysis}_{T_bath:.2f}K.cir"
@@ -568,12 +586,20 @@ def main():
     # 偏置线上的低通：把 2 kΩ 拆成两半，中点对地接电容 C，偏置源噪声流进器件的电流衰减 |1 + jωC·R/4| 倍
     r_s, c_f = fe["current"][2].r_series, float(FE["bias_filter_capacitance"])
     bias_filter = [r4(abs(1 + 2j * np.pi * f * c_f * r_s / 4)) for f in FREQS]
-    # 现有电路在斩波频率（论文的远场实验用 300–1000 Hz）的 NEP：由 ASSUMED 的输入网络和 1/f 拐角决定，只作提示
-    low_f = {}
+    # 预算里几个 ASSUMED 的寄生参数对合计 NEP 的影响（解析式，50 kHz，基准薄膜）
+    sens = {}
+    for label, T_b, r_sh in (("current", T_ref, None), ("shunt", T_demo, fe["shunt"][2].r_shunt)):
+        T, I = base.operating_point(T_b, FRAC)
+        ref = analytic_voltage(base, T, I, fe[label][1], wiring(), FREQS[0], r_sh)["nep"]
+        change = lambda **kw: r4(analytic_voltage(base, T, I, fe[label][1], wiring(**kw), FREQS[0], r_sh)["nep"] / ref - 1)
+        sens[f"{label}, {T_b} K"] = {"sense_leads_0_ohm": change(r_sense=0.0), "sense_leads_40_ohm": change(r_sense=40.0),
+                                     "lead_temperature_200_K": change(t_lead=200.0),
+                                     "coupling_capacitor_0.1_uF": change(c_couple=0.1e-6), "coupling_capacitor_10_uF": change(c_couple=10e-6)}
+    # 跨阻前端把旁路电容换成 0.1 μF 时的 NEP（解析式；与噪声预算表相同的六个算例）
+    small_c, w_small = {}, wiring(**{**TIA_BYPASS, "c_bypass": 0.1e-6})
     for film, (lump, T_cur) in films.items():
-        T, I = lump.operating_point(T_cur, FRAC)
-        low_f[film] = {f"{f:g} Hz": r4(analytic_voltage(lump, T, I, fe["current"][1], fe["current"][2], f, None)["nep"])
-                       for f in (300.0, 1e3, 50e3)}
+        for T_b in (T_cur, *temps):
+            small_c[f"{film}, {T_b} K"] = [r4(analytic_tia(lump, *lump.operating_point(T_b, FRAC), fe["tia"][1], w_small, f)["nep"]) for f in FREQS]
     scan = tia_parasitic_scan(base, temps)
     cap_loop = tia_capacitor_loop_limit(base, temps)
     offset = offset_sensitivity(base, temps)
@@ -603,7 +629,8 @@ def main():
         "preamp_input_noise_nV_rtHz": {name: [r4(amplifier(name).e_n_at(f) * 1e9) for f in FREQS] for name in FE["amplifiers"]},
         "bias_line_filter": {"capacitance_F_ASSUMED": c_f, "attenuation_at_frequencies": bias_filter,
                              "note": "2 kΩ 拆成 1 kΩ + 1 kΩ，中点对地接电容；偏置源噪声的 NEP 除以这个倍数"},
-        "current_bias_nep_at_low_frequency_W_rtHz": low_f,
+        "relative_change_of_total_nep_50kHz_baseline_film": sens,
+        "tia_nep_with_0.1uF_bypass_W_rtHz": small_c,
         "tia_input_inductance_nH": {name: {f"R_f = {rf:g} ohm": r4(nz.tia_input_inductance(amplifier(name), rf) * 1e9)
                                            for rf in (100.0, 1e3, 1e4)} for name in ("LMH6629", "OPA211")},
         "tia_design": {**{k: v for k, v in TIA_BYPASS.items()}, "amplifier": tia_amp.name,
@@ -626,7 +653,7 @@ def main():
             "generating_parameters": {"R25_ohm": truth.R25, "T_ref_K": truth.T_ref, "a_per_K": truth.a, "G_W_per_K": truth.G, "tau_s": truth.tau},
             "recovered": {"R25_ohm": r4(res["R25"]), "T_ref_K": r4(res["T_ref"]), "a_per_K": r4(res["a"]), "G_W_per_K": r4(res["G"]),
                           "dissipation_exponent": r4(res["exponent"]), "tau_s": r4(res["tau"])},
-            "steps": [{k: r4(v) for k, v in s.items()} for s in res["steps"]],
+            "steps": [{k: (v if isinstance(v, (bool, np.bool_)) else r4(v)) for k, v in s.items()} for s in res["steps"]],
             "series_resistor_sweep": {"R_series_ohm": float(BN["series_resistance"]),
                                       "max_current_mA": r4(res["current_bias"]["I_max"] * 1e3),
                                       "voltage_bias_current_peak_mA": r4(res["current_bias"]["I_peak_voltage_bias"] * 1e3),
@@ -658,10 +685,13 @@ def main():
                 print(f"    {r['frontend']:8s} {r['T_bath_K']} K  ℒ = {r['loop_gain']:<6}  不稳定（负载 {r['load_resistance_ohm']} Ω，上限 {r['max_load_resistance_ohm']} Ω）")
     print("跨阻方案的寄生参数扫描（稳定：" + "、".join(f"{t} K" for t in temps) + "；响应比 100k/50k）：")
     for g in scan:
-        print(f"    L = {g['line_inductance_uH']} μH, C = {g['bypass_capacitance_uF']} μF: {g['stable']} 极点 {g['stable_from_poles']}  {g['response_100k_over_50k']}"
-              f"  (负载峰值 {g['load_peak_ohm']} Ω)  NEP {g['nep_analytic_W_rtHz']}")
+        print(f"    L = {g['line_inductance_uH']} μH, C = {g['bypass_capacitance_uF']} μF: {g['stable']} 极点 {g['stable_from_poles']}"
+              f" 最不利 {g['stable_from_poles_worst_case']}  {g['response_100k_over_50k']}  (负载峰值约 {g['load_peak_estimate_ohm']} Ω)"
+              f"  NEP {g['nep_analytic_W_rtHz']}{'  临界' if any(g['marginal_for_transient']) else ''}")
     print("旁路电容回路的电感上限：", json.dumps(cap_loop, ensure_ascii=False))
     print("失调电压：", json.dumps(offset, ensure_ascii=False))
+    print("寄生参数的影响：", json.dumps(sens, ensure_ascii=False))
+    print("跨阻，0.1 μF：", json.dumps(small_c, ensure_ascii=False))
     print("分流电阻取值：", json.dumps(choices, ensure_ascii=False))
     print("换放大器后的 NEP (W/√Hz, 50 kHz)：", json.dumps(amps, ensure_ascii=False))
     print("台架演示（模型数据）：", out["bench_demo_SYNTHETIC"]["recovered"])

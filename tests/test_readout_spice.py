@@ -160,3 +160,57 @@ def test_aborted_run_is_rejected(lump, monkeypatch):
     monkeypatch.setattr(sp, "run", lambda *a, **k: short)
     with pytest.raises(RuntimeError):
         sp.transient("shunt", lump, 8.15, 0.5, AMP_V, sp.Wiring())
+
+
+def test_is_stable_each_condition():
+    """稳定性判断的三个条件各自单独起作用（合成的波形，不需要 ngspice）。"""
+    t = np.linspace(0, 30e-6, 3001)
+    step = 12e-6 * (t > 2e-6)
+    mk = lambda dT, **kw: {"t": t, "dT": dT, **kw}
+    assert sp.is_stable(mk(step))
+    assert not sp.is_stable(mk(0.05 * np.sin(2 * np.pi * (t - t[-1]) / 0.5e-6)))          # 极限环，最后一点正好过零：只有条件 1 拦得住
+    assert not sp.is_stable(mk(0.047 * (t > 2e-6)))                                        # 失控后停在 47 mK：只有条件 2
+    assert not sp.is_stable(mk(step + 1e-6 * np.exp(5e4 * t) * np.sin(2 * np.pi * 4e5 * t)))   # 缓慢增长、幅度还不到容差：只有条件 3
+    assert sp.is_stable(mk(10 * step, power_step=1e-11)) and not sp.is_stable(mk(10 * step))   # 容差随台阶大小放大
+    with pytest.raises(ValueError):
+        sp.is_stable(mk(step, power_step=1e-9))                                            # 大台阶下分不清失控，拒绝判断
+    with pytest.raises(ValueError):
+        sp.is_stable(mk(step, t_step=20e-6))                                               # 台阶加得太晚
+
+
+def test_inductance_threshold_is_sharp(lump):
+    """回路电感在公式值的 −0.1% 稳定、+0.45% 不稳定（含前放输入支路的精确临界值是公式值的 1.003 倍）。
+
+    有数值阻尼的积分方法（Gear，步长 τ/10）或者没有"摆幅不增长"这一条判断时，+0.45% 会被判成稳定。
+    """
+    T_bath, R_sh = 8.03, 0.05
+    T0, I0 = lump.operating_point(T_bath, 0.5)
+    L_max = lump.max_inductance(T0, I0, R_sh)
+    verdict = {}
+    for s in (0.999, 1.0045):
+        w = sp.Wiring(r_shunt=R_sh, l_loop=s * L_max, r_sense=20.0)
+        verdict[s] = sp.is_stable(sp.transient("shunt", lump, T_bath, 0.5, AMP_V, w, t_stop=400 * lump.tau))
+    assert verdict[0.999] and not verdict[1.0045]
+
+
+def test_poles_with_bypass_capacitor(lump):
+    """线路电阻 10 Ω：直流负载 10.5 Ω 超过稳定上限 2.8 Ω，电容把失控拖慢但挡不住。极点和瞬态都应是不稳定。"""
+    T_bath = 8.03
+    T0, I0 = lump.operating_point(T_bath, 0.5)
+    w = sp.Wiring(**{**DESIGN, "r_lead": 10.0})
+    poles = nz.tia_poles(lump, T0, I0, AMP_D, w.r_series, w.r_shunt, w.r_feedback, r_lead=w.r_lead, c_bypass=w.c_bypass,
+                         l_line=w.l_tia, l_loop=w.l_loop)
+    assert poles.real.max() > 0
+    assert not sp.is_stable(sp.transient("tia", lump, T_bath, 0.5, AMP_D, w, t_step=2e-6, t_stop=30e-6))
+    # 设计点实部最大的极点是引线–电容的谐振：数值固定下来，矩阵里任何一个元素的符号错了都会改变它
+    p = nz.tia_poles(lump, T0, I0, AMP_D, 2000.0, 0.5, 1e3, r_lead=1.0, c_bypass=0.47e-6, l_line=0.3e-6, l_loop=0.1e-9)
+    lead = p[np.argmax(p.real)]
+    assert np.isclose(lead.real, -1.197e6, rtol=0.01, atol=0) and np.isclose(abs(lead.imag), 1.329e6, rtol=0.01, atol=0)
+
+
+def test_tia_netlist_rejects_gain_network(lump):
+    """跨阻前端的反馈电阻单独建模：带增益电阻网络的放大器对象会让网表和解析式用不同的电压噪声，必须拒绝。"""
+    amp = sp.Amplifier("preamp", 0.69e-9, 2.6e-12, gbw=4e9, r_fb=5.0)
+    with pytest.raises(ValueError):
+        sp.netlist("tia", lump, 8.15, 0.5, amp, sp.Wiring(**DESIGN), "noise")
+

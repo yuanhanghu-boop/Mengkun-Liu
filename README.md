@@ -27,7 +27,7 @@ pip install -e ".[dev,wp2]"
 sudo apt-get install -y ngspice
 ```
 
-运行测试（约 25 秒）：
+运行测试（约 40 秒）：
 
 ```bash
 pytest
@@ -69,7 +69,7 @@ python scripts/run_m5.py
 ngspice -b netlists/shunt_tran_8.15K.cir
 ```
 
-分析 PTC 台架数据（步骤和数据格式见 `reports/wp2_bench_test_plan.md`）；`--demo` 用模型生成的数据走一遍流程：
+分析 PTC 台架数据（步骤和数据格式见 `reports/wp2_bench_test_plan.md`）。`--demo` 用模型生成的数据走一遍流程，不留文件；加 `--keep 目录` 把示例文件、图和结果留下来看格式：
 
 ```bash
 python scripts/analyze_bench.py --demo

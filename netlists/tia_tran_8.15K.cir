@@ -38,6 +38,7 @@ Eout out 0 px 0 1
 Rf out ninv 1000 noisy=1
 Bp popt 0 V = 1.000000e-12*0.5*(1 + tanh((time - 2.000000e-06)/2.4555e-10))
 .options reltol=1e-4 abstol=1e-13 vntol=1e-10 method=trap
+.save v(d) v(temp) i(Vsen) v(out)
 .control
 tran 4.0000e-09 1.200000e-05 0 1.2277e-10 uic
 wrdata out.txt v(d) v(temp) i(Vsen) v(out)

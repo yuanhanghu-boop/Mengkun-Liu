@@ -10,8 +10,14 @@ from scipy.optimize import brentq, curve_fit
 
 from .lumped import PTCThermistor
 
-CANDIDATE_RESISTORS = (47.0, 68.0, 82.0, 100.0, 150.0, 220.0, 270.0, 330.0, 390.0, 470.0, 560.0)   # Ω，常见的标称值
+CANDIDATE_RESISTORS = (47.0, 68.0, 82.0, 100.0, 120.0, 150.0, 180.0, 220.0, 270.0, 330.0, 390.0, 470.0, 560.0)   # Ω，常见的标称值
 SPARSE_BELOW = 4      # 电流峰到 2 倍峰值电压之间的 I–V 点数少于它，就认为负阻段没有分辨清楚
+JUMP_MARGIN = 0.95    # 演示跳变的电阻，预测的跳变电压要低于电源上限的这个比例（给电阻的容差留余量）
+
+
+def _median3(x):
+    """3 点中值滤波（两端只有 2 个点）：单个坏读数不会留在结果里。"""
+    return np.array([np.median(x[max(k - 1, 0):k + 2]) for k in range(len(x))])
 
 
 def fit_rt(T, R, R_max=1e6):
@@ -34,7 +40,9 @@ def negative_slope(V, I):
     """由实测的电压偏置 I–V 求负阻段 |dV/dI| 的最小值。返回 (|dV/dI| 最小值, 该处的器件电压, n)。
 
     n 是电流峰到 2 倍峰值电压之间的点数，用来衡量这一段测得够不够密。对相邻 w 个点做直线拟合（I 对 V）取
-    斜率，n ≥ 6 时 w = 5，否则 w = 3。窗口里曲线是弯的，所以结果偏大：模型数据上每 0.5 V 一个点时偏大约 4%。
+    斜率，n ≥ 6 时 w = 5，否则 w = 3。窗口里曲线是弯的，所以结果偏大，偏多少取决于步长和元件：无噪声的模型
+    数据上（25 °C 电阻 30–75 Ω、开关温度 60–80 °C、ln R 的斜率 0.10–0.20 /K），这一段每 0.5 V 一个点时偏大
+    1%–11%（斜率 0.30 /K 时到 17%），每 0.25 V 一个点时偏大不超过 3%（0.30 /K 时 5%）。
     n < 4（SPARSE_BELOW）时曲线没有分辨清楚，得到的只是 |dV/dI| 最小值的上限。没有负阻段时前两项是 None。
     """
     V, I = np.asarray(V, float), np.asarray(I, float)
@@ -58,7 +66,8 @@ def analyze_iv(V, I, ptc, T_amb):
     后者写成 (1 − R·g)/(1 + R·g)，g = dI/dV，电流峰处（g = 0）不发散。
     """
     V, I = np.asarray(V, float), np.asarray(I, float)
-    R, P = V / I, V * I
+    with np.errstate(divide="ignore", invalid="ignore"):         # 文件里可以有 (0, 0) 这一行
+        R, P = V / I, V * I
     use = (R > 1.2 * ptc.R25) & (R < 0.5 * ptc.R_max)        # 转变以下 R 几乎不随 T 变，接近 R_max 时也一样，反推的温度不可靠
     T = np.full_like(R, np.nan)
     T[use] = ptc.temperature(R[use])
@@ -79,8 +88,12 @@ def fit_step(t, y, V=None):
     """台阶响应的单指数拟合 y = y_inf + (y0 − y_inf)·exp(−(t − t0)/τ)。返回 (τ, y0, y_inf, t0)。
 
     记录里可以有台阶之前的行：拟合从台阶之后的极值点（离末段中位数最远的点）开始，之前的行丢掉。
-    给了同时记录的电源电压 V 时，先丢掉电源电压到达终值之前的行（电压是慢慢调过去的情形）。
+    给了同时记录的电源电压 V 时，先丢掉电源电压到达终值之前的行（电压是慢慢调过去的情形）：从电压离开
+    初值超过台阶一半的第一行起，找它第一次进入终值附近（台阶的 10% 以内）的那一行，在 3 点中值滤波之后
+    的电压上找，单个坏读数或噪声不会把起点带偏。找电流的极值点时，跳过孤立的坏读数：离终值的距离比它
+    两侧 3 点中值大 70% 以上的行。响应时间大于采样间隔的 2 倍时，台阶后的第一个读数不会被这样跳过。
     τ 限制为正；初值取面积 ∫(y − y_inf)dt/(y0 − y_inf)，对噪声不敏感。拟合在归一化的量上做。
+    拟合段里的坏读数不剔除：个别坏读数使 τ 偏几个百分点，调用者由残差的大小给出警告。
     """
     t, y = np.asarray(t, float), np.asarray(y, float)
     if len(y) < 8:
@@ -88,13 +101,16 @@ def fit_step(t, y, V=None):
     tail = lambda x: np.median(x[-len(x) // 5:])                 # 末段 20% 的中位数
     k = 0
     if V is not None:
-        V = np.asarray(V, float)
-        step = abs(tail(V) - V[0])
-        if step > 5e-3 * abs(tail(V)):                           # 记录里确实有台阶
-            off = np.where(abs(V - tail(V)) > 0.1 * step)[0]
-            k = min(off[-1] + 1, len(y) - 4)
+        V = _median3(np.asarray(V, float))
+        V_0, V_1 = np.median(V[:3]), tail(V)
+        step = abs(V_1 - V_0)
+        if step > 5e-3 * abs(V_1):                               # 记录里确实有台阶
+            half = int(np.argmax(abs(V - V_0) > 0.5 * step))     # 台阶走过一半的第一行
+            k = min(half + int(np.argmax(abs(V[half:] - V_1) <= 0.1 * step)), len(y) - 4)   # 此后第一次到位的行
     y_end = tail(y)
-    k += int(np.argmax(abs(y[k:] - y_end)))
+    d = abs(y - y_end)
+    d[d > 1.7 * _median3(d)] = 0.0                               # 孤立的坏读数不当起点；台阶后的第一个读数只比下一个大 exp(Δt/τ) 倍
+    k += int(np.argmax(d[k:]))
     k = min(k, len(y) - 4)
     x, z = t[k:] - t[k], (y[k:] - y_end) / (y[k] - y_end)
     tau0 = np.clip(np.sum(0.5 * (z[1:] + z[:-1]) * np.diff(x)), x[1], x[-1])
@@ -142,7 +158,7 @@ def _first_maximum(V_s, smooth, rel_drop=0.01):
     下降超过极大值的 rel_drop 才算数（小于它的回滞在台架上也看不出来）。smooth 为真时先做 3 点中值滤波。
     极小值落在最后一个点上（曲线没有测到谷底）时第二项是 None。
     """
-    sm = np.array([np.median(V_s[max(k - 1, 0):k + 2]) for k in range(len(V_s))]) if smooth else V_s
+    sm = _median3(V_s) if smooth else V_s
     drop = np.maximum.accumulate(sm)[:-1] - np.minimum.accumulate(sm[::-1])[::-1][1:]
     k = np.where(drop > rel_drop * np.maximum.accumulate(sm)[:-1])[0]
     if not len(k):
@@ -188,23 +204,40 @@ def resistor_table(V, I, candidates=CANDIDATE_RESISTORS, V_limit=30.0):
     """由实测的电压偏置 I–V，对每个候选的串联电阻给出：与 |dV/dI| 最小值之比、预测的跳变和跳回电压、用途。
 
     用途（role）："no_jump"：不超过 |dV/dI| 最小值的 0.6 倍，适合做"不跳变"的对照；"jump"：1.5–2 倍，
-    并且跳变电压低于电源上限 V_limit，适合演示跳变；其余为空。
+    并且预测的跳变电压低于电源上限 V_limit 的 95%（JUMP_MARGIN），适合演示跳变；其余为空。
     """
     z = negative_slope(V, I)[0]
     rows = []
     for R in candidates:
         j, ratio = jump_from_iv(V, I, R), (R / z if z else None)
         role = "" if ratio is None else "no_jump" if ratio <= 0.6 and j is None else \
-            "jump" if 1.5 <= ratio <= 2.0 and j and j["V_supply"] < V_limit else ""
+            "jump" if 1.5 <= ratio <= 2.0 and j and j["V_supply"] < JUMP_MARGIN * V_limit else ""
         rows.append({"R": float(R), "ratio": ratio, "jump_V": j["V_supply"] if j else None,
                      "return_V": j["V_return"] if j else None, "role": role})
     return rows
 
 
+def jump_window(V, I, V_limit=30.0):
+    """演示跳变可用的串联电阻范围，由实测的电压偏置 I–V 得到。返回 (下限, 上限)；没有负阻段时返回 None。
+
+    下限是 |dV/dI| 最小值的 1.5 倍。上限是"预测的跳变电压低于 JUMP_MARGIN·V_limit"的最大阻值，最多取到
+    |dV/dI| 最小值的 2 倍（在 1–2 倍之间每 1% 试一个阻值；跳变电压随阻值单调升高）。上限小于下限，说明
+    1.5 倍的电阻要到电源上限附近或以上才跳变；1–2 倍之间没有阻值能在这个电压以下跳变时上限是 None。
+    """
+    V, I = np.asarray(V, float), np.asarray(I, float)
+    z, _, n = negative_slope(V, I)
+    if not z:
+        return None
+    ok = [R for R in z * np.arange(1.0, 2.001, 0.01)
+          if (found := _first_maximum(V + I * R, n >= SPARSE_BELOW)) and found[0] < JUMP_MARGIN * V_limit]
+    return 1.5 * z, (float(max(ok)) if ok else None)
+
+
 def synthetic_dataset(ptc, T_amb, R_sense, R_series, rng, noise=2e-3):
     """按模型生成一套台架数据（带相对噪声 noise）。这是模型数据，不是测量数据。
 
-    R_series 是一个或几个串联电阻。返回字典：rt (T, R)；iv 和 iv_down (V_s, V, I)（电压偏置，升压和降压）；
+    R_series 是一个或几个串联电阻。返回字典：rt (T, R)；iv 和 iv_down (V_s, V, I)（电压偏置，升压和降压；
+    电源电压每 0.5 V 一个点到 12 V，其后每 1 V，电流峰到 2 倍峰值电压之间加密到 0.25 V，同测试计划的步骤 2）；
     steps [(V_s, t, I), …]（前 10 s 是台阶之前的读数）；sweeps [{"name", "R_series", "up", "down"}, …]
     （串 R_series，逐级升压再降压的稳态点）。
     """
@@ -216,7 +249,9 @@ def synthetic_dataset(ptc, T_amb, R_sense, R_series, rng, noise=2e-3):
         return V_set, jit(I * ptc.R(np.array([p[0] for p in pts]))), jit(I)
 
     T_cal = np.arange(T_amb, ptc.T_ref + 30.01, 5.0)
-    V_set = np.r_[np.arange(0.5, 12.0, 0.5), np.arange(12.0, 30.01, 1.0)]
+    _, V_m, I_m = model_iv(ptc, T_amb)
+    V_pk = (V_m + R_sense * I_m)[np.argmax(I_m)]                     # 电流峰处的电源电压
+    V_set = np.unique(np.r_[np.arange(0.5, 12.0, 0.5), np.arange(np.floor(2 * V_pk) / 2, 2 * V_pk, 0.25), np.arange(12.0, 30.01, 1.0)])
     steps = []
     for v in (8.0, 14.0, 22.0):
         T0, I0 = stable_state(ptc, T_amb, v, R_sense)
@@ -224,8 +259,10 @@ def synthetic_dataset(ptc, T_amb, R_sense, R_series, rng, noise=2e-3):
         n0 = int(round(10.0 / t[1]))                                 # 台阶之前 10 s 的读数
         steps.append((v, t[1] * np.arange(n0 + len(t)), jit(np.r_[np.full(n0, I0), I])))
     V_sw = np.arange(2.0, 30.01, 0.5)
+    # 降压从升压结束时所在的那一支开始：最高电压处仍是双稳（低温支还在），说明升压时没有跳变，降压沿低温支原路返回
+    down = lambda R: "low" if stable_state(ptc, T_amb, V_sw[-1], R, "high")[0] > stable_state(ptc, T_amb, V_sw[-1], R, "low")[0] + 1e-6 else "high"
     sweeps = [{"name": f"iv_series_{R:g}ohm.csv", "R_series": float(R), "up": sweep(V_sw, R, "low"),
-               "down": sweep(V_sw[::-1], R, "high")} for R in np.atleast_1d(R_series)]
+               "down": sweep(V_sw[::-1], R, down(R))} for R in np.atleast_1d(R_series)]
     return {"rt": (T_cal, jit(ptc.R(T_cal))), "iv": sweep(V_set, R_sense, "low"), "iv_down": sweep(V_set[::-1], R_sense, "high"),
             "steps": steps, "sweeps": sweeps}
 
@@ -242,6 +279,19 @@ def demo_dataset(bn, seed=0):
     return truth, T_amb, R_sense, synthetic_dataset(truth, T_amb, R_sense, R_series, np.random.default_rng(seed))
 
 
+def series_resistance(V_s, V, I):
+    """由一次扫描的数据反推回路里的串联电阻 R 和电源电压读数的偏移。返回 (R, 偏移)。
+
+    对 V_supply − V_device = R·I + 偏移 做直线拟合（只用电流和电源电压大于零的行；权重 1/V_supply，因为
+    读数的误差大致与电压成正比）。偏移不为零，说明 V_supply 一列（通常是电源的显示）与两块表的读数差一个
+    常数；它不进入 R。电流一列如果是按标称阻值由取样电压换算的，R 就等于标称值，看不出电阻的容差。
+    """
+    V_s, V, I = (np.asarray(x, float) for x in (V_s, V, I))
+    use = (I > 0) & (V_s > 0)
+    R, offset = np.polyfit(I[use], (V_s - V)[use], 1, w=1 / V_s[use])
+    return float(R), float(offset)
+
+
 def _sweeps(data, R_series=None):
     """串联电阻扫描的列表。旧格式（data["cb"] 加一个 R_series）当作只有一次升压扫描。"""
     if "cb" in data:
@@ -253,36 +303,56 @@ def analyze_sweep(sw, iv, model=None):
     """一次串联电阻扫描。sw = {"name", "R_series", "up": (V_s, V, I), "down": 可选}；iv 是 analyze_iv 的结果。
 
     只升压、步长 1 V 的扫描分不清跳变和连续的陡变（dV/dV_s = |Z|/(|Z| − R_s) 可以很大），所以器件电压变化
-    最大的一步只当作"最陡的一步"报告。判定为跳变（jump 为 True）的依据：有降压扫描时，看升、降两遍的器件
-    电压是否分开（回滞）；没有降压扫描时，看由实测 I–V 的预测。I–V 太稀又没有降压扫描时 jump 为 None（判断不了）。
-    model 是由拟合的模型预测跳变的函数（串联电阻 → load_line_jump 的结果），可选。返回 (结果字典, 警告列表)。
+    最大的一步只当作"最陡的一步"报告。jump 为 True（跳变）、False（不跳变）或 None（判断不了），依据写在
+    jump_basis 里：
+      down_sweep              有降压扫描：升、降两遍的器件电压分开（回滞）是跳变；重合，预测也不跳变，是不跳变。
+                              预测会跳变、预测的回滞范围里又至少有 2 个扫描点却没有回滞，也按扫描算不跳变，并警告
+      hysteresis_below_step   有降压扫描、没有分辨出回滞，但不能排除跳变：阻值超过了 |dV/dI| 的最小值，或拟合的模型
+                              预测会跳变，或预测的回滞范围里不到 2 个扫描点
+      jump_above_sweep_range  预测的跳变电压高于这次扫描的最高电压：扫描范围内不跳变
+      iv_prediction           没有降压扫描：按实测 I–V 的预测
+      near_critical           没有降压扫描，实测 I–V 上看不出跳变，但阻值超过了 |dV/dI| 的最小值，或模型预测会跳变
+      iv_too_sparse           没有降压扫描，I–V 又太稀
+    model 是由拟合的模型预测跳变的函数（输入串联电阻，返回 load_line_jump 的结果），可选。返回 (结果字典, 警告列表)。
     """
     Vs, Vd, Id = (np.asarray(x, float) for x in sw["up"])
-    R_data = float(np.median((Vs - Vd) / Id))
+    R_data = series_resistance(Vs, Vd, Id)[0]
     R_s, warn = float(sw.get("R_series") or R_data), []
     if abs(R_data / R_s - 1) > 0.05:
-        warn.append(f"{sw['name']}：登记的串联电阻是 {R_s:g} Ω，但由数据 (V_supply − V_device)/I 的中位数是 {R_data:.1f} Ω，"
+        warn.append(f"{sw['name']}：登记的串联电阻是 {R_s:g} Ω，但由数据（V_supply − V_device 对 I 的直线拟合）是 {R_data:.1f} Ω，"
                     "相差超过 5%；先核对文件和登记的阻值，下面的预测是按登记值算的")
-    j = int(np.argmax(np.diff(Vd)))
+    with np.errstate(divide="ignore", invalid="ignore"):         # 最陡的一步：器件电压对电源电压的斜率最大（步长可以不均匀）
+        j = int(np.nanargmax(np.where(np.diff(Vs) > 0, np.diff(Vd) / np.diff(Vs), np.nan)))
     pred, pred_model = jump_from_iv(iv["V"], iv["I"], R_s), (model(R_s) if model else None)
+    ratio, V_top = (R_s / iv["min_dVdI"] if iv["min_dVdI"] else None), float(Vs.max())
+    beyond = bool(pred) and pred["V_supply"] > V_top
+    near = not pred and ((ratio or 0.0) > 1.0 or bool(pred_model and pred_model["V_supply"] <= V_top))
     hyst = None
     if sw.get("down") is not None:
         Vs2, Vd2, _ = (np.asarray(x, float) for x in sw["down"])
         o = np.argsort(Vs2)
         apart = (Vs >= Vs2.min()) & (Vs <= Vs2.max()) & (np.interp(Vs, Vs2[o], Vd2[o]) > 1.2 * Vd)   # 降压时还留在高阻支
         hyst = [float(Vs[apart].min()), float(Vs[apart].max())] if apart.any() else []
-    if hyst is not None:
-        jump, basis = bool(hyst), "down_sweep"
-        if jump != bool(pred) and not iv["sparse"]:
-            warn.append(f"{sw['name']}：降压扫描{'有' if jump else '没有'}回滞，但由实测 I–V 预测{'会' if pred else '不'}跳变"
-                        + ("" if jump else "；回滞可能小于扫描的步长，在预测的跳变电压附近把步长减到 0.25 V 再测"))
-    elif pred:
-        jump, basis = True, "iv_prediction"
+    if hyst:
+        jump, basis = True, "down_sweep"
+        if (beyond or not pred) and not iv["sparse"]:
+            warn.append(f"{sw['name']}：降压扫描有回滞，但由实测 I–V 预测" + (f"要到 {pred['V_supply']:.1f} V 才跳变，高于这次扫描的最高电压 "
+                        f"{V_top:g} V" if beyond else "不跳变") + "；核对登记的阻值和电压偏置 I–V")
+    elif beyond:
+        jump, basis = False, "jump_above_sweep_range"
+        warn.append(f"{sw['name']}：预测的跳变电压 {pred['V_supply']:.1f} V 高于这次扫描的最高电压 {V_top:g} V，扫描范围内不会跳变")
+    elif hyst is None:
+        jump, basis = (True, "iv_prediction") if pred else (None, "iv_too_sparse") if iv["sparse"] else \
+            (None, "near_critical") if near else (False, "iv_prediction")
+    elif pred and np.sum((Vs > (pred["V_return"] or -np.inf)) & (Vs < pred["V_supply"])) >= 2:
+        jump, basis = False, "down_sweep"
+        if not iv["sparse"]:
+            warn.append(f"{sw['name']}：降压扫描没有回滞，但由实测 I–V 预测会跳变，预测的回滞范围里有扫描点；核对登记的阻值，"
+                        "并确认每个点都等到了稳定")
     else:
-        jump, basis = (None, "iv_too_sparse") if iv["sparse"] else (False, "iv_prediction")
-    out = {"name": sw["name"], "R_series": R_s, "R_series_from_data": R_data,
-           "ratio_to_min_dVdI": R_s / iv["min_dVdI"] if iv["min_dVdI"] else None,
-           "I_max": float(Id.max()), "I_peak_voltage_bias": iv["I_peak"],
+        jump, basis = (None, "hysteresis_below_step") if pred or near else (False, "down_sweep")
+    out = {"name": sw["name"], "R_series": R_s, "R_series_from_data": R_data, "ratio_to_min_dVdI": ratio,
+           "I_max": float(Id.max()), "I_peak_voltage_bias": iv["I_peak"], "V_supply_max": V_top,
            "steepest_step_between_V": [float(Vs[j]), float(Vs[j + 1])], "steepest_step_device_V": [float(Vd[j]), float(Vd[j + 1])],
            "jump": jump, "jump_basis": basis, "jump_between_V": [float(Vs[j]), float(Vs[j + 1])] if jump else None,
            "hysteresis_between_V": hyst,
@@ -305,10 +375,18 @@ def analyze(data, T_amb, R_sense, R_max=1e6, R_series=None, V_limit=30.0, candid
     Vs, V, I = (np.asarray(x, float)[o] for x in data["iv"])
     iv = analyze_iv(V, I, ptc, T_amb)
     iv["V_supply"], ptc.G, warn = Vs, iv["G"], []
-    R_data = float(np.median((Vs - V) / I))
+    rt_rms = float(np.sqrt(np.mean(np.log(ptc.R(np.asarray(data["rt"][0], float)) / np.asarray(data["rt"][1], float)) ** 2)))
+    if rt_rms > 0.03:
+        warn.append(f"R(T) 标定点与拟合式不符：ln R 的偏差方均根是 {rt_rms * 100:.0f}%（超过 3%）。可能是高阻端饱和的位置不对，"
+                    f"核对 R_max（现在用的是 {R_max:g} Ω）；a、散热指数和 C 都会跟着偏")
+    R_data, offset = series_resistance(Vs, V, I)
     if abs(R_data / R_sense - 1) > 0.05:
-        warn.append(f"电压偏置 I–V：登记的取样电阻是 {R_sense:g} Ω，但由数据 (V_supply − V_device)/I 的中位数是 {R_data:.2f} Ω，"
-                    "相差超过 5%。回路里若还有别的电阻（电流表内阻、引线），sense_resistance 应填回路的总电阻")
+        warn.append(f"电压偏置 I–V：登记的取样电阻是 {R_sense:g} Ω，但由数据（V_supply − V_device 对 I 的直线拟合）是 {R_data:.2f} Ω，"
+                    "相差超过 5%。可能的原因：登记的不是实测的阻值；回路里还有别的电阻（电流表内阻、引线），这时 sense_resistance "
+                    "应填回路的总电阻；V_supply 一列（电源的显示）有比例误差")
+    if abs(offset) > 0.1:
+        warn.append(f"电压偏置 I–V：V_supply 一列比器件电压加取样电阻上的电压系统地{'高' if offset > 0 else '低'} {abs(offset):.2f} V"
+                    "（超过 0.1 V）：用万用表核对电源的显示，或改用两块表的读数之和作 V_supply")
     if np.nanmax(iv["T"]) > np.max(data["rt"][0]) + 2.0:
         warn.append(f"I–V 上反推出的最高温度是 {np.nanmax(iv['T']) - 273.15:.0f} °C，超出 R(T) 标定的最高温度 "
                     f"{np.max(data['rt'][0]) - 273.15:.0f} °C：这一段的温度是按拟合式外推的，把标定延伸到更高的温度")
@@ -332,14 +410,13 @@ def analyze(data, T_amb, R_sense, R_max=1e6, R_series=None, V_limit=30.0, candid
             warn.append(f"台阶 {V_s:g} V：指数拟合失败（{err}），不计入平均")
             continue
         after = np.asarray(t) >= t0
-        fitted = I_inf + (I0 - I_inf) * np.exp(-(np.asarray(t)[after] - t0) / tau_eff)
-        s.update({"tau_eff": tau_eff, "I0": I0, "I_inf": I_inf, "t0": t0,
-                  "noise_to_step": float(np.std(np.asarray(I_t)[after] - fitted) / abs(I0 - I_inf))})
+        miss = np.asarray(I_t)[after] - (I_inf + (I0 - I_inf) * np.exp(-(np.asarray(t)[after] - t0) / tau_eff))
+        s.update({"tau_eff": tau_eff, "I0": I0, "I_inf": I_inf, "t0": t0, "noise_to_step": float(np.std(miss) / abs(I0 - I_inf))})
         if s["noise_to_step"] > 0.1:
             warn.append(f"台阶 {V_s:g} V：拟合残差的方均根是台阶幅度的 {s['noise_to_step'] * 100:.0f}%（超过 10%），"
                         "τ_eff 的误差可达 20% 以上；提高电流读数的精度，或同一工作点多测几次取平均")
-        if not np.median(np.diff(t)) < tau_eff < (t[-1] - t0) / 3:                  # 也挡住 τ_eff ≤ 0
-            warn.append(f"台阶 {V_s:g} V：拟合出的 τ_eff = {tau_eff:.3g} s 不可信（应大于采样间隔、小于台阶之后记录长度 "
+        if not 2 * np.median(np.diff(t)) < tau_eff < (t[-1] - t0) / 3:              # 也挡住 τ_eff ≤ 0
+            warn.append(f"台阶 {V_s:g} V：拟合出的 τ_eff = {tau_eff:.3g} s 不可信（应大于采样间隔的 2 倍、小于台阶之后记录长度 "
                         f"{t[-1] - t0:.3g} s 的三分之一），不计入平均")
             continue
         lo, hi = Vs[u][Vs[u] <= V_s], Vs[u][Vs[u] >= V_s]
@@ -359,9 +436,9 @@ def analyze(data, T_amb, R_sense, R_max=1e6, R_series=None, V_limit=30.0, candid
     out = {"R25": R25, "T_ref": T_ref, "a": a, "G": iv["G"], "exponent": iv["exponent"], "K": iv["K"], "iv": iv, "steps": steps,
            "tau": float(np.mean([s["tau"] for s in good])) if good else None,
            "C": float(np.mean([s["C"] for s in good])) if good else None,
-           "min_dVdI": iv["min_dVdI"], "V_at_min_dVdI": iv["V_at_min_dVdI"], "sense_resistance_from_data": R_data,
-           "iv_up_down_max_diff": up_down, "supply_limit": float(V_limit),
-           "resistor_table": resistor_table(V, I, candidates, V_limit), "sweeps": []}
+           "rt_rms_residual": rt_rms, "min_dVdI": iv["min_dVdI"], "V_at_min_dVdI": iv["V_at_min_dVdI"],
+           "sense_resistance_from_data": R_data, "supply_offset": offset, "iv_up_down_max_diff": up_down, "supply_limit": float(V_limit),
+           "resistor_table": resistor_table(V, I, candidates, V_limit), "jump_window": jump_window(V, I, V_limit), "sweeps": []}
     if good:
         ptc.C = out["C"]
     for sw in _sweeps(data, R_series):
@@ -412,12 +489,12 @@ def plot_analysis(data, fit, res, T_amb, R_sense, path, title, note="", color="k
     ax.set(xlabel="voltage across the thermistor (V)", ylabel="loop gain", title="(c) Loop gain, two ways")
     ax.legend(fontsize=8)
     ax = axes[1, 1]
-    for k, ((V_s, t, I_t, *_), s) in enumerate(zip(data["steps"], res["steps"])):
+    for k, ((V_s, t, I_t, *_), s) in enumerate(zip(data.get("steps", []), res["steps"])):
         if "tau_eff" not in s:
             continue
         x, c = np.asarray(t) - s["t0"], f"C{k % 10}"
         ax.plot(x, (np.asarray(I_t) - s["I_inf"]) / (s["I0"] - s["I_inf"]), ".", color=c, ms=3)
-        label = (f"{V_s:g} V: τ_eff {s['tau_eff']:.1f} s, loop gain {s['loop_gain']:.1f} → τ {s['tau']:.1f} s" if s["valid"]
+        label = (f"{V_s:g} V: τ_eff {s['tau_eff']:.1f} s, loop gain {s['loop_gain']:.1f}, giving τ {s['tau']:.1f} s" if s["valid"]
                  else f"{V_s:g} V: fit rejected (τ_eff {s['tau_eff']:.3g} s)")
         ax.plot(x[x >= 0], np.exp(-x[x >= 0] / s["tau_eff"]), color=c, lw=1, ls="-" if s["valid"] else "--", label=label)
     ax.set(xlabel="time after the step (s); rows recorded before it are at negative times",

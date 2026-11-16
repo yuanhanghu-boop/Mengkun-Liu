@@ -83,12 +83,24 @@ def load(folder):
 def write_demo(folder):
     """按 params/default.yaml 的 bench 段生成一套示例文件（模型数据）。返回生成数据用的时间常数。
 
-    目录里已有不带 SYNTHETIC 标记的 CSV 或 YAML 文件时拒绝写入，以免把实测数据盖掉或混在一起。
+    目录必须是空的，或者只有以前的示例留下的文件：带 SYNTHETIC 标记的 CSV、YAML，以及标明是模型数据的
+    bench_results.json 和与它配套的 bench_analysis.png。其他任何文件都可能是实测数据或它的分析结果，拒绝写入。
     """
-    real = sorted(f.name for f in folder.iterdir() if f.suffix.lower() in (".csv", ".yaml", ".yml")
-                  and TAG not in f.read_text(encoding="utf-8", errors="replace"))
+    def from_demo(f):
+        if f.suffix.lower() in (".csv", ".yaml", ".yml"):
+            return TAG in f.read_text(encoding="utf-8", errors="replace")
+        js = folder / "bench_results.json"
+        if f.name in ("bench_results.json", "bench_analysis.png") and js.exists():
+            try:
+                return bool(json.loads(js.read_text(encoding="utf-8")).get("synthetic_demo"))
+            except ValueError:
+                return False
+        return False
+
+    real = sorted(f.name for f in folder.iterdir() if not from_demo(f))
     if real:
-        sys.exit(f"拒绝把示例文件写进 {folder}：其中的 {'、'.join(real)} 没有 SYNTHETIC 标记，可能是实测数据。请换一个空目录。")
+        sys.exit(f"拒绝把示例文件写进 {folder}：其中的 {'、'.join(real)} 不是带 SYNTHETIC 标记的示例文件，也不是示例的输出，"
+                 "可能是实测数据或它的分析结果。请换一个空目录。")
     truth, T_amb, R_sense, d = bench.demo_dataset(load_config()["bench"])
     tag = f"# {TAG}: generated from the PTC model by scripts/analyze_bench.py --demo; not measured"
     save = lambda name, cols, arrs: np.savetxt(folder / name, np.column_stack(arrs), delimiter=",", header=tag + "\n" + cols,
@@ -113,12 +125,14 @@ def write_demo(folder):
 def report(res, R_sense):
     """把分析结果写成给人看的文字（列表，每项一行）。"""
     iv, num = res["iv"], lambda x, f="{:.1f}": "—" if x is None else f.format(x)
-    out = [f"R25 = {res['R25']:.2f} Ω，T_ref = {res['T_ref'] - 273.15:.2f} °C，a = {res['a']:.4f} /K，"
+    out = [f"R25 = {res['R25']:.2f} Ω，T_ref = {res['T_ref'] - 273.15:.2f} °C，a = {res['a']:.4f} /K"
+           f"（标定点与拟合式的偏差：ln R 的方均根 {res['rt_rms_residual'] * 100:.1f}%），"
            f"平均热导 {res['G'] * 1e3:.3f} mW/K，散热 P ∝ ΔT^{res['exponent']:.2f}",
            f"电压偏置 I–V：电流峰 {iv['I_peak'] * 1e3:.1f} mA（器件电压 {iv['V_at_I_peak']:.2f} V）；"
            + (f"负阻段 |dV/dI| 的最小值 {res['min_dVdI']:.0f} Ω（器件电压 {res['V_at_min_dVdI']:.1f} V 附近）"
               if res["min_dVdI"] else "没有测到负阻段，给不出 |dV/dI| 的最小值")
-           + f"；由数据反推的取样电阻 {res['sense_resistance_from_data']:.2f} Ω（登记 {R_sense:g} Ω）"
+           + f"；由数据反推的取样电阻 {res['sense_resistance_from_data']:.2f} Ω（登记 {R_sense:g} Ω），"
+             f"V_supply 一列的偏移 {res['supply_offset']:+.2f} V"
            + (f"；升压和降压两遍的电流最大相差 {res['iv_up_down_max_diff'] * 100:.1f}%" if res["iv_up_down_max_diff"] is not None else "")]
     for s in res["steps"]:
         if s["valid"]:
@@ -135,10 +149,22 @@ def report(res, R_sense):
             if r["jump_V"] is None:
                 what = "不跳变" if r["ratio"] < 0.8 else "接近临界值，预测不可靠，不要用"
             else:
-                what = f"{r['jump_V']:.1f} V 跳变" + (f"，降压时 {r['return_V']:.1f} V 跳回" if r["return_V"] else "") \
+                what = f"{r['jump_V']:.2f} V 跳变" + (f"，降压时 {r['return_V']:.2f} V 跳回" if r["return_V"] else "") \
                     + ("" if r["jump_V"] < res["supply_limit"] else "，超过电源上限")
             use = {"no_jump": "；可作不跳变的对照", "jump": "；可用来演示跳变", "": ""}[r["role"]]
             out.append(f"  {r['R']:4g} Ω，|dV/dI| 最小值的 {r['ratio']:.2f} 倍：{what}{use}")
+        if not any(r["role"] == "jump" for r in res["resistor_table"]):
+            lo, hi = res["jump_window"]
+            limit = bench.JUMP_MARGIN * res["supply_limit"]
+            if hi is not None and hi >= lo:
+                out.append(f"  列出的阻值里没有适合演示跳变的。可用的范围是 {lo:.0f}–{hi:.0f} Ω（|dV/dI| 最小值的 1.5–2 倍，"
+                           f"并且预测的跳变电压低于 {limit:.1f} V）：用两个电阻串联凑出这个范围里的阻值，写进 candidate_resistors 再运行")
+            elif hi is not None:
+                out.append(f"  列出的阻值里没有适合演示跳变的，而且 1.5 倍的电阻（{lo:.0f} Ω）要到 {limit:.1f} V 以上才跳变。"
+                           f"能在这个电压以下跳变的最大阻值是 {hi:.0f} Ω（{hi / res['min_dVdI']:.2f} 倍）：回滞会很小，"
+                           "升压、降压都用 0.25 V 的步长，并在记录里注明判据 A 只靠很小的回滞")
+            else:
+                out.append(f"  这只元件在电源上限以下演示不了跳变：阻值到 |dV/dI| 最小值的 1 倍以上时，预测的跳变电压都高于 {limit:.1f} V")
     for s in res["sweeps"]:
         lo, hi = s["steepest_step_between_V"]
         out.append(f"串联电阻扫描 {s['name']}：登记 {s['R_series']:g} Ω，由数据反推 {s['R_series_from_data']:.1f} Ω"
@@ -149,21 +175,24 @@ def report(res, R_sense):
         pred = lambda j, r: "不跳变" if j is None else f"{j:.1f} V 跳变" + (f"、{r:.1f} V 跳回" if r else "")
         out.append(f"  预测：由实测 I–V，{pred(s['predicted_jump_V'], s['predicted_return_V'])}；"
                    f"由拟合的模型，{pred(s['predicted_jump_V_model'], s['predicted_return_V_model'])}")
-        if s["jump_basis"] == "down_sweep":
-            h = s["hysteresis_between_V"]
-            verdict = (f"降压扫描与升压扫描在电源电压 {h[0]:g} V 到 {h[1]:g} V 之间不重合（回滞），判定为跳变" if h
-                       else "降压扫描与升压扫描重合，没有回滞：最陡的一步是连续的陡变，不是跳变")
-        elif s["jump"]:
-            verdict = "没有降压扫描；按实测 I–V 的预测判定为跳变"
-        elif s["jump"] is None:
-            verdict = "判断不了是否跳变：电压偏置 I–V 在电流峰附近的点太少，又没有降压扫描"
-        else:
-            verdict = ("没有降压扫描；实测 I–V 预测不跳变，最陡的一步按连续的陡变处理。"
-                       "要确认，在这一步附近用 0.25–0.5 V 的步长升压、降压各测一遍，看有没有回滞")
+        h, top = s["hysteresis_between_V"], s["V_supply_max"]
+        verdict = {
+            ("down_sweep", True): f"降压扫描与升压扫描在电源电压 {h[0]:g} V 到 {h[1]:g} V 之间不重合（回滞），判定为跳变" if h else "",
+            ("down_sweep", False): "降压扫描与升压扫描重合，没有回滞：最陡的一步是连续的陡变，不是跳变",
+            ("hysteresis_below_step", None): "没有分辨出回滞，但不能排除跳变：阻值接近或超过临界值，回滞如果有，也小于扫描的步长。"
+                                             "在最陡的一步附近用 0.25 V 的步长升压、降压各测一遍",
+            ("jump_above_sweep_range", False): f"预测的跳变电压高于这次扫描的最高电压 {top:g} V：扫描范围内不跳变",
+            ("iv_prediction", True): "没有降压扫描；按实测 I–V 的预测判定为跳变",
+            ("iv_prediction", False): "没有降压扫描；实测 I–V 预测不跳变，最陡的一步按连续的陡变处理。"
+                                      "要确认，在这一步附近用 0.25–0.5 V 的步长升压、降压各测一遍，看有没有回滞",
+            ("near_critical", None): "判断不了是否跳变：没有降压扫描，阻值又接近或超过临界值。补测降压扫描",
+            ("iv_too_sparse", None): "判断不了是否跳变：电压偏置 I–V 在电流峰附近的点太少，又没有降压扫描",
+        }[(s["jump_basis"], s["jump"])]
         if s["jump"] and s["predicted_jump_V"]:
             p = s["predicted_jump_V"]
-            verdict += ("；预测的跳变电压落在这一步之内" if lo <= p <= hi else
-                        f"；预测的跳变电压与这一步相差 {min(abs(p - lo), abs(p - hi)) / p * 100:.0f}%")
+            off = 0.0 if lo <= p <= hi else min(abs(p - lo), abs(p - hi)) / p
+            verdict += ("；预测的跳变电压落在最陡的这一步之内" if off == 0 else "；预测的跳变电压紧挨着最陡的这一步（相差不到 1%）"
+                        if off < 0.01 else f"；预测的跳变电压与最陡的这一步相差 {off * 100:.0f}%")
         out.append("  " + verdict)
     out += ["警告：" + w for w in res["warnings"]]
     return out
@@ -181,7 +210,7 @@ def main(argv=None):
     if args.demo:
         folder = Path(args.keep) if args.keep else Path((tmp := tempfile.TemporaryDirectory()).name)
         folder.mkdir(parents=True, exist_ok=True)
-        note = f"generated with {write_demo(folder):g} s"
+        note = f"natural time constant used to generate the data: {write_demo(folder):g} s"
     else:
         folder = Path(args.folder)
     cfg = load(folder)
@@ -199,9 +228,11 @@ def main(argv=None):
            "voltage_bias_current_peak_A": iv["I_peak"], "voltage_bias_current_peak_V_device": iv["V_at_I_peak"],
            "min_abs_dVdI_ohm": res["min_dVdI"], "V_device_at_min_abs_dVdI": res["V_at_min_dVdI"],
            "iv_points_between_peak_and_twice_peak_voltage": iv["n_near_peak"],
-           "sense_resistance_from_data_ohm": res["sense_resistance_from_data"],
+           "rt_fit_rms_residual_of_lnR": res["rt_rms_residual"],
+           "sense_resistance_from_data_ohm": res["sense_resistance_from_data"], "supply_reading_offset_V": res["supply_offset"],
            "iv_up_down_max_relative_difference": res["iv_up_down_max_diff"], "supply_limit_V": res["supply_limit"],
-           "resistor_table": res["resistor_table"], "series_sweeps": res["sweeps"], "warnings": res["warnings"]}
+           "resistor_table": res["resistor_table"], "jump_resistance_window_ohm": res["jump_window"],
+           "series_sweeps": res["sweeps"], "warnings": res["warnings"]}
     (folder / "bench_results.json").write_text(json.dumps(out, indent=2, ensure_ascii=False, default=float), encoding="utf-8")
     if synthetic:
         print("【模型数据演示，不是测量结果】" + (f"带 SYNTHETIC 标记的文件：{'、'.join(cfg['tagged'])}" if not args.demo else ""))

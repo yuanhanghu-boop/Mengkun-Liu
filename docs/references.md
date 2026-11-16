@@ -200,6 +200,6 @@ arXiv 论文读的是全文；条目里注明 not opened、search snippet 或 bi
 
 评审代理为核对 Johnson 噪声在电热反馈下的处理而读的两篇，都从 arxiv.org 打开；标题和作者由 arXiv 的元数据核对。
 
-- D. McCammon, Thermal Equilibrium Calorimeters – An Introduction, arXiv:physics/0503045 (2005) — 第 2.4 节：偏置电流对 Johnson 噪声源做功，NEP_J² = 4kTP(1 + ω²τ²)/ℒ²；与本项目的做法（焦耳热按器件端电压计算）一致
+- D. McCammon, Thermal Equilibrium Calorimeters – An Introduction, arXiv:physics/0503045 (2005) — 第 2.3 节（式 22）：偏置电流对 Johnson 噪声源做功；第 2.5 节表 2：NEP_J² = 4kTP(1 + ω²τ²)/ℒ²。与本项目的做法（焦耳热按器件端电压计算）一致
 - S. L. Watkins, Athermal Phonon Sensors in Searches for Light Dark Matter, arXiv:2301.08699 (2023) — 式 2.70、2.71：TES 的 Johnson 噪声和电流噪声谱；其中 Johnson 噪声的非线性修正写成 (1 + β)²，本项目用 Irwin–Hilton 的 1 + 2β，两者使合计最多差 1.2%
-
+- J. W. Appel et al., The Cosmology Large Angular Scale Surveyor (CLASS): 38 GHz detector array of bolometric polarimeters, arXiv:1408.4789 (2014) — 式 7：回路电感的稳定条件（R_sh ≪ R、ℒ ≫ 1 的极限）。M5 文献核对时引用过但漏登；评审代理从 arxiv.org 打开核对，标题和作者由 arXiv 的元数据核对

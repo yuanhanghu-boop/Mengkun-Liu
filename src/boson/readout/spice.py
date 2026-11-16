@@ -164,6 +164,8 @@ def frontend(kind, lump, T_bath, T, I, amp, wiring):
                f"Lp s d {w.l_loop:g} ic={I:.9g}",
                *dev, *_preamp(amp, w, "d", I * R)]
     elif kind == "tia":
+        if amp.r_fb != 0:
+            raise ValueError("跨阻放大器的反馈电阻在网表里单独建模，放大器对象的 r_fb 必须为 0")
         a0 = amp.a0                                       # 运放的直流开环增益
         r_lead = max(w.r_lead, 1e-6)
         v_inv = I * w.r_feedback / (1 + a0)               # 反相端的直流电压（有限增益下不严格为 0）
@@ -198,7 +200,8 @@ def netlist(kind, lump, T_bath, frac, amp, wiring, analysis, *, power_step=1e-12
     """完整网表（含 .control 段）。analysis = 'tran'（光功率台阶）、'ac'（光功率的小信号响应）或 'noise'。
 
     frac 是工作点 R/R_n。输出数据写到当前目录的 {out}.txt。瞬态：t_step 时刻加光功率台阶，算到 t_stop，
-    每隔 t_print 输出一个点；内部步长不超过 τ/10。v(temp) 是 T − T₀（T₀ 为工作点温度）。
+    内部步长不超过 τ/10，输出文件里是每个内部步长上的值（批处理模式下 wrdata 不按 t_print 抽点；
+    t_print 只是 tran 命令要求的参数）。v(temp) 是 T − T₀（T₀ 为工作点温度）。
     """
     T, I = lump.operating_point(T_bath, frac)
     lines = frontend(kind, lump, T_bath, T, I, amp, wiring)
@@ -212,6 +215,8 @@ def netlist(kind, lump, T_bath, frac, amp, wiring, analysis, *, power_step=1e-12
         t_print = t_print if t_print is not None else lump.tau / 50
         # 光功率台阶用光滑的 tanh（上升时间约 τ），不用 PWL：PWL 的拐点是断点，ngspice 在断点处把步长缩得很小
         lines += [f"Bp popt 0 V = {power_step:.6e}*0.5*(1 + tanh((time - {t_step:.6e})/{lump.tau / 5:.4e}))", opts,
+                  # 只保存要输出的量：否则 ngspice 把所有节点和支路在每个内部步长上的值都留在内存里（长记录有几百万步）
+                  f".save {probe}",
                   ".control", f"tran {t_print:.4e} {t_stop:.6e} 0 {lump.tau / 10:.4e} uic",
                   f"wrdata {out}.txt {probe}", ".endc"]
     else:
@@ -246,24 +251,40 @@ def run(text, out="out", timeout=900):
 
 
 def transient(kind, lump, T_bath, frac, amp, wiring, **kw):
-    """光功率台阶的瞬态响应。返回字典：t、器件电压 V、温度 T、温度变化 dT = T − T₀、器件电流 I、前端输出 out。"""
+    """光功率台阶的瞬态响应。
+
+    返回字典：t、器件电压 V、温度 T、温度变化 dT = T − T₀、器件电流 I、前端输出 out，以及台阶的时刻 t_step 和大小 power_step。
+    """
     d = run(netlist(kind, lump, T_bath, frac, amp, wiring, "tran", **kw))
     t_stop = kw.get("t_stop") if kw.get("t_stop") is not None else 60 * lump.tau
     if d[-1, 0] < 0.999 * t_stop:
         raise RuntimeError(f"ngspice 瞬态只算到 {d[-1, 0]:.3e} s，没有到 {t_stop:.3e} s")
     T0 = lump.operating_point(T_bath, frac)[0]
-    return {"t": d[:, 0], "V": d[:, 1], "T": T0 + d[:, 3], "dT": d[:, 3], "I": d[:, 5], "out": d[:, 7]}
+    return {"t": d[:, 0], "V": d[:, 1], "T": T0 + d[:, 3], "dT": d[:, 3], "I": d[:, 5], "out": d[:, 7],
+            "t_step": kw.get("t_step") if kw.get("t_step") is not None else 5 * lump.tau,
+            "power_step": kw.get("power_step", 1e-12)}
 
 
-def is_stable(result, tol=1e-4, power_step=1e-12):
+def is_stable(result, tol=1e-4):
     """由光功率台阶的瞬态判断工作点是否稳定。三个条件都满足才算稳定：
 
     1. 记录的后 30% 里温度的摆幅小于 tol（没有持续振荡）；
     2. 结束时离工作点的距离小于 tol（没有失控到别的状态）；
     3. 后 30% 的摆幅不超过此前 30% 的 1.05 倍（没有缓慢增长的振荡；摆幅小于 1e-3·tol 时不判）。
-    tol 的单位是 K，对应 1 pW 的台阶，按 power_step 成比例放大。光功率台阶必须加在记录的前 40% 之内。
+    tol 的单位是 K，对应 1 pW 的台阶，按台阶大小成比例放大。
+
+    适用范围（超出时报错或要另行判断）：
+    - 只用于小信号：台阶不超过 10 pW（容差不超过 1 mK，转变宽度的十分之一）。更大的台阶下容差会大到分不清失控。
+    - 台阶必须加在记录的前 40% 之内。
+    - 增长率低于约 0.16/t_stop 的振荡分辨不出来（记录要够长，或者用线性化模型的极点判断）。
+    - 稳定但直流响应超过 100 μK/pW 的工作点（τ_eff/τ 大于约 14，即离稳定边界很近）会被判成不稳定。
     """
     t, dT = result["t"], result["dT"]
+    power_step = result.get("power_step", 1e-12)
+    if power_step > 1e-11:
+        raise ValueError("is_stable 只用于小信号：光功率台阶不能超过 10 pW")
+    if result.get("t_step", 0.0) > 0.4 * t[-1]:
+        raise ValueError("光功率台阶必须加在记录的前 40% 之内")
     tol = tol * power_step / 1e-12
     late, prev = dT[t > 0.7 * t[-1]], dT[(t > 0.4 * t[-1]) & (t <= 0.7 * t[-1])]
     growing = np.ptp(late) > 1.05 * np.ptp(prev) and np.ptp(late) > 1e-3 * tol
