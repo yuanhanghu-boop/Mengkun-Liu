@@ -11,16 +11,22 @@
 | M3 临界电流、谐波解调、几何扫参（WP1） | 完成，见 `reports/wp1_report.md` |
 | M4 集总稳定性（WP2）、THz 可行性（WP3） | 完成，见 `reports/wp2_noise_budget.md`、`reports/wp3_feasibility_memo.md` |
 | M5 电路仿真、噪声预算、原理图、台架测试计划（WP2） | 完成，见 `reports/wp2_noise_budget.md`、`reports/wp2_bench_test_plan.md` |
-| M6 | 未开始 |
+| M6 合成数据、三条反演基线、评估指标（WP4） | 完成（只有合成数据；真实数据的验证尚未做），见 `reports/wp4_inversion.md` |
 
-M1 的材料参数和 R(T) 都是 `ASSUMED`。M2 改用论文图数字化的 R(T) 和器件轮廓（`data/digitized/`，不是原始数据），热学参数仍是 `ASSUMED`。结果只能看趋势，不能当作定量预测。出处见 `docs/assumptions.md`，文献清单见 `docs/references.md`。WP3 的数字用的是占位的针尖模型，并以论文的红外实验为锚点，不确定度是量级的。M4 的文献核对发现 M3 基准用的薄膜方块电阻（0.26 Ω）低于文献范围，见 `reports/wp1_report.md` 末尾的更正。M5 的电路寄生参数（回路电感、引线电感和电阻）都是 `ASSUMED` 的量级；台架分析脚本附带的演示用的是模型生成的数据，不是测量结果。
+M1 的材料参数和 R(T) 都是 `ASSUMED`。M2 改用论文图数字化的 R(T) 和器件轮廓（`data/digitized/`，不是原始数据），热学参数仍是 `ASSUMED`。结果只能看趋势，不能当作定量预测。出处见 `docs/assumptions.md`，文献清单见 `docs/references.md`。WP3 的数字用的是占位的针尖模型，并以论文的红外实验为锚点，不确定度是量级的。M4 的文献核对发现 M3 基准用的薄膜方块电阻（0.26 Ω）低于文献范围，见 `reports/wp1_report.md` 末尾的更正。M5 的电路寄生参数（回路电感、引线电感和电阻）都是 `ASSUMED` 的量级；台架分析脚本附带的演示用的是模型生成的数据，不是测量结果。M6 的反演全部在 WP1 模型生成的合成数据上评估，随机 Tc 图和噪声的分布都是 `ASSUMED`，指标不能当作真实数据上的预期。
 
 ## 安装与运行
 
-需要 Python ≥ 3.10。M5（WP2 的电路仿真）另需 ngspice 和 schemdraw；没有 ngspice 时相关测试自动跳过。
+需要 Python ≥ 3.10。M5（WP2 的电路仿真）另需 ngspice 和 schemdraw；没有 ngspice 时相关测试自动跳过。M6（WP4 的 U-Net）另需 PyTorch，只用 CPU；没有 PyTorch 时 U-Net 的测试自动跳过。
 
 ```bash
 pip install -e ".[dev,wp2]"
+```
+
+PyTorch（PyPI 上的版本带 CUDA 库，约 8 GB；能访问 PyTorch 官方下载站时可以改装 CPU 版）：
+
+```bash
+pip install torch
 ```
 
 ```bash
@@ -69,6 +75,30 @@ python scripts/run_m5.py
 ngspice -b netlists/shunt_tran_8.15K.cir
 ```
 
+运行 M6。三步可以分开做，也可以用 `all` 连着做；只在本机 CPU 上算，不用外部算力。合成数据写到 `data/wp4/`（约 1.2 GB，不入库）：
+
+```bash
+python scripts/run_m6.py data
+```
+
+训练 U-Net（4 核约 30 分钟），权重写到 `models/wp4_unet.pt`（已入库，不重新训练也能做下一步）：
+
+```bash
+python scripts/run_m6.py train
+```
+
+评估三条基线并做消融（其中两个消融要另训练 U-Net），生成 `figures/m6_*.png` 和 `reports/m6_results.json`：
+
+```bash
+python scripts/run_m6.py eval
+```
+
+改了代码以后，先用很少的样本把流程走一遍（几分钟，结果写到 `data/wp4/quick/`，不覆盖正式结果）：
+
+```bash
+python scripts/run_m6.py eval --quick
+```
+
 分析 PTC 台架数据（步骤和数据格式见 `reports/wp2_bench_test_plan.md`）。`--demo` 用模型生成的数据走一遍流程，不留文件；加 `--keep 目录` 把示例文件、图和结果留下来看格式：
 
 ```bash
@@ -97,14 +127,17 @@ docs/references.md     M4、M5 文献核对的文献清单
 params/                default.yaml（算例）、materials.yaml（材料）、rt_fit.yaml（R(T) 拟合结果）
 data/digitized/        从论文图数字化的数据（含图号与精度）
 data/thz/              THz 针尖数据（tip_placeholder.csv 是占位，ASSUMED；真实数据放 tip_data.csv）
+data/wp4/              WP4 的合成数据（由 run_m6.py 生成，不入库）
+models/                WP4 的 U-Net 权重
 src/boson/             geometry、electrical、thermal、coupling、scan、rt_fit、critical、demod、devices、params
 src/boson/readout/     WP2：集总电–热模型及其标定（lumped、calibrate）、ngspice 网表（spice）、解析噪声预算（noise）、
                        原理图（schematic）、PTC 台架数据分析（bench）
 netlists/              M5 的 ngspice 网表（由 run_m5.py 生成，可单独运行）
 src/boson/thz/         WP3：Mattis–Bardeen 电导率、THz 信号链
-scripts/               run_m1.py … run_m5.py、analyze_bench.py、digitize_paper_figures.py
+src/boson/inverse/     WP4：合成数据（synth）、逐点找峰和模型反卷积（baselines）、U-Net（unet）、评估指标（metrics）
+scripts/               run_m1.py … run_m6.py、analyze_bench.py、digitize_paper_figures.py
 tests/                 解析解对比、能量守恒、雅可比、伴随法、网格收敛、数据驱动模型、解调与临界电流、集总模型、THz 链、
-                       网表与解析噪声的对照、台架分析流程
+                       网表与解析噪声的对照、台架分析流程、反演的正向模型和指标
 figures/、reports/     图与报告
 ```
 

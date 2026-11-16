@@ -1,0 +1,122 @@
+"""WP4 合成数据：随机 Tc 图、缺陷和噪声，以及 WP1 正向模型给出的多温度光电流图。
+
+器件是 Fig. 2 的领结形（窄桥 + 两侧展宽段）。每个样本：
+  1. 随机的局部转变温度 Tc(x, y) = 展宽段的平均值 + 桥区的整体偏移 + 平滑的随机起伏 + 若干缺陷（局部的 Tc 凹陷）；
+  2. 在一组浴温下用 WP1 的电–热耦合模型求稳态，再用伴随法求整幅线性响应图（针尖在每个像素时的光电压）；
+  3. 评估或训练时再加噪声（白噪声 + 逐行的偏移）。
+所有随机分布的范围都是 ASSUMED，见 docs/assumptions.md 第 7 节。
+"""
+from __future__ import annotations
+
+import dataclasses
+from dataclasses import dataclass
+
+import numpy as np
+from scipy.ndimage import gaussian_filter
+
+from ..coupling import response_map, solve
+from ..electrical import sheet_conductance, solve_potential
+from ..geometry import Geometry, bowtie_geometry
+from ..params import Film
+
+
+@dataclass
+class SynthConfig:
+    """合成数据的设定（SI 单位）。区间都是均匀分布的上下限。"""
+
+    h: float = 25e-9
+    bridge_length: float = 1.2e-6
+    bridge_width: float = 0.2e-6
+    taper_slope: float = 0.6
+    taper_length: float = 2.0e-6
+    temperatures: tuple = tuple(np.round(np.arange(7.80, 8.561, 0.04), 3))   # 浴温序列 (K)
+    bias_current: float = 10e-6
+    tip_radius: float = 20e-9
+    tip_power: float = 1e-9
+    tc_lead: tuple = (8.30, 8.40)            # 展宽段的平均 Tc (K)
+    bridge_offset: tuple = (-0.25, -0.05)    # 桥区平均 Tc 相对展宽段的偏移 (K)
+    field_rms: tuple = (0.02, 0.06)          # 平滑随机起伏的方均根 (K)
+    field_corr: tuple = (100e-9, 400e-9)     # 随机起伏的相关长度 (m)
+    n_defects: tuple = (0, 3)                # 缺陷个数（含两端）
+    defect_depth: tuple = (0.15, 0.40)       # 缺陷中心的 Tc 降低量 (K)
+    defect_radius: tuple = (50e-9, 120e-9)   # 缺陷的高斯半径 σ (m)
+    defect_bridge_prob: float = 0.6          # 缺陷落在窄桥里的概率（其余落在展宽段）
+
+    def geometry(self, tc_map=None):
+        g = bowtie_geometry(self.h, self.bridge_length, self.bridge_width, self.taper_length, self.taper_slope, 0.0, 0.0)
+        return g if tc_map is None else Geometry(self.h, g.mask, tc_map, g.region_map)
+
+
+def random_tc(cfg: SynthConfig, rng):
+    """随机 Tc 图。返回 (tc_map, defect_mask, defects)。
+
+    defect_mask：缺陷的 Tc 降低量超过其中心值一半的像素（半径 1.18σ 以内）。
+    defects：[(x, y, 深度, σ), …]，坐标以器件中心为原点 (m)。
+    """
+    g = cfg.geometry()
+    ny, nx = g.mask.shape
+    x, y = g.x - g.x.mean(), g.y - g.y.mean()
+    X, Y = np.meshgrid(x, y)
+    tc = np.full((ny, nx), rng.uniform(*cfg.tc_lead))
+    # 桥区的整体偏移：区域边界用 100 nm 的高斯平滑过渡
+    tc += rng.uniform(*cfg.bridge_offset) * gaussian_filter((np.abs(X) < cfg.bridge_length / 2).astype(float), 100e-9 / cfg.h)
+    # 平滑的随机起伏：白噪声经高斯滤波，再归一到给定的方均根
+    corr = rng.uniform(*cfg.field_corr)
+    f = gaussian_filter(rng.standard_normal((ny, nx)), corr / cfg.h, mode="reflect")
+    tc += rng.uniform(*cfg.field_rms) * f / f[g.mask].std()
+    mask, defects = np.zeros((ny, nx), bool), []
+    film = np.argwhere(g.mask)
+    in_bridge = np.abs(X[g.mask]) < cfg.bridge_length / 2
+    for _ in range(rng.integers(cfg.n_defects[0], cfg.n_defects[1] + 1)):
+        pool = film[in_bridge] if rng.random() < cfg.defect_bridge_prob else film[~in_bridge]
+        j, i = pool[rng.integers(len(pool))]
+        depth, sig = rng.uniform(*cfg.defect_depth), rng.uniform(*cfg.defect_radius)
+        r2 = (X - x[i]) ** 2 + (Y - y[j]) ** 2
+        tc -= depth * np.exp(-r2 / (2 * sig**2))
+        mask |= r2 < 2 * np.log(2) * sig**2
+        defects.append((float(x[i]), float(y[j]), float(depth), float(sig)))
+    return tc, mask & g.mask, defects
+
+
+def forward_stack(geom, film: Film, temperatures, bias_current, tip_radius, tip_power=1.0):
+    """各浴温下的线性响应图，(N_T, ny, nx)，单位 V（tip_power = 1 时是 V/W）。薄膜之外为 0。
+
+    每个温度：先用不含自热的电学线性解作初值，再用 WP1 的牛顿迭代求电–热自洽稳态，最后用伴随法求响应图。
+    """
+    out = np.zeros((len(temperatures), *geom.mask.shape))
+    for k, T in enumerate(temperatures):
+        s, _ = sheet_conductance(np.full(geom.n, float(T)), geom.rt, film)
+        phi, V, _ = solve_potential(geom, s, current=bias_current)
+        sol = solve(geom, film, float(T), "current", bias_current, x0=np.r_[phi, np.full(geom.n, float(T)), V],
+                    max_dT=1.0, max_dF=0.25, max_iter=60)
+        out[k] = tip_power * response_map(sol, geom, film, tip_radius)
+    return out
+
+
+def make_sample(seed, cfg: SynthConfig, film: Film):
+    """一个无噪声的样本。返回字典：tc、defect_mask、defects、stack（V）。"""
+    rng = np.random.default_rng(seed)
+    tc, mask, defects = random_tc(cfg, rng)
+    stack = forward_stack(cfg.geometry(tc), film, cfg.temperatures, cfg.bias_current, cfg.tip_radius, cfg.tip_power)
+    return {"tc": tc.astype(np.float32), "defect_mask": mask, "defects": defects, "stack": stack.astype(np.float32)}
+
+
+def add_noise(stack, snr, rng, line_fraction=0.5):
+    """给无噪声的图加噪声。snr = 整叠图的最大信号 / 白噪声的标准差。
+
+    另加逐行的偏移（扫描的慢轴方向，每个温度、每一行一个随机常数），标准差是白噪声的 line_fraction 倍。
+    返回 (带噪声的图, 白噪声的标准差)。
+    """
+    sigma = float(np.abs(stack).max()) / snr
+    noisy = stack + sigma * rng.standard_normal(stack.shape)
+    noisy = noisy + line_fraction * sigma * rng.standard_normal((*stack.shape[:2], 1))
+    return noisy.astype(np.float32), sigma
+
+
+def wp4_film(cfg_all: dict, transition_width=0.02, rho_n=6.98e-8) -> Film:
+    """WP4 用的薄膜：电阻率取 M2 桥区的校准值（方块电阻 1.40 Ω），局部转变宽度 transition_width；
+    其余（膜厚、到衬底的传热系数等）沿用 WP1 的默认值，导热系数由 Wiedemann–Franz 给出。"""
+    from ..params import make_film
+    film = dataclasses.replace(make_film(cfg_all), rho_n=rho_n, transition_width=transition_width, kappa=None)
+    film.__post_init__()
+    return film

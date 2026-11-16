@@ -12,6 +12,7 @@ dependencies = ["numpy", "scipy", "matplotlib", "pyyaml", "pillow"]
 [project.optional-dependencies]
 dev = ["pytest"]
 wp2 = ["schemdraw"]   # WP2 另需系统包 ngspice（apt-get install ngspice）
+wp4 = ["torch"]       # WP4 的 U-Net；只用 CPU
 
 [tool.setuptools.packages.find]
 where = ["src"]
