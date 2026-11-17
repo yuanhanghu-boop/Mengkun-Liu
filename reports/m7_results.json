@@ -1,0 +1,7159 @@
+{
+  "note": "测试集（合成数据）。规则、容差和热化长度的估计方法都在验证集上定好以后才跑，没有回头调过。误差是背景 Tc 的方均根误差 (mK)，[数值, 自助法标准差]；regret 是与参照的差，[差, 配对自助法标准差]",
+  "settings": {
+    "tolerance_mK": 20.0,
+    "n_draws": 2,
+    "cutoffs_nm": [
+      40.0,
+      50.0,
+      65.0,
+      85.0,
+      115.0,
+      155.0,
+      210.0,
+      290.0,
+      400.0
+    ],
+    "healing_grid_um": [
+      0.3,
+      0.3491,
+      0.4061,
+      0.4725,
+      0.5498,
+      0.6397,
+      0.7443,
+      0.866,
+      1.008,
+      1.172,
+      1.364,
+      1.587,
+      1.847,
+      2.149,
+      2.5
+    ],
+    "source_margin_um": 0.0,
+    "stability_region": "评估窗口（器件中心 ±1.6 μm 的薄膜）"
+  },
+  "standard": {
+    "snr10_line0": {
+      "m6": {
+        "error_mK": {
+          "roi": [
+            26.25,
+            0.7949
+          ],
+          "bridge_core": [
+            11.75,
+            0.3896
+          ],
+          "bridge_ends": [
+            28.56,
+            1.154
+          ],
+          "taper": [
+            27.33,
+            0.8818
+          ]
+        },
+        "cutoff_nm": 115.0
+      },
+      "white_tuned": {
+        "error_mK": {
+          "roi": [
+            26.26,
+            0.7946
+          ],
+          "bridge_core": [
+            11.75,
+            0.3897
+          ],
+          "bridge_ends": [
+            28.75,
+            1.196
+          ],
+          "taper": [
+            27.32,
+            0.8817
+          ]
+        },
+        "minus_m6_mK": {
+          "roi": [
+            0.007299,
+            0.01084
+          ],
+          "bridge_core": [
+            -0.0003597,
+            0.001332
+          ],
+          "bridge_ends": [
+            0.1909,
+            0.1801
+          ],
+          "taper": [
+            -0.004498,
+            0.001807
+          ],
+          "catastrophic_rate": 0.0
+        },
+        "cutoff_nm": 115.0
+      },
+      "rule": {
+        "error_mK": {
+          "roi": [
+            26.82,
+            0.7903
+          ],
+          "bridge_core": [
+            11.95,
+            0.4004
+          ],
+          "bridge_ends": [
+            32.75,
+            1.88
+          ],
+          "taper": [
+            27.67,
+            0.8741
+          ]
+        },
+        "regret_vs_white_tuned_mK": {
+          "roi": [
+            0.564,
+            0.143
+          ],
+          "bridge_core": [
+            0.206,
+            0.09104
+          ],
+          "bridge_ends": [
+            3.997,
+            1.216
+          ],
+          "taper": [
+            0.3475,
+            0.09519
+          ],
+          "catastrophic_rate": 0.0
+        },
+        "regret_vs_oracle_global_mK": {
+          "roi": [
+            0.564,
+            0.143
+          ],
+          "bridge_core": [
+            0.206,
+            0.09104
+          ],
+          "bridge_ends": [
+            3.997,
+            1.216
+          ],
+          "taper": [
+            0.3475,
+            0.09519
+          ],
+          "catastrophic_rate": 0.0
+        },
+        "minus_m6_mK": {
+          "roi": [
+            0.5713,
+            0.1427
+          ],
+          "bridge_core": [
+            0.2056,
+            0.09088
+          ],
+          "bridge_ends": [
+            4.188,
+            1.191
+          ],
+          "taper": [
+            0.343,
+            0.09526
+          ],
+          "catastrophic_rate": 0.0
+        },
+        "chosen_counts": [
+          0,
+          0,
+          0,
+          1,
+          167,
+          23,
+          5,
+          4,
+          0
+        ]
+      },
+      "oracle_global": {
+        "error_mK": {
+          "roi": [
+            26.26,
+            0.7946
+          ],
+          "bridge_core": [
+            11.75,
+            0.3897
+          ],
+          "bridge_ends": [
+            28.75,
+            1.196
+          ],
+          "taper": [
+            27.32,
+            0.8817
+          ]
+        },
+        "cutoff_nm": 115.0
+      },
+      "oracle_sample": {
+        "error_mK": {
+          "roi": [
+            25.33,
+            0.7577
+          ],
+          "bridge_core": [
+            13.29,
+            0.5434
+          ],
+          "bridge_ends": [
+            28.77,
+            1.1
+          ],
+          "taper": [
+            26.18,
+            0.8404
+          ]
+        }
+      },
+      "lookup": {
+        "error_mK": {
+          "roi": [
+            26.26,
+            0.7946
+          ],
+          "bridge_core": [
+            11.75,
+            0.3897
+          ],
+          "bridge_ends": [
+            28.75,
+            1.196
+          ],
+          "taper": [
+            27.32,
+            0.8817
+          ]
+        },
+        "regret_vs_white_tuned_mK": {
+          "roi": [
+            0.0,
+            0.0
+          ],
+          "bridge_core": [
+            0.0,
+            0.0
+          ],
+          "bridge_ends": [
+            0.0,
+            0.0
+          ],
+          "taper": [
+            0.0,
+            0.0
+          ],
+          "catastrophic_rate": 0.0
+        },
+        "regret_vs_oracle_global_mK": {
+          "roi": [
+            0.0,
+            0.0
+          ],
+          "bridge_core": [
+            0.0,
+            0.0
+          ],
+          "bridge_ends": [
+            0.0,
+            0.0
+          ],
+          "taper": [
+            0.0,
+            0.0
+          ],
+          "catastrophic_rate": 0.0
+        }
+      }
+    },
+    "snr10_line0.5": {
+      "m6": {
+        "error_mK": {
+          "roi": [
+            27.37,
+            0.802
+          ],
+          "bridge_core": [
+            13.52,
+            0.6415
+          ],
+          "bridge_ends": [
+            32.74,
+            1.675
+          ],
+          "taper": [
+            28.21,
+            0.8964
+          ]
+        },
+        "cutoff_nm": 115.0
+      },
+      "white_tuned": {
+        "error_mK": {
+          "roi": [
+            25.97,
+            0.7588
+          ],
+          "bridge_core": [
+            11.81,
+            0.3925
+          ],
+          "bridge_ends": [
+            29.1,
+            1.22
+          ],
+          "taper": [
+            26.97,
+            0.841
+          ]
+        },
+        "minus_m6_mK": {
+          "roi": [
+            -1.396,
+            0.3237
+          ],
+          "bridge_core": [
+            -1.712,
+            0.5491
+          ],
+          "bridge_ends": [
+            -3.641,
+            1.26
+          ],
+          "taper": [
+            -1.242,
+            0.3548
+          ],
+          "catastrophic_rate": 0.0
+        },
+        "cutoff_nm": 115.0
+      },
+      "rule": {
+        "error_mK": {
+          "roi": [
+            28.04,
+            0.9454
+          ],
+          "bridge_core": [
+            12.21,
+            0.4221
+          ],
+          "bridge_ends": [
+            31.86,
+            1.466
+          ],
+          "taper": [
+            29.12,
+            1.039
+          ]
+        },
+        "regret_vs_white_tuned_mK": {
+          "roi": [
+            2.073,
+            0.5285
+          ],
+          "bridge_core": [
+            0.3943,
+            0.1478
+          ],
+          "bridge_ends": [
+            2.765,
+            0.7231
+          ],
+          "taper": [
+            2.149,
+            0.576
+          ],
+          "catastrophic_rate": 0.02
+        },
+        "regret_vs_oracle_global_mK": {
+          "roi": [
+            2.073,
+            0.5285
+          ],
+          "bridge_core": [
+            0.3943,
+            0.1478
+          ],
+          "bridge_ends": [
+            2.765,
+            0.7231
+          ],
+          "taper": [
+            2.149,
+            0.576
+          ],
+          "catastrophic_rate": 0.02
+        },
+        "minus_m6_mK": {
+          "roi": [
+            0.6764,
+            0.5845
+          ],
+          "bridge_core": [
+            -1.318,
+            0.5782
+          ],
+          "bridge_ends": [
+            -0.8756,
+            1.341
+          ],
+          "taper": [
+            0.9074,
+            0.6332
+          ],
+          "catastrophic_rate": 0.03
+        },
+        "chosen_counts": [
+          0,
+          0,
+          0,
+          1,
+          155,
+          28,
+          6,
+          8,
+          2
+        ]
+      },
+      "oracle_global": {
+        "error_mK": {
+          "roi": [
+            25.97,
+            0.7588
+          ],
+          "bridge_core": [
+            11.81,
+            0.3925
+          ],
+          "bridge_ends": [
+            29.1,
+            1.22
+          ],
+          "taper": [
+            26.97,
+            0.841
+          ]
+        },
+        "cutoff_nm": 115.0
+      },
+      "oracle_sample": {
+        "error_mK": {
+          "roi": [
+            25.14,
+            0.7298
+          ],
+          "bridge_core": [
+            13.13,
+            0.5162
+          ],
+          "bridge_ends": [
+            28.93,
+            1.185
+          ],
+          "taper": [
+            25.96,
+            0.8085
+          ]
+        }
+      },
+      "rule_plain": {
+        "error_mK": {
+          "roi": [
+            28.68,
+            0.8287
+          ],
+          "bridge_core": [
+            12.86,
+            0.4287
+          ],
+          "bridge_ends": [
+            40.92,
+            2.41
+          ],
+          "taper": [
+            29.09,
+            0.9067
+          ]
+        },
+        "regret_vs_white_tuned_mK": {
+          "roi": [
+            2.707,
+            0.3428
+          ],
+          "bridge_core": [
+            1.046,
+            0.2054
+          ],
+          "bridge_ends": [
+            11.82,
+            1.689
+          ],
+          "taper": [
+            2.123,
+            0.3551
+          ],
+          "catastrophic_rate": 0.035
+        },
+        "regret_vs_oracle_global_mK": {
+          "roi": [
+            2.707,
+            0.3428
+          ],
+          "bridge_core": [
+            1.046,
+            0.2054
+          ],
+          "bridge_ends": [
+            11.82,
+            1.689
+          ],
+          "taper": [
+            2.123,
+            0.3551
+          ],
+          "catastrophic_rate": 0.035
+        }
+      },
+      "bootstrap": {
+        "error_mK": {
+          "roi": [
+            28.4,
+            0.8931
+          ],
+          "bridge_core": [
+            12.47,
+            0.4396
+          ],
+          "bridge_ends": [
+            31.83,
+            1.321
+          ],
+          "taper": [
+            29.52,
+            0.9812
+          ]
+        },
+        "regret_vs_white_tuned_mK": {
+          "roi": [
+            2.433,
+            0.4865
+          ],
+          "bridge_core": [
+            0.6544,
+            0.1519
+          ],
+          "bridge_ends": [
+            2.728,
+            0.6228
+          ],
+          "taper": [
+            2.55,
+            0.5345
+          ],
+          "catastrophic_rate": 0.03
+        },
+        "regret_vs_oracle_global_mK": {
+          "roi": [
+            2.433,
+            0.4865
+          ],
+          "bridge_core": [
+            0.6544,
+            0.1519
+          ],
+          "bridge_ends": [
+            2.728,
+            0.6228
+          ],
+          "taper": [
+            2.55,
+            0.5345
+          ],
+          "catastrophic_rate": 0.03
+        }
+      },
+      "lookup": {
+        "error_mK": {
+          "roi": [
+            25.97,
+            0.7588
+          ],
+          "bridge_core": [
+            11.81,
+            0.3925
+          ],
+          "bridge_ends": [
+            29.1,
+            1.22
+          ],
+          "taper": [
+            26.97,
+            0.841
+          ]
+        },
+        "regret_vs_white_tuned_mK": {
+          "roi": [
+            0.0,
+            0.0
+          ],
+          "bridge_core": [
+            0.0,
+            0.0
+          ],
+          "bridge_ends": [
+            0.0,
+            0.0
+          ],
+          "taper": [
+            0.0,
+            0.0
+          ],
+          "catastrophic_rate": 0.0
+        },
+        "regret_vs_oracle_global_mK": {
+          "roi": [
+            0.0,
+            0.0
+          ],
+          "bridge_core": [
+            0.0,
+            0.0
+          ],
+          "bridge_ends": [
+            0.0,
+            0.0
+          ],
+          "taper": [
+            0.0,
+            0.0
+          ],
+          "catastrophic_rate": 0.0
+        }
+      },
+      "rule_estL": {
+        "error_mK": {
+          "roi": [
+            28.21,
+            0.8833
+          ],
+          "bridge_core": [
+            12.09,
+            0.4101
+          ],
+          "bridge_ends": [
+            30.83,
+            1.316
+          ],
+          "taper": [
+            29.38,
+            0.9692
+          ]
+        },
+        "regret_vs_white_tuned_mK": {
+          "roi": [
+            2.235,
+            0.4864
+          ],
+          "bridge_core": [
+            0.2732,
+            0.1121
+          ],
+          "bridge_ends": [
+            1.734,
+            0.6609
+          ],
+          "taper": [
+            2.411,
+            0.5307
+          ],
+          "catastrophic_rate": 0.025
+        },
+        "regret_vs_oracle_global_mK": {
+          "roi": [
+            2.235,
+            0.4864
+          ],
+          "bridge_core": [
+            0.2732,
+            0.1121
+          ],
+          "bridge_ends": [
+            1.734,
+            0.6609
+          ],
+          "taper": [
+            2.411,
+            0.5307
+          ],
+          "catastrophic_rate": 0.025
+        }
+      }
+    },
+    "snr10_line1": {
+      "m6": {
+        "error_mK": {
+          "roi": [
+            29.98,
+            0.8006
+          ],
+          "bridge_core": [
+            12.79,
+            0.4274
+          ],
+          "bridge_ends": [
+            41.5,
+            1.654
+          ],
+          "taper": [
+            30.56,
+            0.8999
+          ]
+        },
+        "cutoff_nm": 155.0
+      },
+      "white_tuned": {
+        "error_mK": {
+          "roi": [
+            26.82,
+            0.7662
+          ],
+          "bridge_core": [
+            11.82,
+            0.3928
+          ],
+          "bridge_ends": [
+            29.16,
+            1.227
+          ],
+          "taper": [
+            27.93,
+            0.8488
+          ]
+        },
+        "minus_m6_mK": {
+          "roi": [
+            -3.163,
+            0.4332
+          ],
+          "bridge_core": [
+            -0.9719,
+            0.1609
+          ],
+          "bridge_ends": [
+            -12.34,
+            0.9298
+          ],
+          "taper": [
+            -2.632,
+            0.4974
+          ],
+          "catastrophic_rate": 0.0
+        },
+        "cutoff_nm": 115.0
+      },
+      "rule": {
+        "error_mK": {
+          "roi": [
+            29.35,
+            0.9955
+          ],
+          "bridge_core": [
+            12.24,
+            0.4288
+          ],
+          "bridge_ends": [
+            32.19,
+            1.432
+          ],
+          "taper": [
+            30.59,
+            1.094
+          ]
+        },
+        "regret_vs_white_tuned_mK": {
+          "roi": [
+            2.537,
+            0.6348
+          ],
+          "bridge_core": [
+            0.4235,
+            0.1543
+          ],
+          "bridge_ends": [
+            3.025,
+            0.7395
+          ],
+          "taper": [
+            2.658,
+            0.697
+          ],
+          "catastrophic_rate": 0.035
+        },
+        "regret_vs_oracle_global_mK": {
+          "roi": [
+            2.537,
+            0.6348
+          ],
+          "bridge_core": [
+            0.4235,
+            0.1543
+          ],
+          "bridge_ends": [
+            3.025,
+            0.7395
+          ],
+          "taper": [
+            2.658,
+            0.697
+          ],
+          "catastrophic_rate": 0.035
+        },
+        "minus_m6_mK": {
+          "roi": [
+            -0.6257,
+            0.6973
+          ],
+          "bridge_core": [
+            -0.5484,
+            0.1994
+          ],
+          "bridge_ends": [
+            -9.312,
+            0.8822
+          ],
+          "taper": [
+            0.02665,
+            0.7785
+          ],
+          "catastrophic_rate": 0.045
+        },
+        "chosen_counts": [
+          0,
+          0,
+          0,
+          1,
+          144,
+          31,
+          12,
+          10,
+          2
+        ]
+      },
+      "oracle_global": {
+        "error_mK": {
+          "roi": [
+            26.82,
+            0.7662
+          ],
+          "bridge_core": [
+            11.82,
+            0.3928
+          ],
+          "bridge_ends": [
+            29.16,
+            1.227
+          ],
+          "taper": [
+            27.93,
+            0.8488
+          ]
+        },
+        "cutoff_nm": 115.0
+      },
+      "oracle_sample": {
+        "error_mK": {
+          "roi": [
+            26.05,
+            0.7549
+          ],
+          "bridge_core": [
+            13.33,
+            0.5341
+          ],
+          "bridge_ends": [
+            29.73,
+            1.223
+          ],
+          "taper": [
+            26.93,
+            0.8434
+          ]
+        }
+      },
+      "lookup": {
+        "error_mK": {
+          "roi": [
+            26.82,
+            0.7662
+          ],
+          "bridge_core": [
+            11.82,
+            0.3928
+          ],
+          "bridge_ends": [
+            29.16,
+            1.227
+          ],
+          "taper": [
+            27.93,
+            0.8488
+          ]
+        },
+        "regret_vs_white_tuned_mK": {
+          "roi": [
+            0.0,
+            0.0
+          ],
+          "bridge_core": [
+            0.0,
+            0.0
+          ],
+          "bridge_ends": [
+            0.0,
+            0.0
+          ],
+          "taper": [
+            0.0,
+            0.0
+          ],
+          "catastrophic_rate": 0.0
+        },
+        "regret_vs_oracle_global_mK": {
+          "roi": [
+            0.0,
+            0.0
+          ],
+          "bridge_core": [
+            0.0,
+            0.0
+          ],
+          "bridge_ends": [
+            0.0,
+            0.0
+          ],
+          "taper": [
+            0.0,
+            0.0
+          ],
+          "catastrophic_rate": 0.0
+        }
+      }
+    },
+    "snr30_line0": {
+      "m6": {
+        "error_mK": {
+          "roi": [
+            22.71,
+            0.7661
+          ],
+          "bridge_core": [
+            10.27,
+            0.3445
+          ],
+          "bridge_ends": [
+            17.96,
+            0.6521
+          ],
+          "taper": [
+            24.02,
+            0.843
+          ]
+        },
+        "cutoff_nm": 85.0
+      },
+      "white_tuned": {
+        "error_mK": {
+          "roi": [
+            22.71,
+            0.7664
+          ],
+          "bridge_core": [
+            10.27,
+            0.3444
+          ],
+          "bridge_ends": [
+            17.95,
+            0.6506
+          ],
+          "taper": [
+            24.02,
+            0.8433
+          ]
+        },
+        "minus_m6_mK": {
+          "roi": [
+            -0.0006918,
+            0.001932
+          ],
+          "bridge_core": [
+            -0.0005082,
+            0.001157
+          ],
+          "bridge_ends": [
+            -0.00683,
+            0.01131
+          ],
+          "taper": [
+            -0.0004211,
+            0.002016
+          ],
+          "catastrophic_rate": 0.0
+        },
+        "cutoff_nm": 85.0
+      },
+      "rule": {
+        "error_mK": {
+          "roi": [
+            22.67,
+            0.7705
+          ],
+          "bridge_core": [
+            10.69,
+            0.3874
+          ],
+          "bridge_ends": [
+            18.39,
+            0.7251
+          ],
+          "taper": [
+            23.93,
+            0.8501
+          ]
+        },
+        "regret_vs_white_tuned_mK": {
+          "roi": [
+            -0.03681,
+            0.04977
+          ],
+          "bridge_core": [
+            0.4209,
+            0.2103
+          ],
+          "bridge_ends": [
+            0.437,
+            0.353
+          ],
+          "taper": [
+            -0.08438,
+            0.04613
+          ],
+          "catastrophic_rate": 0.005
+        },
+        "regret_vs_oracle_global_mK": {
+          "roi": [
+            -0.03681,
+            0.04977
+          ],
+          "bridge_core": [
+            0.4209,
+            0.2103
+          ],
+          "bridge_ends": [
+            0.437,
+            0.353
+          ],
+          "taper": [
+            -0.08438,
+            0.04613
+          ],
+          "catastrophic_rate": 0.005
+        },
+        "minus_m6_mK": {
+          "roi": [
+            -0.0375,
+            0.04988
+          ],
+          "bridge_core": [
+            0.4204,
+            0.2103
+          ],
+          "bridge_ends": [
+            0.4301,
+            0.3532
+          ],
+          "taper": [
+            -0.0848,
+            0.04624
+          ],
+          "catastrophic_rate": 0.005
+        },
+        "chosen_counts": [
+          0,
+          0,
+          25,
+          170,
+          4,
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "oracle_global": {
+        "error_mK": {
+          "roi": [
+            22.71,
+            0.7664
+          ],
+          "bridge_core": [
+            10.27,
+            0.3444
+          ],
+          "bridge_ends": [
+            17.95,
+            0.6506
+          ],
+          "taper": [
+            24.02,
+            0.8433
+          ]
+        },
+        "cutoff_nm": 85.0
+      },
+      "oracle_sample": {
+        "error_mK": {
+          "roi": [
+            21.7,
+            0.7488
+          ],
+          "bridge_core": [
+            11.91,
+            0.4798
+          ],
+          "bridge_ends": [
+            19.37,
+            0.7707
+          ],
+          "taper": [
+            22.72,
+            0.8209
+          ]
+        }
+      },
+      "lookup": {
+        "error_mK": {
+          "roi": [
+            22.71,
+            0.7664
+          ],
+          "bridge_core": [
+            10.27,
+            0.3444
+          ],
+          "bridge_ends": [
+            17.95,
+            0.6506
+          ],
+          "taper": [
+            24.02,
+            0.8433
+          ]
+        },
+        "regret_vs_white_tuned_mK": {
+          "roi": [
+            0.0,
+            0.0
+          ],
+          "bridge_core": [
+            0.0,
+            0.0
+          ],
+          "bridge_ends": [
+            0.0,
+            0.0
+          ],
+          "taper": [
+            0.0,
+            0.0
+          ],
+          "catastrophic_rate": 0.0
+        },
+        "regret_vs_oracle_global_mK": {
+          "roi": [
+            0.0,
+            0.0
+          ],
+          "bridge_core": [
+            0.0,
+            0.0
+          ],
+          "bridge_ends": [
+            0.0,
+            0.0
+          ],
+          "taper": [
+            0.0,
+            0.0
+          ],
+          "catastrophic_rate": 0.0
+        }
+      }
+    },
+    "snr30_line0.5": {
+      "m6": {
+        "error_mK": {
+          "roi": [
+            23.39,
+            0.7904
+          ],
+          "bridge_core": [
+            10.91,
+            0.3198
+          ],
+          "bridge_ends": [
+            21.05,
+            0.898
+          ],
+          "taper": [
+            24.59,
+            0.8738
+          ]
+        },
+        "cutoff_nm": 85.0
+      },
+      "white_tuned": {
+        "error_mK": {
+          "roi": [
+            22.13,
+            0.7512
+          ],
+          "bridge_core": [
+            10.3,
+            0.3468
+          ],
+          "bridge_ends": [
+            17.83,
+            0.6496
+          ],
+          "taper": [
+            23.38,
+            0.8259
+          ]
+        },
+        "minus_m6_mK": {
+          "roi": [
+            -1.259,
+            0.1715
+          ],
+          "bridge_core": [
+            -0.6106,
+            0.1282
+          ],
+          "bridge_ends": [
+            -3.214,
+            0.581
+          ],
+          "taper": [
+            -1.214,
+            0.1898
+          ],
+          "catastrophic_rate": 0.0
+        },
+        "cutoff_nm": 85.0
+      },
+      "rule": {
+        "error_mK": {
+          "roi": [
+            22.08,
+            0.7458
+          ],
+          "bridge_core": [
+            10.46,
+            0.3473
+          ],
+          "bridge_ends": [
+            18.28,
+            0.7149
+          ],
+          "taper": [
+            23.29,
+            0.8211
+          ]
+        },
+        "regret_vs_white_tuned_mK": {
+          "roi": [
+            -0.05128,
+            0.07645
+          ],
+          "bridge_core": [
+            0.157,
+            0.05461
+          ],
+          "bridge_ends": [
+            0.4421,
+            0.3491
+          ],
+          "taper": [
+            -0.08772,
+            0.07747
+          ],
+          "catastrophic_rate": 0.005
+        },
+        "regret_vs_oracle_global_mK": {
+          "roi": [
+            -0.05128,
+            0.07645
+          ],
+          "bridge_core": [
+            0.157,
+            0.05461
+          ],
+          "bridge_ends": [
+            0.4421,
+            0.3491
+          ],
+          "taper": [
+            -0.08772,
+            0.07747
+          ],
+          "catastrophic_rate": 0.005
+        },
+        "minus_m6_mK": {
+          "roi": [
+            -1.31,
+            0.1815
+          ],
+          "bridge_core": [
+            -0.4536,
+            0.1401
+          ],
+          "bridge_ends": [
+            -2.772,
+            0.6234
+          ],
+          "taper": [
+            -1.302,
+            0.1979
+          ],
+          "catastrophic_rate": 0.005
+        },
+        "chosen_counts": [
+          0,
+          0,
+          26,
+          168,
+          5,
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "oracle_global": {
+        "error_mK": {
+          "roi": [
+            22.13,
+            0.7512
+          ],
+          "bridge_core": [
+            10.3,
+            0.3468
+          ],
+          "bridge_ends": [
+            17.83,
+            0.6496
+          ],
+          "taper": [
+            23.38,
+            0.8259
+          ]
+        },
+        "cutoff_nm": 85.0
+      },
+      "oracle_sample": {
+        "error_mK": {
+          "roi": [
+            21.41,
+            0.7354
+          ],
+          "bridge_core": [
+            11.35,
+            0.4394
+          ],
+          "bridge_ends": [
+            18.6,
+            0.7498
+          ],
+          "taper": [
+            22.47,
+            0.8034
+          ]
+        }
+      },
+      "rule_plain": {
+        "error_mK": {
+          "roi": [
+            24.06,
+            0.7841
+          ],
+          "bridge_core": [
+            10.98,
+            0.336
+          ],
+          "bridge_ends": [
+            22.66,
+            1.064
+          ],
+          "taper": [
+            25.25,
+            0.8617
+          ]
+        },
+        "regret_vs_white_tuned_mK": {
+          "roi": [
+            1.927,
+            0.1931
+          ],
+          "bridge_core": [
+            0.6857,
+            0.1157
+          ],
+          "bridge_ends": [
+            4.826,
+            0.6629
+          ],
+          "taper": [
+            1.873,
+            0.2098
+          ],
+          "catastrophic_rate": 0.02
+        },
+        "regret_vs_oracle_global_mK": {
+          "roi": [
+            1.927,
+            0.1931
+          ],
+          "bridge_core": [
+            0.6857,
+            0.1157
+          ],
+          "bridge_ends": [
+            4.826,
+            0.6629
+          ],
+          "taper": [
+            1.873,
+            0.2098
+          ],
+          "catastrophic_rate": 0.02
+        }
+      },
+      "bootstrap": {
+        "error_mK": {
+          "roi": [
+            22.14,
+            0.7437
+          ],
+          "bridge_core": [
+            10.82,
+            0.4282
+          ],
+          "bridge_ends": [
+            18.82,
+            0.7927
+          ],
+          "taper": [
+            23.31,
+            0.8177
+          ]
+        },
+        "regret_vs_white_tuned_mK": {
+          "roi": [
+            0.01183,
+            0.086
+          ],
+          "bridge_core": [
+            0.5214,
+            0.2353
+          ],
+          "bridge_ends": [
+            0.9823,
+            0.4877
+          ],
+          "taper": [
+            -0.06425,
+            0.08193
+          ],
+          "catastrophic_rate": 0.005
+        },
+        "regret_vs_oracle_global_mK": {
+          "roi": [
+            0.01183,
+            0.086
+          ],
+          "bridge_core": [
+            0.5214,
+            0.2353
+          ],
+          "bridge_ends": [
+            0.9823,
+            0.4877
+          ],
+          "taper": [
+            -0.06425,
+            0.08193
+          ],
+          "catastrophic_rate": 0.005
+        }
+      },
+      "lookup": {
+        "error_mK": {
+          "roi": [
+            22.13,
+            0.7512
+          ],
+          "bridge_core": [
+            10.3,
+            0.3468
+          ],
+          "bridge_ends": [
+            17.83,
+            0.6496
+          ],
+          "taper": [
+            23.38,
+            0.8259
+          ]
+        },
+        "regret_vs_white_tuned_mK": {
+          "roi": [
+            0.0,
+            0.0
+          ],
+          "bridge_core": [
+            0.0,
+            0.0
+          ],
+          "bridge_ends": [
+            0.0,
+            0.0
+          ],
+          "taper": [
+            0.0,
+            0.0
+          ],
+          "catastrophic_rate": 0.0
+        },
+        "regret_vs_oracle_global_mK": {
+          "roi": [
+            0.0,
+            0.0
+          ],
+          "bridge_core": [
+            0.0,
+            0.0
+          ],
+          "bridge_ends": [
+            0.0,
+            0.0
+          ],
+          "taper": [
+            0.0,
+            0.0
+          ],
+          "catastrophic_rate": 0.0
+        }
+      },
+      "rule_estL": {
+        "error_mK": {
+          "roi": [
+            22.32,
+            0.7476
+          ],
+          "bridge_core": [
+            10.76,
+            0.4158
+          ],
+          "bridge_ends": [
+            19.32,
+            0.7701
+          ],
+          "taper": [
+            23.49,
+            0.8232
+          ]
+        },
+        "regret_vs_white_tuned_mK": {
+          "roi": [
+            0.1879,
+            0.1503
+          ],
+          "bridge_core": [
+            0.4592,
+            0.2349
+          ],
+          "bridge_ends": [
+            1.487,
+            0.4055
+          ],
+          "taper": [
+            0.1108,
+            0.1611
+          ],
+          "catastrophic_rate": 0.01
+        },
+        "regret_vs_oracle_global_mK": {
+          "roi": [
+            0.1879,
+            0.1503
+          ],
+          "bridge_core": [
+            0.4592,
+            0.2349
+          ],
+          "bridge_ends": [
+            1.487,
+            0.4055
+          ],
+          "taper": [
+            0.1108,
+            0.1611
+          ],
+          "catastrophic_rate": 0.01
+        }
+      }
+    },
+    "snr30_line1": {
+      "m6": {
+        "error_mK": {
+          "roi": [
+            26.08,
+            0.7922
+          ],
+          "bridge_core": [
+            11.11,
+            0.3643
+          ],
+          "bridge_ends": [
+            26.05,
+            1.034
+          ],
+          "taper": [
+            27.33,
+            0.873
+          ]
+        },
+        "cutoff_nm": 115.0
+      },
+      "white_tuned": {
+        "error_mK": {
+          "roi": [
+            22.32,
+            0.7612
+          ],
+          "bridge_core": [
+            10.31,
+            0.347
+          ],
+          "bridge_ends": [
+            17.84,
+            0.6495
+          ],
+          "taper": [
+            23.59,
+            0.8357
+          ]
+        },
+        "minus_m6_mK": {
+          "roi": [
+            -3.768,
+            0.2845
+          ],
+          "bridge_core": [
+            -0.8014,
+            0.1247
+          ],
+          "bridge_ends": [
+            -8.21,
+            0.607
+          ],
+          "taper": [
+            -3.745,
+            0.318
+          ],
+          "catastrophic_rate": 0.0
+        },
+        "cutoff_nm": 85.0
+      },
+      "rule": {
+        "error_mK": {
+          "roi": [
+            22.28,
+            0.7556
+          ],
+          "bridge_core": [
+            10.44,
+            0.3485
+          ],
+          "bridge_ends": [
+            18.27,
+            0.7141
+          ],
+          "taper": [
+            23.51,
+            0.8304
+          ]
+        },
+        "regret_vs_white_tuned_mK": {
+          "roi": [
+            -0.03896,
+            0.08958
+          ],
+          "bridge_core": [
+            0.1351,
+            0.05242
+          ],
+          "bridge_ends": [
+            0.4326,
+            0.3479
+          ],
+          "taper": [
+            -0.07199,
+            0.09307
+          ],
+          "catastrophic_rate": 0.005
+        },
+        "regret_vs_oracle_global_mK": {
+          "roi": [
+            -0.03896,
+            0.08958
+          ],
+          "bridge_core": [
+            0.1351,
+            0.05242
+          ],
+          "bridge_ends": [
+            0.4326,
+            0.3479
+          ],
+          "taper": [
+            -0.07199,
+            0.09307
+          ],
+          "catastrophic_rate": 0.005
+        },
+        "minus_m6_mK": {
+          "roi": [
+            -3.807,
+            0.2947
+          ],
+          "bridge_core": [
+            -0.6663,
+            0.1339
+          ],
+          "bridge_ends": [
+            -7.777,
+            0.5527
+          ],
+          "taper": [
+            -3.817,
+            0.3293
+          ],
+          "catastrophic_rate": 0.0
+        },
+        "chosen_counts": [
+          0,
+          0,
+          24,
+          170,
+          5,
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "oracle_global": {
+        "error_mK": {
+          "roi": [
+            22.32,
+            0.7612
+          ],
+          "bridge_core": [
+            10.31,
+            0.347
+          ],
+          "bridge_ends": [
+            17.84,
+            0.6495
+          ],
+          "taper": [
+            23.59,
+            0.8357
+          ]
+        },
+        "cutoff_nm": 85.0
+      },
+      "oracle_sample": {
+        "error_mK": {
+          "roi": [
+            21.45,
+            0.734
+          ],
+          "bridge_core": [
+            11.57,
+            0.456
+          ],
+          "bridge_ends": [
+            19.64,
+            0.8592
+          ],
+          "taper": [
+            22.45,
+            0.8026
+          ]
+        }
+      },
+      "lookup": {
+        "error_mK": {
+          "roi": [
+            22.32,
+            0.7612
+          ],
+          "bridge_core": [
+            10.31,
+            0.347
+          ],
+          "bridge_ends": [
+            17.84,
+            0.6495
+          ],
+          "taper": [
+            23.59,
+            0.8357
+          ]
+        },
+        "regret_vs_white_tuned_mK": {
+          "roi": [
+            0.0,
+            0.0
+          ],
+          "bridge_core": [
+            0.0,
+            0.0
+          ],
+          "bridge_ends": [
+            0.0,
+            0.0
+          ],
+          "taper": [
+            0.0,
+            0.0
+          ],
+          "catastrophic_rate": 0.0
+        },
+        "regret_vs_oracle_global_mK": {
+          "roi": [
+            0.0,
+            0.0
+          ],
+          "bridge_core": [
+            0.0,
+            0.0
+          ],
+          "bridge_ends": [
+            0.0,
+            0.0
+          ],
+          "taper": [
+            0.0,
+            0.0
+          ],
+          "catastrophic_rate": 0.0
+        }
+      }
+    },
+    "snr100_line0": {
+      "m6": {
+        "error_mK": {
+          "roi": [
+            20.25,
+            0.7485
+          ],
+          "bridge_core": [
+            9.268,
+            0.3274
+          ],
+          "bridge_ends": [
+            11.93,
+            0.4239
+          ],
+          "taper": [
+            21.58,
+            0.8203
+          ]
+        },
+        "cutoff_nm": 65.0
+      },
+      "white_tuned": {
+        "error_mK": {
+          "roi": [
+            20.25,
+            0.7488
+          ],
+          "bridge_core": [
+            9.267,
+            0.3273
+          ],
+          "bridge_ends": [
+            11.92,
+            0.4238
+          ],
+          "taper": [
+            21.58,
+            0.8206
+          ]
+        },
+        "minus_m6_mK": {
+          "roi": [
+            -0.001435,
+            0.002379
+          ],
+          "bridge_core": [
+            -0.0009833,
+            0.0007531
+          ],
+          "bridge_ends": [
+            -0.003162,
+            0.001429
+          ],
+          "taper": [
+            -0.001431,
+            0.002636
+          ],
+          "catastrophic_rate": 0.0
+        },
+        "cutoff_nm": 65.0
+      },
+      "rule": {
+        "error_mK": {
+          "roi": [
+            19.97,
+            0.7639
+          ],
+          "bridge_core": [
+            9.854,
+            0.3416
+          ],
+          "bridge_ends": [
+            12.49,
+            0.4297
+          ],
+          "taper": [
+            21.22,
+            0.8416
+          ]
+        },
+        "regret_vs_white_tuned_mK": {
+          "roi": [
+            -0.282,
+            0.05209
+          ],
+          "bridge_core": [
+            0.587,
+            0.16
+          ],
+          "bridge_ends": [
+            0.5731,
+            0.1547
+          ],
+          "taper": [
+            -0.3658,
+            0.05965
+          ],
+          "catastrophic_rate": 0.0
+        },
+        "regret_vs_oracle_global_mK": {
+          "roi": [
+            -0.282,
+            0.05209
+          ],
+          "bridge_core": [
+            0.587,
+            0.16
+          ],
+          "bridge_ends": [
+            0.5731,
+            0.1547
+          ],
+          "taper": [
+            -0.3658,
+            0.05965
+          ],
+          "catastrophic_rate": 0.0
+        },
+        "minus_m6_mK": {
+          "roi": [
+            -0.2834,
+            0.05243
+          ],
+          "bridge_core": [
+            0.586,
+            0.1601
+          ],
+          "bridge_ends": [
+            0.5699,
+            0.1548
+          ],
+          "taper": [
+            -0.3672,
+            0.06008
+          ],
+          "catastrophic_rate": 0.0
+        },
+        "chosen_counts": [
+          1,
+          95,
+          103,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "oracle_global": {
+        "error_mK": {
+          "roi": [
+            20.25,
+            0.7488
+          ],
+          "bridge_core": [
+            9.267,
+            0.3273
+          ],
+          "bridge_ends": [
+            11.92,
+            0.4238
+          ],
+          "taper": [
+            21.58,
+            0.8206
+          ]
+        },
+        "cutoff_nm": 65.0
+      },
+      "oracle_sample": {
+        "error_mK": {
+          "roi": [
+            19.35,
+            0.7636
+          ],
+          "bridge_core": [
+            10.41,
+            0.5304
+          ],
+          "bridge_ends": [
+            12.7,
+            0.4986
+          ],
+          "taper": [
+            20.49,
+            0.8372
+          ]
+        }
+      },
+      "lookup": {
+        "error_mK": {
+          "roi": [
+            20.25,
+            0.7488
+          ],
+          "bridge_core": [
+            9.267,
+            0.3273
+          ],
+          "bridge_ends": [
+            11.92,
+            0.4238
+          ],
+          "taper": [
+            21.58,
+            0.8206
+          ]
+        },
+        "regret_vs_white_tuned_mK": {
+          "roi": [
+            0.0,
+            0.0
+          ],
+          "bridge_core": [
+            0.0,
+            0.0
+          ],
+          "bridge_ends": [
+            0.0,
+            0.0
+          ],
+          "taper": [
+            0.0,
+            0.0
+          ],
+          "catastrophic_rate": 0.0
+        },
+        "regret_vs_oracle_global_mK": {
+          "roi": [
+            0.0,
+            0.0
+          ],
+          "bridge_core": [
+            0.0,
+            0.0
+          ],
+          "bridge_ends": [
+            0.0,
+            0.0
+          ],
+          "taper": [
+            0.0,
+            0.0
+          ],
+          "catastrophic_rate": 0.0
+        }
+      }
+    },
+    "snr100_line0.5": {
+      "m6": {
+        "error_mK": {
+          "roi": [
+            20.55,
+            0.769
+          ],
+          "bridge_core": [
+            9.533,
+            0.3024
+          ],
+          "bridge_ends": [
+            13.22,
+            0.4902
+          ],
+          "taper": [
+            21.86,
+            0.8442
+          ]
+        },
+        "cutoff_nm": 65.0
+      },
+      "white_tuned": {
+        "error_mK": {
+          "roi": [
+            20.06,
+            0.7514
+          ],
+          "bridge_core": [
+            9.268,
+            0.3296
+          ],
+          "bridge_ends": [
+            11.86,
+            0.4159
+          ],
+          "taper": [
+            21.38,
+            0.8237
+          ]
+        },
+        "minus_m6_mK": {
+          "roi": [
+            -0.4909,
+            0.08839
+          ],
+          "bridge_core": [
+            -0.265,
+            0.08585
+          ],
+          "bridge_ends": [
+            -1.362,
+            0.1704
+          ],
+          "taper": [
+            -0.4813,
+            0.09746
+          ],
+          "catastrophic_rate": 0.0
+        },
+        "cutoff_nm": 65.0
+      },
+      "rule": {
+        "error_mK": {
+          "roi": [
+            19.87,
+            0.7722
+          ],
+          "bridge_core": [
+            9.72,
+            0.3113
+          ],
+          "bridge_ends": [
+            12.77,
+            0.5432
+          ],
+          "taper": [
+            21.11,
+            0.8512
+          ]
+        },
+        "regret_vs_white_tuned_mK": {
+          "roi": [
+            -0.1917,
+            0.06744
+          ],
+          "bridge_core": [
+            0.4524,
+            0.07864
+          ],
+          "bridge_ends": [
+            0.9144,
+            0.3512
+          ],
+          "taper": [
+            -0.2713,
+            0.07109
+          ],
+          "catastrophic_rate": 0.005
+        },
+        "regret_vs_oracle_global_mK": {
+          "roi": [
+            -0.1917,
+            0.06744
+          ],
+          "bridge_core": [
+            0.4524,
+            0.07864
+          ],
+          "bridge_ends": [
+            0.9144,
+            0.3512
+          ],
+          "taper": [
+            -0.2713,
+            0.07109
+          ],
+          "catastrophic_rate": 0.005
+        },
+        "minus_m6_mK": {
+          "roi": [
+            -0.6825,
+            0.112
+          ],
+          "bridge_core": [
+            0.1874,
+            0.1049
+          ],
+          "bridge_ends": [
+            -0.4472,
+            0.3985
+          ],
+          "taper": [
+            -0.7526,
+            0.1201
+          ],
+          "catastrophic_rate": 0.005
+        },
+        "chosen_counts": [
+          0,
+          108,
+          90,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "oracle_global": {
+        "error_mK": {
+          "roi": [
+            20.06,
+            0.7514
+          ],
+          "bridge_core": [
+            9.268,
+            0.3296
+          ],
+          "bridge_ends": [
+            11.86,
+            0.4159
+          ],
+          "taper": [
+            21.38,
+            0.8237
+          ]
+        },
+        "cutoff_nm": 65.0
+      },
+      "oracle_sample": {
+        "error_mK": {
+          "roi": [
+            19.25,
+            0.7478
+          ],
+          "bridge_core": [
+            9.951,
+            0.3828
+          ],
+          "bridge_ends": [
+            12.43,
+            0.4467
+          ],
+          "taper": [
+            20.41,
+            0.8175
+          ]
+        }
+      },
+      "rule_plain": {
+        "error_mK": {
+          "roi": [
+            20.58,
+            0.7709
+          ],
+          "bridge_core": [
+            9.747,
+            0.3019
+          ],
+          "bridge_ends": [
+            13.53,
+            0.4926
+          ],
+          "taper": [
+            21.87,
+            0.8475
+          ]
+        },
+        "regret_vs_white_tuned_mK": {
+          "roi": [
+            0.5173,
+            0.09004
+          ],
+          "bridge_core": [
+            0.4798,
+            0.1072
+          ],
+          "bridge_ends": [
+            1.674,
+            0.2021
+          ],
+          "taper": [
+            0.4872,
+            0.09959
+          ],
+          "catastrophic_rate": 0.0
+        },
+        "regret_vs_oracle_global_mK": {
+          "roi": [
+            0.5173,
+            0.09004
+          ],
+          "bridge_core": [
+            0.4798,
+            0.1072
+          ],
+          "bridge_ends": [
+            1.674,
+            0.2021
+          ],
+          "taper": [
+            0.4872,
+            0.09959
+          ],
+          "catastrophic_rate": 0.0
+        }
+      },
+      "bootstrap": {
+        "error_mK": {
+          "roi": [
+            20.87,
+            1.286
+          ],
+          "bridge_core": [
+            9.56,
+            0.3739
+          ],
+          "bridge_ends": [
+            12.03,
+            0.4214
+          ],
+          "taper": [
+            22.26,
+            1.423
+          ]
+        },
+        "regret_vs_white_tuned_mK": {
+          "roi": [
+            0.8082,
+            0.8131
+          ],
+          "bridge_core": [
+            0.2923,
+            0.1896
+          ],
+          "bridge_ends": [
+            0.1712,
+            0.09337
+          ],
+          "taper": [
+            0.8762,
+            0.9016
+          ],
+          "catastrophic_rate": 0.01
+        },
+        "regret_vs_oracle_global_mK": {
+          "roi": [
+            0.8082,
+            0.8131
+          ],
+          "bridge_core": [
+            0.2923,
+            0.1896
+          ],
+          "bridge_ends": [
+            0.1712,
+            0.09337
+          ],
+          "taper": [
+            0.8762,
+            0.9016
+          ],
+          "catastrophic_rate": 0.01
+        }
+      },
+      "lookup": {
+        "error_mK": {
+          "roi": [
+            20.06,
+            0.7514
+          ],
+          "bridge_core": [
+            9.268,
+            0.3296
+          ],
+          "bridge_ends": [
+            11.86,
+            0.4159
+          ],
+          "taper": [
+            21.38,
+            0.8237
+          ]
+        },
+        "regret_vs_white_tuned_mK": {
+          "roi": [
+            0.0,
+            0.0
+          ],
+          "bridge_core": [
+            0.0,
+            0.0
+          ],
+          "bridge_ends": [
+            0.0,
+            0.0
+          ],
+          "taper": [
+            0.0,
+            0.0
+          ],
+          "catastrophic_rate": 0.0
+        },
+        "regret_vs_oracle_global_mK": {
+          "roi": [
+            0.0,
+            0.0
+          ],
+          "bridge_core": [
+            0.0,
+            0.0
+          ],
+          "bridge_ends": [
+            0.0,
+            0.0
+          ],
+          "taper": [
+            0.0,
+            0.0
+          ],
+          "catastrophic_rate": 0.0
+        }
+      },
+      "rule_estL": {
+        "error_mK": {
+          "roi": [
+            19.6,
+            0.7334
+          ],
+          "bridge_core": [
+            9.933,
+            0.4087
+          ],
+          "bridge_ends": [
+            13.23,
+            0.5969
+          ],
+          "taper": [
+            20.78,
+            0.8068
+          ]
+        },
+        "regret_vs_white_tuned_mK": {
+          "roi": [
+            -0.4642,
+            0.09053
+          ],
+          "bridge_core": [
+            0.6656,
+            0.1977
+          ],
+          "bridge_ends": [
+            1.37,
+            0.3998
+          ],
+          "taper": [
+            -0.6053,
+            0.09519
+          ],
+          "catastrophic_rate": 0.005
+        },
+        "regret_vs_oracle_global_mK": {
+          "roi": [
+            -0.4642,
+            0.09053
+          ],
+          "bridge_core": [
+            0.6656,
+            0.1977
+          ],
+          "bridge_ends": [
+            1.37,
+            0.3998
+          ],
+          "taper": [
+            -0.6053,
+            0.09519
+          ],
+          "catastrophic_rate": 0.005
+        }
+      }
+    },
+    "snr100_line1": {
+      "m6": {
+        "error_mK": {
+          "roi": [
+            21.87,
+            0.8384
+          ],
+          "bridge_core": [
+            11.32,
+            0.9842
+          ],
+          "bridge_ends": [
+            19.11,
+            1.19
+          ],
+          "taper": [
+            22.96,
+            0.9303
+          ]
+        },
+        "cutoff_nm": 65.0
+      },
+      "white_tuned": {
+        "error_mK": {
+          "roi": [
+            19.93,
+            0.7427
+          ],
+          "bridge_core": [
+            9.275,
+            0.3295
+          ],
+          "bridge_ends": [
+            11.86,
+            0.4145
+          ],
+          "taper": [
+            21.23,
+            0.8136
+          ]
+        },
+        "minus_m6_mK": {
+          "roi": [
+            -1.936,
+            0.2412
+          ],
+          "bridge_core": [
+            -2.049,
+            0.8659
+          ],
+          "bridge_ends": [
+            -7.248,
+            1.08
+          ],
+          "taper": [
+            -1.727,
+            0.2498
+          ],
+          "catastrophic_rate": 0.0
+        },
+        "cutoff_nm": 65.0
+      },
+      "rule": {
+        "error_mK": {
+          "roi": [
+            19.83,
+            0.7675
+          ],
+          "bridge_core": [
+            9.691,
+            0.3128
+          ],
+          "bridge_ends": [
+            12.56,
+            0.4485
+          ],
+          "taper": [
+            21.07,
+            0.8456
+          ]
+        },
+        "regret_vs_white_tuned_mK": {
+          "roi": [
+            -0.1077,
+            0.06274
+          ],
+          "bridge_core": [
+            0.4163,
+            0.07716
+          ],
+          "bridge_ends": [
+            0.7068,
+            0.2403
+          ],
+          "taper": [
+            -0.1682,
+            0.07084
+          ],
+          "catastrophic_rate": 0.0
+        },
+        "regret_vs_oracle_global_mK": {
+          "roi": [
+            -0.1077,
+            0.06274
+          ],
+          "bridge_core": [
+            0.4163,
+            0.07716
+          ],
+          "bridge_ends": [
+            0.7068,
+            0.2403
+          ],
+          "taper": [
+            -0.1682,
+            0.07084
+          ],
+          "catastrophic_rate": 0.0
+        },
+        "minus_m6_mK": {
+          "roi": [
+            -2.043,
+            0.2291
+          ],
+          "bridge_core": [
+            -1.633,
+            0.872
+          ],
+          "bridge_ends": [
+            -6.542,
+            1.067
+          ],
+          "taper": [
+            -1.895,
+            0.2337
+          ],
+          "catastrophic_rate": 0.0
+        },
+        "chosen_counts": [
+          0,
+          99,
+          100,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "oracle_global": {
+        "error_mK": {
+          "roi": [
+            19.93,
+            0.7427
+          ],
+          "bridge_core": [
+            9.275,
+            0.3295
+          ],
+          "bridge_ends": [
+            11.86,
+            0.4145
+          ],
+          "taper": [
+            21.23,
+            0.8136
+          ]
+        },
+        "cutoff_nm": 65.0
+      },
+      "oracle_sample": {
+        "error_mK": {
+          "roi": [
+            19.28,
+            0.7459
+          ],
+          "bridge_core": [
+            9.832,
+            0.3664
+          ],
+          "bridge_ends": [
+            12.1,
+            0.4011
+          ],
+          "taper": [
+            20.47,
+            0.8175
+          ]
+        }
+      },
+      "lookup": {
+        "error_mK": {
+          "roi": [
+            19.93,
+            0.7427
+          ],
+          "bridge_core": [
+            9.275,
+            0.3295
+          ],
+          "bridge_ends": [
+            11.86,
+            0.4145
+          ],
+          "taper": [
+            21.23,
+            0.8136
+          ]
+        },
+        "regret_vs_white_tuned_mK": {
+          "roi": [
+            0.0,
+            0.0
+          ],
+          "bridge_core": [
+            0.0,
+            0.0
+          ],
+          "bridge_ends": [
+            0.0,
+            0.0
+          ],
+          "taper": [
+            0.0,
+            0.0
+          ],
+          "catastrophic_rate": 0.0
+        },
+        "regret_vs_oracle_global_mK": {
+          "roi": [
+            0.0,
+            0.0
+          ],
+          "bridge_core": [
+            0.0,
+            0.0
+          ],
+          "bridge_ends": [
+            0.0,
+            0.0
+          ],
+          "taper": [
+            0.0,
+            0.0
+          ],
+          "catastrophic_rate": 0.0
+        }
+      }
+    }
+  },
+  "noise": {
+    "snr10_line0": {
+      "sigma_ratio_mean": 0.9997,
+      "sigma_ratio_sd": 0.002521,
+      "sigma_ratio_worst": 0.9913,
+      "row_fraction_error_mean": 0.009633,
+      "row_fraction_error_sd": 0.01251,
+      "row_fraction_error_worst": 0.04326
+    },
+    "snr10_line0.5": {
+      "sigma_ratio_mean": 0.9997,
+      "sigma_ratio_sd": 0.002521,
+      "sigma_ratio_worst": 0.9913,
+      "row_fraction_error_mean": -0.0006715,
+      "row_fraction_error_sd": 0.01412,
+      "row_fraction_error_worst": 0.04603
+    },
+    "snr10_line1": {
+      "sigma_ratio_mean": 0.9997,
+      "sigma_ratio_sd": 0.002521,
+      "sigma_ratio_worst": 0.9913,
+      "row_fraction_error_mean": -0.001767,
+      "row_fraction_error_sd": 0.02718,
+      "row_fraction_error_worst": 0.08874
+    },
+    "snr30_line0": {
+      "sigma_ratio_mean": 0.9997,
+      "sigma_ratio_sd": 0.002521,
+      "sigma_ratio_worst": 0.9913,
+      "row_fraction_error_mean": 0.009633,
+      "row_fraction_error_sd": 0.01251,
+      "row_fraction_error_worst": 0.04326
+    },
+    "snr30_line0.5": {
+      "sigma_ratio_mean": 0.9997,
+      "sigma_ratio_sd": 0.002521,
+      "sigma_ratio_worst": 0.9913,
+      "row_fraction_error_mean": -0.0006715,
+      "row_fraction_error_sd": 0.01412,
+      "row_fraction_error_worst": 0.04603
+    },
+    "snr30_line1": {
+      "sigma_ratio_mean": 0.9997,
+      "sigma_ratio_sd": 0.002521,
+      "sigma_ratio_worst": 0.9913,
+      "row_fraction_error_mean": -0.001767,
+      "row_fraction_error_sd": 0.02718,
+      "row_fraction_error_worst": 0.08874
+    },
+    "snr100_line0": {
+      "sigma_ratio_mean": 0.9997,
+      "sigma_ratio_sd": 0.002521,
+      "sigma_ratio_worst": 0.9913,
+      "row_fraction_error_mean": 0.009633,
+      "row_fraction_error_sd": 0.01251,
+      "row_fraction_error_worst": 0.04326
+    },
+    "snr100_line0.5": {
+      "sigma_ratio_mean": 0.9997,
+      "sigma_ratio_sd": 0.002521,
+      "sigma_ratio_worst": 0.9913,
+      "row_fraction_error_mean": -0.0006715,
+      "row_fraction_error_sd": 0.01412,
+      "row_fraction_error_worst": 0.04603
+    },
+    "snr100_line1": {
+      "sigma_ratio_mean": 0.9997,
+      "sigma_ratio_sd": 0.002521,
+      "sigma_ratio_worst": 0.9913,
+      "row_fraction_error_mean": -0.001767,
+      "row_fraction_error_sd": 0.02718,
+      "row_fraction_error_worst": 0.08874
+    },
+    "blind": {
+      "sigma_ratio_mean": 0.9997,
+      "sigma_ratio_sd": 0.002521,
+      "sigma_ratio_worst": 0.9913,
+      "row_fraction_error_mean": -0.001607,
+      "row_fraction_error_sd": 0.02229,
+      "row_fraction_error_worst": 0.06885
+    }
+  },
+  "healing_length": {
+    "0.86um_snr10": {
+      "true_um": 0.8619,
+      "n": 200,
+      "median_of_temperatures_5_50_95": [
+        0.8039,
+        0.8487,
+        0.9897
+      ],
+      "lower_5_50_95": [
+        0.7025,
+        0.8133,
+        0.9127
+      ],
+      "lower_min_max": [
+        0.5211,
+        1.158
+      ],
+      "max_estimate": 1.252,
+      "fraction_consistent": 0.965,
+      "fraction_lower_above_true": 0.125,
+      "temperatures_used_mean": 3.26
+    },
+    "0.86um_snr30": {
+      "true_um": 0.8619,
+      "n": 200,
+      "median_of_temperatures_5_50_95": [
+        0.8325,
+        0.8524,
+        0.9783
+      ],
+      "lower_5_50_95": [
+        0.8038,
+        0.8375,
+        0.9118
+      ],
+      "lower_min_max": [
+        0.7704,
+        1.148
+      ],
+      "max_estimate": 1.226,
+      "fraction_consistent": 0.99,
+      "fraction_lower_above_true": 0.1,
+      "temperatures_used_mean": 3.255
+    },
+    "0.86um_snr100": {
+      "true_um": 0.8619,
+      "n": 200,
+      "median_of_temperatures_5_50_95": [
+        0.8392,
+        0.8497,
+        0.9699
+      ],
+      "lower_5_50_95": [
+        0.8278,
+        0.8447,
+        0.9115
+      ],
+      "lower_min_max": [
+        0.8125,
+        1.144
+      ],
+      "max_estimate": 1.227,
+      "fraction_consistent": 0.99,
+      "fraction_lower_above_true": 0.12,
+      "temperatures_used_mean": 3.245
+    },
+    "0.5um_snr10": {
+      "true_um": 0.5,
+      "n": 100,
+      "median_of_temperatures_5_50_95": [
+        0.457,
+        0.4897,
+        0.6664
+      ],
+      "lower_5_50_95": [
+        0.3,
+        0.4571,
+        0.5987
+      ],
+      "lower_min_max": [
+        0.3,
+        0.8275
+      ],
+      "max_estimate": 0.8346,
+      "fraction_consistent": 0.86,
+      "fraction_lower_above_true": 0.13,
+      "temperatures_used_mean": 3.46
+    },
+    "0.5um_snr30": {
+      "true_um": 0.5,
+      "n": 100,
+      "median_of_temperatures_5_50_95": [
+        0.4784,
+        0.4964,
+        0.6492
+      ],
+      "lower_5_50_95": [
+        0.4385,
+        0.4835,
+        0.5765
+      ],
+      "lower_min_max": [
+        0.352,
+        0.814
+      ],
+      "max_estimate": 0.8685,
+      "fraction_consistent": 0.93,
+      "fraction_lower_above_true": 0.13,
+      "temperatures_used_mean": 3.44
+    },
+    "0.5um_snr100": {
+      "true_um": 0.5,
+      "n": 100,
+      "median_of_temperatures_5_50_95": [
+        0.486,
+        0.4983,
+        0.6469
+      ],
+      "lower_5_50_95": [
+        0.465,
+        0.4917,
+        0.5751
+      ],
+      "lower_min_max": [
+        0.4087,
+        0.8093
+      ],
+      "max_estimate": 0.8791,
+      "fraction_consistent": 0.94,
+      "fraction_lower_above_true": 0.17,
+      "temperatures_used_mean": 3.41
+    },
+    "1.5um_snr10": {
+      "true_um": 1.5,
+      "n": 100,
+      "median_of_temperatures_5_50_95": [
+        1.444,
+        1.495,
+        1.765
+      ],
+      "lower_5_50_95": [
+        1.342,
+        1.465,
+        1.628
+      ],
+      "lower_min_max": [
+        1.293,
+        1.836
+      ],
+      "max_estimate": 1.963,
+      "fraction_consistent": 0.95,
+      "fraction_lower_above_true": 0.18,
+      "temperatures_used_mean": 3.33
+    },
+    "1.5um_snr30": {
+      "true_um": 1.5,
+      "n": 100,
+      "median_of_temperatures_5_50_95": [
+        1.475,
+        1.49,
+        1.748
+      ],
+      "lower_5_50_95": [
+        1.441,
+        1.48,
+        1.638
+      ],
+      "lower_min_max": [
+        1.415,
+        1.83
+      ],
+      "max_estimate": 1.973,
+      "fraction_consistent": 0.99,
+      "fraction_lower_above_true": 0.14,
+      "temperatures_used_mean": 3.34
+    },
+    "1.5um_snr100": {
+      "true_um": 1.5,
+      "n": 100,
+      "median_of_temperatures_5_50_95": [
+        1.483,
+        1.489,
+        1.753
+      ],
+      "lower_5_50_95": [
+        1.476,
+        1.486,
+        1.641
+      ],
+      "lower_min_max": [
+        1.469,
+        1.829
+      ],
+      "max_estimate": 1.968,
+      "fraction_consistent": 0.99,
+      "fraction_lower_above_true": 0.14,
+      "temperatures_used_mean": 3.34
+    }
+  },
+  "mismatch": {
+    "true_healing_length_0.5um": {
+      "10": {
+        "m6": {
+          "error_mK": {
+            "roi": [
+              57.7,
+              5.541
+            ],
+            "bridge_core": [
+              11.54,
+              0.6292
+            ],
+            "bridge_ends": [
+              28.87,
+              1.528
+            ],
+            "taper": [
+              62.3,
+              6.139
+            ]
+          },
+          "cutoff_nm": 115.0
+        },
+        "white_tuned": {
+          "error_mK": {
+            "roi": [
+              39.22,
+              3.783
+            ],
+            "bridge_core": [
+              11.19,
+              0.8363
+            ],
+            "bridge_ends": [
+              28.54,
+              1.592
+            ],
+            "taper": [
+              41.92,
+              4.228
+            ]
+          },
+          "minus_m6_mK": {
+            "roi": [
+              -18.48,
+              5.174
+            ],
+            "bridge_core": [
+              -0.3512,
+              0.272
+            ],
+            "bridge_ends": [
+              -0.328,
+              0.5248
+            ],
+            "taper": [
+              -20.38,
+              5.698
+            ],
+            "catastrophic_rate": 0.03
+          },
+          "cutoff_nm": 115.0
+        },
+        "rule": {
+          "error_mK": {
+            "roi": [
+              28.61,
+              1.304
+            ],
+            "bridge_core": [
+              12.1,
+              0.8529
+            ],
+            "bridge_ends": [
+              35.0,
+              2.31
+            ],
+            "taper": [
+              29.53,
+              1.456
+            ]
+          },
+          "regret_vs_white_tuned_mK": {
+            "roi": [
+              -10.61,
+              3.331
+            ],
+            "bridge_core": [
+              0.9092,
+              0.3622
+            ],
+            "bridge_ends": [
+              6.456,
+              1.412
+            ],
+            "taper": [
+              -12.38,
+              3.697
+            ],
+            "catastrophic_rate": 0.0
+          },
+          "regret_vs_oracle_global_mK": {
+            "roi": [
+              -2.853,
+              0.8347
+            ],
+            "bridge_core": [
+              -1.966,
+              0.6564
+            ],
+            "bridge_ends": [
+              -9.442,
+              2.956
+            ],
+            "taper": [
+              -2.393,
+              0.8885
+            ],
+            "catastrophic_rate": 0.02
+          },
+          "minus_m6_mK": {
+            "roi": [
+              -29.09,
+              5.301
+            ],
+            "bridge_core": [
+              0.558,
+              0.3782
+            ],
+            "bridge_ends": [
+              6.128,
+              1.497
+            ],
+            "taper": [
+              -32.77,
+              5.816
+            ],
+            "catastrophic_rate": 0.0
+          },
+          "chosen_counts": [
+            0,
+            0,
+            0,
+            6,
+            54,
+            21,
+            7,
+            11,
+            1
+          ]
+        },
+        "oracle_global": {
+          "error_mK": {
+            "roi": [
+              31.46,
+              1.047
+            ],
+            "bridge_core": [
+              14.07,
+              0.7707
+            ],
+            "bridge_ends": [
+              44.44,
+              3.204
+            ],
+            "taper": [
+              31.93,
+              1.189
+            ]
+          },
+          "cutoff_nm": 290.0
+        },
+        "oracle_sample": {
+          "error_mK": {
+            "roi": [
+              26.1,
+              1.044
+            ],
+            "bridge_core": [
+              12.55,
+              0.8089
+            ],
+            "bridge_ends": [
+              29.8,
+              1.566
+            ],
+            "taper": [
+              27.02,
+              1.151
+            ]
+          }
+        },
+        "rule_estL": {
+          "error_mK": {
+            "roi": [
+              28.76,
+              1.483
+            ],
+            "bridge_core": [
+              11.71,
+              0.6961
+            ],
+            "bridge_ends": [
+              31.19,
+              2.124
+            ],
+            "taper": [
+              30.0,
+              1.639
+            ]
+          },
+          "regret_vs_white_tuned_mK": {
+            "roi": [
+              -10.47,
+              3.784
+            ],
+            "bridge_core": [
+              0.516,
+              0.5973
+            ],
+            "bridge_ends": [
+              2.647,
+              1.214
+            ],
+            "taper": [
+              -11.91,
+              4.202
+            ],
+            "catastrophic_rate": 0.05
+          },
+          "regret_vs_oracle_global_mK": {
+            "roi": [
+              -2.707,
+              1.08
+            ],
+            "bridge_core": [
+              -2.359,
+              0.4729
+            ],
+            "bridge_ends": [
+              -13.25,
+              2.388
+            ],
+            "taper": [
+              -1.924,
+              1.171
+            ],
+            "catastrophic_rate": 0.05
+          },
+          "length_used_um_5_50_95": [
+            0.3491,
+            0.4061,
+            0.5498
+          ]
+        }
+      },
+      "30": {
+        "m6": {
+          "error_mK": {
+            "roi": [
+              50.64,
+              3.996
+            ],
+            "bridge_core": [
+              10.16,
+              0.5208
+            ],
+            "bridge_ends": [
+              17.22,
+              0.9307
+            ],
+            "taper": [
+              54.89,
+              4.411
+            ]
+          },
+          "cutoff_nm": 85.0
+        },
+        "white_tuned": {
+          "error_mK": {
+            "roi": [
+              39.13,
+              4.263
+            ],
+            "bridge_core": [
+              9.733,
+              0.5836
+            ],
+            "bridge_ends": [
+              15.44,
+              0.8625
+            ],
+            "taper": [
+              42.31,
+              4.703
+            ]
+          },
+          "minus_m6_mK": {
+            "roi": [
+              -11.52,
+              3.496
+            ],
+            "bridge_core": [
+              -0.4271,
+              0.1933
+            ],
+            "bridge_ends": [
+              -1.783,
+              0.3499
+            ],
+            "taper": [
+              -12.58,
+              3.834
+            ],
+            "catastrophic_rate": 0.02
+          },
+          "cutoff_nm": 85.0
+        },
+        "rule": {
+          "error_mK": {
+            "roi": [
+              26.06,
+              1.265
+            ],
+            "bridge_core": [
+              10.21,
+              0.5923
+            ],
+            "bridge_ends": [
+              18.63,
+              1.189
+            ],
+            "taper": [
+              27.76,
+              1.399
+            ]
+          },
+          "regret_vs_white_tuned_mK": {
+            "roi": [
+              -13.06,
+              3.57
+            ],
+            "bridge_core": [
+              0.4769,
+              0.2025
+            ],
+            "bridge_ends": [
+              3.193,
+              0.9106
+            ],
+            "taper": [
+              -14.55,
+              3.934
+            ],
+            "catastrophic_rate": 0.0
+          },
+          "regret_vs_oracle_global_mK": {
+            "roi": [
+              -2.845,
+              1.006
+            ],
+            "bridge_core": [
+              0.1176,
+              0.2026
+            ],
+            "bridge_ends": [
+              -7.567,
+              1.104
+            ],
+            "taper": [
+              -2.8,
+              1.134
+            ],
+            "catastrophic_rate": 0.01
+          },
+          "minus_m6_mK": {
+            "roi": [
+              -24.58,
+              3.457
+            ],
+            "bridge_core": [
+              0.04974,
+              0.2684
+            ],
+            "bridge_ends": [
+              1.41,
+              0.9091
+            ],
+            "taper": [
+              -27.13,
+              3.793
+            ],
+            "catastrophic_rate": 0.0
+          },
+          "chosen_counts": [
+            0,
+            0,
+            16,
+            54,
+            25,
+            2,
+            2,
+            1,
+            0
+          ]
+        },
+        "oracle_global": {
+          "error_mK": {
+            "roi": [
+              28.91,
+              1.592
+            ],
+            "bridge_core": [
+              10.09,
+              0.5891
+            ],
+            "bridge_ends": [
+              26.2,
+              1.579
+            ],
+            "taper": [
+              30.56,
+              1.789
+            ]
+          },
+          "cutoff_nm": 115.0
+        },
+        "oracle_sample": {
+          "error_mK": {
+            "roi": [
+              23.92,
+              1.081
+            ],
+            "bridge_core": [
+              11.16,
+              0.708
+            ],
+            "bridge_ends": [
+              21.32,
+              1.395
+            ],
+            "taper": [
+              25.18,
+              1.178
+            ]
+          }
+        },
+        "rule_estL": {
+          "error_mK": {
+            "roi": [
+              22.13,
+              1.116
+            ],
+            "bridge_core": [
+              9.624,
+              0.5342
+            ],
+            "bridge_ends": [
+              15.71,
+              0.8158
+            ],
+            "taper": [
+              23.53,
+              1.239
+            ]
+          },
+          "regret_vs_white_tuned_mK": {
+            "roi": [
+              -17.0,
+              3.92
+            ],
+            "bridge_core": [
+              -0.1083,
+              0.149
+            ],
+            "bridge_ends": [
+              0.2688,
+              0.5943
+            ],
+            "taper": [
+              -18.78,
+              4.311
+            ],
+            "catastrophic_rate": 0.0
+          },
+          "regret_vs_oracle_global_mK": {
+            "roi": [
+              -6.781,
+              1.102
+            ],
+            "bridge_core": [
+              -0.4675,
+              0.1729
+            ],
+            "bridge_ends": [
+              -10.49,
+              1.156
+            ],
+            "taper": [
+              -7.032,
+              1.247
+            ],
+            "catastrophic_rate": 0.0
+          },
+          "length_used_um_5_50_95": [
+            0.4061,
+            0.4725,
+            0.5498
+          ]
+        }
+      },
+      "100": {
+        "m6": {
+          "error_mK": {
+            "roi": [
+              65.89,
+              3.715
+            ],
+            "bridge_core": [
+              9.538,
+              0.7127
+            ],
+            "bridge_ends": [
+              12.1,
+              0.7604
+            ],
+            "taper": [
+              71.65,
+              4.077
+            ]
+          },
+          "cutoff_nm": 65.0
+        },
+        "white_tuned": {
+          "error_mK": {
+            "roi": [
+              51.97,
+              4.331
+            ],
+            "bridge_core": [
+              8.977,
+              0.5677
+            ],
+            "bridge_ends": [
+              11.25,
+              0.6542
+            ],
+            "taper": [
+              56.47,
+              4.754
+            ]
+          },
+          "minus_m6_mK": {
+            "roi": [
+              -13.92,
+              3.593
+            ],
+            "bridge_core": [
+              -0.5607,
+              0.3594
+            ],
+            "bridge_ends": [
+              -0.8519,
+              0.2116
+            ],
+            "taper": [
+              -15.18,
+              3.922
+            ],
+            "catastrophic_rate": 0.04
+          },
+          "cutoff_nm": 65.0
+        },
+        "rule": {
+          "error_mK": {
+            "roi": [
+              26.93,
+              1.585
+            ],
+            "bridge_core": [
+              9.288,
+              0.5803
+            ],
+            "bridge_ends": [
+              13.71,
+              1.187
+            ],
+            "taper": [
+              28.95,
+              1.754
+            ]
+          },
+          "regret_vs_white_tuned_mK": {
+            "roi": [
+              -25.04,
+              3.725
+            ],
+            "bridge_core": [
+              0.3107,
+              0.1516
+            ],
+            "bridge_ends": [
+              2.458,
+              0.9808
+            ],
+            "taper": [
+              -27.52,
+              4.092
+            ],
+            "catastrophic_rate": 0.01
+          },
+          "regret_vs_oracle_global_mK": {
+            "roi": [
+              -0.4723,
+              0.8983
+            ],
+            "bridge_core": [
+              -0.7471,
+              0.2298
+            ],
+            "bridge_ends": [
+              -12.12,
+              1.381
+            ],
+            "taper": [
+              0.05765,
+              0.9771
+            ],
+            "catastrophic_rate": 0.04
+          },
+          "minus_m6_mK": {
+            "roi": [
+              -38.96,
+              3.138
+            ],
+            "bridge_core": [
+              -0.25,
+              0.3908
+            ],
+            "bridge_ends": [
+              1.606,
+              0.9939
+            ],
+            "taper": [
+              -42.7,
+              3.432
+            ],
+            "catastrophic_rate": 0.0
+          },
+          "chosen_counts": [
+            0,
+            8,
+            53,
+            28,
+            8,
+            3,
+            0,
+            0,
+            0
+          ]
+        },
+        "oracle_global": {
+          "error_mK": {
+            "roi": [
+              27.41,
+              1.197
+            ],
+            "bridge_core": [
+              10.03,
+              0.593
+            ],
+            "bridge_ends": [
+              25.83,
+              1.58
+            ],
+            "taper": [
+              28.9,
+              1.341
+            ]
+          },
+          "cutoff_nm": 115.0
+        },
+        "oracle_sample": {
+          "error_mK": {
+            "roi": [
+              23.22,
+              1.099
+            ],
+            "bridge_core": [
+              10.64,
+              0.7284
+            ],
+            "bridge_ends": [
+              18.98,
+              1.552
+            ],
+            "taper": [
+              24.55,
+              1.188
+            ]
+          }
+        },
+        "rule_estL": {
+          "error_mK": {
+            "roi": [
+              20.33,
+              1.11
+            ],
+            "bridge_core": [
+              8.881,
+              0.5301
+            ],
+            "bridge_ends": [
+              11.31,
+              0.6811
+            ],
+            "taper": [
+              21.74,
+              1.231
+            ]
+          },
+          "regret_vs_white_tuned_mK": {
+            "roi": [
+              -31.64,
+              3.892
+            ],
+            "bridge_core": [
+              -0.09649,
+              0.1371
+            ],
+            "bridge_ends": [
+              0.0643,
+              0.3725
+            ],
+            "taper": [
+              -34.72,
+              4.259
+            ],
+            "catastrophic_rate": 0.0
+          },
+          "regret_vs_oracle_global_mK": {
+            "roi": [
+              -7.072,
+              0.6562
+            ],
+            "bridge_core": [
+              -1.154,
+              0.2801
+            ],
+            "bridge_ends": [
+              -14.52,
+              1.392
+            ],
+            "taper": [
+              -7.151,
+              0.7353
+            ],
+            "catastrophic_rate": 0.0
+          },
+          "length_used_um_5_50_95": [
+            0.4061,
+            0.4725,
+            0.5498
+          ]
+        }
+      }
+    },
+    "true_healing_length_1.5um": {
+      "10": {
+        "m6": {
+          "error_mK": {
+            "roi": [
+              35.77,
+              2.794
+            ],
+            "bridge_core": [
+              24.42,
+              5.053
+            ],
+            "bridge_ends": [
+              52.01,
+              3.341
+            ],
+            "taper": [
+              35.58,
+              3.198
+            ]
+          },
+          "cutoff_nm": 115.0
+        },
+        "white_tuned": {
+          "error_mK": {
+            "roi": [
+              32.66,
+              1.887
+            ],
+            "bridge_core": [
+              16.22,
+              2.054
+            ],
+            "bridge_ends": [
+              36.47,
+              2.404
+            ],
+            "taper": [
+              33.85,
+              2.165
+            ]
+          },
+          "minus_m6_mK": {
+            "roi": [
+              -3.109,
+              3.131
+            ],
+            "bridge_core": [
+              -8.203,
+              4.554
+            ],
+            "bridge_ends": [
+              -15.54,
+              3.517
+            ],
+            "taper": [
+              -1.735,
+              3.592
+            ],
+            "catastrophic_rate": 0.03
+          },
+          "cutoff_nm": 115.0
+        },
+        "rule": {
+          "error_mK": {
+            "roi": [
+              44.97,
+              4.116
+            ],
+            "bridge_core": [
+              14.22,
+              0.6978
+            ],
+            "bridge_ends": [
+              38.04,
+              2.365
+            ],
+            "taper": [
+              47.75,
+              4.595
+            ]
+          },
+          "regret_vs_white_tuned_mK": {
+            "roi": [
+              12.32,
+              3.397
+            ],
+            "bridge_core": [
+              -2.002,
+              2.033
+            ],
+            "bridge_ends": [
+              1.565,
+              1.652
+            ],
+            "taper": [
+              13.9,
+              3.861
+            ],
+            "catastrophic_rate": 0.1
+          },
+          "regret_vs_oracle_global_mK": {
+            "roi": [
+              12.32,
+              3.397
+            ],
+            "bridge_core": [
+              -2.002,
+              2.033
+            ],
+            "bridge_ends": [
+              1.565,
+              1.652
+            ],
+            "taper": [
+              13.9,
+              3.861
+            ],
+            "catastrophic_rate": 0.1
+          },
+          "minus_m6_mK": {
+            "roi": [
+              9.206,
+              4.666
+            ],
+            "bridge_core": [
+              -10.2,
+              5.043
+            ],
+            "bridge_ends": [
+              -13.97,
+              3.527
+            ],
+            "taper": [
+              12.17,
+              5.224
+            ],
+            "catastrophic_rate": 0.1
+          },
+          "chosen_counts": [
+            0,
+            0,
+            0,
+            0,
+            48,
+            29,
+            14,
+            6,
+            3
+          ]
+        },
+        "oracle_global": {
+          "error_mK": {
+            "roi": [
+              32.66,
+              1.887
+            ],
+            "bridge_core": [
+              16.22,
+              2.054
+            ],
+            "bridge_ends": [
+              36.47,
+              2.404
+            ],
+            "taper": [
+              33.85,
+              2.165
+            ]
+          },
+          "cutoff_nm": 115.0
+        },
+        "oracle_sample": {
+          "error_mK": {
+            "roi": [
+              30.89,
+              1.204
+            ],
+            "bridge_core": [
+              19.4,
+              3.141
+            ],
+            "bridge_ends": [
+              38.94,
+              2.844
+            ],
+            "taper": [
+              31.4,
+              1.208
+            ]
+          }
+        },
+        "rule_estL": {
+          "error_mK": {
+            "roi": [
+              29.89,
+              1.152
+            ],
+            "bridge_core": [
+              13.91,
+              0.7364
+            ],
+            "bridge_ends": [
+              42.15,
+              3.496
+            ],
+            "taper": [
+              30.31,
+              1.285
+            ]
+          },
+          "regret_vs_white_tuned_mK": {
+            "roi": [
+              -2.767,
+              1.792
+            ],
+            "bridge_core": [
+              -2.317,
+              2.036
+            ],
+            "bridge_ends": [
+              5.678,
+              2.828
+            ],
+            "taper": [
+              -3.537,
+              2.015
+            ],
+            "catastrophic_rate": 0.02
+          },
+          "regret_vs_oracle_global_mK": {
+            "roi": [
+              -2.767,
+              1.792
+            ],
+            "bridge_core": [
+              -2.317,
+              2.036
+            ],
+            "bridge_ends": [
+              5.678,
+              2.828
+            ],
+            "taper": [
+              -3.537,
+              2.015
+            ],
+            "catastrophic_rate": 0.02
+          },
+          "length_used_um_5_50_95": [
+            1.172,
+            1.364,
+            1.587
+          ]
+        }
+      },
+      "30": {
+        "m6": {
+          "error_mK": {
+            "roi": [
+              29.6,
+              1.638
+            ],
+            "bridge_core": [
+              13.11,
+              0.4762
+            ],
+            "bridge_ends": [
+              30.15,
+              2.133
+            ],
+            "taper": [
+              30.96,
+              1.836
+            ]
+          },
+          "cutoff_nm": 85.0
+        },
+        "white_tuned": {
+          "error_mK": {
+            "roi": [
+              26.18,
+              0.9787
+            ],
+            "bridge_core": [
+              11.97,
+              0.51
+            ],
+            "bridge_ends": [
+              25.82,
+              1.616
+            ],
+            "taper": [
+              27.43,
+              1.111
+            ]
+          },
+          "minus_m6_mK": {
+            "roi": [
+              -3.413,
+              1.231
+            ],
+            "bridge_core": [
+              -1.136,
+              0.2517
+            ],
+            "bridge_ends": [
+              -4.329,
+              1.842
+            ],
+            "taper": [
+              -3.535,
+              1.415
+            ],
+            "catastrophic_rate": 0.01
+          },
+          "cutoff_nm": 85.0
+        },
+        "rule": {
+          "error_mK": {
+            "roi": [
+              30.17,
+              2.709
+            ],
+            "bridge_core": [
+              12.03,
+              0.5165
+            ],
+            "bridge_ends": [
+              27.81,
+              1.902
+            ],
+            "taper": [
+              31.81,
+              3.05
+            ]
+          },
+          "regret_vs_white_tuned_mK": {
+            "roi": [
+              3.99,
+              2.519
+            ],
+            "bridge_core": [
+              0.06509,
+              0.09261
+            ],
+            "bridge_ends": [
+              1.987,
+              1.133
+            ],
+            "taper": [
+              4.384,
+              2.829
+            ],
+            "catastrophic_rate": 0.02
+          },
+          "regret_vs_oracle_global_mK": {
+            "roi": [
+              3.99,
+              2.519
+            ],
+            "bridge_core": [
+              0.06509,
+              0.09261
+            ],
+            "bridge_ends": [
+              1.987,
+              1.133
+            ],
+            "taper": [
+              4.384,
+              2.829
+            ],
+            "catastrophic_rate": 0.02
+          },
+          "minus_m6_mK": {
+            "roi": [
+              0.5771,
+              2.928
+            ],
+            "bridge_core": [
+              -1.071,
+              0.2467
+            ],
+            "bridge_ends": [
+              -2.342,
+              2.038
+            ],
+            "taper": [
+              0.8487,
+              3.306
+            ],
+            "catastrophic_rate": 0.03
+          },
+          "chosen_counts": [
+            0,
+            0,
+            0,
+            81,
+            16,
+            1,
+            2,
+            0,
+            0
+          ]
+        },
+        "oracle_global": {
+          "error_mK": {
+            "roi": [
+              26.18,
+              0.9787
+            ],
+            "bridge_core": [
+              11.97,
+              0.51
+            ],
+            "bridge_ends": [
+              25.82,
+              1.616
+            ],
+            "taper": [
+              27.43,
+              1.111
+            ]
+          },
+          "cutoff_nm": 85.0
+        },
+        "oracle_sample": {
+          "error_mK": {
+            "roi": [
+              25.76,
+              0.9752
+            ],
+            "bridge_core": [
+              12.11,
+              0.5078
+            ],
+            "bridge_ends": [
+              25.62,
+              1.409
+            ],
+            "taper": [
+              26.94,
+              1.107
+            ]
+          }
+        },
+        "rule_estL": {
+          "error_mK": {
+            "roi": [
+              24.81,
+              1.031
+            ],
+            "bridge_core": [
+              12.04,
+              0.5229
+            ],
+            "bridge_ends": [
+              27.34,
+              1.901
+            ],
+            "taper": [
+              25.76,
+              1.146
+            ]
+          },
+          "regret_vs_white_tuned_mK": {
+            "roi": [
+              -1.373,
+              0.4829
+            ],
+            "bridge_core": [
+              0.07398,
+              0.1595
+            ],
+            "bridge_ends": [
+              1.519,
+              1.205
+            ],
+            "taper": [
+              -1.668,
+              0.5306
+            ],
+            "catastrophic_rate": 0.0
+          },
+          "regret_vs_oracle_global_mK": {
+            "roi": [
+              -1.373,
+              0.4829
+            ],
+            "bridge_core": [
+              0.07398,
+              0.1595
+            ],
+            "bridge_ends": [
+              1.519,
+              1.205
+            ],
+            "taper": [
+              -1.668,
+              0.5306
+            ],
+            "catastrophic_rate": 0.0
+          },
+          "length_used_um_5_50_95": [
+            1.364,
+            1.364,
+            1.587
+          ]
+        }
+      },
+      "100": {
+        "m6": {
+          "error_mK": {
+            "roi": [
+              25.72,
+              1.192
+            ],
+            "bridge_core": [
+              11.06,
+              0.4168
+            ],
+            "bridge_ends": [
+              19.73,
+              1.063
+            ],
+            "taper": [
+              27.28,
+              1.32
+            ]
+          },
+          "cutoff_nm": 65.0
+        },
+        "white_tuned": {
+          "error_mK": {
+            "roi": [
+              24.3,
+              1.011
+            ],
+            "bridge_core": [
+              10.76,
+              0.479
+            ],
+            "bridge_ends": [
+              18.27,
+              0.9782
+            ],
+            "taper": [
+              25.78,
+              1.132
+            ]
+          },
+          "minus_m6_mK": {
+            "roi": [
+              -1.42,
+              0.5956
+            ],
+            "bridge_core": [
+              -0.301,
+              0.1506
+            ],
+            "bridge_ends": [
+              -1.461,
+              0.3068
+            ],
+            "taper": [
+              -1.504,
+              0.6709
+            ],
+            "catastrophic_rate": 0.0
+          },
+          "cutoff_nm": 65.0
+        },
+        "rule": {
+          "error_mK": {
+            "roi": [
+              23.79,
+              0.9673
+            ],
+            "bridge_core": [
+              11.02,
+              0.4533
+            ],
+            "bridge_ends": [
+              19.07,
+              1.057
+            ],
+            "taper": [
+              25.16,
+              1.086
+            ]
+          },
+          "regret_vs_white_tuned_mK": {
+            "roi": [
+              -0.5064,
+              0.309
+            ],
+            "bridge_core": [
+              0.2651,
+              0.1092
+            ],
+            "bridge_ends": [
+              0.7982,
+              0.4074
+            ],
+            "taper": [
+              -0.6203,
+              0.3507
+            ],
+            "catastrophic_rate": 0.0
+          },
+          "regret_vs_oracle_global_mK": {
+            "roi": [
+              -0.5064,
+              0.309
+            ],
+            "bridge_core": [
+              0.2651,
+              0.1092
+            ],
+            "bridge_ends": [
+              0.7982,
+              0.4074
+            ],
+            "taper": [
+              -0.6203,
+              0.3507
+            ],
+            "catastrophic_rate": 0.0
+          },
+          "minus_m6_mK": {
+            "roi": [
+              -1.926,
+              0.7464
+            ],
+            "bridge_core": [
+              -0.03584,
+              0.174
+            ],
+            "bridge_ends": [
+              -0.6625,
+              0.4929
+            ],
+            "taper": [
+              -2.124,
+              0.845
+            ],
+            "catastrophic_rate": 0.0
+          },
+          "chosen_counts": [
+            0,
+            29,
+            66,
+            5,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "oracle_global": {
+          "error_mK": {
+            "roi": [
+              24.3,
+              1.011
+            ],
+            "bridge_core": [
+              10.76,
+              0.479
+            ],
+            "bridge_ends": [
+              18.27,
+              0.9782
+            ],
+            "taper": [
+              25.78,
+              1.132
+            ]
+          },
+          "cutoff_nm": 65.0
+        },
+        "oracle_sample": {
+          "error_mK": {
+            "roi": [
+              23.31,
+              0.9713
+            ],
+            "bridge_core": [
+              11.15,
+              0.4888
+            ],
+            "bridge_ends": [
+              19.02,
+              1.086
+            ],
+            "taper": [
+              24.62,
+              1.088
+            ]
+          }
+        },
+        "rule_estL": {
+          "error_mK": {
+            "roi": [
+              20.96,
+              0.9397
+            ],
+            "bridge_core": [
+              11.01,
+              0.5082
+            ],
+            "bridge_ends": [
+              15.38,
+              0.749
+            ],
+            "taper": [
+              22.16,
+              1.051
+            ]
+          },
+          "regret_vs_white_tuned_mK": {
+            "roi": [
+              -3.337,
+              0.4419
+            ],
+            "bridge_core": [
+              0.255,
+              0.2749
+            ],
+            "bridge_ends": [
+              -2.893,
+              0.3631
+            ],
+            "taper": [
+              -3.618,
+              0.4973
+            ],
+            "catastrophic_rate": 0.0
+          },
+          "regret_vs_oracle_global_mK": {
+            "roi": [
+              -3.337,
+              0.4419
+            ],
+            "bridge_core": [
+              0.255,
+              0.2749
+            ],
+            "bridge_ends": [
+              -2.893,
+              0.3631
+            ],
+            "taper": [
+              -3.618,
+              0.4973
+            ],
+            "catastrophic_rate": 0.0
+          },
+          "length_used_um_5_50_95": [
+            1.364,
+            1.364,
+            1.587
+          ]
+        }
+      }
+    },
+    "transition_width_0.04K": {
+      "10": {
+        "m6": {
+          "error_mK": {
+            "roi": [
+              27.98,
+              0.9138
+            ],
+            "bridge_core": [
+              19.67,
+              0.5724
+            ],
+            "bridge_ends": [
+              28.95,
+              1.183
+            ],
+            "taper": [
+              28.76,
+              1.037
+            ]
+          },
+          "cutoff_nm": 115.0
+        },
+        "white_tuned": {
+          "error_mK": {
+            "roi": [
+              26.8,
+              0.9707
+            ],
+            "bridge_core": [
+              16.77,
+              0.5449
+            ],
+            "bridge_ends": [
+              26.69,
+              1.228
+            ],
+            "taper": [
+              27.77,
+              1.092
+            ]
+          },
+          "minus_m6_mK": {
+            "roi": [
+              -1.183,
+              0.4183
+            ],
+            "bridge_core": [
+              -2.9,
+              0.4672
+            ],
+            "bridge_ends": [
+              -2.254,
+              0.5265
+            ],
+            "taper": [
+              -0.988,
+              0.478
+            ],
+            "catastrophic_rate": 0.0
+          },
+          "cutoff_nm": 115.0
+        },
+        "rule": {
+          "error_mK": {
+            "roi": [
+              29.4,
+              1.701
+            ],
+            "bridge_core": [
+              16.55,
+              0.5661
+            ],
+            "bridge_ends": [
+              28.59,
+              1.576
+            ],
+            "taper": [
+              30.64,
+              1.928
+            ]
+          },
+          "regret_vs_white_tuned_mK": {
+            "roi": [
+              2.604,
+              1.474
+            ],
+            "bridge_core": [
+              -0.2256,
+              0.2374
+            ],
+            "bridge_ends": [
+              1.894,
+              0.6954
+            ],
+            "taper": [
+              2.871,
+              1.672
+            ],
+            "catastrophic_rate": 0.05
+          },
+          "regret_vs_oracle_global_mK": {
+            "roi": [
+              2.604,
+              1.474
+            ],
+            "bridge_core": [
+              -0.2256,
+              0.2374
+            ],
+            "bridge_ends": [
+              1.894,
+              0.6954
+            ],
+            "taper": [
+              2.871,
+              1.672
+            ],
+            "catastrophic_rate": 0.05
+          },
+          "minus_m6_mK": {
+            "roi": [
+              1.421,
+              1.519
+            ],
+            "bridge_core": [
+              -3.126,
+              0.5237
+            ],
+            "bridge_ends": [
+              -0.3593,
+              0.9504
+            ],
+            "taper": [
+              1.882,
+              1.717
+            ],
+            "catastrophic_rate": 0.03
+          },
+          "chosen_counts": [
+            0,
+            0,
+            0,
+            0,
+            81,
+            13,
+            4,
+            1,
+            1
+          ]
+        },
+        "oracle_global": {
+          "error_mK": {
+            "roi": [
+              26.8,
+              0.9707
+            ],
+            "bridge_core": [
+              16.77,
+              0.5449
+            ],
+            "bridge_ends": [
+              26.69,
+              1.228
+            ],
+            "taper": [
+              27.77,
+              1.092
+            ]
+          },
+          "cutoff_nm": 115.0
+        },
+        "oracle_sample": {
+          "error_mK": {
+            "roi": [
+              26.42,
+              0.9599
+            ],
+            "bridge_core": [
+              16.88,
+              0.6899
+            ],
+            "bridge_ends": [
+              27.43,
+              1.237
+            ],
+            "taper": [
+              27.28,
+              1.078
+            ]
+          }
+        }
+      },
+      "30": {
+        "m6": {
+          "error_mK": {
+            "roi": [
+              24.18,
+              0.8963
+            ],
+            "bridge_core": [
+              16.57,
+              0.421
+            ],
+            "bridge_ends": [
+              21.95,
+              0.7953
+            ],
+            "taper": [
+              25.08,
+              1.015
+            ]
+          },
+          "cutoff_nm": 85.0
+        },
+        "white_tuned": {
+          "error_mK": {
+            "roi": [
+              22.54,
+              0.9308
+            ],
+            "bridge_core": [
+              14.05,
+              0.4739
+            ],
+            "bridge_ends": [
+              18.14,
+              0.7128
+            ],
+            "taper": [
+              23.61,
+              1.044
+            ]
+          },
+          "minus_m6_mK": {
+            "roi": [
+              -1.638,
+              0.2406
+            ],
+            "bridge_core": [
+              -2.512,
+              0.4218
+            ],
+            "bridge_ends": [
+              -3.811,
+              0.3743
+            ],
+            "taper": [
+              -1.467,
+              0.2706
+            ],
+            "catastrophic_rate": 0.0
+          },
+          "cutoff_nm": 85.0
+        },
+        "rule": {
+          "error_mK": {
+            "roi": [
+              22.64,
+              0.9264
+            ],
+            "bridge_core": [
+              14.27,
+              0.4657
+            ],
+            "bridge_ends": [
+              18.75,
+              0.7083
+            ],
+            "taper": [
+              23.67,
+              1.042
+            ]
+          },
+          "regret_vs_white_tuned_mK": {
+            "roi": [
+              0.09911,
+              0.04162
+            ],
+            "bridge_core": [
+              0.221,
+              0.1116
+            ],
+            "bridge_ends": [
+              0.6144,
+              0.2091
+            ],
+            "taper": [
+              0.06443,
+              0.04041
+            ],
+            "catastrophic_rate": 0.0
+          },
+          "regret_vs_oracle_global_mK": {
+            "roi": [
+              0.09911,
+              0.04162
+            ],
+            "bridge_core": [
+              0.221,
+              0.1116
+            ],
+            "bridge_ends": [
+              0.6144,
+              0.2091
+            ],
+            "taper": [
+              0.06443,
+              0.04041
+            ],
+            "catastrophic_rate": 0.0
+          },
+          "minus_m6_mK": {
+            "roi": [
+              -1.539,
+              0.2494
+            ],
+            "bridge_core": [
+              -2.291,
+              0.4229
+            ],
+            "bridge_ends": [
+              -3.196,
+              0.4364
+            ],
+            "taper": [
+              -1.402,
+              0.2788
+            ],
+            "catastrophic_rate": 0.0
+          },
+          "chosen_counts": [
+            0,
+            0,
+            9,
+            89,
+            2,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "oracle_global": {
+          "error_mK": {
+            "roi": [
+              22.54,
+              0.9308
+            ],
+            "bridge_core": [
+              14.05,
+              0.4739
+            ],
+            "bridge_ends": [
+              18.14,
+              0.7128
+            ],
+            "taper": [
+              23.61,
+              1.044
+            ]
+          },
+          "cutoff_nm": 85.0
+        },
+        "oracle_sample": {
+          "error_mK": {
+            "roi": [
+              22.29,
+              0.9164
+            ],
+            "bridge_core": [
+              13.98,
+              0.5323
+            ],
+            "bridge_ends": [
+              18.39,
+              0.7763
+            ],
+            "taper": [
+              23.31,
+              1.016
+            ]
+          }
+        }
+      },
+      "100": {
+        "m6": {
+          "error_mK": {
+            "roi": [
+              20.78,
+              0.8922
+            ],
+            "bridge_core": [
+              12.75,
+              0.3615
+            ],
+            "bridge_ends": [
+              14.99,
+              0.5653
+            ],
+            "taper": [
+              21.86,
+              1.002
+            ]
+          },
+          "cutoff_nm": 65.0
+        },
+        "white_tuned": {
+          "error_mK": {
+            "roi": [
+              20.0,
+              0.9166
+            ],
+            "bridge_core": [
+              11.44,
+              0.4648
+            ],
+            "bridge_ends": [
+              12.63,
+              0.5733
+            ],
+            "taper": [
+              21.17,
+              1.023
+            ]
+          },
+          "minus_m6_mK": {
+            "roi": [
+              -0.7836,
+              0.1281
+            ],
+            "bridge_core": [
+              -1.314,
+              0.2843
+            ],
+            "bridge_ends": [
+              -2.363,
+              0.2328
+            ],
+            "taper": [
+              -0.691,
+              0.1412
+            ],
+            "catastrophic_rate": 0.0
+          },
+          "cutoff_nm": 65.0
+        },
+        "rule": {
+          "error_mK": {
+            "roi": [
+              20.25,
+              0.8675
+            ],
+            "bridge_core": [
+              15.2,
+              0.388
+            ],
+            "bridge_ends": [
+              17.55,
+              0.996
+            ],
+            "taper": [
+              20.94,
+              0.9905
+            ]
+          },
+          "regret_vs_white_tuned_mK": {
+            "roi": [
+              0.2553,
+              0.108
+            ],
+            "bridge_core": [
+              3.76,
+              0.2576
+            ],
+            "bridge_ends": [
+              4.921,
+              0.7803
+            ],
+            "taper": [
+              -0.2324,
+              0.09342
+            ],
+            "catastrophic_rate": 0.01
+          },
+          "regret_vs_oracle_global_mK": {
+            "roi": [
+              0.2553,
+              0.108
+            ],
+            "bridge_core": [
+              3.76,
+              0.2576
+            ],
+            "bridge_ends": [
+              4.921,
+              0.7803
+            ],
+            "taper": [
+              -0.2324,
+              0.09342
+            ],
+            "catastrophic_rate": 0.01
+          },
+          "minus_m6_mK": {
+            "roi": [
+              -0.5282,
+              0.1657
+            ],
+            "bridge_core": [
+              2.446,
+              0.308
+            ],
+            "bridge_ends": [
+              2.558,
+              0.8625
+            ],
+            "taper": [
+              -0.9234,
+              0.1835
+            ],
+            "catastrophic_rate": 0.0
+          },
+          "chosen_counts": [
+            1,
+            82,
+            17,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "oracle_global": {
+          "error_mK": {
+            "roi": [
+              20.0,
+              0.9166
+            ],
+            "bridge_core": [
+              11.44,
+              0.4648
+            ],
+            "bridge_ends": [
+              12.63,
+              0.5733
+            ],
+            "taper": [
+              21.17,
+              1.023
+            ]
+          },
+          "cutoff_nm": 65.0
+        },
+        "oracle_sample": {
+          "error_mK": {
+            "roi": [
+              19.63,
+              0.9076
+            ],
+            "bridge_core": [
+              12.47,
+              0.5195
+            ],
+            "bridge_ends": [
+              13.88,
+              0.6307
+            ],
+            "taper": [
+              20.63,
+              1.012
+            ]
+          }
+        }
+      }
+    },
+    "bridge_boundary_25nm": {
+      "10": {
+        "m6": {
+          "error_mK": {
+            "roi": [
+              27.18,
+              1.057
+            ],
+            "bridge_core": [
+              12.91,
+              0.549
+            ],
+            "bridge_ends": [
+              42.44,
+              2.202
+            ],
+            "taper": [
+              27.14,
+              1.227
+            ]
+          },
+          "cutoff_nm": 115.0
+        },
+        "white_tuned": {
+          "error_mK": {
+            "roi": [
+              26.58,
+              1.072
+            ],
+            "bridge_core": [
+              11.81,
+              0.5513
+            ],
+            "bridge_ends": [
+              41.42,
+              2.345
+            ],
+            "taper": [
+              26.6,
+              1.227
+            ]
+          },
+          "minus_m6_mK": {
+            "roi": [
+              -0.5952,
+              0.311
+            ],
+            "bridge_core": [
+              -1.096,
+              0.3933
+            ],
+            "bridge_ends": [
+              -1.026,
+              1.06
+            ],
+            "taper": [
+              -0.5392,
+              0.3501
+            ],
+            "catastrophic_rate": 0.0
+          },
+          "cutoff_nm": 115.0
+        },
+        "rule": {
+          "error_mK": {
+            "roi": [
+              27.88,
+              1.109
+            ],
+            "bridge_core": [
+              12.16,
+              0.5557
+            ],
+            "bridge_ends": [
+              44.64,
+              2.831
+            ],
+            "taper": [
+              27.78,
+              1.221
+            ]
+          },
+          "regret_vs_white_tuned_mK": {
+            "roi": [
+              1.298,
+              0.3931
+            ],
+            "bridge_core": [
+              0.3505,
+              0.1622
+            ],
+            "bridge_ends": [
+              3.228,
+              1.314
+            ],
+            "taper": [
+              1.183,
+              0.4431
+            ],
+            "catastrophic_rate": 0.02
+          },
+          "regret_vs_oracle_global_mK": {
+            "roi": [
+              1.298,
+              0.3931
+            ],
+            "bridge_core": [
+              0.3505,
+              0.1622
+            ],
+            "bridge_ends": [
+              3.228,
+              1.314
+            ],
+            "taper": [
+              1.183,
+              0.4431
+            ],
+            "catastrophic_rate": 0.02
+          },
+          "minus_m6_mK": {
+            "roi": [
+              0.703,
+              0.4883
+            ],
+            "bridge_core": [
+              -0.7453,
+              0.4233
+            ],
+            "bridge_ends": [
+              2.202,
+              1.644
+            ],
+            "taper": [
+              0.6441,
+              0.5506
+            ],
+            "catastrophic_rate": 0.02
+          },
+          "chosen_counts": [
+            0,
+            0,
+            0,
+            0,
+            78,
+            16,
+            1,
+            5,
+            0
+          ]
+        },
+        "oracle_global": {
+          "error_mK": {
+            "roi": [
+              26.58,
+              1.072
+            ],
+            "bridge_core": [
+              11.81,
+              0.5513
+            ],
+            "bridge_ends": [
+              41.42,
+              2.345
+            ],
+            "taper": [
+              26.6,
+              1.227
+            ]
+          },
+          "cutoff_nm": 115.0
+        },
+        "oracle_sample": {
+          "error_mK": {
+            "roi": [
+              25.99,
+              1.069
+            ],
+            "bridge_core": [
+              12.38,
+              0.6943
+            ],
+            "bridge_ends": [
+              39.86,
+              2.016
+            ],
+            "taper": [
+              26.02,
+              1.225
+            ]
+          }
+        }
+      },
+      "30": {
+        "m6": {
+          "error_mK": {
+            "roi": [
+              24.03,
+              1.04
+            ],
+            "bridge_core": [
+              10.92,
+              0.4326
+            ],
+            "bridge_ends": [
+              31.33,
+              1.726
+            ],
+            "taper": [
+              24.61,
+              1.188
+            ]
+          },
+          "cutoff_nm": 85.0
+        },
+        "white_tuned": {
+          "error_mK": {
+            "roi": [
+              23.04,
+              1.036
+            ],
+            "bridge_core": [
+              10.42,
+              0.5252
+            ],
+            "bridge_ends": [
+              28.28,
+              1.726
+            ],
+            "taper": [
+              23.74,
+              1.171
+            ]
+          },
+          "minus_m6_mK": {
+            "roi": [
+              -0.9939,
+              0.213
+            ],
+            "bridge_core": [
+              -0.5016,
+              0.2072
+            ],
+            "bridge_ends": [
+              -3.057,
+              1.002
+            ],
+            "taper": [
+              -0.87,
+              0.2168
+            ],
+            "catastrophic_rate": 0.0
+          },
+          "cutoff_nm": 85.0
+        },
+        "rule": {
+          "error_mK": {
+            "roi": [
+              23.14,
+              1.032
+            ],
+            "bridge_core": [
+              10.49,
+              0.5153
+            ],
+            "bridge_ends": [
+              28.9,
+              1.758
+            ],
+            "taper": [
+              23.8,
+              1.168
+            ]
+          },
+          "regret_vs_white_tuned_mK": {
+            "roi": [
+              0.1032,
+              0.07181
+            ],
+            "bridge_core": [
+              0.07182,
+              0.102
+            ],
+            "bridge_ends": [
+              0.6236,
+              0.3591
+            ],
+            "taper": [
+              0.06507,
+              0.06136
+            ],
+            "catastrophic_rate": 0.0
+          },
+          "regret_vs_oracle_global_mK": {
+            "roi": [
+              0.1032,
+              0.07181
+            ],
+            "bridge_core": [
+              0.07182,
+              0.102
+            ],
+            "bridge_ends": [
+              0.6236,
+              0.3591
+            ],
+            "taper": [
+              0.06507,
+              0.06136
+            ],
+            "catastrophic_rate": 0.0
+          },
+          "minus_m6_mK": {
+            "roi": [
+              -0.8907,
+              0.2244
+            ],
+            "bridge_core": [
+              -0.4297,
+              0.2188
+            ],
+            "bridge_ends": [
+              -2.433,
+              0.9425
+            ],
+            "taper": [
+              -0.8049,
+              0.2317
+            ],
+            "catastrophic_rate": 0.0
+          },
+          "chosen_counts": [
+            0,
+            0,
+            3,
+            92,
+            4,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        "oracle_global": {
+          "error_mK": {
+            "roi": [
+              23.04,
+              1.036
+            ],
+            "bridge_core": [
+              10.42,
+              0.5252
+            ],
+            "bridge_ends": [
+              28.28,
+              1.726
+            ],
+            "taper": [
+              23.74,
+              1.171
+            ]
+          },
+          "cutoff_nm": 85.0
+        },
+        "oracle_sample": {
+          "error_mK": {
+            "roi": [
+              22.48,
+              1.047
+            ],
+            "bridge_core": [
+              10.99,
+              0.5589
+            ],
+            "bridge_ends": [
+              27.63,
+              1.235
+            ],
+            "taper": [
+              23.11,
+              1.183
+            ]
+          }
+        }
+      },
+      "100": {
+        "m6": {
+          "error_mK": {
+            "roi": [
+              21.28,
+              1.025
+            ],
+            "bridge_core": [
+              9.621,
+              0.4273
+            ],
+            "bridge_ends": [
+              22.56,
+              1.206
+            ],
+            "taper": [
+              22.19,
+              1.158
+            ]
+          },
+          "cutoff_nm": 65.0
+        },
+        "white_tuned": {
+          "error_mK": {
+            "roi": [
+              20.88,
+              1.02
+            ],
+            "bridge_core": [
+              9.438,
+              0.5149
+            ],
+            "bridge_ends": [
+              21.3,
+              1.242
+            ],
+            "taper": [
+              21.83,
+              1.145
+            ]
+          },
+          "minus_m6_mK": {
+            "roi": [
+              -0.4035,
+              0.1143
+            ],
+            "bridge_core": [
+              -0.1826,
+              0.1508
+            ],
+            "bridge_ends": [
+              -1.263,
+              0.4792
+            ],
+            "taper": [
+              -0.3651,
+              0.1198
+            ],
+            "catastrophic_rate": 0.0
+          },
+          "cutoff_nm": 65.0
+        },
+        "rule": {
+          "error_mK": {
+            "roi": [
+              20.77,
+              1.029
+            ],
+            "bridge_core": [
+              9.765,
+              0.4863
+            ],
+            "bridge_ends": [
+              21.92,
+              1.229
+            ],
+            "taper": [
+              21.64,
+              1.163
+            ]
+          },
+          "regret_vs_white_tuned_mK": {
+            "roi": [
+              -0.1112,
+              0.07989
+            ],
+            "bridge_core": [
+              0.3271,
+              0.09755
+            ],
+            "bridge_ends": [
+              0.62,
+              0.4509
+            ],
+            "taper": [
+              -0.1851,
+              0.08281
+            ],
+            "catastrophic_rate": 0.0
+          },
+          "regret_vs_oracle_global_mK": {
+            "roi": [
+              -0.1112,
+              0.07989
+            ],
+            "bridge_core": [
+              0.3271,
+              0.09755
+            ],
+            "bridge_ends": [
+              0.62,
+              0.4509
+            ],
+            "taper": [
+              -0.1851,
+              0.08281
+            ],
+            "catastrophic_rate": 0.0
+          },
+          "minus_m6_mK": {
+            "roi": [
+              -0.5147,
+              0.1438
+            ],
+            "bridge_core": [
+              0.1444,
+              0.1576
+            ],
+            "bridge_ends": [
+              -0.6426,
+              0.6205
+            ],
+            "taper": [
+              -0.5503,
+              0.1584
+            ],
+            "catastrophic_rate": 0.0
+          },
+          "chosen_counts": [
+            0,
+            46,
+            54,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "oracle_global": {
+          "error_mK": {
+            "roi": [
+              20.88,
+              1.02
+            ],
+            "bridge_core": [
+              9.438,
+              0.5149
+            ],
+            "bridge_ends": [
+              21.3,
+              1.242
+            ],
+            "taper": [
+              21.83,
+              1.145
+            ]
+          },
+          "cutoff_nm": 65.0
+        },
+        "oracle_sample": {
+          "error_mK": {
+            "roi": [
+              20.17,
+              1.045
+            ],
+            "bridge_core": [
+              10.26,
+              0.751
+            ],
+            "bridge_ends": [
+              20.1,
+              0.9507
+            ],
+            "taper": [
+              21.06,
+              1.17
+            ]
+          }
+        }
+      }
+    },
+    "bridge_boundary_moved_150nm": {
+      "10": {
+        "m6": {
+          "error_mK": {
+            "roi": [
+              32.52,
+              1.117
+            ],
+            "bridge_core": [
+              14.1,
+              0.7647
+            ],
+            "bridge_ends": [
+              14.1,
+              0.6911
+            ],
+            "taper": [
+              34.9,
+              1.233
+            ]
+          },
+          "cutoff_nm": 115.0
+        },
+        "white_tuned": {
+          "error_mK": {
+            "roi": [
+              30.67,
+              1.107
+            ],
+            "bridge_core": [
+              12.28,
+              0.5789
+            ],
+            "bridge_ends": [
+              12.33,
+              0.6339
+            ],
+            "taper": [
+              32.99,
+              1.211
+            ]
+          },
+          "minus_m6_mK": {
+            "roi": [
+              -1.845,
+              0.403
+            ],
+            "bridge_core": [
+              -1.828,
+              0.6004
+            ],
+            "bridge_ends": [
+              -1.773,
+              0.4722
+            ],
+            "taper": [
+              -1.907,
+              0.4472
+            ],
+            "catastrophic_rate": 0.0
+          },
+          "cutoff_nm": 115.0
+        },
+        "rule": {
+          "error_mK": {
+            "roi": [
+              33.31,
+              1.267
+            ],
+            "bridge_core": [
+              12.39,
+              0.5661
+            ],
+            "bridge_ends": [
+              12.8,
+              0.6887
+            ],
+            "taper": [
+              35.88,
+              1.38
+            ]
+          },
+          "regret_vs_white_tuned_mK": {
+            "roi": [
+              2.635,
+              0.5035
+            ],
+            "bridge_core": [
+              0.1174,
+              0.139
+            ],
+            "bridge_ends": [
+              0.4674,
+              0.2358
+            ],
+            "taper": [
+              2.889,
+              0.5523
+            ],
+            "catastrophic_rate": 0.01
+          },
+          "regret_vs_oracle_global_mK": {
+            "roi": [
+              2.635,
+              0.5035
+            ],
+            "bridge_core": [
+              0.1174,
+              0.139
+            ],
+            "bridge_ends": [
+              0.4674,
+              0.2358
+            ],
+            "taper": [
+              2.889,
+              0.5523
+            ],
+            "catastrophic_rate": 0.01
+          },
+          "minus_m6_mK": {
+            "roi": [
+              0.7901,
+              0.5735
+            ],
+            "bridge_core": [
+              -1.711,
+              0.6022
+            ],
+            "bridge_ends": [
+              -1.306,
+              0.5329
+            ],
+            "taper": [
+              0.9825,
+              0.6361
+            ],
+            "catastrophic_rate": 0.0
+          },
+          "chosen_counts": [
+            0,
+            0,
+            0,
+            0,
+            64,
+            29,
+            4,
+            3,
+            0
+          ]
+        },
+        "oracle_global": {
+          "error_mK": {
+            "roi": [
+              30.67,
+              1.107
+            ],
+            "bridge_core": [
+              12.28,
+              0.5789
+            ],
+            "bridge_ends": [
+              12.33,
+              0.6339
+            ],
+            "taper": [
+              32.99,
+              1.211
+            ]
+          },
+          "cutoff_nm": 115.0
+        },
+        "oracle_sample": {
+          "error_mK": {
+            "roi": [
+              29.77,
+              1.129
+            ],
+            "bridge_core": [
+              15.1,
+              0.9926
+            ],
+            "bridge_ends": [
+              14.9,
+              1.164
+            ],
+            "taper": [
+              31.78,
+              1.244
+            ]
+          }
+        }
+      },
+      "30": {
+        "m6": {
+          "error_mK": {
+            "roi": [
+              26.53,
+              1.043
+            ],
+            "bridge_core": [
+              11.38,
+              0.4726
+            ],
+            "bridge_ends": [
+              11.58,
+              0.576
+            ],
+            "taper": [
+              28.48,
+              1.152
+            ]
+          },
+          "cutoff_nm": 85.0
+        },
+        "white_tuned": {
+          "error_mK": {
+            "roi": [
+              25.17,
+              1.041
+            ],
+            "bridge_core": [
+              10.64,
+              0.5163
+            ],
+            "bridge_ends": [
+              10.53,
+              0.583
+            ],
+            "taper": [
+              27.04,
+              1.144
+            ]
+          },
+          "minus_m6_mK": {
+            "roi": [
+              -1.357,
+              0.315
+            ],
+            "bridge_core": [
+              -0.7417,
+              0.1906
+            ],
+            "bridge_ends": [
+              -1.047,
+              0.2982
+            ],
+            "taper": [
+              -1.437,
+              0.3464
+            ],
+            "catastrophic_rate": 0.0
+          },
+          "cutoff_nm": 85.0
+        },
+        "rule": {
+          "error_mK": {
+            "roi": [
+              25.5,
+              1.09
+            ],
+            "bridge_core": [
+              10.67,
+              0.4932
+            ],
+            "bridge_ends": [
+              10.54,
+              0.5684
+            ],
+            "taper": [
+              27.4,
+              1.197
+            ]
+          },
+          "regret_vs_white_tuned_mK": {
+            "roi": [
+              0.3265,
+              0.202
+            ],
+            "bridge_core": [
+              0.0267,
+              0.05674
+            ],
+            "bridge_ends": [
+              0.007737,
+              0.03454
+            ],
+            "taper": [
+              0.3593,
+              0.2251
+            ],
+            "catastrophic_rate": 0.0
+          },
+          "regret_vs_oracle_global_mK": {
+            "roi": [
+              0.3265,
+              0.202
+            ],
+            "bridge_core": [
+              0.0267,
+              0.05674
+            ],
+            "bridge_ends": [
+              0.007737,
+              0.03454
+            ],
+            "taper": [
+              0.3593,
+              0.2251
+            ],
+            "catastrophic_rate": 0.0
+          },
+          "minus_m6_mK": {
+            "roi": [
+              -1.03,
+              0.3911
+            ],
+            "bridge_core": [
+              -0.715,
+              0.1832
+            ],
+            "bridge_ends": [
+              -1.039,
+              0.2977
+            ],
+            "taper": [
+              -1.077,
+              0.4295
+            ],
+            "catastrophic_rate": 0.0
+          },
+          "chosen_counts": [
+            0,
+            0,
+            4,
+            91,
+            5,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "oracle_global": {
+          "error_mK": {
+            "roi": [
+              25.17,
+              1.041
+            ],
+            "bridge_core": [
+              10.64,
+              0.5163
+            ],
+            "bridge_ends": [
+              10.53,
+              0.583
+            ],
+            "taper": [
+              27.04,
+              1.144
+            ]
+          },
+          "cutoff_nm": 85.0
+        },
+        "oracle_sample": {
+          "error_mK": {
+            "roi": [
+              24.2,
+              1.069
+            ],
+            "bridge_core": [
+              11.69,
+              0.548
+            ],
+            "bridge_ends": [
+              12.19,
+              0.8383
+            ],
+            "taper": [
+              25.87,
+              1.18
+            ]
+          }
+        }
+      },
+      "100": {
+        "m6": {
+          "error_mK": {
+            "roi": [
+              21.93,
+              0.9949
+            ],
+            "bridge_core": [
+              9.779,
+              0.4151
+            ],
+            "bridge_ends": [
+              9.81,
+              0.5786
+            ],
+            "taper": [
+              23.52,
+              1.098
+            ]
+          },
+          "cutoff_nm": 65.0
+        },
+        "white_tuned": {
+          "error_mK": {
+            "roi": [
+              21.34,
+              0.9993
+            ],
+            "bridge_core": [
+              9.574,
+              0.5047
+            ],
+            "bridge_ends": [
+              9.322,
+              0.5728
+            ],
+            "taper": [
+              22.88,
+              1.101
+            ]
+          },
+          "minus_m6_mK": {
+            "roi": [
+              -0.5938,
+              0.1646
+            ],
+            "bridge_core": [
+              -0.2052,
+              0.1568
+            ],
+            "bridge_ends": [
+              -0.4877,
+              0.1607
+            ],
+            "taper": [
+              -0.6336,
+              0.1803
+            ],
+            "catastrophic_rate": 0.0
+          },
+          "cutoff_nm": 65.0
+        },
+        "rule": {
+          "error_mK": {
+            "roi": [
+              20.96,
+              1.025
+            ],
+            "bridge_core": [
+              10.12,
+              0.5043
+            ],
+            "bridge_ends": [
+              9.694,
+              0.5498
+            ],
+            "taper": [
+              22.43,
+              1.131
+            ]
+          },
+          "regret_vs_white_tuned_mK": {
+            "roi": [
+              -0.3779,
+              0.08333
+            ],
+            "bridge_core": [
+              0.5485,
+              0.1731
+            ],
+            "bridge_ends": [
+              0.3721,
+              0.07661
+            ],
+            "taper": [
+              -0.458,
+              0.09185
+            ],
+            "catastrophic_rate": 0.0
+          },
+          "regret_vs_oracle_global_mK": {
+            "roi": [
+              -0.3779,
+              0.08333
+            ],
+            "bridge_core": [
+              0.5485,
+              0.1731
+            ],
+            "bridge_ends": [
+              0.3721,
+              0.07661
+            ],
+            "taper": [
+              -0.458,
+              0.09185
+            ],
+            "catastrophic_rate": 0.0
+          },
+          "minus_m6_mK": {
+            "roi": [
+              -0.9718,
+              0.1895
+            ],
+            "bridge_core": [
+              0.3433,
+              0.2022
+            ],
+            "bridge_ends": [
+              -0.1155,
+              0.1743
+            ],
+            "taper": [
+              -1.092,
+              0.2074
+            ],
+            "catastrophic_rate": 0.0
+          },
+          "chosen_counts": [
+            0,
+            45,
+            55,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "oracle_global": {
+          "error_mK": {
+            "roi": [
+              21.34,
+              0.9993
+            ],
+            "bridge_core": [
+              9.574,
+              0.5047
+            ],
+            "bridge_ends": [
+              9.322,
+              0.5728
+            ],
+            "taper": [
+              22.88,
+              1.101
+            ]
+          },
+          "cutoff_nm": 65.0
+        },
+        "oracle_sample": {
+          "error_mK": {
+            "roi": [
+              20.18,
+              1.047
+            ],
+            "bridge_core": [
+              11.35,
+              0.9615
+            ],
+            "bridge_ends": [
+              10.16,
+              0.6232
+            ],
+            "taper": [
+              21.47,
+              1.15
+            ]
+          }
+        }
+      }
+    }
+  },
+  "blind": {
+    "m6_true_snr": {
+      "error_mK": {
+        "roi": [
+          31.62,
+          2.005
+        ],
+        "bridge_core": [
+          32.24,
+          5.728
+        ],
+        "bridge_ends": [
+          40.64,
+          4.173
+        ],
+        "taper": [
+          30.87,
+          1.669
+        ]
+      }
+    },
+    "white_true_snr": {
+      "error_mK": {
+        "roi": [
+          23.0,
+          0.8575
+        ],
+        "bridge_core": [
+          10.3,
+          0.3476
+        ],
+        "bridge_ends": [
+          19.99,
+          1.027
+        ],
+        "taper": [
+          24.25,
+          0.9424
+        ]
+      }
+    },
+    "rule": {
+      "error_mK": {
+        "roi": [
+          23.45,
+          0.9655
+        ],
+        "bridge_core": [
+          10.62,
+          0.358
+        ],
+        "bridge_ends": [
+          22.01,
+          1.344
+        ],
+        "taper": [
+          24.63,
+          1.057
+        ]
+      },
+      "regret_vs_white_true_snr_mK": {
+        "roi": [
+          0.4495,
+          0.5251
+        ],
+        "bridge_core": [
+          0.3186,
+          0.08353
+        ],
+        "bridge_ends": [
+          2.025,
+          0.7012
+        ],
+        "taper": [
+          0.3779,
+          0.5832
+        ],
+        "catastrophic_rate": 0.015
+      },
+      "minus_m6_true_snr_mK": {
+        "roi": [
+          -8.162,
+          1.82
+        ],
+        "bridge_core": [
+          -21.62,
+          5.685
+        ],
+        "bridge_ends": [
+          -18.63,
+          4.208
+        ],
+        "taper": [
+          -6.245,
+          1.502
+        ],
+        "catastrophic_rate": 0.005
+      },
+      "chosen_counts": [
+        1,
+        24,
+        65,
+        57,
+        44,
+        7,
+        0,
+        2,
+        0
+      ]
+    },
+    "oracle_sample": {
+      "error_mK": {
+        "roi": [
+          21.91,
+          0.7647
+        ],
+        "bridge_core": [
+          11.07,
+          0.3917
+        ],
+        "bridge_ends": [
+          20.23,
+          1.031
+        ],
+        "taper": [
+          22.96,
+          0.8311
+        ]
+      }
+    },
+    "what": "每个样本的信噪比 8–150（对数均匀）、逐行偏移 0–1.5σ 随机；参照是知道真实信噪比时查验证集的表（按最近的一档）"
+  },
+  "stress": {
+    "walk": {
+      "m6": {
+        "error_mK": {
+          "roi": [
+            74.16,
+            5.087
+          ],
+          "bridge_core": [
+            15.71,
+            3.085
+          ],
+          "bridge_ends": [
+            27.75,
+            1.688
+          ],
+          "taper": [
+            80.19,
+            5.574
+          ]
+        },
+        "cutoff_nm": 85.0
+      },
+      "white_tuned": {
+        "error_mK": {
+          "roi": [
+            23.21,
+            0.9089
+          ],
+          "bridge_core": [
+            10.24,
+            0.3224
+          ],
+          "bridge_ends": [
+            18.17,
+            0.6663
+          ],
+          "taper": [
+            24.57,
+            1.003
+          ]
+        },
+        "minus_m6_mK": {
+          "roi": [
+            -50.96,
+            4.844
+          ],
+          "bridge_core": [
+            -5.471,
+            3.058
+          ],
+          "bridge_ends": [
+            -9.581,
+            1.553
+          ],
+          "taper": [
+            -55.62,
+            5.299
+          ],
+          "catastrophic_rate": 0.0
+        },
+        "cutoff_nm": 85.0
+      },
+      "rule": {
+        "error_mK": {
+          "roi": [
+            22.72,
+            0.7823
+          ],
+          "bridge_core": [
+            10.45,
+            0.3191
+          ],
+          "bridge_ends": [
+            19.27,
+            0.8165
+          ],
+          "taper": [
+            23.96,
+            0.8576
+          ]
+        },
+        "regret_vs_white_tuned_mK": {
+          "roi": [
+            -0.4893,
+            0.3355
+          ],
+          "bridge_core": [
+            0.2111,
+            0.05385
+          ],
+          "bridge_ends": [
+            1.101,
+            0.3717
+          ],
+          "taper": [
+            -0.6132,
+            0.3746
+          ],
+          "catastrophic_rate": 0.0
+        },
+        "regret_vs_oracle_global_mK": {
+          "roi": [
+            -0.4893,
+            0.3355
+          ],
+          "bridge_core": [
+            0.2111,
+            0.05385
+          ],
+          "bridge_ends": [
+            1.101,
+            0.3717
+          ],
+          "taper": [
+            -0.6132,
+            0.3746
+          ],
+          "catastrophic_rate": 0.0
+        },
+        "minus_m6_mK": {
+          "roi": [
+            -51.45,
+            4.991
+          ],
+          "bridge_core": [
+            -5.26,
+            3.061
+          ],
+          "bridge_ends": [
+            -8.48,
+            1.577
+          ],
+          "taper": [
+            -56.23,
+            5.461
+          ],
+          "catastrophic_rate": 0.0
+        },
+        "chosen_counts": [
+          0,
+          0,
+          33,
+          156,
+          11,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "oracle_global": {
+        "error_mK": {
+          "roi": [
+            23.21,
+            0.9089
+          ],
+          "bridge_core": [
+            10.24,
+            0.3224
+          ],
+          "bridge_ends": [
+            18.17,
+            0.6663
+          ],
+          "taper": [
+            24.57,
+            1.003
+          ]
+        },
+        "cutoff_nm": 85.0
+      },
+      "oracle_sample": {
+        "error_mK": {
+          "roi": [
+            21.9,
+            0.7365
+          ],
+          "bridge_core": [
+            11.3,
+            0.5238
+          ],
+          "bridge_ends": [
+            19.52,
+            0.739
+          ],
+          "taper": [
+            22.98,
+            0.805
+          ]
+        }
+      },
+      "what": "逐行偏移沿慢轴随机游走（每步 0.25σ）",
+      "noise_estimate": {
+        "sigma_ratio_mean": 1.0,
+        "sigma_ratio_sd": 0.002541,
+        "sigma_ratio_worst": 0.9928
+      }
+    },
+    "smear": {
+      "m6": {
+        "error_mK": {
+          "roi": [
+            25.03,
+            0.7743
+          ],
+          "bridge_core": [
+            14.84,
+            1.007
+          ],
+          "bridge_ends": [
+            32.17,
+            1.886
+          ],
+          "taper": [
+            25.47,
+            0.8637
+          ]
+        },
+        "cutoff_nm": 85.0
+      },
+      "white_tuned": {
+        "error_mK": {
+          "roi": [
+            23.14,
+            0.7376
+          ],
+          "bridge_core": [
+            11.53,
+            0.3687
+          ],
+          "bridge_ends": [
+            25.49,
+            1.774
+          ],
+          "taper": [
+            24.0,
+            0.8259
+          ]
+        },
+        "minus_m6_mK": {
+          "roi": [
+            -1.886,
+            0.2475
+          ],
+          "bridge_core": [
+            -3.311,
+            0.9336
+          ],
+          "bridge_ends": [
+            -6.684,
+            1.566
+          ],
+          "taper": [
+            -1.464,
+            0.2352
+          ],
+          "catastrophic_rate": 0.0
+        },
+        "cutoff_nm": 85.0
+      },
+      "rule": {
+        "error_mK": {
+          "roi": [
+            23.38,
+            0.7468
+          ],
+          "bridge_core": [
+            11.47,
+            0.3522
+          ],
+          "bridge_ends": [
+            24.27,
+            1.492
+          ],
+          "taper": [
+            24.37,
+            0.8329
+          ]
+        },
+        "regret_vs_white_tuned_mK": {
+          "roi": [
+            0.2448,
+            0.09613
+          ],
+          "bridge_core": [
+            -0.05845,
+            0.0849
+          ],
+          "bridge_ends": [
+            -1.218,
+            1.01
+          ],
+          "taper": [
+            0.3621,
+            0.1011
+          ],
+          "catastrophic_rate": 0.005
+        },
+        "regret_vs_oracle_global_mK": {
+          "roi": [
+            0.2448,
+            0.09613
+          ],
+          "bridge_core": [
+            -0.05845,
+            0.0849
+          ],
+          "bridge_ends": [
+            -1.218,
+            1.01
+          ],
+          "taper": [
+            0.3621,
+            0.1011
+          ],
+          "catastrophic_rate": 0.005
+        },
+        "minus_m6_mK": {
+          "roi": [
+            -1.641,
+            0.2649
+          ],
+          "bridge_core": [
+            -3.369,
+            0.9364
+          ],
+          "bridge_ends": [
+            -7.902,
+            1.42
+          ],
+          "taper": [
+            -1.102,
+            0.2608
+          ],
+          "catastrophic_rate": 0.005
+        },
+        "chosen_counts": [
+          0,
+          0,
+          6,
+          174,
+          19,
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "oracle_global": {
+        "error_mK": {
+          "roi": [
+            23.14,
+            0.7376
+          ],
+          "bridge_core": [
+            11.53,
+            0.3687
+          ],
+          "bridge_ends": [
+            25.49,
+            1.774
+          ],
+          "taper": [
+            24.0,
+            0.8259
+          ]
+        },
+        "cutoff_nm": 85.0
+      },
+      "oracle_sample": {
+        "error_mK": {
+          "roi": [
+            22.71,
+            0.7187
+          ],
+          "bridge_core": [
+            11.66,
+            0.46
+          ],
+          "bridge_ends": [
+            22.16,
+            0.7958
+          ],
+          "taper": [
+            23.72,
+            0.7941
+          ]
+        }
+      },
+      "what": "白噪声沿快轴低通（时间常数 1.5 像素），另加 0.5σ 的逐行偏移",
+      "noise_estimate": {
+        "sigma_ratio_mean": 0.9888,
+        "sigma_ratio_sd": 0.003342,
+        "sigma_ratio_worst": 0.9792,
+        "row_fraction_error_mean": 0.03073,
+        "row_fraction_error_sd": 0.01655,
+        "row_fraction_error_worst": 0.07616
+      }
+    },
+    "gain": {
+      "m6": {
+        "error_mK": {
+          "roi": [
+            24.47,
+            0.7824
+          ],
+          "bridge_core": [
+            17.02,
+            1.29
+          ],
+          "bridge_ends": [
+            25.91,
+            0.9982
+          ],
+          "taper": [
+            25.12,
+            0.8802
+          ]
+        },
+        "cutoff_nm": 85.0
+      },
+      "white_tuned": {
+        "error_mK": {
+          "roi": [
+            22.34,
+            0.7507
+          ],
+          "bridge_core": [
+            11.42,
+            0.4183
+          ],
+          "bridge_ends": [
+            19.33,
+            0.6624
+          ],
+          "taper": [
+            23.48,
+            0.8275
+          ]
+        },
+        "minus_m6_mK": {
+          "roi": [
+            -2.126,
+            0.2319
+          ],
+          "bridge_core": [
+            -5.599,
+            1.264
+          ],
+          "bridge_ends": [
+            -6.573,
+            0.7964
+          ],
+          "taper": [
+            -1.641,
+            0.2228
+          ],
+          "catastrophic_rate": 0.0
+        },
+        "cutoff_nm": 85.0
+      },
+      "rule": {
+        "error_mK": {
+          "roi": [
+            22.56,
+            0.7593
+          ],
+          "bridge_core": [
+            11.7,
+            0.4192
+          ],
+          "bridge_ends": [
+            20.28,
+            0.8479
+          ],
+          "taper": [
+            23.65,
+            0.8367
+          ]
+        },
+        "regret_vs_white_tuned_mK": {
+          "roi": [
+            0.2136,
+            0.1315
+          ],
+          "bridge_core": [
+            0.2763,
+            0.09963
+          ],
+          "bridge_ends": [
+            0.9473,
+            0.4385
+          ],
+          "taper": [
+            0.1736,
+            0.1345
+          ],
+          "catastrophic_rate": 0.01
+        },
+        "regret_vs_oracle_global_mK": {
+          "roi": [
+            0.2136,
+            0.1315
+          ],
+          "bridge_core": [
+            0.2763,
+            0.09963
+          ],
+          "bridge_ends": [
+            0.9473,
+            0.4385
+          ],
+          "taper": [
+            0.1736,
+            0.1345
+          ],
+          "catastrophic_rate": 0.01
+        },
+        "minus_m6_mK": {
+          "roi": [
+            -1.912,
+            0.2686
+          ],
+          "bridge_core": [
+            -5.323,
+            1.279
+          ],
+          "bridge_ends": [
+            -5.626,
+            0.942
+          ],
+          "taper": [
+            -1.467,
+            0.2664
+          ],
+          "catastrophic_rate": 0.01
+        },
+        "chosen_counts": [
+          0,
+          0,
+          15,
+          175,
+          8,
+          2,
+          0,
+          0,
+          0
+        ]
+      },
+      "oracle_global": {
+        "error_mK": {
+          "roi": [
+            22.34,
+            0.7507
+          ],
+          "bridge_core": [
+            11.42,
+            0.4183
+          ],
+          "bridge_ends": [
+            19.33,
+            0.6624
+          ],
+          "taper": [
+            23.48,
+            0.8275
+          ]
+        },
+        "cutoff_nm": 85.0
+      },
+      "oracle_sample": {
+        "error_mK": {
+          "roi": [
+            21.85,
+            0.7294
+          ],
+          "bridge_core": [
+            12.41,
+            0.458
+          ],
+          "bridge_ends": [
+            19.87,
+            0.6545
+          ],
+          "taper": [
+            22.83,
+            0.8046
+          ]
+        }
+      },
+      "what": "每一行的信号乘以 1 + g，g 的标准差 5%，另加 M6 的噪声",
+      "noise_estimate": {
+        "sigma_ratio_mean": 1.059,
+        "sigma_ratio_sd": 0.02969,
+        "sigma_ratio_worst": 1.164,
+        "row_fraction_error_mean": -0.0006715,
+        "row_fraction_error_sd": 0.01412,
+        "row_fraction_error_worst": 0.04603
+      }
+    }
+  },
+  "acceptance": [
+    {
+      "criterion": "白化：逐行偏移加倍（1σ）与没有逐行偏移相比，窄桥内部的误差之差 (mK)",
+      "worst_value": 0.2893,
+      "limit": "≤ 2",
+      "passed": true
+    },
+    {
+      "criterion": "白化：没有逐行偏移时，白化相对不白化的损失 (mK)",
+      "worst_value": 0.007299,
+      "limit": "≤ 1",
+      "passed": true
+    },
+    {
+      "criterion": "规则：评估窗口内相对用真值选的截止长度的差 (mK)",
+      "worst_value": 2.073,
+      "limit": "≤ 3",
+      "passed": true
+    },
+    {
+      "criterion": "规则：窄桥内部相对用真值选的截止长度的差 (mK)",
+      "worst_value": 0.4524,
+      "limit": "≤ 2",
+      "passed": true
+    },
+    {
+      "criterion": "规则：灾难率（单个样本的误差超过参照的 1.5 倍）",
+      "worst_value": 0.02,
+      "limit": "≤ 0.05",
+      "passed": true
+    },
+    {
+      "criterion": "规则：模型失配下相对该情形自己的最优截止长度的差 (mK)，最差的是 true_healing_length_1.5um、信噪比 10",
+      "worst_value": 12.32,
+      "limit": "≤ 5",
+      "passed": false
+    },
+    {
+      "criterion": "噪声估计：σ 的相对误差（最差的样本）",
+      "worst_value": 0.0087,
+      "limit": "≤ 0.10",
+      "passed": true
+    },
+    {
+      "criterion": "噪声估计：逐行偏移比例的误差（最差的样本）",
+      "worst_value": 0.08874,
+      "limit": "≤ 0.15",
+      "passed": true
+    },
+    {
+      "criterion": "热化长度：估计的中位数的相对误差",
+      "worst_value": 0.0206,
+      "limit": "≤ 0.15",
+      "passed": true
+    },
+    {
+      "criterion": "热化长度：数据是 0.5 μm 时，按估计值做反卷积的展宽段误差 (mK)",
+      "worst_value": 30.0,
+      "limit": "< 36.9",
+      "passed": true
+    }
+  ]
+}

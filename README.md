@@ -12,6 +12,7 @@
 | M4 集总稳定性（WP2）、THz 可行性（WP3） | 完成，见 `reports/wp2_noise_budget.md`、`reports/wp3_feasibility_memo.md` |
 | M5 电路仿真、噪声预算、原理图、台架测试计划（WP2） | 完成，见 `reports/wp2_noise_budget.md`、`reports/wp2_bench_test_plan.md` |
 | M6 合成数据、三条反演基线、评估指标（WP4） | 完成，经三轮独立评审后修订（只有合成数据；真实数据的验证尚未做），见 `reports/wp4_inversion.md` |
+| M7 自校准的反卷积（第二阶段，设计见 `docs/phase2_plan.md`） | 见 `reports/wp4_selfcal.md`（只有合成数据） |
 
 M1 的材料参数和 R(T) 都是 `ASSUMED`。M2 改用论文图数字化的 R(T) 和器件轮廓（`data/digitized/`，不是原始数据），热学参数仍是 `ASSUMED`。结果只能看趋势，不能当作定量预测。出处见 `docs/assumptions.md`，文献清单见 `docs/references.md`。WP3 的数字用的是占位的针尖模型，并以论文的红外实验为锚点，不确定度是量级的。M4 的文献核对发现 M3 基准用的薄膜方块电阻（0.26 Ω）低于文献范围，见 `reports/wp1_report.md` 末尾的更正。M5 的电路寄生参数（回路电感、引线电感和电阻）都是 `ASSUMED` 的量级；台架分析脚本附带的演示用的是模型生成的数据，不是测量结果。M6 的反演全部在 WP1 模型生成的合成数据上评估，随机 Tc 图和噪声的分布都是 `ASSUMED`，指标不能当作真实数据上的预期。
 
@@ -111,6 +112,24 @@ python scripts/run_m6.py tables > reports/m6_tables.md
 python scripts/run_m6.py eval --quick
 ```
 
+运行 M7（自校准的反卷积：不靠真值，从数据本身定噪声水平、热化长度和截止长度）。用的是 M6 生成的数据，不需要 PyTorch。先在验证集上比较各种选法（4 核约 11 分钟），规则和容差在这一步定：
+
+```bash
+python scripts/run_m7.py val
+```
+
+再用定下来的规则在测试集和模型失配的数据上评估（4 核约 30 分钟），生成 `reports/m7_results.json` 和 `figures/m7_selfcal.png`：
+
+```bash
+python scripts/run_m7.py test
+```
+
+把两个结果文件里的数字排成表格：
+
+```bash
+python scripts/run_m7.py tables > reports/m7_tables.md
+```
+
 分析 PTC 台架数据（步骤和数据格式见 `reports/wp2_bench_test_plan.md`）。`--demo` 用模型生成的数据走一遍流程，不留文件；加 `--keep 目录` 把示例文件、图和结果留下来看格式：
 
 ```bash
@@ -146,8 +165,8 @@ src/boson/readout/     WP2：集总电–热模型及其标定（lumped、calibr
                        原理图（schematic）、PTC 台架数据分析（bench）
 netlists/              M5 的 ngspice 网表（由 run_m5.py 生成，可单独运行）
 src/boson/thz/         WP3：Mattis–Bardeen 电导率、THz 信号链
-src/boson/inverse/     WP4：合成数据（synth）、逐点找峰和模型反卷积（baselines）、U-Net（unet）、评估指标（metrics）
-scripts/               run_m1.py … run_m6.py、analyze_bench.py、digitize_paper_figures.py
+src/boson/inverse/     WP4：合成数据（synth）、逐点找峰和模型反卷积（baselines）、U-Net（unet）、评估指标（metrics）、自校准（selfcal）
+scripts/               run_m1.py … run_m7.py、analyze_bench.py、digitize_paper_figures.py
 tests/                 解析解对比、能量守恒、雅可比、伴随法、网格收敛、数据驱动模型、解调与临界电流、集总模型、THz 链、
                        网表与解析噪声的对照、台架分析流程、反演的正向模型和指标
 figures/、reports/     图与报告
