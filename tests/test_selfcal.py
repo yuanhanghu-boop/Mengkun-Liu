@@ -153,10 +153,11 @@ def test_peak_temperature_on_unequal_grids():
 def test_choose_cutoff_takes_the_shortest_stable_length():
     cuts = np.array([40, 50, 65, 85, 115]) * 1e-9
     assert sc.choose_cutoff(cuts, [0.2, 0.1, 0.05, 0.012, 0.007], 0.02) == 3
-    assert sc.choose_cutoff(cuts, [0.2, 0.1, 0.05, 0.03, 0.025], 0.02) == 4          # 都不稳定：取最长的
+    assert sc.choose_cutoff(cuts, [0.2, 0.1, 0.05, 0.03, 0.025], 0.02) == 4          # 都不稳定：取敏感程度最小的
     assert sc.choose_cutoff(cuts, [0.001] * 5, 0.02) == 0                            # 都稳定：取最短的
     assert sc.choose_cutoff(cuts, [0.01, 0.2, 0.05, 0.012, 0.007], 0.02) == 3        # 短的一端偶然落在容差内不算
-    assert sc.choose_cutoff(cuts, [0.2, 0.1, 0.05, 0.012, 0.03], 0.02) == 4          # 最长的不稳定时不往短处走
+    assert sc.choose_cutoff(cuts, [0.2, 0.1, 0.012, 0.012, 0.03], 0.02) == 2         # 最长的一档重新变得不稳定：不受它影响
+    assert sc.choose_cutoff(cuts, [0.2, 0.1, 0.05, 0.03, 0.01], 0.02) == 4           # 只有最长的一档稳定
 
 
 def test_stability_rule_follows_the_noise_level(dev):

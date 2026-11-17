@@ -99,13 +99,18 @@ def stability_curve(dec, stack, temps, cutoffs, noise, rng, region=None, n_draws
 
 
 def choose_cutoff(cutoffs, curve, tol):
-    """稳定性规则：取最短的截止长度，要求它和所有比它长的截止长度的敏感程度都不超过 tol (K)。都超过时取最长的。
-    cutoffs 升序。返回下标。"""
+    """稳定性规则：从短的一端找起，取第一个"它和比它长一档的截止长度的敏感程度都不超过 tol (K)"的截止长度。
+    没有这样的就取敏感程度最小的那个。cutoffs 升序。返回下标。
+
+    要求相邻的一档也稳定，是为了不被短的一端偶然落在容差内的一个点骗过去。只看短的一端而不要求更长的都稳定，
+    是因为白化以后最长的几档可能重新变得不稳定（正则化太强时，行平均里的信号被当成行偏移，展宽段的灵敏度被压得很小），
+    那不是"噪声开始失控"的位置。
+    """
     ok = np.asarray(curve) <= tol
-    k = len(cutoffs) - 1
-    while k > 0 and ok[k] and ok[k - 1]:
-        k -= 1
-    return k
+    for k in range(len(ok)):
+        if ok[k:k + 2].all():
+            return k
+    return int(np.argmin(curve))
 
 
 def bootstrap_curve(dec, stack, temps, cutoffs, noise, rng, pilot, region=None, n_draws=2, whiten=True, fast_axis=1):
