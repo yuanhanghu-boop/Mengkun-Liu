@@ -6,6 +6,7 @@
                                     规则和容差在这一步定下来（写进 params/default.yaml 的 inverse.selfcal），之后才跑 test。
   python scripts/run_m7.py test     用定下来的规则在测试集和模型失配的数据上评估，写 reports/m7_results.json 和 figures/m7_selfcal.png
   python scripts/run_m7.py tables   把两个结果文件里的数字排成表格（Markdown，打印到屏幕）
+  python scripts/run_m7.py figures  只根据两个结果文件重画图
   python scripts/run_m7.py all      依次做 val 和 test
   加 --quick：用很少的样本把流程走一遍，结果写到 data/wp4/quick/，只用来检查代码。
 数据用 M6 生成的 data/wp4/*.npz（没有就自动生成，见 scripts/run_m6.py）。只用本机 CPU；不需要 PyTorch。
@@ -514,6 +515,8 @@ def fig_selfcal(out):
     snr = np.array(SNRS)
     for ax, region, title in ((axes[0, 0], "bridge_core", "(a) inside the bridge"), (axes[0, 1], "roi", "(b) whole evaluation window")):
         for name in names:
+            if name == "oracle_sample" and region != "roi":          # 每个样本各自最好的截止长度是按评估窗口的误差挑的
+                continue
             vals = [out["standard"][cond_key(s, 0.5)][name]["error_mK"][region] for s in SNRS]
             ax.errorbar(snr, [v[0] for v in vals], yerr=[v[1] for v in vals], fmt="o-", color=colors[name], capsize=3, label=names[name])
         ax.set(xscale="log", xlabel="signal-to-noise ratio", ylabel="rms error of $T_c$ (mK), defect zones excluded",
@@ -684,6 +687,9 @@ if __name__ == "__main__":
         stage_val()
     if STAGE in ("test", "all"):
         stage_test()
+    if STAGE == "figures":
+        fig_validation(json.loads((OUT_REP / "m7_validation.json").read_text()))
+        fig_selfcal(json.loads((OUT_REP / "m7_results.json").read_text()))
     if STAGE == "tables":
         stage_tables()
     else:
