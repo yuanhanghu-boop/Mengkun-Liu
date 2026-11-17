@@ -159,3 +159,8 @@ inverse:                          # 所有随机分布的范围都是 ASSUMED（
     line_fraction: 0.5            # 逐行偏移的标准差相对白噪声的比值；范围 0–1，两端在消融里各算了一遍（训练只用 0.5）
   dataset: {train: 800, val: 100, test: 200}   # 样本数；种子分别从 0、100000、200000 起
   unet: {base_channels: 24, epochs: 60, batch_size: 16, learning_rate: 2.0e-3, seed: 0}
+  selfcal:                        # M7：不靠真值定噪声、热化长度和截止长度（数值在验证集上定，见 D69）
+    tolerance: 0.020              # K，稳定性规则的容差：再加一份噪声后 Tc 图的变化不超过它；取温度间隔的一半
+    n_draws: 2                    # 稳定性规则里再加几份噪声取平均
+    healing_grid: [3.0e-7, 2.5e-6, 15]   # m，热化长度的候选值：下限、上限、个数（对数等间隔）
+    source_margin: 0.0            # m，估热化长度时源区比窄桥每侧多出的长度
