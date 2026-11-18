@@ -806,9 +806,9 @@ DEFAULTS = {
     "seed": 0,
 }
 P_FLOOR = 1e-4                           # 先验权重 p = |j|²（窄桥里是 1）的下限
-# 报警的界限，在验证集的前 20 个样本上定（D79）：正确的输入下各量的 5%–95% 范围是重心 ±0.13 个桥宽、倾斜 ±0.4°、
-# 没解释掉的信号 0–0.06、热化长度之比 0.87–1.04；故意给错时见 reports/m8_tables.md 的表 2
-FLAG_LIMITS = {"centroid_over_width": 0.15, "tilt_deg": 0.8, "quiet_excess": 1.3, "healing_ratio": 1.3, "misfit_over_signal": 0.10}
+# 报警的界限，在验证集的前 20 个样本上定（D79，reports/m8_dev.json）。输入正确时各量的 5%–95% 范围：重心 −0.02 到 +0.04 个桥宽，
+# 倾斜 ±0.4°，没解释掉的信号 0–0.06，指定的热化长度正确时估计与它之比 0.87–1.02；故意给错时见 reports/m8_tables.md 的表 2
+FLAG_LIMITS = {"centroid_over_width": 0.08, "tilt_deg": 0.8, "quiet_excess": 1.3, "healing_ratio": 1.3, "misfit_over_signal": 0.10}
 
 
 def analyze(scan: Scan, healing=None, cutoff=None, mode="auto", whiten=True, settings=None, binning=None, refine=None):
