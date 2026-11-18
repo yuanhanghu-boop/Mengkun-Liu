@@ -112,22 +112,30 @@ python scripts/run_m6.py tables > reports/m6_tables.md
 python scripts/run_m6.py eval --quick
 ```
 
-运行 M7（自校准的反卷积：不靠真值，从数据本身定噪声水平、热化长度和截止长度）。用的是 M6 生成的数据，不需要 PyTorch。先在验证集上比较各种选法（4 核约 11 分钟），规则和容差在这一步定：
+运行 M7（自校准的反卷积：不靠真值，从数据本身定噪声水平和截止长度；热化长度在主结果里仍用假设的 0.86 μm，"从数据里估热化长度"是另列的一种做法）。用的是 M6 生成的数据，不需要 PyTorch。先在验证集上比较各种选法（4 核约 12 分钟），规则和容差在这一步定：
 
 ```bash
 python scripts/run_m7.py val
 ```
 
-再用定下来的规则在测试集和模型失配的数据上评估（4 核约 30 分钟），生成 `reports/m7_results.json` 和 `figures/m7_selfcal.png`：
+再用定下来的规则在测试集、模型失配的数据和一组全新种子的确认集上评估（4 核约 55 分钟；第一次运行另要生成确认集的 100 个样本），生成 `reports/m7_results.json` 和 `figures/m7_selfcal.png`：
 
 ```bash
 python scripts/run_m7.py test
 ```
 
+每个条件算完都存在 `data/wp4/m7_cache/` 里。中途断了，加 `--resume` 重跑，已算完的条件直接读（改过 `src/boson/inverse/` 或脚本里逐样本的计算以后不要用，先删掉这个目录）。
+
 把两个结果文件里的数字排成表格：
 
 ```bash
 python scripts/run_m7.py tables > reports/m7_tables.md
+```
+
+事后的诊断（规则的代价来自哪些样本、给截止长度加上限会怎样、热化长度工作值的分布）。它读 `val` 和 `test` 存在 `data/wp4/m7_cache/` 里的逐样本结果，所以要先跑过这两步：
+
+```bash
+python scripts/run_m7.py diag > reports/m7_diagnostics.md
 ```
 
 分析 PTC 台架数据（步骤和数据格式见 `reports/wp2_bench_test_plan.md`）。`--demo` 用模型生成的数据走一遍流程，不留文件；加 `--keep 目录` 把示例文件、图和结果留下来看格式：
