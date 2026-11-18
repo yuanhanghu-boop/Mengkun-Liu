@@ -1,5 +1,5 @@
 {
-  "note": "验证集（合成数据）。这一步用来定规则和容差，可以反复看；测试集只在规则定下来以后跑一次。",
+  "note": "验证集（合成数据）。这一步用来定规则和容差，可以反复看；测试集只在规则定下来以后跑一次。regret_mK 一律是相对\"白化、用真值选一个共同的截止长度\"的差；regret_vs_own_variant_mK 是相对同一种拟合（白化或不白化）自己的参照",
   "cutoffs_nm": [
     40.0,
     50.0,
@@ -126,6 +126,26 @@
             },
             "regret_mK": {
               "roi": [
+                3.571,
+                0.6359
+              ],
+              "bridge_core": [
+                2.948,
+                2.191
+              ],
+              "bridge_ends": [
+                25.3,
+                3.997
+              ],
+              "taper": [
+                1.539,
+                0.2741
+              ],
+              "catastrophic_rate": 0.09,
+              "catastrophic_rate_core": 0.04
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
                 3.564,
                 0.6368
               ],
@@ -141,7 +161,8 @@
                 1.531,
                 0.274
               ],
-              "catastrophic_rate": 0.09
+              "catastrophic_rate": 0.09,
+              "catastrophic_rate_core": 0.04
             },
             "chosen_counts": [
               0,
@@ -176,6 +197,26 @@
             },
             "regret_mK": {
               "roi": [
+                1.385,
+                0.3473
+              ],
+              "bridge_core": [
+                0.23,
+                0.1053
+              ],
+              "bridge_ends": [
+                12.26,
+                3.11
+              ],
+              "taper": [
+                0.5613,
+                0.1605
+              ],
+              "catastrophic_rate": 0.02,
+              "catastrophic_rate_core": 0.0
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
                 1.377,
                 0.3471
               ],
@@ -191,7 +232,8 @@
                 0.5535,
                 0.1594
               ],
-              "catastrophic_rate": 0.02
+              "catastrophic_rate": 0.02,
+              "catastrophic_rate_core": 0.0
             },
             "chosen_counts": [
               0,
@@ -226,6 +268,26 @@
             },
             "regret_mK": {
               "roi": [
+                0.5415,
+                0.3042
+              ],
+              "bridge_core": [
+                0.1722,
+                0.08497
+              ],
+              "bridge_ends": [
+                7.108,
+                3.044
+              ],
+              "taper": [
+                0.05541,
+                0.1325
+              ],
+              "catastrophic_rate": 0.01,
+              "catastrophic_rate_core": 0.01
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
                 0.5337,
                 0.3043
               ],
@@ -241,7 +303,8 @@
                 0.04756,
                 0.1319
               ],
-              "catastrophic_rate": 0.01
+              "catastrophic_rate": 0.01,
+              "catastrophic_rate_core": 0.01
             },
             "chosen_counts": [
               0,
@@ -276,6 +339,26 @@
             },
             "regret_mK": {
               "roi": [
+                0.2155,
+                0.2539
+              ],
+              "bridge_core": [
+                0.09447,
+                0.03702
+              ],
+              "bridge_ends": [
+                4.21,
+                2.955
+              ],
+              "taper": [
+                -0.07447,
+                0.07271
+              ],
+              "catastrophic_rate": 0.01,
+              "catastrophic_rate_core": 0.02
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
                 0.2077,
                 0.2537
               ],
@@ -291,7 +374,8 @@
                 -0.08232,
                 0.07196
               ],
-              "catastrophic_rate": 0.01
+              "catastrophic_rate": 0.01,
+              "catastrophic_rate_core": 0.02
             },
             "chosen_counts": [
               0,
@@ -326,6 +410,26 @@
             },
             "regret_mK": {
               "roi": [
+                0.2569,
+                0.248
+              ],
+              "bridge_core": [
+                0.07562,
+                0.03276
+              ],
+              "bridge_ends": [
+                4.208,
+                2.955
+              ],
+              "taper": [
+                -0.02497,
+                0.05374
+              ],
+              "catastrophic_rate": 0.01,
+              "catastrophic_rate_core": 0.02
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
                 0.2491,
                 0.248
               ],
@@ -341,7 +445,8 @@
                 -0.03281,
                 0.05346
               ],
-              "catastrophic_rate": 0.01
+              "catastrophic_rate": 0.01,
+              "catastrophic_rate_core": 0.02
             },
             "chosen_counts": [
               0,
@@ -470,7 +575,28 @@
                 1.764,
                 0.3432
               ],
-              "catastrophic_rate": 0.1
+              "catastrophic_rate": 0.1,
+              "catastrophic_rate_core": 0.06
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
+                4.16,
+                0.7524
+              ],
+              "bridge_core": [
+                3.183,
+                2.167
+              ],
+              "bridge_ends": [
+                28.99,
+                4.931
+              ],
+              "taper": [
+                1.764,
+                0.3432
+              ],
+              "catastrophic_rate": 0.1,
+              "catastrophic_rate_core": 0.06
             },
             "chosen_counts": [
               0,
@@ -520,7 +646,28 @@
                 0.3638,
                 0.1185
               ],
-              "catastrophic_rate": 0.03
+              "catastrophic_rate": 0.03,
+              "catastrophic_rate_core": 0.0
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
+                1.429,
+                0.426
+              ],
+              "bridge_core": [
+                0.2072,
+                0.08244
+              ],
+              "bridge_ends": [
+                14.69,
+                3.797
+              ],
+              "taper": [
+                0.3638,
+                0.1185
+              ],
+              "catastrophic_rate": 0.03,
+              "catastrophic_rate_core": 0.0
             },
             "chosen_counts": [
               0,
@@ -570,7 +717,28 @@
                 0.09814,
                 0.1044
               ],
-              "catastrophic_rate": 0.01
+              "catastrophic_rate": 0.01,
+              "catastrophic_rate_core": 0.01
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
+                0.5253,
+                0.2915
+              ],
+              "bridge_core": [
+                0.07872,
+                0.04758
+              ],
+              "bridge_ends": [
+                6.469,
+                3.046
+              ],
+              "taper": [
+                0.09814,
+                0.1044
+              ],
+              "catastrophic_rate": 0.01,
+              "catastrophic_rate_core": 0.01
             },
             "chosen_counts": [
               0,
@@ -620,7 +788,28 @@
                 -0.03853,
                 0.1003
               ],
-              "catastrophic_rate": 0.01
+              "catastrophic_rate": 0.01,
+              "catastrophic_rate_core": 0.01
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
+                0.1948,
+                0.2549
+              ],
+              "bridge_core": [
+                0.07845,
+                0.04865
+              ],
+              "bridge_ends": [
+                3.474,
+                2.895
+              ],
+              "taper": [
+                -0.03853,
+                0.1003
+              ],
+              "catastrophic_rate": 0.01,
+              "catastrophic_rate_core": 0.01
             },
             "chosen_counts": [
               0,
@@ -670,7 +859,28 @@
                 0.01375,
                 0.08513
               ],
-              "catastrophic_rate": 0.01
+              "catastrophic_rate": 0.01,
+              "catastrophic_rate_core": 0.02
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
+                0.2467,
+                0.2496
+              ],
+              "bridge_core": [
+                0.1525,
+                0.1014
+              ],
+              "bridge_ends": [
+                3.515,
+                2.893
+              ],
+              "taper": [
+                0.01375,
+                0.08513
+              ],
+              "catastrophic_rate": 0.01,
+              "catastrophic_rate_core": 0.02
             },
             "chosen_counts": [
               0,
@@ -684,7 +894,371 @@
               0
             ]
           }
+        },
+        "frozen_rule_core_samples": {
+          "sq": [0.006671, 0.1386, 0.0105, 0.01525, 0.01568, 0.04077, 0.06167, 0.004401, 0.03262, 0.04441, 0.006172, 0.04884, 0.0356, 0.03481, 0.009195, 0.04495, 0.2277, 0.01266, 0.01924, 0.01942, 0.0489, 0.02294, 0.009548, 0.02098, 0.03536, 0.03122, 0.0236, 0.002431, 0.1753, 0.02242, 0.02266, 0.01709, 0.02511, 0.004476, 0.02891, 0.01985, 0.007441, 0.01699, 0.04064, 0.01945, 0.01117, 0.007846, 0.01404, 0.02175, 0.02238, 0.03054, 0.04776, 0.01909, 0.01628, 0.01763, 0.01584, 0.0219, 0.01809, 0.0428, 0.01369, 0.03265, 0.02152, 0.02134, 0.03241, 0.01374, 0.01407, 0.006434, 0.02227, 0.03791, 0.05737, 0.03514, 0.03728, 0.01397, 0.00672, 0.05127, 0.02992, 0.007412, 0.00479, 0.03604, 0.007769, 0.1308, 0.04861, 0.01337, 0.02355, 0.01717, 0.007887, 0.003286, 0.0475, 0.1471, 0.04633, 0.01122, 0.02834, 0.006665, 0.05015, 0.04729, 0.04452, 0.0, 0.00987, 0.01233, 0.01202, 0.01206, 0.0109, 0.0375, 0.02688, 0.01625],
+          "sq_ref": [0.006671, 0.1386, 0.0105, 0.01525, 0.01987, 0.04077, 0.05111, 0.004175, 0.03262, 0.04441, 0.01216, 0.04884, 0.0356, 0.03481, 0.009195, 0.04495, 0.2277, 0.01266, 0.01924, 0.01942, 0.0489, 0.02294, 0.003141, 0.01608, 0.03536, 0.03122, 0.01582, 0.002431, 0.1753, 0.02242, 0.02266, 0.01709, 0.02511, 0.004476, 0.02891, 0.01985, 0.007441, 0.01699, 0.04064, 0.01029, 0.01117, 0.0131, 0.01404, 0.02175, 0.02238, 0.03054, 0.04776, 0.01909, 0.01628, 0.01763, 0.01584, 0.0219, 0.01809, 0.0428, 0.01369, 0.03265, 0.02152, 0.02134, 0.03241, 0.01374, 0.01407, 0.006434, 0.02227, 0.03791, 0.05737, 0.03514, 0.03728, 0.01397, 0.004512, 0.04186, 0.02992, 0.007412, 0.00479, 0.03604, 0.007769, 0.1308, 0.04861, 0.01337, 0.02355, 0.01717, 0.007887, 0.003286, 0.0475, 0.1503, 0.04633, 0.01122, 0.02834, 0.006665, 0.04321, 0.04729, 0.04452, 0.0, 0.00987, 0.01233, 0.01202, 0.01206, 0.0109, 0.0375, 0.02688, 0.01625],
+          "n": [256, 256, 88, 219, 196, 256, 200, 1, 256, 256, 256, 256, 50, 131, 256, 256, 256, 256, 256, 95, 256, 155, 106, 82, 256, 77, 91, 15, 256, 226, 226, 96, 68, 76, 256, 256, 256, 256, 256, 72, 231, 256, 229, 256, 256, 235, 175, 256, 158, 256, 94, 195, 256, 256, 219, 256, 176, 256, 256, 251, 251, 256, 129, 256, 168, 256, 256, 110, 97, 232, 256, 256, 256, 140, 137, 256, 256, 256, 154, 187, 256, 76, 256, 218, 256, 256, 201, 256, 115, 150, 253, 0, 256, 256, 256, 256, 256, 256, 168, 172]
+        },
+        "rule_all_longer_stable": {
+          "error_mK": {
+            "roi": [
+              25.62,
+              1.105
+            ],
+            "bridge_core": [
+              12.47,
+              0.7031
+            ],
+            "bridge_ends": [
+              36.85,
+              4.101
+            ],
+            "taper": [
+              25.96,
+              1.18
+            ]
+          },
+          "regret_mK": {
+            "roi": [
+              1.006,
+              0.3923
+            ],
+            "bridge_core": [
+              0.2777,
+              0.1797
+            ],
+            "bridge_ends": [
+              10.49,
+              3.588
+            ],
+            "taper": [
+              0.2824,
+              0.1642
+            ],
+            "catastrophic_rate": 0.03,
+            "catastrophic_rate_core": 0.03
+          },
+          "chosen_counts": [
+            0,
+            0,
+            0,
+            3,
+            84,
+            6,
+            4,
+            1,
+            2
+          ]
         }
+      },
+      "predictive_rules": {
+        "true_predictive_risk": {
+          "error_mK": {
+            "roi": [
+              49.76,
+              2.187
+            ],
+            "bridge_core": [
+              75.29,
+              4.769
+            ],
+            "bridge_ends": [
+              92.68,
+              4.254
+            ],
+            "taper": [
+              40.57,
+              2.137
+            ]
+          },
+          "regret_mK": {
+            "roi": [
+              25.14,
+              2.103
+            ],
+            "bridge_core": [
+              63.1,
+              4.774
+            ],
+            "bridge_ends": [
+              66.32,
+              4.487
+            ],
+            "taper": [
+              14.89,
+              1.904
+            ],
+            "catastrophic_rate": 0.69,
+            "catastrophic_rate_core": 0.9
+          },
+          "regret_vs_own_variant_mK": {
+            "roi": [
+              25.13,
+              2.103
+            ],
+            "bridge_core": [
+              63.1,
+              4.773
+            ],
+            "bridge_ends": [
+              66.31,
+              4.49
+            ],
+            "taper": [
+              14.88,
+              1.904
+            ],
+            "catastrophic_rate": 0.69,
+            "catastrophic_rate_core": 0.9
+          },
+          "chosen_counts": [
+            0,
+            1,
+            26,
+            73,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "gcv": {
+          "error_mK": {
+            "roi": [
+              63.66,
+              4.089
+            ],
+            "bridge_core": [
+              94.08,
+              6.729
+            ],
+            "bridge_ends": [
+              107.9,
+              5.63
+            ],
+            "taper": [
+              53.98,
+              4.01
+            ]
+          },
+          "regret_mK": {
+            "roi": [
+              39.04,
+              4.069
+            ],
+            "bridge_core": [
+              81.89,
+              6.832
+            ],
+            "bridge_ends": [
+              81.52,
+              5.857
+            ],
+            "taper": [
+              28.3,
+              3.868
+            ],
+            "catastrophic_rate": 0.7,
+            "catastrophic_rate_core": 0.89
+          },
+          "regret_vs_own_variant_mK": {
+            "roi": [
+              39.03,
+              4.069
+            ],
+            "bridge_core": [
+              81.89,
+              6.832
+            ],
+            "bridge_ends": [
+              81.51,
+              5.86
+            ],
+            "taper": [
+              28.29,
+              3.868
+            ],
+            "catastrophic_rate": 0.7,
+            "catastrophic_rate_core": 0.89
+          },
+          "chosen_counts": [
+            0,
+            1,
+            38,
+            60,
+            1,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "upre": {
+          "error_mK": {
+            "roi": [
+              63.66,
+              4.089
+            ],
+            "bridge_core": [
+              94.08,
+              6.729
+            ],
+            "bridge_ends": [
+              107.9,
+              5.63
+            ],
+            "taper": [
+              53.98,
+              4.01
+            ]
+          },
+          "regret_mK": {
+            "roi": [
+              39.04,
+              4.069
+            ],
+            "bridge_core": [
+              81.89,
+              6.832
+            ],
+            "bridge_ends": [
+              81.52,
+              5.857
+            ],
+            "taper": [
+              28.3,
+              3.868
+            ],
+            "catastrophic_rate": 0.7,
+            "catastrophic_rate_core": 0.89
+          },
+          "regret_vs_own_variant_mK": {
+            "roi": [
+              39.03,
+              4.069
+            ],
+            "bridge_core": [
+              81.89,
+              6.832
+            ],
+            "bridge_ends": [
+              81.51,
+              5.86
+            ],
+            "taper": [
+              28.29,
+              3.868
+            ],
+            "catastrophic_rate": 0.7,
+            "catastrophic_rate_core": 0.89
+          },
+          "chosen_counts": [
+            0,
+            1,
+            38,
+            60,
+            1,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "discrepancy": {
+          "error_mK": {
+            "roi": [
+              101.5,
+              8.252
+            ],
+            "bridge_core": [
+              122.0,
+              9.471
+            ],
+            "bridge_ends": [
+              121.4,
+              8.723
+            ],
+            "taper": [
+              96.99,
+              8.517
+            ]
+          },
+          "regret_mK": {
+            "roi": [
+              76.88,
+              8.43
+            ],
+            "bridge_core": [
+              109.8,
+              9.495
+            ],
+            "bridge_ends": [
+              95.06,
+              8.93
+            ],
+            "taper": [
+              71.31,
+              8.715
+            ],
+            "catastrophic_rate": 0.47,
+            "catastrophic_rate_core": 0.52
+          },
+          "regret_vs_own_variant_mK": {
+            "roi": [
+              76.88,
+              8.43
+            ],
+            "bridge_core": [
+              109.8,
+              9.495
+            ],
+            "bridge_ends": [
+              95.04,
+              8.929
+            ],
+            "taper": [
+              71.3,
+              8.715
+            ],
+            "catastrophic_rate": 0.47,
+            "catastrophic_rate_core": 0.52
+          },
+          "chosen_counts": [
+            9,
+            12,
+            18,
+            22,
+            27,
+            11,
+            1,
+            0,
+            0
+          ]
+        },
+        "residual_over_noise_variance_median": [
+          0.9889,
+          0.9927,
+          0.9961,
+          0.9986,
+          1.002,
+          1.009,
+          1.024,
+          1.055,
+          1.105
+        ],
+        "risk_curve_median_relative": [
+          0.004993,
+          0.003484,
+          0.00245,
+          0.00225,
+          0.003771,
+          0.009841,
+          0.02479,
+          0.05594,
+          0.1056
+        ]
       }
     },
     "snr10_line0.5": {
@@ -794,6 +1368,26 @@
             },
             "regret_mK": {
               "roi": [
+                5.073,
+                0.7113
+              ],
+              "bridge_core": [
+                4.711,
+                1.786
+              ],
+              "bridge_ends": [
+                27.71,
+                4.238
+              ],
+              "taper": [
+                2.931,
+                0.5087
+              ],
+              "catastrophic_rate": 0.15,
+              "catastrophic_rate_core": 0.1
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
                 3.389,
                 0.6875
               ],
@@ -809,7 +1403,8 @@
                 1.758,
                 0.4103
               ],
-              "catastrophic_rate": 0.07
+              "catastrophic_rate": 0.07,
+              "catastrophic_rate_core": 0.08
             },
             "chosen_counts": [
               0,
@@ -844,6 +1439,26 @@
             },
             "regret_mK": {
               "roi": [
+                3.413,
+                0.5535
+              ],
+              "bridge_core": [
+                2.55,
+                1.372
+              ],
+              "bridge_ends": [
+                19.57,
+                3.301
+              ],
+              "taper": [
+                2.042,
+                0.4649
+              ],
+              "catastrophic_rate": 0.07,
+              "catastrophic_rate_core": 0.05
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
                 1.729,
                 0.4989
               ],
@@ -859,7 +1474,8 @@
                 0.8692,
                 0.3522
               ],
-              "catastrophic_rate": 0.03
+              "catastrophic_rate": 0.03,
+              "catastrophic_rate_core": 0.01
             },
             "chosen_counts": [
               0,
@@ -894,6 +1510,26 @@
             },
             "regret_mK": {
               "roi": [
+                2.697,
+                0.5281
+              ],
+              "bridge_core": [
+                0.8696,
+                0.1945
+              ],
+              "bridge_ends": [
+                14.47,
+                2.738
+              ],
+              "taper": [
+                1.844,
+                0.5294
+              ],
+              "catastrophic_rate": 0.05,
+              "catastrophic_rate_core": 0.03
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
                 1.013,
                 0.3982
               ],
@@ -909,7 +1545,8 @@
                 0.6707,
                 0.2665
               ],
-              "catastrophic_rate": 0.02
+              "catastrophic_rate": 0.02,
+              "catastrophic_rate_core": 0.0
             },
             "chosen_counts": [
               0,
@@ -944,6 +1581,26 @@
             },
             "regret_mK": {
               "roi": [
+                2.117,
+                0.4884
+              ],
+              "bridge_core": [
+                2.745,
+                1.633
+              ],
+              "bridge_ends": [
+                9.94,
+                2.42
+              ],
+              "taper": [
+                1.47,
+                0.4763
+              ],
+              "catastrophic_rate": 0.05,
+              "catastrophic_rate_core": 0.08
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
                 0.4327,
                 0.3254
               ],
@@ -959,7 +1616,8 @@
                 0.2972,
                 0.244
               ],
-              "catastrophic_rate": 0.01
+              "catastrophic_rate": 0.01,
+              "catastrophic_rate_core": 0.0
             },
             "chosen_counts": [
               0,
@@ -994,6 +1652,26 @@
             },
             "regret_mK": {
               "roi": [
+                1.936,
+                0.4401
+              ],
+              "bridge_core": [
+                3.736,
+                1.859
+              ],
+              "bridge_ends": [
+                7.726,
+                1.688
+              ],
+              "taper": [
+                1.381,
+                0.4564
+              ],
+              "catastrophic_rate": 0.04,
+              "catastrophic_rate_core": 0.1
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
                 0.2515,
                 0.175
               ],
@@ -1009,7 +1687,8 @@
                 0.208,
                 0.1865
               ],
-              "catastrophic_rate": 0.0
+              "catastrophic_rate": 0.0,
+              "catastrophic_rate_core": 0.0
             },
             "chosen_counts": [
               0,
@@ -1138,7 +1817,28 @@
                 4.421,
                 0.8923
               ],
-              "catastrophic_rate": 0.13
+              "catastrophic_rate": 0.13,
+              "catastrophic_rate_core": 0.04
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
+                5.17,
+                0.865
+              ],
+              "bridge_core": [
+                2.547,
+                1.551
+              ],
+              "bridge_ends": [
+                17.02,
+                4.151
+              ],
+              "taper": [
+                4.421,
+                0.8923
+              ],
+              "catastrophic_rate": 0.13,
+              "catastrophic_rate_core": 0.04
             },
             "chosen_counts": [
               0,
@@ -1188,7 +1888,28 @@
                 1.976,
                 0.695
               ],
-              "catastrophic_rate": 0.05
+              "catastrophic_rate": 0.05,
+              "catastrophic_rate_core": 0.01
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
+                2.575,
+                0.6828
+              ],
+              "bridge_core": [
+                0.6535,
+                0.3085
+              ],
+              "bridge_ends": [
+                11.79,
+                3.804
+              ],
+              "taper": [
+                1.976,
+                0.695
+              ],
+              "catastrophic_rate": 0.05,
+              "catastrophic_rate_core": 0.01
             },
             "chosen_counts": [
               0,
@@ -1238,7 +1959,28 @@
                 0.686,
                 0.4676
               ],
-              "catastrophic_rate": 0.01
+              "catastrophic_rate": 0.01,
+              "catastrophic_rate_core": 0.01
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
+                0.868,
+                0.4464
+              ],
+              "bridge_core": [
+                0.1947,
+                0.1346
+              ],
+              "bridge_ends": [
+                4.038,
+                1.61
+              ],
+              "taper": [
+                0.686,
+                0.4676
+              ],
+              "catastrophic_rate": 0.01,
+              "catastrophic_rate_core": 0.01
             },
             "chosen_counts": [
               0,
@@ -1288,7 +2030,28 @@
                 0.0957,
                 0.1526
               ],
-              "catastrophic_rate": 0.0
+              "catastrophic_rate": 0.0,
+              "catastrophic_rate_core": 0.02
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
+                0.2326,
+                0.164
+              ],
+              "bridge_core": [
+                0.09587,
+                0.06577
+              ],
+              "bridge_ends": [
+                2.256,
+                1.179
+              ],
+              "taper": [
+                0.0957,
+                0.1526
+              ],
+              "catastrophic_rate": 0.0,
+              "catastrophic_rate_core": 0.02
             },
             "chosen_counts": [
               0,
@@ -1338,7 +2101,28 @@
                 0.007686,
                 0.08474
               ],
-              "catastrophic_rate": 0.0
+              "catastrophic_rate": 0.0,
+              "catastrophic_rate_core": 0.02
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
+                0.08391,
+                0.1089
+              ],
+              "bridge_core": [
+                0.09933,
+                0.06183
+              ],
+              "bridge_ends": [
+                1.142,
+                0.9324
+              ],
+              "taper": [
+                0.007686,
+                0.08474
+              ],
+              "catastrophic_rate": 0.0,
+              "catastrophic_rate_core": 0.02
             },
             "chosen_counts": [
               0,
@@ -1352,6 +2136,62 @@
               0
             ]
           }
+        },
+        "frozen_rule_core_samples": {
+          "sq": [0.00716, 0.1334, 0.01051, 0.01554, 0.01486, 0.04183, 0.06501, 0.004514, 0.03336, 0.0456, 0.006227, 0.04784, 0.03535, 0.03381, 0.0085, 0.04759, 0.2238, 0.01254, 0.01866, 0.01433, 0.04904, 0.02105, 0.003175, 0.02081, 0.03596, 0.03596, 0.02411, 0.002279, 0.1769, 0.02239, 0.02267, 0.01717, 0.02445, 0.004541, 0.02742, 0.01894, 0.007931, 0.01538, 0.04089, 0.02007, 0.009375, 0.007824, 0.01411, 0.02228, 0.02272, 0.03044, 0.04705, 0.0197, 0.01685, 0.01852, 0.01654, 0.02389, 0.01777, 0.04521, 0.01388, 0.0343, 0.02221, 0.01799, 0.03124, 0.01382, 0.0153, 0.008523, 0.02235, 0.03973, 0.05686, 0.03106, 0.03827, 0.01433, 0.006616, 0.1075, 0.03165, 0.007703, 0.0055, 0.03227, 0.008913, 0.1275, 0.05097, 0.01348, 0.02288, 0.01661, 0.008305, 0.003475, 0.04361, 0.1474, 0.04874, 0.01346, 0.02908, 0.006759, 0.05061, 0.04812, 0.04352, 0.0, 0.008947, 0.01239, 0.01223, 0.0118, 0.01098, 0.03829, 0.02678, 0.01654],
+          "sq_ref": [0.00716, 0.1334, 0.01051, 0.01554, 0.01907, 0.04183, 0.04881, 0.00405, 0.03336, 0.0456, 0.01274, 0.04784, 0.03535, 0.03381, 0.0085, 0.04759, 0.2238, 0.01254, 0.01866, 0.01433, 0.04904, 0.02105, 0.003175, 0.01616, 0.03596, 0.03134, 0.01831, 0.002279, 0.1769, 0.02239, 0.02267, 0.01717, 0.02445, 0.004541, 0.02742, 0.01894, 0.007931, 0.01538, 0.04089, 0.01048, 0.01177, 0.01297, 0.01411, 0.02228, 0.02272, 0.03044, 0.04705, 0.0197, 0.01685, 0.01852, 0.01654, 0.02389, 0.01777, 0.04521, 0.01388, 0.0343, 0.02221, 0.01799, 0.03124, 0.01382, 0.0153, 0.008523, 0.02235, 0.03973, 0.05686, 0.03106, 0.03827, 0.01433, 0.004641, 0.04134, 0.03165, 0.007703, 0.0055, 0.03227, 0.008913, 0.1275, 0.05097, 0.01348, 0.02288, 0.01661, 0.008305, 0.003475, 0.04361, 0.1516, 0.04874, 0.01346, 0.02908, 0.006759, 0.04088, 0.04812, 0.04352, 0.0, 0.008947, 0.01239, 0.01223, 0.0118, 0.01098, 0.03829, 0.02678, 0.01654],
+          "n": [256, 256, 88, 219, 196, 256, 200, 1, 256, 256, 256, 256, 50, 131, 256, 256, 256, 256, 256, 95, 256, 155, 106, 82, 256, 77, 91, 15, 256, 226, 226, 96, 68, 76, 256, 256, 256, 256, 256, 72, 231, 256, 229, 256, 256, 235, 175, 256, 158, 256, 94, 195, 256, 256, 219, 256, 176, 256, 256, 251, 251, 256, 129, 256, 168, 256, 256, 110, 97, 232, 256, 256, 256, 140, 137, 256, 256, 256, 154, 187, 256, 76, 256, 218, 256, 256, 201, 256, 115, 150, 253, 0, 256, 256, 256, 256, 256, 256, 168, 172]
+        },
+        "rule_all_longer_stable": {
+          "error_mK": {
+            "roi": [
+              41.84,
+              3.09
+            ],
+            "bridge_core": [
+              16.45,
+              2.11
+            ],
+            "bridge_ends": [
+              36.97,
+              2.771
+            ],
+            "taper": [
+              44.37,
+              3.425
+            ]
+          },
+          "regret_mK": {
+            "roi": [
+              17.36,
+              2.907
+            ],
+            "bridge_core": [
+              4.275,
+              1.734
+            ],
+            "bridge_ends": [
+              10.32,
+              2.049
+            ],
+            "taper": [
+              18.87,
+              3.242
+            ],
+            "catastrophic_rate": 0.23,
+            "catastrophic_rate_core": 0.11
+          },
+          "chosen_counts": [
+            0,
+            0,
+            0,
+            2,
+            64,
+            3,
+            3,
+            5,
+            23
+          ]
         }
       },
       "bootstrap_rule": {
@@ -1390,7 +2230,8 @@
             1.085,
             0.2542
           ],
-          "catastrophic_rate": 0.0
+          "catastrophic_rate": 0.0,
+          "catastrophic_rate_core": 0.02
         },
         "chosen_counts": [
           0,
@@ -1426,6 +2267,26 @@
           },
           "regret_mK": {
             "roi": [
+              37.52,
+              3.243
+            ],
+            "bridge_core": [
+              79.87,
+              4.989
+            ],
+            "bridge_ends": [
+              74.64,
+              5.689
+            ],
+            "taper": [
+              27.48,
+              3.641
+            ],
+            "catastrophic_rate": 0.67,
+            "catastrophic_rate_core": 0.79
+          },
+          "regret_vs_own_variant_mK": {
+            "roi": [
               35.84,
               3.216
             ],
@@ -1441,7 +2302,8 @@
               26.31,
               3.645
             ],
-            "catastrophic_rate": 0.65
+            "catastrophic_rate": 0.65,
+            "catastrophic_rate_core": 0.75
           },
           "chosen_counts": [
             0,
@@ -1476,6 +2338,26 @@
           },
           "regret_mK": {
             "roi": [
+              225.6,
+              3.231
+            ],
+            "bridge_core": [
+              220.7,
+              2.246
+            ],
+            "bridge_ends": [
+              207.7,
+              3.827
+            ],
+            "taper": [
+              227.8,
+              3.673
+            ],
+            "catastrophic_rate": 1.0,
+            "catastrophic_rate_core": 0.99
+          },
+          "regret_vs_own_variant_mK": {
+            "roi": [
               224.0,
               3.279
             ],
@@ -1491,7 +2373,8 @@
               226.6,
               3.756
             ],
-            "catastrophic_rate": 1.0
+            "catastrophic_rate": 1.0,
+            "catastrophic_rate_core": 0.99
           },
           "chosen_counts": [
             99,
@@ -1526,6 +2409,26 @@
           },
           "regret_mK": {
             "roi": [
+              226.4,
+              3.162
+            ],
+            "bridge_core": [
+              221.2,
+              2.198
+            ],
+            "bridge_ends": [
+              208.0,
+              3.803
+            ],
+            "taper": [
+              228.6,
+              3.604
+            ],
+            "catastrophic_rate": 1.0,
+            "catastrophic_rate_core": 0.99
+          },
+          "regret_vs_own_variant_mK": {
+            "roi": [
               224.7,
               3.214
             ],
@@ -1541,7 +2444,8 @@
               227.4,
               3.691
             ],
-            "catastrophic_rate": 1.0
+            "catastrophic_rate": 1.0,
+            "catastrophic_rate_core": 0.99
           },
           "chosen_counts": [
             100,
@@ -1576,6 +2480,26 @@
           },
           "regret_mK": {
             "roi": [
+              70.2,
+              9.16
+            ],
+            "bridge_core": [
+              88.71,
+              10.29
+            ],
+            "bridge_ends": [
+              87.68,
+              10.29
+            ],
+            "taper": [
+              66.85,
+              9.412
+            ],
+            "catastrophic_rate": 0.37,
+            "catastrophic_rate_core": 0.36
+          },
+          "regret_vs_own_variant_mK": {
+            "roi": [
               68.52,
               9.125
             ],
@@ -1591,7 +2515,8 @@
               65.68,
               9.363
             ],
-            "catastrophic_rate": 0.32
+            "catastrophic_rate": 0.32,
+            "catastrophic_rate_core": 0.31
           },
           "chosen_counts": [
             5,
@@ -1758,6 +2683,26 @@
             },
             "regret_mK": {
               "roi": [
+                6.303,
+                0.7724
+              ],
+              "bridge_core": [
+                5.652,
+                1.878
+              ],
+              "bridge_ends": [
+                34.73,
+                4.196
+              ],
+              "taper": [
+                3.528,
+                0.6549
+              ],
+              "catastrophic_rate": 0.21,
+              "catastrophic_rate_core": 0.17
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
                 2.572,
                 0.5098
               ],
@@ -1773,7 +2718,8 @@
                 0.413,
                 0.3216
               ],
-              "catastrophic_rate": 0.02
+              "catastrophic_rate": 0.02,
+              "catastrophic_rate_core": 0.09
             },
             "chosen_counts": [
               0,
@@ -1808,6 +2754,26 @@
             },
             "regret_mK": {
               "roi": [
+                5.339,
+                0.7373
+              ],
+              "bridge_core": [
+                3.995,
+                1.46
+              ],
+              "bridge_ends": [
+                29.73,
+                4.079
+              ],
+              "taper": [
+                3.118,
+                0.6339
+              ],
+              "catastrophic_rate": 0.17,
+              "catastrophic_rate_core": 0.14
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
                 1.608,
                 0.4509
               ],
@@ -1823,7 +2789,8 @@
                 0.00219,
                 0.2773
               ],
-              "catastrophic_rate": 0.01
+              "catastrophic_rate": 0.01,
+              "catastrophic_rate_core": 0.06
             },
             "chosen_counts": [
               0,
@@ -1858,6 +2825,26 @@
             },
             "regret_mK": {
               "roi": [
+                4.513,
+                0.6653
+              ],
+              "bridge_core": [
+                3.348,
+                1.482
+              ],
+              "bridge_ends": [
+                22.31,
+                3.29
+              ],
+              "taper": [
+                3.054,
+                0.6377
+              ],
+              "catastrophic_rate": 0.13,
+              "catastrophic_rate_core": 0.12
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
                 0.7826,
                 0.327
               ],
@@ -1873,7 +2860,8 @@
                 -0.06129,
                 0.2566
               ],
-              "catastrophic_rate": 0.0
+              "catastrophic_rate": 0.0,
+              "catastrophic_rate_core": 0.03
             },
             "chosen_counts": [
               0,
@@ -1908,6 +2896,26 @@
             },
             "regret_mK": {
               "roi": [
+                4.092,
+                0.6167
+              ],
+              "bridge_core": [
+                1.713,
+                0.3642
+              ],
+              "bridge_ends": [
+                19.32,
+                2.994
+              ],
+              "taper": [
+                2.982,
+                0.6354
+              ],
+              "catastrophic_rate": 0.09,
+              "catastrophic_rate_core": 0.06
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
                 0.3613,
                 0.2917
               ],
@@ -1923,7 +2931,8 @@
                 -0.1337,
                 0.1675
               ],
-              "catastrophic_rate": 0.0
+              "catastrophic_rate": 0.0,
+              "catastrophic_rate_core": 0.01
             },
             "chosen_counts": [
               0,
@@ -1958,6 +2967,26 @@
             },
             "regret_mK": {
               "roi": [
+                3.513,
+                0.5347
+              ],
+              "bridge_core": [
+                1.63,
+                0.3426
+              ],
+              "bridge_ends": [
+                12.32,
+                1.408
+              ],
+              "taper": [
+                2.99,
+                0.6016
+              ],
+              "catastrophic_rate": 0.06,
+              "catastrophic_rate_core": 0.05
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
                 -0.2181,
                 0.1627
               ],
@@ -1973,7 +3002,8 @@
                 -0.1252,
                 0.08537
               ],
-              "catastrophic_rate": 0.0
+              "catastrophic_rate": 0.0,
+              "catastrophic_rate_core": 0.03
             },
             "chosen_counts": [
               0,
@@ -2102,7 +3132,28 @@
                 7.549,
                 1.348
               ],
-              "catastrophic_rate": 0.16
+              "catastrophic_rate": 0.16,
+              "catastrophic_rate_core": 0.04
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
+                7.772,
+                1.253
+              ],
+              "bridge_core": [
+                2.265,
+                1.296
+              ],
+              "bridge_ends": [
+                16.66,
+                4.027
+              ],
+              "taper": [
+                7.549,
+                1.348
+              ],
+              "catastrophic_rate": 0.16,
+              "catastrophic_rate_core": 0.04
             },
             "chosen_counts": [
               0,
@@ -2152,7 +3203,28 @@
                 6.023,
                 1.401
               ],
-              "catastrophic_rate": 0.1
+              "catastrophic_rate": 0.1,
+              "catastrophic_rate_core": 0.01
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
+                5.85,
+                1.258
+              ],
+              "bridge_core": [
+                0.7905,
+                0.3246
+              ],
+              "bridge_ends": [
+                9.012,
+                1.997
+              ],
+              "taper": [
+                6.023,
+                1.401
+              ],
+              "catastrophic_rate": 0.1,
+              "catastrophic_rate_core": 0.01
             },
             "chosen_counts": [
               0,
@@ -2202,7 +3274,28 @@
                 3.154,
                 1.25
               ],
-              "catastrophic_rate": 0.05
+              "catastrophic_rate": 0.05,
+              "catastrophic_rate_core": 0.01
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
+                3.018,
+                1.114
+              ],
+              "bridge_core": [
+                0.4446,
+                0.3029
+              ],
+              "bridge_ends": [
+                4.028,
+                1.456
+              ],
+              "taper": [
+                3.154,
+                1.25
+              ],
+              "catastrophic_rate": 0.05,
+              "catastrophic_rate_core": 0.01
             },
             "chosen_counts": [
               0,
@@ -2252,7 +3345,28 @@
                 1.436,
                 1.094
               ],
-              "catastrophic_rate": 0.01
+              "catastrophic_rate": 0.01,
+              "catastrophic_rate_core": 0.02
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
+                1.381,
+                0.9585
+              ],
+              "bridge_core": [
+                0.08115,
+                0.07088
+              ],
+              "bridge_ends": [
+                2.049,
+                0.9996
+              ],
+              "taper": [
+                1.436,
+                1.094
+              ],
+              "catastrophic_rate": 0.01,
+              "catastrophic_rate_core": 0.02
             },
             "chosen_counts": [
               0,
@@ -2302,7 +3416,28 @@
                 0.6497,
                 0.5493
               ],
-              "catastrophic_rate": 0.01
+              "catastrophic_rate": 0.01,
+              "catastrophic_rate_core": 0.02
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
+                0.6239,
+                0.4837
+              ],
+              "bridge_core": [
+                0.1027,
+                0.06824
+              ],
+              "bridge_ends": [
+                0.8626,
+                0.6582
+              ],
+              "taper": [
+                0.6497,
+                0.5493
+              ],
+              "catastrophic_rate": 0.01,
+              "catastrophic_rate_core": 0.02
             },
             "chosen_counts": [
               0,
@@ -2316,6 +3451,62 @@
               0
             ]
           }
+        },
+        "frozen_rule_core_samples": {
+          "sq": [0.007038, 0.1386, 0.01056, 0.01564, 0.01478, 0.06193, 0.05432, 0.004514, 0.03347, 0.04567, 0.005788, 0.04816, 0.03537, 0.03384, 0.008482, 0.04763, 0.2235, 0.01254, 0.0187, 0.01433, 0.04598, 0.02102, 0.003155, 0.02072, 0.03597, 0.03624, 0.02413, 0.002298, 0.1766, 0.02236, 0.02298, 0.01718, 0.02447, 0.004547, 0.02756, 0.01896, 0.007988, 0.01545, 0.09353, 0.02002, 0.005299, 0.007831, 0.01401, 0.02229, 0.02274, 0.03037, 0.04691, 0.01966, 0.01683, 0.01884, 0.01657, 0.02533, 0.01792, 0.0451, 0.01399, 0.03472, 0.02221, 0.01818, 0.03131, 0.01395, 0.01544, 0.001882, 0.02239, 0.03994, 0.05684, 0.03122, 0.03833, 0.01428, 0.006624, 0.05177, 0.03142, 0.007669, 0.001671, 0.03207, 0.009151, 0.2775, 0.05094, 0.0135, 0.01224, 0.01656, 0.00832, 0.003474, 0.04348, 0.1474, 0.04908, 0.01202, 0.02913, 0.006774, 0.05069, 0.04814, 0.04347, 0.0, 0.008906, 0.01237, 0.01216, 0.01177, 0.01108, 0.03844, 0.02674, 0.01658],
+          "sq_ref": [0.007038, 0.1386, 0.01056, 0.01564, 0.01898, 0.04191, 0.04896, 0.004049, 0.03347, 0.04567, 0.01275, 0.04816, 0.03537, 0.03384, 0.008482, 0.04763, 0.2235, 0.01254, 0.0187, 0.01433, 0.049, 0.02102, 0.003155, 0.01611, 0.03597, 0.03127, 0.01828, 0.002298, 0.1766, 0.02236, 0.02298, 0.01718, 0.02447, 0.004547, 0.02756, 0.01896, 0.007988, 0.01545, 0.04097, 0.01047, 0.01198, 0.01299, 0.01401, 0.02229, 0.02274, 0.03037, 0.04691, 0.01966, 0.01683, 0.01884, 0.01657, 0.02403, 0.01792, 0.0451, 0.01399, 0.03472, 0.02221, 0.01818, 0.03131, 0.01395, 0.01544, 0.008631, 0.02239, 0.03994, 0.05684, 0.03122, 0.03833, 0.01428, 0.004643, 0.04155, 0.03142, 0.007669, 0.005701, 0.03207, 0.009151, 0.1275, 0.05094, 0.0135, 0.02283, 0.01656, 0.00832, 0.003474, 0.04348, 0.1514, 0.04908, 0.01378, 0.02913, 0.006774, 0.0409, 0.04814, 0.04347, 0.0, 0.008906, 0.01237, 0.01216, 0.01177, 0.01108, 0.03844, 0.02674, 0.01658],
+          "n": [256, 256, 88, 219, 196, 256, 200, 1, 256, 256, 256, 256, 50, 131, 256, 256, 256, 256, 256, 95, 256, 155, 106, 82, 256, 77, 91, 15, 256, 226, 226, 96, 68, 76, 256, 256, 256, 256, 256, 72, 231, 256, 229, 256, 256, 235, 175, 256, 158, 256, 94, 195, 256, 256, 219, 256, 176, 256, 256, 251, 251, 256, 129, 256, 168, 256, 256, 110, 97, 232, 256, 256, 256, 140, 137, 256, 256, 256, 154, 187, 256, 76, 256, 218, 256, 256, 201, 256, 115, 150, 253, 0, 256, 256, 256, 256, 256, 256, 168, 172]
+        },
+        "rule_all_longer_stable": {
+          "error_mK": {
+            "roi": [
+              46.53,
+              3.391
+            ],
+            "bridge_core": [
+              17.72,
+              2.205
+            ],
+            "bridge_ends": [
+              37.53,
+              3.775
+            ],
+            "taper": [
+              49.57,
+              3.748
+            ]
+          },
+          "regret_mK": {
+            "roi": [
+              21.33,
+              3.335
+            ],
+            "bridge_core": [
+              5.532,
+              1.881
+            ],
+            "bridge_ends": [
+              10.84,
+              3.077
+            ],
+            "taper": [
+              23.24,
+              3.71
+            ],
+            "catastrophic_rate": 0.29,
+            "catastrophic_rate_core": 0.12
+          },
+          "chosen_counts": [
+            0,
+            0,
+            0,
+            2,
+            55,
+            4,
+            5,
+            7,
+            27
+          ]
         }
       }
     },
@@ -2426,6 +3617,26 @@
             },
             "regret_mK": {
               "roi": [
+                1.56,
+                0.4067
+              ],
+              "bridge_core": [
+                0.3454,
+                0.09443
+              ],
+              "bridge_ends": [
+                14.07,
+                3.343
+              ],
+              "taper": [
+                0.7662,
+                0.187
+              ],
+              "catastrophic_rate": 0.05,
+              "catastrophic_rate_core": 0.0
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
                 1.559,
                 0.407
               ],
@@ -2441,7 +3652,8 @@
                 0.7669,
                 0.1872
               ],
-              "catastrophic_rate": 0.05
+              "catastrophic_rate": 0.05,
+              "catastrophic_rate_core": 0.0
             },
             "chosen_counts": [
               0,
@@ -2476,6 +3688,26 @@
             },
             "regret_mK": {
               "roi": [
+                0.1763,
+                0.127
+              ],
+              "bridge_core": [
+                0.188,
+                0.07134
+              ],
+              "bridge_ends": [
+                2.85,
+                1.846
+              ],
+              "taper": [
+                0.02782,
+                0.0638
+              ],
+              "catastrophic_rate": 0.0,
+              "catastrophic_rate_core": 0.0
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
                 0.1754,
                 0.127
               ],
@@ -2491,7 +3723,8 @@
                 0.02848,
                 0.06399
               ],
-              "catastrophic_rate": 0.0
+              "catastrophic_rate": 0.0,
+              "catastrophic_rate_core": 0.0
             },
             "chosen_counts": [
               0,
@@ -2526,6 +3759,26 @@
             },
             "regret_mK": {
               "roi": [
+                -0.05193,
+                0.04167
+              ],
+              "bridge_core": [
+                0.2348,
+                0.07802
+              ],
+              "bridge_ends": [
+                0.3334,
+                0.13
+              ],
+              "taper": [
+                -0.09067,
+                0.05044
+              ],
+              "catastrophic_rate": 0.0,
+              "catastrophic_rate_core": 0.02
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
                 -0.05283,
                 0.04107
               ],
@@ -2541,7 +3794,8 @@
                 -0.09001,
                 0.04973
               ],
-              "catastrophic_rate": 0.0
+              "catastrophic_rate": 0.0,
+              "catastrophic_rate_core": 0.02
             },
             "chosen_counts": [
               0,
@@ -2576,6 +3830,26 @@
             },
             "regret_mK": {
               "roi": [
+                -0.05922,
+                0.07767
+              ],
+              "bridge_core": [
+                1.683,
+                1.122
+              ],
+              "bridge_ends": [
+                0.4005,
+                0.2243
+              ],
+              "taper": [
+                -0.1978,
+                0.06201
+              ],
+              "catastrophic_rate": 0.0,
+              "catastrophic_rate_core": 0.05
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
                 -0.06012,
                 0.07744
               ],
@@ -2591,7 +3865,8 @@
                 -0.1972,
                 0.06167
               ],
-              "catastrophic_rate": 0.0
+              "catastrophic_rate": 0.0,
+              "catastrophic_rate_core": 0.05
             },
             "chosen_counts": [
               0,
@@ -2626,6 +3901,26 @@
             },
             "regret_mK": {
               "roi": [
+                -0.1446,
+                0.09435
+              ],
+              "bridge_core": [
+                2.165,
+                1.109
+              ],
+              "bridge_ends": [
+                1.279,
+                0.5875
+              ],
+              "taper": [
+                -0.3785,
+                0.08443
+              ],
+              "catastrophic_rate": 0.0,
+              "catastrophic_rate_core": 0.09
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
                 -0.1455,
                 0.09414
               ],
@@ -2641,7 +3936,8 @@
                 -0.3778,
                 0.08414
               ],
-              "catastrophic_rate": 0.0
+              "catastrophic_rate": 0.0,
+              "catastrophic_rate_core": 0.09
             },
             "chosen_counts": [
               0,
@@ -2770,7 +4066,28 @@
                 1.126,
                 0.2654
               ],
-              "catastrophic_rate": 0.03
+              "catastrophic_rate": 0.03,
+              "catastrophic_rate_core": 0.02
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
+                1.934,
+                0.4387
+              ],
+              "bridge_core": [
+                0.4878,
+                0.1566
+              ],
+              "bridge_ends": [
+                14.85,
+                3.218
+              ],
+              "taper": [
+                1.126,
+                0.2654
+              ],
+              "catastrophic_rate": 0.03,
+              "catastrophic_rate_core": 0.02
             },
             "chosen_counts": [
               0,
@@ -2820,7 +4137,28 @@
                 0.09102,
                 0.0928
               ],
-              "catastrophic_rate": 0.01
+              "catastrophic_rate": 0.01,
+              "catastrophic_rate_core": 0.0
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
+                0.208,
+                0.1576
+              ],
+              "bridge_core": [
+                0.1223,
+                0.0563
+              ],
+              "bridge_ends": [
+                2.465,
+                1.546
+              ],
+              "taper": [
+                0.09102,
+                0.0928
+              ],
+              "catastrophic_rate": 0.01,
+              "catastrophic_rate_core": 0.0
             },
             "chosen_counts": [
               0,
@@ -2870,7 +4208,28 @@
                 -0.03014,
                 0.0577
               ],
-              "catastrophic_rate": 0.0
+              "catastrophic_rate": 0.0,
+              "catastrophic_rate_core": 0.02
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
+                0.008376,
+                0.06309
+              ],
+              "bridge_core": [
+                0.2273,
+                0.07934
+              ],
+              "bridge_ends": [
+                0.4872,
+                0.4367
+              ],
+              "taper": [
+                -0.03014,
+                0.0577
+              ],
+              "catastrophic_rate": 0.0,
+              "catastrophic_rate_core": 0.02
             },
             "chosen_counts": [
               0,
@@ -2920,7 +4279,28 @@
                 -0.3071,
                 0.09466
               ],
-              "catastrophic_rate": 0.0
+              "catastrophic_rate": 0.0,
+              "catastrophic_rate_core": 0.03
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
+                -0.2455,
+                0.08269
+              ],
+              "bridge_core": [
+                0.356,
+                0.1035
+              ],
+              "bridge_ends": [
+                0.1382,
+                0.2119
+              ],
+              "taper": [
+                -0.3071,
+                0.09466
+              ],
+              "catastrophic_rate": 0.0,
+              "catastrophic_rate_core": 0.03
             },
             "chosen_counts": [
               0,
@@ -2970,7 +4350,28 @@
                 -0.1596,
                 0.2097
               ],
-              "catastrophic_rate": 0.01
+              "catastrophic_rate": 0.01,
+              "catastrophic_rate_core": 0.07
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
+                0.01534,
+                0.2011
+              ],
+              "bridge_core": [
+                2.273,
+                1.217
+              ],
+              "bridge_ends": [
+                0.4818,
+                0.3387
+              ],
+              "taper": [
+                -0.1596,
+                0.2097
+              ],
+              "catastrophic_rate": 0.01,
+              "catastrophic_rate_core": 0.07
             },
             "chosen_counts": [
               0,
@@ -2984,7 +4385,371 @@
               0
             ]
           }
+        },
+        "frozen_rule_core_samples": {
+          "sq": [0.00649, 0.06949, 0.008812, 0.01275, 0.01659, 0.02416, 0.04848, 0.003676, 0.02583, 0.0252, 0.006213, 0.04331, 0.02275, 0.01913, 0.005267, 0.02757, 0.1698, 0.007415, 0.01584, 0.01117, 0.04431, 0.01919, 0.007894, 0.008795, 0.02037, 0.02448, 0.00776, 0.001947, 0.1648, 0.01826, 0.0204, 0.01578, 0.02318, 0.003367, 0.0183, 0.01874, 0.005704, 0.01324, 0.02159, 0.01272, 0.0119, 0.01257, 0.01134, 0.01474, 0.01146, 0.02007, 0.04645, 0.01269, 0.01493, 0.01046, 0.01408, 0.01471, 0.01057, 0.03764, 0.0115, 0.01913, 0.02802, 0.01825, 0.02472, 0.01078, 0.01479, 0.005421, 0.01369, 0.02536, 0.04486, 0.03321, 0.0436, 0.01092, 0.005497, 0.0238, 0.01909, 0.005565, 0.003207, 0.026, 0.007335, 0.1117, 0.04603, 0.007189, 0.01747, 0.01181, 0.006748, 0.004042, 0.04043, 0.1403, 0.03951, 0.007328, 0.04218, 0.004958, 0.04092, 0.03178, 0.03425, 0.0, 0.0211, 0.009647, 0.0106, 0.009482, 0.008676, 0.02769, 0.02306, 0.01638],
+          "sq_ref": [0.00649, 0.06949, 0.008812, 0.01275, 0.01659, 0.02416, 0.04623, 0.003676, 0.02583, 0.0252, 0.006213, 0.04331, 0.02275, 0.01913, 0.005267, 0.02757, 0.1698, 0.007415, 0.01584, 0.01117, 0.04431, 0.01919, 0.003993, 0.00595, 0.01595, 0.02448, 0.00776, 0.001947, 0.1648, 0.01826, 0.0204, 0.01578, 0.02318, 0.003367, 0.0183, 0.01874, 0.005704, 0.01324, 0.02159, 0.009247, 0.0119, 0.01257, 0.01134, 0.01474, 0.01146, 0.02007, 0.04645, 0.01269, 0.01493, 0.01046, 0.01408, 0.01471, 0.01057, 0.03764, 0.0115, 0.01913, 0.01492, 0.01825, 0.02472, 0.01078, 0.01479, 0.005421, 0.01369, 0.02536, 0.04486, 0.03321, 0.0321, 0.01092, 0.002935, 0.0238, 0.01499, 0.005565, 0.003207, 0.006012, 0.007335, 0.1117, 0.04603, 0.007189, 0.01747, 0.01181, 0.006748, 0.004042, 0.04043, 0.1359, 0.03951, 0.007328, 0.02907, 0.004958, 0.04092, 0.03178, 0.03425, 0.0, 0.007779, 0.009647, 0.0106, 0.009482, 0.008676, 0.02769, 0.02306, 0.01638],
+          "n": [256, 256, 88, 219, 196, 256, 200, 1, 256, 256, 256, 256, 50, 131, 256, 256, 256, 256, 256, 95, 256, 155, 106, 82, 256, 77, 91, 15, 256, 226, 226, 96, 68, 76, 256, 256, 256, 256, 256, 72, 231, 256, 229, 256, 256, 235, 175, 256, 158, 256, 94, 195, 256, 256, 219, 256, 176, 256, 256, 251, 251, 256, 129, 256, 168, 256, 256, 110, 97, 232, 256, 256, 256, 140, 137, 256, 256, 256, 154, 187, 256, 76, 256, 218, 256, 256, 201, 256, 115, 150, 253, 0, 256, 256, 256, 256, 256, 256, 168, 172]
+        },
+        "rule_all_longer_stable": {
+          "error_mK": {
+            "roi": [
+              21.78,
+              1.075
+            ],
+            "bridge_core": [
+              10.87,
+              0.6375
+            ],
+            "bridge_ends": [
+              18.23,
+              1.08
+            ],
+            "taper": [
+              23.03,
+              1.177
+            ]
+          },
+          "regret_mK": {
+            "roi": [
+              0.008376,
+              0.06309
+            ],
+            "bridge_core": [
+              0.2273,
+              0.07934
+            ],
+            "bridge_ends": [
+              0.4872,
+              0.4367
+            ],
+            "taper": [
+              -0.03014,
+              0.0577
+            ],
+            "catastrophic_rate": 0.0,
+            "catastrophic_rate_core": 0.02
+          },
+          "chosen_counts": [
+            0,
+            0,
+            11,
+            87,
+            2,
+            0,
+            0,
+            0,
+            0
+          ]
         }
+      },
+      "predictive_rules": {
+        "true_predictive_risk": {
+          "error_mK": {
+            "roi": [
+              61.61,
+              3.692
+            ],
+            "bridge_core": [
+              85.71,
+              4.796
+            ],
+            "bridge_ends": [
+              92.33,
+              4.774
+            ],
+            "taper": [
+              54.9,
+              4.055
+            ]
+          },
+          "regret_mK": {
+            "roi": [
+              39.84,
+              3.338
+            ],
+            "bridge_core": [
+              75.07,
+              4.575
+            ],
+            "bridge_ends": [
+              74.59,
+              4.586
+            ],
+            "taper": [
+              31.84,
+              3.632
+            ],
+            "catastrophic_rate": 0.73,
+            "catastrophic_rate_core": 0.83
+          },
+          "regret_vs_own_variant_mK": {
+            "roi": [
+              39.84,
+              3.338
+            ],
+            "bridge_core": [
+              75.06,
+              4.575
+            ],
+            "bridge_ends": [
+              74.56,
+              4.584
+            ],
+            "taper": [
+              31.84,
+              3.632
+            ],
+            "catastrophic_rate": 0.73,
+            "catastrophic_rate_core": 0.83
+          },
+          "chosen_counts": [
+            5,
+            62,
+            33,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "gcv": {
+          "error_mK": {
+            "roi": [
+              64.91,
+              3.593
+            ],
+            "bridge_core": [
+              93.58,
+              5.002
+            ],
+            "bridge_ends": [
+              97.25,
+              4.757
+            ],
+            "taper": [
+              57.15,
+              3.949
+            ]
+          },
+          "regret_mK": {
+            "roi": [
+              43.14,
+              3.352
+            ],
+            "bridge_core": [
+              82.94,
+              4.897
+            ],
+            "bridge_ends": [
+              79.51,
+              4.765
+            ],
+            "taper": [
+              34.1,
+              3.587
+            ],
+            "catastrophic_rate": 0.75,
+            "catastrophic_rate_core": 0.85
+          },
+          "regret_vs_own_variant_mK": {
+            "roi": [
+              43.14,
+              3.351
+            ],
+            "bridge_core": [
+              82.94,
+              4.897
+            ],
+            "bridge_ends": [
+              79.48,
+              4.765
+            ],
+            "taper": [
+              34.1,
+              3.587
+            ],
+            "catastrophic_rate": 0.74,
+            "catastrophic_rate_core": 0.85
+          },
+          "chosen_counts": [
+            7,
+            65,
+            28,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "upre": {
+          "error_mK": {
+            "roi": [
+              64.01,
+              3.589
+            ],
+            "bridge_core": [
+              92.61,
+              5.064
+            ],
+            "bridge_ends": [
+              96.32,
+              4.831
+            ],
+            "taper": [
+              56.24,
+              3.942
+            ]
+          },
+          "regret_mK": {
+            "roi": [
+              42.24,
+              3.332
+            ],
+            "bridge_core": [
+              81.97,
+              4.95
+            ],
+            "bridge_ends": [
+              78.58,
+              4.848
+            ],
+            "taper": [
+              33.18,
+              3.561
+            ],
+            "catastrophic_rate": 0.74,
+            "catastrophic_rate_core": 0.85
+          },
+          "regret_vs_own_variant_mK": {
+            "roi": [
+              42.24,
+              3.332
+            ],
+            "bridge_core": [
+              81.96,
+              4.949
+            ],
+            "bridge_ends": [
+              78.55,
+              4.85
+            ],
+            "taper": [
+              33.18,
+              3.561
+            ],
+            "catastrophic_rate": 0.73,
+            "catastrophic_rate_core": 0.85
+          },
+          "chosen_counts": [
+            7,
+            64,
+            29,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "discrepancy": {
+          "error_mK": {
+            "roi": [
+              61.7,
+              5.095
+            ],
+            "bridge_core": [
+              87.08,
+              8.33
+            ],
+            "bridge_ends": [
+              83.32,
+              7.478
+            ],
+            "taper": [
+              55.71,
+              4.602
+            ]
+          },
+          "regret_mK": {
+            "roi": [
+              39.93,
+              5.175
+            ],
+            "bridge_core": [
+              76.44,
+              8.285
+            ],
+            "bridge_ends": [
+              65.57,
+              7.614
+            ],
+            "taper": [
+              32.65,
+              4.652
+            ],
+            "catastrophic_rate": 0.38,
+            "catastrophic_rate_core": 0.52
+          },
+          "regret_vs_own_variant_mK": {
+            "roi": [
+              39.93,
+              5.175
+            ],
+            "bridge_core": [
+              76.43,
+              8.285
+            ],
+            "bridge_ends": [
+              65.54,
+              7.615
+            ],
+            "taper": [
+              32.65,
+              4.652
+            ],
+            "catastrophic_rate": 0.38,
+            "catastrophic_rate_core": 0.52
+          },
+          "chosen_counts": [
+            14,
+            26,
+            31,
+            28,
+            1,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "residual_over_noise_variance_median": [
+          0.9895,
+          0.9937,
+          0.9982,
+          1.005,
+          1.023,
+          1.08,
+          1.216,
+          1.506,
+          1.951
+        ],
+        "risk_curve_median_relative": [
+          0.005296,
+          0.00414,
+          0.004431,
+          0.008198,
+          0.02572,
+          0.08262,
+          0.2194,
+          0.5036,
+          0.9496
+        ]
       }
     },
     "snr30_line0.5": {
@@ -3094,6 +4859,26 @@
             },
             "regret_mK": {
               "roi": [
+                3.986,
+                0.5336
+              ],
+              "bridge_core": [
+                1.128,
+                0.2226
+              ],
+              "bridge_ends": [
+                21.73,
+                3.773
+              ],
+              "taper": [
+                2.824,
+                0.3949
+              ],
+              "catastrophic_rate": 0.11,
+              "catastrophic_rate_core": 0.04
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
                 2.981,
                 0.484
               ],
@@ -3109,7 +4894,8 @@
                 2.017,
                 0.2975
               ],
-              "catastrophic_rate": 0.05
+              "catastrophic_rate": 0.05,
+              "catastrophic_rate_core": 0.02
             },
             "chosen_counts": [
               0,
@@ -3144,6 +4930,26 @@
             },
             "regret_mK": {
               "roi": [
+                2.439,
+                0.4215
+              ],
+              "bridge_core": [
+                0.866,
+                0.1933
+              ],
+              "bridge_ends": [
+                12.89,
+                3.603
+              ],
+              "taper": [
+                1.855,
+                0.3277
+              ],
+              "catastrophic_rate": 0.03,
+              "catastrophic_rate_core": 0.06
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
                 1.434,
                 0.3637
               ],
@@ -3159,7 +4965,8 @@
                 1.047,
                 0.2172
               ],
-              "catastrophic_rate": 0.01
+              "catastrophic_rate": 0.01,
+              "catastrophic_rate_core": 0.01
             },
             "chosen_counts": [
               0,
@@ -3194,6 +5001,26 @@
             },
             "regret_mK": {
               "roi": [
+                1.459,
+                0.2395
+              ],
+              "bridge_core": [
+                0.9396,
+                0.2564
+              ],
+              "bridge_ends": [
+                5.509,
+                0.9846
+              ],
+              "taper": [
+                1.275,
+                0.2504
+              ],
+              "catastrophic_rate": 0.01,
+              "catastrophic_rate_core": 0.06
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
                 0.4546,
                 0.1144
               ],
@@ -3209,7 +5036,8 @@
                 0.4678,
                 0.1129
               ],
-              "catastrophic_rate": 0.0
+              "catastrophic_rate": 0.0,
+              "catastrophic_rate_core": 0.01
             },
             "chosen_counts": [
               0,
@@ -3244,6 +5072,26 @@
             },
             "regret_mK": {
               "roi": [
+                1.271,
+                0.2259
+              ],
+              "bridge_core": [
+                1.136,
+                0.2931
+              ],
+              "bridge_ends": [
+                4.968,
+                1.011
+              ],
+              "taper": [
+                1.083,
+                0.2393
+              ],
+              "catastrophic_rate": 0.0,
+              "catastrophic_rate_core": 0.08
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
                 0.2667,
                 0.08464
               ],
@@ -3259,7 +5107,8 @@
                 0.2754,
                 0.09432
               ],
-              "catastrophic_rate": 0.0
+              "catastrophic_rate": 0.0,
+              "catastrophic_rate_core": 0.01
             },
             "chosen_counts": [
               0,
@@ -3294,6 +5143,26 @@
             },
             "regret_mK": {
               "roi": [
+                1.048,
+                0.2176
+              ],
+              "bridge_core": [
+                1.205,
+                0.2882
+              ],
+              "bridge_ends": [
+                4.894,
+                0.985
+              ],
+              "taper": [
+                0.8275,
+                0.2316
+              ],
+              "catastrophic_rate": 0.0,
+              "catastrophic_rate_core": 0.09
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
                 0.04323,
                 0.06455
               ],
@@ -3309,7 +5178,8 @@
                 0.0199,
                 0.07027
               ],
-              "catastrophic_rate": 0.0
+              "catastrophic_rate": 0.0,
+              "catastrophic_rate_core": 0.01
             },
             "chosen_counts": [
               0,
@@ -3438,7 +5308,28 @@
                 1.962,
                 0.4552
               ],
-              "catastrophic_rate": 0.06
+              "catastrophic_rate": 0.06,
+              "catastrophic_rate_core": 0.03
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
+                2.403,
+                0.5055
+              ],
+              "bridge_core": [
+                0.719,
+                0.2023
+              ],
+              "bridge_ends": [
+                11.2,
+                2.271
+              ],
+              "taper": [
+                1.962,
+                0.4552
+              ],
+              "catastrophic_rate": 0.06,
+              "catastrophic_rate_core": 0.03
             },
             "chosen_counts": [
               0,
@@ -3488,7 +5379,28 @@
                 0.3559,
                 0.1599
               ],
-              "catastrophic_rate": 0.0
+              "catastrophic_rate": 0.0,
+              "catastrophic_rate_core": 0.0
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
+                0.4952,
+                0.224
+              ],
+              "bridge_core": [
+                0.1689,
+                0.06744
+              ],
+              "bridge_ends": [
+                3.41,
+                1.705
+              ],
+              "taper": [
+                0.3559,
+                0.1599
+              ],
+              "catastrophic_rate": 0.0,
+              "catastrophic_rate_core": 0.0
             },
             "chosen_counts": [
               0,
@@ -3538,7 +5450,28 @@
                 -0.03733,
                 0.06992
               ],
-              "catastrophic_rate": 0.0
+              "catastrophic_rate": 0.0,
+              "catastrophic_rate_core": 0.0
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
+                -0.008058,
+                0.07301
+              ],
+              "bridge_core": [
+                0.1451,
+                0.04837
+              ],
+              "bridge_ends": [
+                0.3598,
+                0.4777
+              ],
+              "taper": [
+                -0.03733,
+                0.06992
+              ],
+              "catastrophic_rate": 0.0,
+              "catastrophic_rate_core": 0.0
             },
             "chosen_counts": [
               0,
@@ -3588,7 +5521,28 @@
                 -0.07651,
                 0.1251
               ],
-              "catastrophic_rate": 0.01
+              "catastrophic_rate": 0.01,
+              "catastrophic_rate_core": 0.03
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
+                -0.02941,
+                0.1157
+              ],
+              "bridge_core": [
+                0.2993,
+                0.08923
+              ],
+              "bridge_ends": [
+                0.4576,
+                0.442
+              ],
+              "taper": [
+                -0.07651,
+                0.1251
+              ],
+              "catastrophic_rate": 0.01,
+              "catastrophic_rate_core": 0.03
             },
             "chosen_counts": [
               0,
@@ -3638,7 +5592,28 @@
                 0.004109,
                 0.1832
               ],
-              "catastrophic_rate": 0.02
+              "catastrophic_rate": 0.02,
+              "catastrophic_rate_core": 0.04
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
+                0.05112,
+                0.1677
+              ],
+              "bridge_core": [
+                0.3958,
+                0.104
+              ],
+              "bridge_ends": [
+                0.5426,
+                0.4427
+              ],
+              "taper": [
+                0.004109,
+                0.1832
+              ],
+              "catastrophic_rate": 0.02,
+              "catastrophic_rate_core": 0.04
             },
             "chosen_counts": [
               0,
@@ -3652,6 +5627,62 @@
               0
             ]
           }
+        },
+        "frozen_rule_core_samples": {
+          "sq": [0.007045, 0.07044, 0.009456, 0.01287, 0.01621, 0.02488, 0.0477, 0.003566, 0.02695, 0.02598, 0.006108, 0.04216, 0.02235, 0.01875, 0.00479, 0.02889, 0.17, 0.007165, 0.01566, 0.01744, 0.04457, 0.01741, 0.007967, 0.008381, 0.02042, 0.02416, 0.009956, 0.001752, 0.165, 0.01824, 0.02068, 0.0157, 0.02202, 0.003402, 0.0175, 0.01751, 0.006017, 0.01185, 0.02192, 0.01286, 0.01226, 0.01243, 0.01156, 0.01527, 0.01164, 0.0202, 0.04559, 0.01307, 0.01526, 0.01102, 0.0147, 0.01608, 0.0104, 0.04008, 0.01168, 0.0206, 0.01539, 0.01506, 0.02325, 0.01111, 0.0162, 0.007645, 0.01377, 0.02639, 0.04478, 0.02915, 0.04343, 0.01112, 0.005579, 0.023, 0.02144, 0.005831, 0.003832, 0.006047, 0.00789, 0.1093, 0.04841, 0.007328, 0.01701, 0.01126, 0.006968, 0.004247, 0.03731, 0.1403, 0.04262, 0.009196, 0.04384, 0.004997, 0.03981, 0.0319, 0.03328, 0.0, 0.007061, 0.009809, 0.01082, 0.009283, 0.008592, 0.02827, 0.02282, 0.0169],
+          "sq_ref": [0.007045, 0.07044, 0.009025, 0.01287, 0.01621, 0.02488, 0.04389, 0.003566, 0.02695, 0.02598, 0.006108, 0.04216, 0.02235, 0.01875, 0.00479, 0.02889, 0.17, 0.007165, 0.01566, 0.01145, 0.04457, 0.01741, 0.004002, 0.005747, 0.01629, 0.02416, 0.008357, 0.001752, 0.165, 0.01824, 0.02068, 0.0157, 0.02202, 0.003402, 0.0175, 0.01751, 0.006017, 0.01185, 0.02192, 0.009263, 0.01226, 0.01243, 0.01156, 0.01527, 0.01164, 0.0202, 0.04559, 0.01307, 0.01526, 0.01102, 0.0147, 0.01608, 0.0104, 0.04008, 0.01168, 0.0206, 0.01539, 0.01506, 0.02325, 0.01111, 0.0162, 0.007645, 0.01377, 0.02639, 0.04478, 0.02915, 0.03227, 0.01112, 0.00303, 0.023, 0.01611, 0.005831, 0.003832, 0.006047, 0.00789, 0.1093, 0.04841, 0.007328, 0.01701, 0.01126, 0.006968, 0.004247, 0.03731, 0.1366, 0.04262, 0.009196, 0.02968, 0.004997, 0.03981, 0.0319, 0.03328, 0.0, 0.007061, 0.009809, 0.01082, 0.009283, 0.008592, 0.02827, 0.02282, 0.0169],
+          "n": [256, 256, 88, 219, 196, 256, 200, 1, 256, 256, 256, 256, 50, 131, 256, 256, 256, 256, 256, 95, 256, 155, 106, 82, 256, 77, 91, 15, 256, 226, 226, 96, 68, 76, 256, 256, 256, 256, 256, 72, 231, 256, 229, 256, 256, 235, 175, 256, 158, 256, 94, 195, 256, 256, 219, 256, 176, 256, 256, 251, 251, 256, 129, 256, 168, 256, 256, 110, 97, 232, 256, 256, 256, 140, 137, 256, 256, 256, 154, 187, 256, 76, 256, 218, 256, 256, 201, 256, 115, 150, 253, 0, 256, 256, 256, 256, 256, 256, 168, 172]
+        },
+        "rule_all_longer_stable": {
+          "error_mK": {
+            "roi": [
+              28.83,
+              2.972
+            ],
+            "bridge_core": [
+              11.51,
+              0.7253
+            ],
+            "bridge_ends": [
+              22.4,
+              2.559
+            ],
+            "taper": [
+              30.73,
+              3.277
+            ]
+          },
+          "regret_mK": {
+            "roi": [
+              7.438,
+              2.907
+            ],
+            "bridge_core": [
+              0.8637,
+              0.3916
+            ],
+            "bridge_ends": [
+              4.753,
+              2.419
+            ],
+            "taper": [
+              8.096,
+              3.21
+            ],
+            "catastrophic_rate": 0.06,
+            "catastrophic_rate_core": 0.04
+          },
+          "chosen_counts": [
+            0,
+            0,
+            11,
+            82,
+            1,
+            0,
+            0,
+            0,
+            6
+          ]
         }
       },
       "bootstrap_rule": {
@@ -3690,7 +5721,8 @@
             0.06798,
             0.09156
           ],
-          "catastrophic_rate": 0.0
+          "catastrophic_rate": 0.0,
+          "catastrophic_rate_core": 0.0
         },
         "chosen_counts": [
           0,
@@ -3726,6 +5758,26 @@
           },
           "regret_mK": {
             "roi": [
+              24.12,
+              2.219
+            ],
+            "bridge_core": [
+              53.04,
+              4.15
+            ],
+            "bridge_ends": [
+              59.68,
+              4.683
+            ],
+            "taper": [
+              16.72,
+              2.485
+            ],
+            "catastrophic_rate": 0.63,
+            "catastrophic_rate_core": 0.81
+          },
+          "regret_vs_own_variant_mK": {
+            "roi": [
               23.12,
               2.247
             ],
@@ -3741,7 +5793,8 @@
               15.91,
               2.538
             ],
-            "catastrophic_rate": 0.61
+            "catastrophic_rate": 0.61,
+            "catastrophic_rate_core": 0.81
           },
           "chosen_counts": [
             0,
@@ -3776,6 +5829,26 @@
           },
           "regret_mK": {
             "roi": [
+              151.1,
+              4.041
+            ],
+            "bridge_core": [
+              186.3,
+              2.729
+            ],
+            "bridge_ends": [
+              180.8,
+              4.249
+            ],
+            "taper": [
+              144.5,
+              4.415
+            ],
+            "catastrophic_rate": 1.0,
+            "catastrophic_rate_core": 0.99
+          },
+          "regret_vs_own_variant_mK": {
+            "roi": [
               150.1,
               4.075
             ],
@@ -3791,7 +5864,8 @@
               143.7,
               4.462
             ],
-            "catastrophic_rate": 1.0
+            "catastrophic_rate": 1.0,
+            "catastrophic_rate_core": 0.99
           },
           "chosen_counts": [
             99,
@@ -3826,6 +5900,26 @@
           },
           "regret_mK": {
             "roi": [
+              151.7,
+              4.021
+            ],
+            "bridge_core": [
+              186.7,
+              2.718
+            ],
+            "bridge_ends": [
+              181.0,
+              4.235
+            ],
+            "taper": [
+              145.1,
+              4.394
+            ],
+            "catastrophic_rate": 1.0,
+            "catastrophic_rate_core": 0.99
+          },
+          "regret_vs_own_variant_mK": {
+            "roi": [
               150.7,
               4.058
             ],
@@ -3841,7 +5935,8 @@
               144.3,
               4.444
             ],
-            "catastrophic_rate": 1.0
+            "catastrophic_rate": 1.0,
+            "catastrophic_rate_core": 0.99
           },
           "chosen_counts": [
             100,
@@ -3876,6 +5971,26 @@
           },
           "regret_mK": {
             "roi": [
+              33.62,
+              6.769
+            ],
+            "bridge_core": [
+              57.29,
+              9.148
+            ],
+            "bridge_ends": [
+              56.31,
+              8.447
+            ],
+            "taper": [
+              28.89,
+              6.536
+            ],
+            "catastrophic_rate": 0.29,
+            "catastrophic_rate_core": 0.33
+          },
+          "regret_vs_own_variant_mK": {
+            "roi": [
               32.62,
               6.752
             ],
@@ -3891,7 +6006,8 @@
               28.08,
               6.52
             ],
-            "catastrophic_rate": 0.27
+            "catastrophic_rate": 0.27,
+            "catastrophic_rate_core": 0.29
           },
           "chosen_counts": [
             5,
@@ -4058,6 +6174,26 @@
             },
             "regret_mK": {
               "roi": [
+                6.163,
+                0.8266
+              ],
+              "bridge_core": [
+                4.139,
+                1.627
+              ],
+              "bridge_ends": [
+                32.95,
+                5.668
+              ],
+              "taper": [
+                3.977,
+                0.4275
+              ],
+              "catastrophic_rate": 0.22,
+              "catastrophic_rate_core": 0.12
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
                 3.048,
                 0.7097
               ],
@@ -4073,7 +6209,8 @@
                 0.9664,
                 0.3238
               ],
-              "catastrophic_rate": 0.06
+              "catastrophic_rate": 0.06,
+              "catastrophic_rate_core": 0.07
             },
             "chosen_counts": [
               0,
@@ -4108,6 +6245,26 @@
             },
             "regret_mK": {
               "roi": [
+                3.943,
+                0.5379
+              ],
+              "bridge_core": [
+                1.202,
+                0.2661
+              ],
+              "bridge_ends": [
+                17.9,
+                3.646
+              ],
+              "taper": [
+                3.158,
+                0.4757
+              ],
+              "catastrophic_rate": 0.11,
+              "catastrophic_rate_core": 0.03
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
                 0.8281,
                 0.3374
               ],
@@ -4123,7 +6280,8 @@
                 0.1473,
                 0.1627
               ],
-              "catastrophic_rate": 0.02
+              "catastrophic_rate": 0.02,
+              "catastrophic_rate_core": 0.01
             },
             "chosen_counts": [
               0,
@@ -4158,6 +6316,26 @@
             },
             "regret_mK": {
               "roi": [
+                3.122,
+                0.4545
+              ],
+              "bridge_core": [
+                1.244,
+                0.2725
+              ],
+              "bridge_ends": [
+                12.52,
+                3.249
+              ],
+              "taper": [
+                2.663,
+                0.4061
+              ],
+              "catastrophic_rate": 0.07,
+              "catastrophic_rate_core": 0.06
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
                 0.006677,
                 0.2771
               ],
@@ -4173,7 +6351,8 @@
                 -0.3482,
                 0.1316
               ],
-              "catastrophic_rate": 0.01
+              "catastrophic_rate": 0.01,
+              "catastrophic_rate_core": 0.04
             },
             "chosen_counts": [
               0,
@@ -4208,6 +6387,26 @@
             },
             "regret_mK": {
               "roi": [
+                2.801,
+                0.3455
+              ],
+              "bridge_core": [
+                1.373,
+                0.2809
+              ],
+              "bridge_ends": [
+                7.55,
+                0.7783
+              ],
+              "taper": [
+                2.652,
+                0.3878
+              ],
+              "catastrophic_rate": 0.06,
+              "catastrophic_rate_core": 0.07
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
                 -0.3138,
                 0.1083
               ],
@@ -4223,7 +6422,8 @@
                 -0.359,
                 0.1021
               ],
-              "catastrophic_rate": 0.0
+              "catastrophic_rate": 0.0,
+              "catastrophic_rate_core": 0.04
             },
             "chosen_counts": [
               0,
@@ -4258,6 +6458,26 @@
             },
             "regret_mK": {
               "roi": [
+                3.037,
+                0.3578
+              ],
+              "bridge_core": [
+                2.166,
+                0.6377
+              ],
+              "bridge_ends": [
+                11.38,
+                2.798
+              ],
+              "taper": [
+                2.596,
+                0.3314
+              ],
+              "catastrophic_rate": 0.08,
+              "catastrophic_rate_core": 0.1
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
                 -0.07791,
                 0.2591
               ],
@@ -4273,7 +6493,8 @@
                 -0.4149,
                 0.1518
               ],
-              "catastrophic_rate": 0.01
+              "catastrophic_rate": 0.01,
+              "catastrophic_rate_core": 0.06
             },
             "chosen_counts": [
               0,
@@ -4402,7 +6623,28 @@
                 2.645,
                 0.6593
               ],
-              "catastrophic_rate": 0.09
+              "catastrophic_rate": 0.09,
+              "catastrophic_rate_core": 0.03
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
+                2.94,
+                0.643
+              ],
+              "bridge_core": [
+                0.7291,
+                0.2188
+              ],
+              "bridge_ends": [
+                10.44,
+                2.124
+              ],
+              "taper": [
+                2.645,
+                0.6593
+              ],
+              "catastrophic_rate": 0.09,
+              "catastrophic_rate_core": 0.03
             },
             "chosen_counts": [
               0,
@@ -4452,7 +6694,28 @@
                 0.8681,
                 0.418
               ],
-              "catastrophic_rate": 0.01
+              "catastrophic_rate": 0.01,
+              "catastrophic_rate_core": 0.02
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
+                0.9609,
+                0.4021
+              ],
+              "bridge_core": [
+                0.3332,
+                0.1451
+              ],
+              "bridge_ends": [
+                3.571,
+                1.678
+              ],
+              "taper": [
+                0.8681,
+                0.418
+              ],
+              "catastrophic_rate": 0.01,
+              "catastrophic_rate_core": 0.02
             },
             "chosen_counts": [
               0,
@@ -4502,7 +6765,28 @@
                 0.06389,
                 0.1194
               ],
-              "catastrophic_rate": 0.0
+              "catastrophic_rate": 0.0,
+              "catastrophic_rate_core": 0.0
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
+                0.08127,
+                0.113
+              ],
+              "bridge_core": [
+                0.1573,
+                0.04965
+              ],
+              "bridge_ends": [
+                0.3496,
+                0.4818
+              ],
+              "taper": [
+                0.06389,
+                0.1194
+              ],
+              "catastrophic_rate": 0.0,
+              "catastrophic_rate_core": 0.0
             },
             "chosen_counts": [
               0,
@@ -4552,7 +6836,28 @@
                 -0.06867,
                 0.1476
               ],
-              "catastrophic_rate": 0.01
+              "catastrophic_rate": 0.01,
+              "catastrophic_rate_core": 0.02
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
+                -0.02643,
+                0.1353
+              ],
+              "bridge_core": [
+                0.2629,
+                0.08042
+              ],
+              "bridge_ends": [
+                0.4239,
+                0.4418
+              ],
+              "taper": [
+                -0.06867,
+                0.1476
+              ],
+              "catastrophic_rate": 0.01,
+              "catastrophic_rate_core": 0.02
             },
             "chosen_counts": [
               0,
@@ -4602,7 +6907,28 @@
                 0.02308,
                 0.1933
               ],
-              "catastrophic_rate": 0.02
+              "catastrophic_rate": 0.02,
+              "catastrophic_rate_core": 0.04
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
+                0.06364,
+                0.1767
+              ],
+              "bridge_core": [
+                0.3715,
+                0.1024
+              ],
+              "bridge_ends": [
+                0.4898,
+                0.4446
+              ],
+              "taper": [
+                0.02308,
+                0.1933
+              ],
+              "catastrophic_rate": 0.02,
+              "catastrophic_rate_core": 0.04
             },
             "chosen_counts": [
               0,
@@ -4616,6 +6942,62 @@
               0
             ]
           }
+        },
+        "frozen_rule_core_samples": {
+          "sq": [0.006939, 0.06998, 0.00942, 0.013, 0.0162, 0.02492, 0.04776, 0.003565, 0.02693, 0.02616, 0.006128, 0.04243, 0.02235, 0.01876, 0.004771, 0.02906, 0.1697, 0.007186, 0.01571, 0.01744, 0.04453, 0.01738, 0.007941, 0.008322, 0.02075, 0.02408, 0.009935, 0.001767, 0.1646, 0.01822, 0.02078, 0.01569, 0.02203, 0.003426, 0.0176, 0.01744, 0.006069, 0.01192, 0.02208, 0.01277, 0.01262, 0.01244, 0.0115, 0.01529, 0.01165, 0.02016, 0.04538, 0.0133, 0.01525, 0.01129, 0.01478, 0.01622, 0.01055, 0.04, 0.01184, 0.02121, 0.01543, 0.01525, 0.02332, 0.01144, 0.01636, 0.007634, 0.01381, 0.02684, 0.0454, 0.02931, 0.04343, 0.0111, 0.005569, 0.0292, 0.02112, 0.005826, 0.004191, 0.006349, 0.008238, 0.1092, 0.04839, 0.007314, 0.01696, 0.01123, 0.006974, 0.004329, 0.03719, 0.1402, 0.04303, 0.009522, 0.04406, 0.005034, 0.03977, 0.03186, 0.03327, 0.0, 0.007031, 0.00985, 0.01074, 0.009287, 0.00874, 0.02841, 0.02288, 0.01694],
+          "sq_ref": [0.006939, 0.06998, 0.009227, 0.013, 0.0162, 0.02492, 0.04403, 0.003565, 0.02693, 0.02616, 0.006128, 0.04243, 0.02235, 0.01876, 0.004771, 0.02906, 0.1697, 0.007186, 0.01571, 0.01145, 0.04453, 0.01738, 0.003992, 0.005736, 0.01647, 0.02408, 0.008349, 0.001767, 0.1646, 0.01822, 0.02078, 0.01569, 0.02203, 0.003426, 0.0176, 0.01744, 0.006069, 0.01192, 0.02208, 0.009231, 0.01262, 0.01244, 0.0115, 0.01529, 0.01165, 0.02016, 0.04538, 0.0133, 0.01525, 0.01129, 0.01478, 0.01622, 0.01055, 0.04, 0.01184, 0.02121, 0.01543, 0.01525, 0.02332, 0.01144, 0.01636, 0.007634, 0.01381, 0.02684, 0.0454, 0.02931, 0.03229, 0.0111, 0.003031, 0.02324, 0.016, 0.005826, 0.004191, 0.006349, 0.008238, 0.1092, 0.04839, 0.007314, 0.01696, 0.01123, 0.006974, 0.004329, 0.03719, 0.1367, 0.04303, 0.009522, 0.02977, 0.005034, 0.03977, 0.03186, 0.03327, 0.0, 0.007031, 0.00985, 0.01074, 0.009287, 0.00874, 0.02841, 0.02288, 0.01694],
+          "n": [256, 256, 88, 219, 196, 256, 200, 1, 256, 256, 256, 256, 50, 131, 256, 256, 256, 256, 256, 95, 256, 155, 106, 82, 256, 77, 91, 15, 256, 226, 226, 96, 68, 76, 256, 256, 256, 256, 256, 72, 231, 256, 229, 256, 256, 235, 175, 256, 158, 256, 94, 195, 256, 256, 219, 256, 176, 256, 256, 251, 251, 256, 129, 256, 168, 256, 256, 110, 97, 232, 256, 256, 256, 140, 137, 256, 256, 256, 154, 187, 256, 76, 256, 218, 256, 256, 201, 256, 115, 150, 253, 0, 256, 256, 256, 256, 256, 256, 168, 172]
+        },
+        "rule_all_longer_stable": {
+          "error_mK": {
+            "roi": [
+              32.53,
+              3.401
+            ],
+            "bridge_core": [
+              11.96,
+              0.8221
+            ],
+            "bridge_ends": [
+              22.11,
+              2.286
+            ],
+            "taper": [
+              34.86,
+              3.746
+            ]
+          },
+          "regret_mK": {
+            "roi": [
+              10.98,
+              3.302
+            ],
+            "bridge_core": [
+              1.297,
+              0.4702
+            ],
+            "bridge_ends": [
+              4.489,
+              1.95
+            ],
+            "taper": [
+              12.06,
+              3.645
+            ],
+            "catastrophic_rate": 0.09,
+            "catastrophic_rate_core": 0.04
+          },
+          "chosen_counts": [
+            0,
+            0,
+            11,
+            78,
+            2,
+            0,
+            0,
+            1,
+            8
+          ]
         }
       }
     },
@@ -4726,6 +7108,26 @@
             },
             "regret_mK": {
               "roi": [
+                -0.07201,
+                0.04411
+              ],
+              "bridge_core": [
+                0.6043,
+                0.32
+              ],
+              "bridge_ends": [
+                0.2553,
+                0.08521
+              ],
+              "taper": [
+                -0.1284,
+                0.05429
+              ],
+              "catastrophic_rate": 0.0,
+              "catastrophic_rate_core": 0.05
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
                 -0.07151,
                 0.04371
               ],
@@ -4741,7 +7143,8 @@
                 -0.1271,
                 0.05401
               ],
-              "catastrophic_rate": 0.0
+              "catastrophic_rate": 0.0,
+              "catastrophic_rate_core": 0.05
             },
             "chosen_counts": [
               0,
@@ -4776,6 +7179,26 @@
             },
             "regret_mK": {
               "roi": [
+                -0.1642,
+                0.05148
+              ],
+              "bridge_core": [
+                1.101,
+                0.4747
+              ],
+              "bridge_ends": [
+                0.478,
+                0.1072
+              ],
+              "taper": [
+                -0.2739,
+                0.06052
+              ],
+              "catastrophic_rate": 0.0,
+              "catastrophic_rate_core": 0.06
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
                 -0.1637,
                 0.05103
               ],
@@ -4791,7 +7214,8 @@
                 -0.2725,
                 0.06016
               ],
-              "catastrophic_rate": 0.0
+              "catastrophic_rate": 0.0,
+              "catastrophic_rate_core": 0.06
             },
             "chosen_counts": [
               0,
@@ -4826,6 +7250,26 @@
             },
             "regret_mK": {
               "roi": [
+                -0.1788,
+                0.06334
+              ],
+              "bridge_core": [
+                2.075,
+                0.8201
+              ],
+              "bridge_ends": [
+                0.5008,
+                0.1299
+              ],
+              "taper": [
+                -0.3605,
+                0.06944
+              ],
+              "catastrophic_rate": 0.0,
+              "catastrophic_rate_core": 0.09
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
                 -0.1783,
                 0.06324
               ],
@@ -4841,7 +7285,8 @@
                 -0.3592,
                 0.06884
               ],
-              "catastrophic_rate": 0.0
+              "catastrophic_rate": 0.0,
+              "catastrophic_rate_core": 0.09
             },
             "chosen_counts": [
               0,
@@ -4876,6 +7321,26 @@
             },
             "regret_mK": {
               "roi": [
+                0.1598,
+                0.2776
+              ],
+              "bridge_core": [
+                6.217,
+                3.022
+              ],
+              "bridge_ends": [
+                0.6195,
+                0.1793
+              ],
+              "taper": [
+                -0.3406,
+                0.1353
+              ],
+              "catastrophic_rate": 0.0,
+              "catastrophic_rate_core": 0.11
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
                 0.1603,
                 0.2773
               ],
@@ -4891,7 +7356,8 @@
                 -0.3392,
                 0.1346
               ],
-              "catastrophic_rate": 0.0
+              "catastrophic_rate": 0.0,
+              "catastrophic_rate_core": 0.11
             },
             "chosen_counts": [
               1,
@@ -4926,6 +7392,26 @@
             },
             "regret_mK": {
               "roi": [
+                0.03434,
+                0.2863
+              ],
+              "bridge_core": [
+                6.263,
+                3.011
+              ],
+              "bridge_ends": [
+                0.5946,
+                0.1882
+              ],
+              "taper": [
+                -0.4885,
+                0.1466
+              ],
+              "catastrophic_rate": 0.0,
+              "catastrophic_rate_core": 0.11
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
                 0.03483,
                 0.2861
               ],
@@ -4941,7 +7427,8 @@
                 -0.4871,
                 0.146
               ],
-              "catastrophic_rate": 0.0
+              "catastrophic_rate": 0.0,
+              "catastrophic_rate_core": 0.11
             },
             "chosen_counts": [
               2,
@@ -5070,7 +7557,28 @@
                 0.03367,
                 0.09213
               ],
-              "catastrophic_rate": 0.0
+              "catastrophic_rate": 0.0,
+              "catastrophic_rate_core": 0.03
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
+                0.05783,
+                0.08663
+              ],
+              "bridge_core": [
+                0.1704,
+                0.04741
+              ],
+              "bridge_ends": [
+                0.5305,
+                0.2889
+              ],
+              "taper": [
+                0.03367,
+                0.09213
+              ],
+              "catastrophic_rate": 0.0,
+              "catastrophic_rate_core": 0.03
             },
             "chosen_counts": [
               0,
@@ -5120,7 +7628,28 @@
                 -0.3138,
                 0.0766
               ],
-              "catastrophic_rate": 0.0
+              "catastrophic_rate": 0.0,
+              "catastrophic_rate_core": 0.06
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
+                -0.17,
+                0.07347
+              ],
+              "bridge_core": [
+                1.664,
+                0.815
+              ],
+              "bridge_ends": [
+                0.3348,
+                0.1417
+              ],
+              "taper": [
+                -0.3138,
+                0.0766
+              ],
+              "catastrophic_rate": 0.0,
+              "catastrophic_rate_core": 0.06
             },
             "chosen_counts": [
               0,
@@ -5170,7 +7699,28 @@
                 -0.4156,
                 0.08892
               ],
-              "catastrophic_rate": 0.0
+              "catastrophic_rate": 0.0,
+              "catastrophic_rate_core": 0.09
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
+                -0.2109,
+                0.09441
+              ],
+              "bridge_core": [
+                2.336,
+                0.884
+              ],
+              "bridge_ends": [
+                0.4814,
+                0.1657
+              ],
+              "taper": [
+                -0.4156,
+                0.08892
+              ],
+              "catastrophic_rate": 0.0,
+              "catastrophic_rate_core": 0.09
             },
             "chosen_counts": [
               1,
@@ -5220,7 +7770,28 @@
                 -0.4848,
                 0.102
               ],
-              "catastrophic_rate": 0.0
+              "catastrophic_rate": 0.0,
+              "catastrophic_rate_core": 0.1
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
+                -0.256,
+                0.1035
+              ],
+              "bridge_core": [
+                2.515,
+                0.8782
+              ],
+              "bridge_ends": [
+                0.5867,
+                0.1788
+              ],
+              "taper": [
+                -0.4848,
+                0.102
+              ],
+              "catastrophic_rate": 0.0,
+              "catastrophic_rate_core": 0.1
             },
             "chosen_counts": [
               1,
@@ -5270,7 +7841,28 @@
                 -0.4356,
                 0.1661
               ],
-              "catastrophic_rate": 0.01
+              "catastrophic_rate": 0.01,
+              "catastrophic_rate_core": 0.11
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
+                -0.1422,
+                0.1626
+              ],
+              "bridge_core": [
+                3.439,
+                0.9772
+              ],
+              "bridge_ends": [
+                0.7261,
+                0.1874
+              ],
+              "taper": [
+                -0.4356,
+                0.1661
+              ],
+              "catastrophic_rate": 0.01,
+              "catastrophic_rate_core": 0.11
             },
             "chosen_counts": [
               2,
@@ -5284,7 +7876,371 @@
               0
             ]
           }
+        },
+        "frozen_rule_core_samples": {
+          "sq": [0.00688, 0.05567, 0.007409, 0.009988, 0.01409, 0.01679, 0.04232, 0.003067, 0.02777, 0.01203, 0.008611, 0.04343, 0.01487, 0.0115, 0.007682, 0.02011, 0.1291, 0.005137, 0.01057, 0.008749, 0.1418, 0.0158, 0.005679, 0.007169, 0.01703, 0.01926, 0.007838, 0.001942, 0.1605, 0.01347, 0.01851, 0.02157, 0.02105, 0.003444, 0.02202, 0.01719, 0.007018, 0.01323, 0.01505, 0.009482, 0.01072, 0.01588, 0.01124, 0.01395, 0.009071, 0.01554, 0.04341, 0.01287, 0.01329, 0.00738, 0.01245, 0.01172, 0.01191, 0.1558, 0.01033, 0.01663, 0.01494, 0.01667, 0.01873, 0.008048, 0.01354, 0.009008, 0.008245, 0.02057, 0.03975, 0.03158, 0.02715, 0.009021, 0.004675, 0.01711, 0.01083, 0.01027, 0.008282, 0.005683, 0.006267, 0.09341, 0.4112, 0.009836, 0.0115, 0.007619, 0.005877, 0.004837, 0.1801, 0.1287, 0.0298, 0.01155, 0.03162, 0.003795, 0.03871, 0.02085, 0.02693, 0.0, 0.01062, 0.007865, 0.01004, 0.01029, 0.014, 0.1958, 0.02108, 0.01553],
+          "sq_ref": [0.00688, 0.05567, 0.007409, 0.00974, 0.01409, 0.01679, 0.04232, 0.003067, 0.02022, 0.01392, 0.004055, 0.04343, 0.01487, 0.01303, 0.004825, 0.01835, 0.1291, 0.005137, 0.01057, 0.008749, 0.04132, 0.0158, 0.005679, 0.005939, 0.008647, 0.01926, 0.006835, 0.001942, 0.1605, 0.01347, 0.01851, 0.02157, 0.02105, 0.003444, 0.01373, 0.01719, 0.004011, 0.01043, 0.01344, 0.008753, 0.01072, 0.01049, 0.009261, 0.01104, 0.007435, 0.01554, 0.04341, 0.008591, 0.01329, 0.00738, 0.01245, 0.01172, 0.007956, 0.03518, 0.008123, 0.01243, 0.01112, 0.01667, 0.01873, 0.008048, 0.01354, 0.003649, 0.008245, 0.02057, 0.03458, 0.03158, 0.02572, 0.009021, 0.002821, 0.01711, 0.009832, 0.004553, 0.003155, 0.004748, 0.006267, 0.1, 0.04293, 0.004734, 0.01307, 0.007619, 0.005877, 0.004554, 0.03395, 0.1287, 0.0298, 0.005242, 0.02763, 0.003795, 0.03871, 0.02085, 0.02693, 0.0, 0.006011, 0.007865, 0.01004, 0.007375, 0.006183, 0.02058, 0.02108, 0.01553],
+          "n": [256, 256, 88, 219, 196, 256, 200, 1, 256, 256, 256, 256, 50, 131, 256, 256, 256, 256, 256, 95, 256, 155, 106, 82, 256, 77, 91, 15, 256, 226, 226, 96, 68, 76, 256, 256, 256, 256, 256, 72, 231, 256, 229, 256, 256, 235, 175, 256, 158, 256, 94, 195, 256, 256, 219, 256, 176, 256, 256, 251, 251, 256, 129, 256, 168, 256, 256, 110, 97, 232, 256, 256, 256, 140, 137, 256, 256, 256, 154, 187, 256, 76, 256, 218, 256, 256, 201, 256, 115, 150, 253, 0, 256, 256, 256, 256, 256, 256, 168, 172]
+        },
+        "rule_all_longer_stable": {
+          "error_mK": {
+            "roi": [
+              19.47,
+              1.07
+            ],
+            "bridge_core": [
+              12.07,
+              1.079
+            ],
+            "bridge_ends": [
+              12.42,
+              0.566
+            ],
+            "taper": [
+              20.61,
+              1.18
+            ]
+          },
+          "regret_mK": {
+            "roi": [
+              -0.2109,
+              0.09441
+            ],
+            "bridge_core": [
+              2.336,
+              0.884
+            ],
+            "bridge_ends": [
+              0.4814,
+              0.1657
+            ],
+            "taper": [
+              -0.4156,
+              0.08892
+            ],
+            "catastrophic_rate": 0.0,
+            "catastrophic_rate_core": 0.09
+          },
+          "chosen_counts": [
+            1,
+            45,
+            54,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
         }
+      },
+      "predictive_rules": {
+        "true_predictive_risk": {
+          "error_mK": {
+            "roi": [
+              45.43,
+              3.108
+            ],
+            "bridge_core": [
+              50.96,
+              4.41
+            ],
+            "bridge_ends": [
+              47.97,
+              3.329
+            ],
+            "taper": [
+              44.48,
+              3.576
+            ]
+          },
+          "regret_mK": {
+            "roi": [
+              25.75,
+              2.62
+            ],
+            "bridge_core": [
+              41.23,
+              3.933
+            ],
+            "bridge_ends": [
+              36.03,
+              3.262
+            ],
+            "taper": [
+              23.45,
+              3.055
+            ],
+            "catastrophic_rate": 0.68,
+            "catastrophic_rate_core": 0.75
+          },
+          "regret_vs_own_variant_mK": {
+            "roi": [
+              25.75,
+              2.62
+            ],
+            "bridge_core": [
+              41.23,
+              3.932
+            ],
+            "bridge_ends": [
+              36.02,
+              3.262
+            ],
+            "taper": [
+              23.46,
+              3.055
+            ],
+            "catastrophic_rate": 0.68,
+            "catastrophic_rate_core": 0.75
+          },
+          "chosen_counts": [
+            99,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "gcv": {
+          "error_mK": {
+            "roi": [
+              45.43,
+              3.108
+            ],
+            "bridge_core": [
+              50.96,
+              4.41
+            ],
+            "bridge_ends": [
+              47.97,
+              3.329
+            ],
+            "taper": [
+              44.48,
+              3.576
+            ]
+          },
+          "regret_mK": {
+            "roi": [
+              25.75,
+              2.62
+            ],
+            "bridge_core": [
+              41.23,
+              3.933
+            ],
+            "bridge_ends": [
+              36.03,
+              3.262
+            ],
+            "taper": [
+              23.45,
+              3.055
+            ],
+            "catastrophic_rate": 0.68,
+            "catastrophic_rate_core": 0.75
+          },
+          "regret_vs_own_variant_mK": {
+            "roi": [
+              25.75,
+              2.62
+            ],
+            "bridge_core": [
+              41.23,
+              3.932
+            ],
+            "bridge_ends": [
+              36.02,
+              3.262
+            ],
+            "taper": [
+              23.46,
+              3.055
+            ],
+            "catastrophic_rate": 0.68,
+            "catastrophic_rate_core": 0.75
+          },
+          "chosen_counts": [
+            99,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "upre": {
+          "error_mK": {
+            "roi": [
+              45.43,
+              3.108
+            ],
+            "bridge_core": [
+              50.96,
+              4.41
+            ],
+            "bridge_ends": [
+              47.97,
+              3.329
+            ],
+            "taper": [
+              44.48,
+              3.576
+            ]
+          },
+          "regret_mK": {
+            "roi": [
+              25.75,
+              2.62
+            ],
+            "bridge_core": [
+              41.23,
+              3.933
+            ],
+            "bridge_ends": [
+              36.03,
+              3.262
+            ],
+            "taper": [
+              23.45,
+              3.055
+            ],
+            "catastrophic_rate": 0.68,
+            "catastrophic_rate_core": 0.75
+          },
+          "regret_vs_own_variant_mK": {
+            "roi": [
+              25.75,
+              2.62
+            ],
+            "bridge_core": [
+              41.23,
+              3.932
+            ],
+            "bridge_ends": [
+              36.02,
+              3.262
+            ],
+            "taper": [
+              23.46,
+              3.055
+            ],
+            "catastrophic_rate": 0.68,
+            "catastrophic_rate_core": 0.75
+          },
+          "chosen_counts": [
+            99,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "discrepancy": {
+          "error_mK": {
+            "roi": [
+              38.05,
+              3.325
+            ],
+            "bridge_core": [
+              40.35,
+              5.315
+            ],
+            "bridge_ends": [
+              32.9,
+              2.614
+            ],
+            "taper": [
+              38.07,
+              3.801
+            ]
+          },
+          "regret_mK": {
+            "roi": [
+              18.36,
+              2.933
+            ],
+            "bridge_core": [
+              30.62,
+              4.864
+            ],
+            "bridge_ends": [
+              20.96,
+              2.63
+            ],
+            "taper": [
+              17.04,
+              3.369
+            ],
+            "catastrophic_rate": 0.4,
+            "catastrophic_rate_core": 0.46
+          },
+          "regret_vs_own_variant_mK": {
+            "roi": [
+              18.36,
+              2.932
+            ],
+            "bridge_core": [
+              30.62,
+              4.864
+            ],
+            "bridge_ends": [
+              20.95,
+              2.63
+            ],
+            "taper": [
+              17.04,
+              3.368
+            ],
+            "catastrophic_rate": 0.4,
+            "catastrophic_rate_core": 0.46
+          },
+          "chosen_counts": [
+            60,
+            35,
+            5,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "residual_over_noise_variance_median": [
+          0.993,
+          1.002,
+          1.02,
+          1.071,
+          1.273,
+          1.911,
+          3.426,
+          6.609,
+          11.55
+        ],
+        "risk_curve_median_relative": [
+          0.008549,
+          0.01238,
+          0.028,
+          0.07516,
+          0.2771,
+          0.9079,
+          2.433,
+          5.609,
+          10.55
+        ]
       }
     },
     "snr100_line0.5": {
@@ -5394,6 +8350,26 @@
             },
             "regret_mK": {
               "roi": [
+                0.7817,
+                0.2356
+              ],
+              "bridge_core": [
+                0.4957,
+                0.1287
+              ],
+              "bridge_ends": [
+                4.073,
+                1.652
+              ],
+              "taper": [
+                0.6688,
+                0.2255
+              ],
+              "catastrophic_rate": 0.01,
+              "catastrophic_rate_core": 0.02
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
                 0.4995,
                 0.1535
               ],
@@ -5409,7 +8385,8 @@
                 0.429,
                 0.1167
               ],
-              "catastrophic_rate": 0.01
+              "catastrophic_rate": 0.01,
+              "catastrophic_rate_core": 0.0
             },
             "chosen_counts": [
               0,
@@ -5444,6 +8421,26 @@
             },
             "regret_mK": {
               "roi": [
+                0.419,
+                0.1586
+              ],
+              "bridge_core": [
+                0.4379,
+                0.1127
+              ],
+              "bridge_ends": [
+                1.479,
+                0.2117
+              ],
+              "taper": [
+                0.3838,
+                0.1768
+              ],
+              "catastrophic_rate": 0.0,
+              "catastrophic_rate_core": 0.03
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
                 0.1369,
                 0.06941
               ],
@@ -5459,7 +8456,8 @@
                 0.144,
                 0.07717
               ],
-              "catastrophic_rate": 0.0
+              "catastrophic_rate": 0.0,
+              "catastrophic_rate_core": 0.01
             },
             "chosen_counts": [
               0,
@@ -5494,6 +8492,26 @@
             },
             "regret_mK": {
               "roi": [
+                0.336,
+                0.1602
+              ],
+              "bridge_core": [
+                1.332,
+                0.8068
+              ],
+              "bridge_ends": [
+                1.615,
+                0.2294
+              ],
+              "taper": [
+                0.2264,
+                0.1718
+              ],
+              "catastrophic_rate": 0.01,
+              "catastrophic_rate_core": 0.05
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
                 0.05386,
                 0.07712
               ],
@@ -5509,7 +8527,8 @@
                 -0.01343,
                 0.07148
               ],
-              "catastrophic_rate": 0.0
+              "catastrophic_rate": 0.0,
+              "catastrophic_rate_core": 0.03
             },
             "chosen_counts": [
               0,
@@ -5544,6 +8563,26 @@
             },
             "regret_mK": {
               "roi": [
+                0.3997,
+                0.1644
+              ],
+              "bridge_core": [
+                1.822,
+                0.8564
+              ],
+              "bridge_ends": [
+                2.242,
+                0.6132
+              ],
+              "taper": [
+                0.2365,
+                0.1727
+              ],
+              "catastrophic_rate": 0.01,
+              "catastrophic_rate_core": 0.08
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
                 0.1176,
                 0.0931
               ],
@@ -5559,7 +8598,8 @@
                 -0.003282,
                 0.07901
               ],
-              "catastrophic_rate": 0.0
+              "catastrophic_rate": 0.0,
+              "catastrophic_rate_core": 0.05
             },
             "chosen_counts": [
               0,
@@ -5594,6 +8634,26 @@
             },
             "regret_mK": {
               "roi": [
+                0.684,
+                0.2775
+              ],
+              "bridge_core": [
+                5.81,
+                3.063
+              ],
+              "bridge_ends": [
+                2.352,
+                0.6388
+              ],
+              "taper": [
+                0.2239,
+                0.214
+              ],
+              "catastrophic_rate": 0.02,
+              "catastrophic_rate_core": 0.12
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
                 0.4019,
                 0.2624
               ],
@@ -5609,7 +8669,8 @@
                 -0.01594,
                 0.1429
               ],
-              "catastrophic_rate": 0.01
+              "catastrophic_rate": 0.01,
+              "catastrophic_rate_core": 0.09
             },
             "chosen_counts": [
               0,
@@ -5738,7 +8799,28 @@
                 0.03226,
                 0.1223
               ],
-              "catastrophic_rate": 0.0
+              "catastrophic_rate": 0.0,
+              "catastrophic_rate_core": 0.02
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
+                0.1116,
+                0.1371
+              ],
+              "bridge_core": [
+                0.2703,
+                0.0872
+              ],
+              "bridge_ends": [
+                1.847,
+                1.25
+              ],
+              "taper": [
+                0.03226,
+                0.1223
+              ],
+              "catastrophic_rate": 0.0,
+              "catastrophic_rate_core": 0.02
             },
             "chosen_counts": [
               0,
@@ -5788,7 +8870,28 @@
                 -0.2011,
                 0.06751
               ],
-              "catastrophic_rate": 0.0
+              "catastrophic_rate": 0.0,
+              "catastrophic_rate_core": 0.03
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
+                -0.1178,
+                0.06136
+              ],
+              "bridge_core": [
+                0.781,
+                0.3529
+              ],
+              "bridge_ends": [
+                0.493,
+                0.1175
+              ],
+              "taper": [
+                -0.2011,
+                0.06751
+              ],
+              "catastrophic_rate": 0.0,
+              "catastrophic_rate_core": 0.03
             },
             "chosen_counts": [
               0,
@@ -5838,7 +8941,28 @@
                 -0.346,
                 0.08959
               ],
-              "catastrophic_rate": 0.0
+              "catastrophic_rate": 0.0,
+              "catastrophic_rate_core": 0.06
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
+                -0.1366,
+                0.09643
+              ],
+              "bridge_core": [
+                2.49,
+                0.9583
+              ],
+              "bridge_ends": [
+                0.5298,
+                0.163
+              ],
+              "taper": [
+                -0.346,
+                0.08959
+              ],
+              "catastrophic_rate": 0.0,
+              "catastrophic_rate_core": 0.06
             },
             "chosen_counts": [
               0,
@@ -5888,7 +9012,28 @@
                 -0.4202,
                 0.1009
               ],
-              "catastrophic_rate": 0.0
+              "catastrophic_rate": 0.0,
+              "catastrophic_rate_core": 0.06
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
+                -0.1904,
+                0.1051
+              ],
+              "bridge_core": [
+                2.578,
+                0.9487
+              ],
+              "bridge_ends": [
+                0.6853,
+                0.1809
+              ],
+              "taper": [
+                -0.4202,
+                0.1009
+              ],
+              "catastrophic_rate": 0.0,
+              "catastrophic_rate_core": 0.06
             },
             "chosen_counts": [
               3,
@@ -5938,7 +9083,28 @@
                 -0.4912,
                 0.1262
               ],
-              "catastrophic_rate": 0.0
+              "catastrophic_rate": 0.0,
+              "catastrophic_rate_core": 0.06
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
+                -0.2405,
+                0.1257
+              ],
+              "bridge_core": [
+                2.705,
+                0.935
+              ],
+              "bridge_ends": [
+                0.7846,
+                0.1864
+              ],
+              "taper": [
+                -0.4912,
+                0.1262
+              ],
+              "catastrophic_rate": 0.0,
+              "catastrophic_rate_core": 0.06
             },
             "chosen_counts": [
               4,
@@ -5952,6 +9118,62 @@
               0
             ]
           }
+        },
+        "frozen_rule_core_samples": {
+          "sq": [0.007415, 0.05567, 0.006972, 0.009784, 0.01579, 0.02007, 0.04084, 0.002983, 0.02992, 0.01432, 0.008284, 0.2626, 0.01447, 0.01114, 0.007363, 0.0182, 0.1302, 0.005044, 0.01056, 0.008598, 0.1418, 0.01461, 0.005526, 0.00693, 0.008526, 0.01881, 0.008012, 0.001733, 0.1583, 0.01343, 0.01873, 0.0172, 0.01969, 0.00347, 0.02036, 0.01553, 0.007275, 0.01214, 0.01527, 0.00948, 0.0112, 0.01619, 0.01167, 0.01432, 0.008821, 0.01562, 0.04327, 0.01272, 0.01341, 0.008395, 0.01287, 0.01263, 0.007891, 0.03926, 0.01046, 0.01712, 0.01579, 0.01441, 0.01782, 0.008345, 0.01439, 0.01172, 0.008259, 0.01981, 0.03797, 0.0288, 0.02733, 0.009024, 0.004721, 0.01644, 0.01153, 0.01013, 0.008874, 0.005554, 0.006349, 0.09046, 0.4185, 0.01007, 0.01104, 0.007263, 0.009307, 0.004866, 0.1448, 0.1272, 0.03209, 0.01374, 0.03243, 0.007922, 0.03916, 0.02062, 0.02658, 0.0, 0.01025, 0.007967, 0.01021, 0.009962, 0.01341, 0.1956, 0.02058, 0.0184],
+          "sq_ref": [0.007415, 0.05567, 0.007464, 0.009807, 0.01381, 0.01722, 0.04084, 0.002983, 0.02095, 0.01432, 0.003996, 0.04222, 0.01447, 0.01283, 0.004543, 0.0182, 0.1302, 0.005044, 0.01056, 0.008598, 0.04153, 0.01461, 0.005526, 0.005745, 0.008784, 0.01881, 0.00708, 0.001733, 0.1583, 0.01343, 0.01873, 0.0172, 0.01969, 0.00347, 0.01359, 0.01553, 0.004134, 0.009711, 0.01388, 0.008765, 0.0112, 0.01042, 0.009416, 0.01132, 0.007487, 0.01562, 0.04327, 0.008697, 0.01341, 0.008395, 0.01287, 0.01263, 0.007891, 0.0371, 0.008106, 0.0134, 0.01131, 0.01441, 0.01782, 0.008345, 0.01439, 0.005442, 0.008259, 0.01981, 0.03296, 0.0288, 0.0259, 0.009024, 0.002862, 0.01644, 0.01037, 0.004745, 0.003596, 0.004857, 0.006349, 0.09818, 0.04491, 0.004886, 0.01286, 0.007263, 0.005918, 0.004658, 0.03265, 0.1272, 0.03209, 0.006463, 0.02802, 0.003827, 0.03916, 0.02062, 0.02658, 0.0, 0.00572, 0.007967, 0.01021, 0.007378, 0.006009, 0.02044, 0.02058, 0.01606],
+          "n": [256, 256, 88, 219, 196, 256, 200, 1, 256, 256, 256, 256, 50, 131, 256, 256, 256, 256, 256, 95, 256, 155, 106, 82, 256, 77, 91, 15, 256, 226, 226, 96, 68, 76, 256, 256, 256, 256, 256, 72, 231, 256, 229, 256, 256, 235, 175, 256, 158, 256, 94, 195, 256, 256, 219, 256, 176, 256, 256, 251, 251, 256, 129, 256, 168, 256, 256, 110, 97, 232, 256, 256, 256, 140, 137, 256, 256, 256, 154, 187, 256, 76, 256, 218, 256, 256, 201, 256, 115, 150, 253, 0, 256, 256, 256, 256, 256, 256, 168, 172]
+        },
+        "rule_all_longer_stable": {
+          "error_mK": {
+            "roi": [
+              19.41,
+              1.033
+            ],
+            "bridge_core": [
+              12.2,
+              1.155
+            ],
+            "bridge_ends": [
+              12.37,
+              0.5583
+            ],
+            "taper": [
+              20.54,
+              1.138
+            ]
+          },
+          "regret_mK": {
+            "roi": [
+              -0.1366,
+              0.09643
+            ],
+            "bridge_core": [
+              2.49,
+              0.9583
+            ],
+            "bridge_ends": [
+              0.5298,
+              0.163
+            ],
+            "taper": [
+              -0.346,
+              0.08959
+            ],
+            "catastrophic_rate": 0.0,
+            "catastrophic_rate_core": 0.06
+          },
+          "chosen_counts": [
+            0,
+            51,
+            49,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
         }
       },
       "bootstrap_rule": {
@@ -5990,7 +9212,8 @@
             -0.3433,
             0.09711
           ],
-          "catastrophic_rate": 0.0
+          "catastrophic_rate": 0.0,
+          "catastrophic_rate_core": 0.02
         },
         "chosen_counts": [
           0,
@@ -6026,6 +9249,26 @@
           },
           "regret_mK": {
             "roi": [
+              32.12,
+              3.271
+            ],
+            "bridge_core": [
+              49.16,
+              4.724
+            ],
+            "bridge_ends": [
+              47.53,
+              4.931
+            ],
+            "taper": [
+              29.2,
+              3.505
+            ],
+            "catastrophic_rate": 0.58,
+            "catastrophic_rate_core": 0.67
+          },
+          "regret_vs_own_variant_mK": {
+            "roi": [
               31.84,
               3.31
             ],
@@ -6041,7 +9284,8 @@
               28.96,
               3.548
             ],
-            "catastrophic_rate": 0.58
+            "catastrophic_rate": 0.58,
+            "catastrophic_rate_core": 0.64
           },
           "chosen_counts": [
             62,
@@ -6076,6 +9320,26 @@
           },
           "regret_mK": {
             "roi": [
+              42.81,
+              2.758
+            ],
+            "bridge_core": [
+              67.06,
+              3.61
+            ],
+            "bridge_ends": [
+              66.63,
+              3.978
+            ],
+            "taper": [
+              38.06,
+              3.174
+            ],
+            "catastrophic_rate": 0.86,
+            "catastrophic_rate_core": 0.85
+          },
+          "regret_vs_own_variant_mK": {
+            "roi": [
               42.53,
               2.794
             ],
@@ -6091,7 +9355,8 @@
               37.82,
               3.213
             ],
-            "catastrophic_rate": 0.86
+            "catastrophic_rate": 0.86,
+            "catastrophic_rate_core": 0.85
           },
           "chosen_counts": [
             100,
@@ -6126,6 +9391,26 @@
           },
           "regret_mK": {
             "roi": [
+              42.81,
+              2.758
+            ],
+            "bridge_core": [
+              67.06,
+              3.61
+            ],
+            "bridge_ends": [
+              66.63,
+              3.978
+            ],
+            "taper": [
+              38.06,
+              3.174
+            ],
+            "catastrophic_rate": 0.86,
+            "catastrophic_rate_core": 0.85
+          },
+          "regret_vs_own_variant_mK": {
+            "roi": [
               42.53,
               2.794
             ],
@@ -6141,7 +9426,8 @@
               37.82,
               3.213
             ],
-            "catastrophic_rate": 0.86
+            "catastrophic_rate": 0.86,
+            "catastrophic_rate_core": 0.85
           },
           "chosen_counts": [
             100,
@@ -6176,6 +9462,26 @@
           },
           "regret_mK": {
             "roi": [
+              14.58,
+              2.73
+            ],
+            "bridge_core": [
+              27.58,
+              5.691
+            ],
+            "bridge_ends": [
+              23.02,
+              4.665
+            ],
+            "taper": [
+              12.76,
+              2.836
+            ],
+            "catastrophic_rate": 0.23,
+            "catastrophic_rate_core": 0.3
+          },
+          "regret_vs_own_variant_mK": {
+            "roi": [
               14.29,
               2.725
             ],
@@ -6191,7 +9497,8 @@
               12.52,
               2.829
             ],
-            "catastrophic_rate": 0.23
+            "catastrophic_rate": 0.23,
+            "catastrophic_rate_core": 0.25
           },
           "chosen_counts": [
             19,
@@ -6358,6 +9665,26 @@
             },
             "regret_mK": {
               "roi": [
+                2.329,
+                0.4391
+              ],
+              "bridge_core": [
+                0.9865,
+                0.2042
+              ],
+              "bridge_ends": [
+                9.193,
+                2.293
+              ],
+              "taper": [
+                2.106,
+                0.4708
+              ],
+              "catastrophic_rate": 0.05,
+              "catastrophic_rate_core": 0.03
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
                 0.5003,
                 0.4925
               ],
@@ -6373,7 +9700,8 @@
                 1.333,
                 0.2764
               ],
-              "catastrophic_rate": 0.0
+              "catastrophic_rate": 0.0,
+              "catastrophic_rate_core": 0.01
             },
             "chosen_counts": [
               0,
@@ -6408,6 +9736,26 @@
             },
             "regret_mK": {
               "roi": [
+                1.508,
+                0.3227
+              ],
+              "bridge_core": [
+                0.9122,
+                0.2198
+              ],
+              "bridge_ends": [
+                4.135,
+                0.4648
+              ],
+              "taper": [
+                1.461,
+                0.3582
+              ],
+              "catastrophic_rate": 0.03,
+              "catastrophic_rate_core": 0.02
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
                 -0.3198,
                 0.4846
               ],
@@ -6423,7 +9771,8 @@
                 0.6881,
                 0.1731
               ],
-              "catastrophic_rate": 0.0
+              "catastrophic_rate": 0.0,
+              "catastrophic_rate_core": 0.01
             },
             "chosen_counts": [
               0,
@@ -6458,6 +9807,26 @@
             },
             "regret_mK": {
               "roi": [
+                1.315,
+                0.2769
+              ],
+              "bridge_core": [
+                1.054,
+                0.2203
+              ],
+              "bridge_ends": [
+                4.294,
+                0.4956
+              ],
+              "taper": [
+                1.225,
+                0.3093
+              ],
+              "catastrophic_rate": 0.02,
+              "catastrophic_rate_core": 0.04
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
                 -0.5135,
                 0.4696
               ],
@@ -6473,7 +9842,8 @@
                 0.4526,
                 0.1434
               ],
-              "catastrophic_rate": 0.0
+              "catastrophic_rate": 0.0,
+              "catastrophic_rate_core": 0.01
             },
             "chosen_counts": [
               0,
@@ -6508,6 +9878,26 @@
             },
             "regret_mK": {
               "roi": [
+                1.714,
+                0.4368
+              ],
+              "bridge_core": [
+                3.626,
+                2.238
+              ],
+              "bridge_ends": [
+                9.752,
+                3.334
+              ],
+              "taper": [
+                1.18,
+                0.309
+              ],
+              "catastrophic_rate": 0.03,
+              "catastrophic_rate_core": 0.06
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
                 -0.1144,
                 0.3466
               ],
@@ -6523,7 +9913,8 @@
                 0.4078,
                 0.1354
               ],
-              "catastrophic_rate": 0.0
+              "catastrophic_rate": 0.0,
+              "catastrophic_rate_core": 0.01
             },
             "chosen_counts": [
               0,
@@ -6558,6 +9949,26 @@
             },
             "regret_mK": {
               "roi": [
+                1.691,
+                0.4513
+              ],
+              "bridge_core": [
+                4.348,
+                2.23
+              ],
+              "bridge_ends": [
+                10.86,
+                3.299
+              ],
+              "taper": [
+                1.019,
+                0.3019
+              ],
+              "catastrophic_rate": 0.04,
+              "catastrophic_rate_core": 0.07
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
                 -0.1377,
                 0.3383
               ],
@@ -6573,7 +9984,8 @@
                 0.246,
                 0.1217
               ],
-              "catastrophic_rate": 0.0
+              "catastrophic_rate": 0.0,
+              "catastrophic_rate_core": 0.01
             },
             "chosen_counts": [
               0,
@@ -6702,7 +10114,28 @@
                 0.01644,
                 0.08957
               ],
-              "catastrophic_rate": 0.0
+              "catastrophic_rate": 0.0,
+              "catastrophic_rate_core": 0.02
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
+                0.1022,
+                0.1196
+              ],
+              "bridge_core": [
+                0.3666,
+                0.1997
+              ],
+              "bridge_ends": [
+                1.823,
+                1.299
+              ],
+              "taper": [
+                0.01644,
+                0.08957
+              ],
+              "catastrophic_rate": 0.0,
+              "catastrophic_rate_core": 0.02
             },
             "chosen_counts": [
               0,
@@ -6752,7 +10185,28 @@
                 -0.2059,
                 0.05106
               ],
-              "catastrophic_rate": 0.0
+              "catastrophic_rate": 0.0,
+              "catastrophic_rate_core": 0.03
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
+                -0.08366,
+                0.05097
+              ],
+              "bridge_core": [
+                1.477,
+                0.8097
+              ],
+              "bridge_ends": [
+                0.3747,
+                0.1233
+              ],
+              "taper": [
+                -0.2059,
+                0.05106
+              ],
+              "catastrophic_rate": 0.0,
+              "catastrophic_rate_core": 0.03
             },
             "chosen_counts": [
               0,
@@ -6802,7 +10256,28 @@
                 -0.2064,
                 0.1064
               ],
-              "catastrophic_rate": 0.01
+              "catastrophic_rate": 0.01,
+              "catastrophic_rate_core": 0.05
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
+                -0.02319,
+                0.1075
+              ],
+              "bridge_core": [
+                2.365,
+                0.9568
+              ],
+              "bridge_ends": [
+                0.4652,
+                0.1552
+              ],
+              "taper": [
+                -0.2064,
+                0.1064
+              ],
+              "catastrophic_rate": 0.01,
+              "catastrophic_rate_core": 0.05
             },
             "chosen_counts": [
               0,
@@ -6852,7 +10327,28 @@
                 -0.2445,
                 0.1151
               ],
-              "catastrophic_rate": 0.01
+              "catastrophic_rate": 0.01,
+              "catastrophic_rate_core": 0.05
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
+                -0.0514,
+                0.1142
+              ],
+              "bridge_core": [
+                2.415,
+                0.9513
+              ],
+              "bridge_ends": [
+                0.5226,
+                0.1673
+              ],
+              "taper": [
+                -0.2445,
+                0.1151
+              ],
+              "catastrophic_rate": 0.01,
+              "catastrophic_rate_core": 0.05
             },
             "chosen_counts": [
               1,
@@ -6902,7 +10398,28 @@
                 -0.2227,
                 0.1644
               ],
-              "catastrophic_rate": 0.02
+              "catastrophic_rate": 0.02,
+              "catastrophic_rate_core": 0.05
+            },
+            "regret_vs_own_variant_mK": {
+              "roi": [
+                -0.01409,
+                0.1525
+              ],
+              "bridge_core": [
+                2.566,
+                0.9358
+              ],
+              "bridge_ends": [
+                0.7347,
+                0.1822
+              ],
+              "taper": [
+                -0.2227,
+                0.1644
+              ],
+              "catastrophic_rate": 0.02,
+              "catastrophic_rate_core": 0.05
             },
             "chosen_counts": [
               4,
@@ -6916,6 +10433,62 @@
               0
             ]
           }
+        },
+        "frozen_rule_core_samples": {
+          "sq": [0.007347, 0.05541, 0.00714, 0.009811, 0.0155, 0.01726, 0.04091, 0.002984, 0.02092, 0.01438, 0.008299, 0.2629, 0.01446, 0.01113, 0.007402, 0.01823, 0.1301, 0.005057, 0.0106, 0.008592, 0.08979, 0.01459, 0.00552, 0.006922, 0.008808, 0.01876, 0.008009, 0.001739, 0.158, 0.01342, 0.01891, 0.01722, 0.01969, 0.003489, 0.02063, 0.01534, 0.007314, 0.01214, 0.01526, 0.009442, 0.01162, 0.01622, 0.01162, 0.01432, 0.008847, 0.01561, 0.043, 0.0127, 0.01344, 0.008672, 0.01296, 0.01276, 0.007968, 0.0391, 0.01061, 0.01696, 0.01582, 0.01455, 0.01786, 0.008693, 0.01472, 0.01135, 0.008282, 0.02, 0.03836, 0.0289, 0.02709, 0.009021, 0.004723, 0.01659, 0.01149, 0.01011, 0.009531, 0.005114, 0.006564, 0.09815, 0.4244, 0.01015, 0.01098, 0.007253, 0.009302, 0.004974, 0.1436, 0.1271, 0.03248, 0.01379, 0.0326, 0.003887, 0.03903, 0.02059, 0.02657, 0.0, 0.0102, 0.007987, 0.01015, 0.007386, 0.01354, 0.1957, 0.02061, 0.01847],
+          "sq_ref": [0.007347, 0.05541, 0.00766, 0.009918, 0.01374, 0.01726, 0.04091, 0.002984, 0.02092, 0.01438, 0.004036, 0.0424, 0.01446, 0.01283, 0.004563, 0.01823, 0.1301, 0.005057, 0.0106, 0.008592, 0.04149, 0.01459, 0.00552, 0.005752, 0.00898, 0.01876, 0.007078, 0.001739, 0.158, 0.01342, 0.01891, 0.01722, 0.01969, 0.003489, 0.01366, 0.01534, 0.004163, 0.00974, 0.01401, 0.008748, 0.01162, 0.01043, 0.009394, 0.01133, 0.007498, 0.01561, 0.043, 0.008927, 0.01344, 0.008672, 0.01296, 0.01276, 0.007968, 0.03706, 0.008251, 0.01384, 0.01135, 0.01455, 0.01786, 0.008693, 0.01472, 0.005672, 0.008282, 0.02, 0.03354, 0.0289, 0.02582, 0.009021, 0.002863, 0.01659, 0.01033, 0.004756, 0.004091, 0.005114, 0.006564, 0.09815, 0.0449, 0.004893, 0.01283, 0.007253, 0.005931, 0.004765, 0.03257, 0.1271, 0.03248, 0.006739, 0.02812, 0.003887, 0.03903, 0.02059, 0.02657, 0.0, 0.005708, 0.007987, 0.01015, 0.007386, 0.006138, 0.02049, 0.02061, 0.0161],
+          "n": [256, 256, 88, 219, 196, 256, 200, 1, 256, 256, 256, 256, 50, 131, 256, 256, 256, 256, 256, 95, 256, 155, 106, 82, 256, 77, 91, 15, 256, 226, 226, 96, 68, 76, 256, 256, 256, 256, 256, 72, 231, 256, 229, 256, 256, 235, 175, 256, 158, 256, 94, 195, 256, 256, 219, 256, 176, 256, 256, 251, 251, 256, 129, 256, 168, 256, 256, 110, 97, 232, 256, 256, 256, 140, 137, 256, 256, 256, 154, 187, 256, 76, 256, 218, 256, 256, 201, 256, 115, 150, 253, 0, 256, 256, 256, 256, 256, 256, 168, 172]
+        },
+        "rule_all_longer_stable": {
+          "error_mK": {
+            "roi": [
+              23.07,
+              2.325
+            ],
+            "bridge_core": [
+              12.3,
+              1.145
+            ],
+            "bridge_ends": [
+              12.49,
+              0.5517
+            ],
+            "taper": [
+              24.65,
+              2.583
+            ]
+          },
+          "regret_mK": {
+            "roi": [
+              3.603,
+              2.255
+            ],
+            "bridge_core": [
+              2.58,
+              0.9457
+            ],
+            "bridge_ends": [
+              0.6759,
+              0.2131
+            ],
+            "taper": [
+              3.854,
+              2.514
+            ],
+            "catastrophic_rate": 0.03,
+            "catastrophic_rate_core": 0.07
+          },
+          "chosen_counts": [
+            0,
+            45,
+            53,
+            0,
+            0,
+            0,
+            0,
+            0,
+            2
+          ]
         }
       }
     }

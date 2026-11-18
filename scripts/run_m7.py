@@ -25,6 +25,7 @@ if STAGE in ("val", "test", "all"):                   # 按样本并行，每个
 import dataclasses
 import json
 import pickle
+import re
 import time
 from collections import OrderedDict
 from multiprocessing import Pool
@@ -227,12 +228,20 @@ def core_samples(t, ref):
 
 
 def rule_all_longer(r, variant="white", tol=None):
-    """最初试过的规则（已放弃，留着作对照）：最短的、使它和所有更长的截止长度都稳定的那个。"""
+    """最初的规则（已放弃，留着作对照；与提交 4a59abd 里的写法相同）：从最长的一端往短里走，
+    要求走过的截止长度都稳定；最长的一档就不稳定时停在最长的一档。"""
     ok = np.asarray(r["stab_" + variant]) <= (float(SELF["tolerance"]) if tol is None else tol)
-    for k in range(len(ok)):
-        if ok[k:].all():
-            return k
-    return int(np.argmin(r["stab_" + variant]))
+    k = len(ok) - 1
+    while k > 0 and ok[k] and ok[k - 1]:
+        k -= 1
+    return k
+
+
+def dump(obj):
+    """写成 JSON 文本：缩进 2 格，但长的数字数组（逐样本的量）写在一行里。"""
+    text = json.dumps(obj, indent=2, ensure_ascii=False)
+    number = r"-?\d[\d.eE+-]*"
+    return re.sub(r"\[\s*((?:" + number + r",\s*){12,}" + number + r")\s*\]", lambda m: "[" + ", ".join(m.group(1).replace(",", " ").split()) + "]", text)
 
 
 def fallback_fraction(recs):
@@ -360,7 +369,7 @@ def stage_val():
             recs = run(data, {"kind": "standard", "snr": snr, "line": 0.5}, (), seed0=7_000_000, label=f"验证集 热化长度 {tag} 信噪比 {snr:g}")
             out["healing_length_other_films"][f"{tag}_snr{snr:g}"] = healing_stats(recs, healing_length(fl[tag]))
     OUT_REP.mkdir(parents=True, exist_ok=True)
-    (OUT_REP / "m7_validation.json").write_text(json.dumps(out, indent=2, ensure_ascii=False))
+    (OUT_REP / "m7_validation.json").write_text(dump(out))
     fig_validation(out)
 
 
@@ -552,12 +561,14 @@ def stage_test():
                 res["rule_estL"]["length_used_um_5_50_95"] = used_stats(recs)
             else:                                                      # 热化长度没变、别的地方失配时，估计值偏不偏
                 out["healing_length_other_mismatch"][f"{name}_snr{snr:g}"] = healing_stats(recs, healing_length(kw.get("film", film)))
-        if with_L:                                                     # 同样的失配，噪声的绝对大小与主测试集相同（而不是信噪比相同）
+        if with_L or width is not None:                                # 信号变小的三种失配：噪声的绝对大小与主测试集相同（而不是信噪比相同）
             out["mismatch_equal_noise"][name] = {}
             for snr in SNRS:
-                recs = run(data, {"kind": "standard", "snr": snr, "line": 0.5}, ("estL",), ref=main_peak, label=f"{name} 噪声绝对大小相同 信噪比 {snr:g}")
+                recs = run(data, {"kind": "standard", "snr": snr, "line": 0.5}, ("estL",) if with_L else (), width=width, ref=main_peak,
+                           label=f"{name} 噪声绝对大小相同 信噪比 {snr:g}")
                 res, _ = strategies(recs, tuned(snr, 0.5, "plain"), tuned(snr, 0.5, "white"))
-                res["rule_estL"]["length_used_um_5_50_95"] = used_stats(recs)
+                if with_L:
+                    res["rule_estL"]["length_used_um_5_50_95"] = used_stats(recs)
                 res["snr_actual_median"] = r4(float(np.median([np.abs(data["stack"][i]).max() / r["sigma_true"] for i, r in enumerate(recs)])))
                 out["mismatch_equal_noise"][name][f"{snr:g}"] = res
     # 确认集：样本和噪声的随机数种子都没用过（主测试集在 M6 里已经用来量过"不白化"的失败，不算全新）
@@ -578,7 +589,7 @@ def stage_test():
                                                 minus_m6_true_snr_mK=regret(T["rule"], T["m6_true_snr"]), chosen_counts=counts(recs, rule))
     out["confirmation"]["acceptance"] = acceptance({"standard": out["confirmation"]["standard"]}, T_conf)
     out["acceptance"] = acceptance(out, T_std)
-    (OUT_REP / "m7_results.json").write_text(json.dumps(out, indent=2, ensure_ascii=False))
+    (OUT_REP / "m7_results.json").write_text(dump(out))
     fig_selfcal(out)
 
 
