@@ -499,3 +499,21 @@ def test_entry_script_writes_results_for_coarse_pixels_in_both_modes(small, tmp_
     assert {"interval_low.npy", "interval_high.npy", "peak_frame_temperature.npy", "figure.png"} <= names and "tc_map.npy" not in names
     assert json.loads((out / "result.json").read_text())["mode"] == "frames"
 
+
+
+def test_fig2a_stage_records_only_a_summary(small, tmp_path):
+    """run_m8.py 的 fig2a 阶段：把一个文件夹经接口读一遍，只留能写进 JSON 的汇总；文件夹不在时报清楚的错。"""
+    import importlib.util
+    import json
+    from pathlib import Path
+
+    spec = importlib.util.spec_from_file_location("run_m8", Path(__file__).resolve().parents[1] / "scripts" / "run_m8.py")
+    m8 = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m8)
+    with pytest.raises(SystemExit, match="setup.yaml"):
+        m8.stage_fig2a(tmp_path / "nothing here")
+    ms.demo_scan(tmp_path, small["sample"], small["cfg"], snr=50.0, binning=1, drift=0, drop=(1, 2, 4, 5, 7, 8, 10, 11), missing_rows=0, crop_half=None, seed=4)
+    out = m8.stage_fig2a(tmp_path)
+    assert out["label"] == "SYNTHETIC" and out["mode"] == "frames" and out["temperatures_K"] == pytest.approx([7.9, 8.05, 8.2, 8.35, 8.5])
+    assert out["frames_summary"]["cells_in_window"] > 0 and set(out["healing_length_um"]) == {"used", "from", "estimates", "at_temperatures_K", "consistent"}
+    assert out["data_pixel_nm"] == pytest.approx(25.0) and json.loads(json.dumps(out, ensure_ascii=False)) == out

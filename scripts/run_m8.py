@@ -6,9 +6,11 @@
                                                                 漂移、合并像素，以及全部加在一起（演示数据）
   python scripts/run_m8.py diag [--set val|confirm] [-n 样本数]   故意给错掩模的位置、角度、桥宽或热化长度，看诊断量报不报
   python scripts/run_m8.py reg                                    只看配准：形貌通道上位移和器件位置定得多准，随扫描窗口的长短和像素大小怎么变
+  python scripts/run_m8.py fig2a                                  数字化的 Fig. 2(a)（digitized；先跑 scripts/digitize_fig2a.py，数据在被忽略的
+                                                                data/fig2a/）经接口读一遍，只把汇总的数记进 reports/m8_results.json
   python scripts/run_m8.py tables                                 把结果排成表格（Markdown，打印到屏幕）
   python scripts/run_m8.py figure                                 画一个样本的例子 figures/m8_demo.png
-全部是合成数据（SYNTHETIC）。--set val 是调诊断界限时用的验证集；写进报告的数用 confirm（M7 的确认集，没有用来调过任何东西）。
+除 fig2a 以外全部是合成数据（SYNTHETIC）。--set val 是调诊断界限时用的验证集；写进报告的数用 confirm（M7 的确认集，没有用来调过任何东西）。
 结果写 reports/m8_results.json（confirm）或 reports/m8_dev.json（val）。只用本机 CPU；不需要 PyTorch。
 """
 import os
@@ -254,21 +256,39 @@ def stage_reg(n=12):
                     info = ms.demo_scan(tmp, sample, cfg, seed=seed, binning=binning, crop_half=half, missing_rows=0)
                     p = ms.prepare(ms.load_scan(tmp))
                 true = np.array(info["true_shifts_px"])
-                shift.append(np.array(p.registration["shifts_px"]) - (true - true[0]))
+                shift.append((np.array(p.registration["shifts_px"]) - (true - true[0]))[1:])   # 第一幅是参考图，位移按定义是零，不算
                 at_ref = (true[0] - np.array(p.registration["applied_px"][0]))[::-1]       # 参考图里器件相对"没有漂移时的窗口"的位移（x, y）
                 centre.append(np.array(p.reference) / p.h - (np.array(info["centre_without_drift_m"]) / p.h + at_ref))
             shift, centre = np.concatenate(shift), np.array(centre)
             out[f"{half * 1e6:g}um_bin{binning}"] = {
                 "taper_in_window_um": r4((half - cfg.bridge_length / 2) * 1e6), "pixel_nm": r4(cfg.h * binning * 1e9),
-                "shift_error_px": {"across_rms": r4(shift[:, 0].std()), "along_rms": r4(shift[:, 1].std()), "max": r4(np.abs(shift).max())},
+                "shift_error_px": {"across_rms": r4(np.sqrt(np.mean(shift[:, 0] ** 2))), "along_rms": r4(np.sqrt(np.mean(shift[:, 1] ** 2))), "max": r4(np.abs(shift).max())},
                 "centre_error_px": {"across_rms": r4(np.sqrt(np.mean(centre[:, 1] ** 2))), "along_rms": r4(np.sqrt(np.mean(centre[:, 0] ** 2))), "max": r4(np.abs(centre).max())}}
     return {"n_seeds": n, "what": "演示数据的形貌通道（50 nm 高的台阶，白噪声 0.5 nm，逐行偏移 1 nm；ASSUMED）。每幅图有 ±3 个细像素以内的随机漂移。"
-                               "shift：各幅图相对第一幅的位移的误差；centre：窄桥中心的误差。单位是数据像素", "cases": out}
+                               "shift：各幅图相对第一幅的位移的误差（不算第一幅自己）；centre：窄桥中心的误差。方均根是对零算的，单位是数据像素", "cases": out}
+
+
+# ---------------------------------------------------------------- 数字化的 Fig. 2(a)
+def stage_fig2a(folder=None):
+    """数字化的 Fig. 2(a) 经接口读一遍，只留汇总的数（二维的图不入库）。不是合成数据：label 是 digitized。"""
+    folder = Path(folder) if folder else ROOT / "data" / "fig2a"
+    if not (folder / "setup.yaml").exists():
+        raise SystemExit(f"没有找到 {folder}/setup.yaml。先用 scripts/digitize_fig2a.py 把论文的 Fig. 2(a) 数字化（论文图片不入库）。")
+    s = ms.summary(ms.analyze(ms.load_scan(folder)))
+    est = s["healing_length"]["estimate_m"]
+    d = s["diagnostics"]
+    return {"label": s["label"], "source": s["source"], "mode": s["mode"], "temperatures_K": s["temperatures_K"], "data_pixel_nm": r4(s["data_pixel_m"] * 1e9),
+            "data_shape": s["data_shape"], "whitened": s["whitened"], "fast_axis_known": s["fast_axis_along_bridge"] is not None,
+            "healing_length_um": {"used": r4(s["healing_length"]["used_m"] * 1e6), "from": s["healing_length"]["from"],
+                                  "estimates": None if est is None else [None if v is None else r4(v * 1e6) for v in est["per_temperature"]],
+                                  "at_temperatures_K": None if est is None else est["temperatures_used_K"], "consistent": None if est is None else est["consistent"]},
+            "diagnostics": {k: r4(d[k]) for k in ("misfit_over_signal", "quiet_excess") if d.get(k) is not None},
+            "frames_summary": s.get("frames_summary"), "flags": s["flags"], "notes": s["notes"]}
 
 
 # ---------------------------------------------------------------- 表格和图
 def stage_tables():
-    for fname, title in (("m8_results.json", "确认集（写进报告的数）"), ("m8_dev.json", "验证集（调诊断界限时用）")):
+    for fname, title in (("m8_results.json", "确认集（写进报告的数）"), ("m8_dev.json", "验证集（调诊断界限时用；这里是界限定下来以后用最终的界限重跑的，报警比例不算证据）")):
         path = OUT_REP / fname
         if not path.exists():
             continue
@@ -291,6 +311,17 @@ def stage_tables():
             for c in d["cases"].values():
                 a, b = c["shift_error_px"], c["centre_error_px"]
                 print(f"| {c['taper_in_window_um']} | {c['pixel_nm']} | {a['across_rms']} / {a['along_rms']}，{a['max']} | {b['across_rms']} / {b['along_rms']}，{b['max']} |")
+        if "fig2a" in out:
+            d = out["fig2a"]
+            h, f = d["healing_length_um"], d["frames_summary"] or {}
+            print(f"\n### 数字化的 Fig. 2(a) 经接口读出来的汇总（label: {d['label']}；不是合成数据，不是结论）\n")
+            print(f"- 来源：{d['source']}")
+            print(f"- {len(d['temperatures_K'])} 幅图，{d['temperatures_K']} K；数据 {d['data_shape']} 个像素，{d['data_pixel_nm']} nm；模式 {d['mode']}；白化 {d['whitened']}")
+            print(f"- 热化长度 (μm)：用的是 {h['used']}（{h['from']}）；各温度的估计 {h['estimates']}（{h['at_temperatures_K']} K），相互一致：{h['consistent']}")
+            print(f"- 诊断量：{d['diagnostics']}")
+            print(f"- 逐幅反卷积的汇总：{f}")
+            for x in d["flags"]:
+                print(f"- 报警：{x}")
         if "diag" in out:
             d = out["diag"]
             print(f"\n### 表 2 故意给错的输入：诊断量报不报（{d['n']} 个样本；界限 {d['limits']}）\n")
@@ -372,11 +403,14 @@ if __name__ == "__main__":
     ap.add_argument("--set", default="confirm", choices=("val", "confirm"))
     ap.add_argument("-n", type=int, default=40)
     a = ap.parse_args()
-    if a.stage in ("demo", "diag", "reg"):
+    if a.stage in ("demo", "diag", "reg", "fig2a"):
         path = OUT_REP / ("m8_results.json" if a.set == "confirm" else "m8_dev.json")
         out = json.loads(path.read_text()) if path.exists() else {"note": "合成数据（SYNTHETIC）。" + ("确认集：M7 的 100 个新种子样本的前 n 个，没有用来调过任何东西" if a.set == "confirm"
                                                                                                else "验证集的前 n 个样本：调诊断界限时用，不写进报告的结论")}
-        out[a.stage] = stage_demo(a.set, a.n) if a.stage == "demo" else stage_diag(a.set, a.n) if a.stage == "diag" else stage_reg()
+        if a.stage == "fig2a" and a.set != "confirm":
+            raise SystemExit("fig2a 只写 reports/m8_results.json，不要加 --set val")
+        out[a.stage] = (stage_demo(a.set, a.n) if a.stage == "demo" else stage_diag(a.set, a.n) if a.stage == "diag" else stage_reg() if a.stage == "reg"
+                        else stage_fig2a())
         path.write_text(json.dumps(out, indent=2, ensure_ascii=False))
     elif a.stage == "tables":
         stage_tables()

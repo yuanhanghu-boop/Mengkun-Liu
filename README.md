@@ -146,12 +146,13 @@ python scripts/analyze_scan.py 数据目录
 python scripts/analyze_scan.py --demo --keep 某个目录
 ```
 
-M8 的检验（全部是合成数据；用 M6、M7 生成的 `data/wp4/` 里的样本，没有就自动生成）。`demo`：各种情形下的 Tc 误差与原始网格比较（4 核、40 个样本约 35 分钟）；`diag`：故意给错掩模的位置、角度、桥宽或热化长度，看诊断量报不报（30 个样本约 36 分钟）；`reg`：配准的精度（约 15 秒）。默认用 M7 的确认集，写 `reports/m8_results.json`；`--set val` 用验证集（调诊断界限时用），写 `reports/m8_dev.json`：
+M8 的检验（除 `fig2a` 以外全部是合成数据；用 M6、M7 生成的 `data/wp4/` 里的样本，没有就自动生成）。`demo`：各种情形下的 Tc 误差与原始网格比较（4 核、40 个样本约 35 分钟）；`diag`：故意给错掩模的位置、角度、桥宽或热化长度，看诊断量报不报（30 个样本约 36 分钟）；`reg`：配准的精度（不到 1 分钟）；`fig2a`：数字化的 Fig. 2(a) 经接口读一遍，只把汇总的数记进 `reports/m8_results.json`（要先有下面一步生成的 `data/fig2a/`）。默认用 M7 的确认集，写 `reports/m8_results.json`；`--set val` 用验证集（调诊断界限时用），写 `reports/m8_dev.json`：
 
 ```bash
 python scripts/run_m8.py demo
-python scripts/run_m8.py diag
+python scripts/run_m8.py diag -n 30
 python scripts/run_m8.py reg
+python scripts/run_m8.py fig2a
 python scripts/run_m8.py tables > reports/m8_tables.md
 python scripts/run_m8.py figure
 ```

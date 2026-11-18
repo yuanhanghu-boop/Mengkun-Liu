@@ -3,7 +3,7 @@
   "diag": {
     "n": 20,
     "limits": {
-      "centroid_over_width": 0.15,
+      "centroid_over_width": 0.08,
       "tilt_deg": 0.8,
       "quiet_excess": 1.3,
       "healing_ratio": 1.3,
@@ -370,8 +370,8 @@
           "should_be_flagged": true,
           "flagged_fraction": 1.0,
           "flag_kinds": {
-            "misfit": 20,
-            "tilt": 20
+            "tilt": 20,
+            "misfit": 20
           },
           "error_mK": {
             "roi": 30.66,
@@ -411,8 +411,8 @@
           "should_be_flagged": true,
           "flagged_fraction": 1.0,
           "flag_kinds": {
-            "misfit": 20,
             "tilt": 20,
+            "misfit": 20,
             "stability": 8
           },
           "error_mK": {
@@ -451,8 +451,8 @@
           "should_be_flagged": true,
           "flagged_fraction": 1.0,
           "flag_kinds": {
-            "misfit": 20,
             "tilt": 20,
+            "misfit": 20,
             "stability": 4
           },
           "error_mK": {
@@ -651,8 +651,8 @@
           "should_be_flagged": true,
           "flagged_fraction": 1.0,
           "flag_kinds": {
-            "centre vs topography": 20,
             "centroid": 20,
+            "centre vs topography": 20,
             "misfit": 20,
             "stability": 3
           },
@@ -692,8 +692,8 @@
           "should_be_flagged": true,
           "flagged_fraction": 1.0,
           "flag_kinds": {
-            "centre vs topography": 20,
             "centroid": 20,
+            "centre vs topography": 20,
             "misfit": 20
           },
           "error_mK": {
