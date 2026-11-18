@@ -25,8 +25,9 @@ def quiet_pixels(mask, margin_px=6):
     return ~binary_dilation(mask, structure=np.ones((3, 3), bool), iterations=margin_px)
 
 
-def estimate_noise(stack, mask, fast_axis=1, margin_px=6, min_pixels=8):
+def estimate_noise(stack, mask, fast_axis=1, margin_px=6, min_pixels=8, valid=None):
     """从数据本身估计噪声。stack 是 (N_T, ny, nx) 的整幅图（含薄膜之外的像素）。
+    valid：(ny, nx) 的布尔图，False 的像素没有数据（缺行、图的边缘），不参加估计；默认全部可用。
 
     返回 {"sigma": 白噪声的标准差, "row_fraction": 逐行偏移的标准差 / σ, "source": 用的是哪种估计, "n_lines": 用到的行数}。
     做法：在衬底像素上（没有信号），同一行内的起伏给 σ；各行平均值之间的起伏是 τ² + σ²/m（m 是该行的衬底像素数），
@@ -34,9 +35,10 @@ def estimate_noise(stack, mask, fast_axis=1, margin_px=6, min_pixels=8):
     衬底像素不够时退到沿快轴的二阶差分：它去掉了偏移和缓变的信号，白噪声下方差是 6σ²；这时估不出行偏移，row_fraction 给 None。
     """
     stack = np.asarray(stack, float)
+    valid = np.ones(mask.shape, bool) if valid is None else np.asarray(valid, bool)
     if fast_axis == 0:
-        stack, mask = stack.transpose(0, 2, 1), mask.T
-    quiet = quiet_pixels(mask, margin_px)
+        stack, mask, valid = stack.transpose(0, 2, 1), mask.T, valid.T
+    quiet = quiet_pixels(mask, margin_px) & valid
     m = quiet.sum(axis=1)
     lines = np.nonzero(m >= min_pixels)[0]
     if len(lines) >= 4:
@@ -56,6 +58,7 @@ def estimate_noise(stack, mask, fast_axis=1, margin_px=6, min_pixels=8):
         return {"sigma": float(np.sqrt(sigma2)), "row_fraction": float(np.sqrt(tau2 / sigma2)), "source": "substrate",
                 "n_lines": int(len(lines))}
     d2 = stack[:, :, :-2] - 2 * stack[:, :, 1:-1] + stack[:, :, 2:]
+    d2 = d2[:, valid[:, :-2] & valid[:, 1:-1] & valid[:, 2:]]
     mad = np.median(np.abs(d2 - np.median(d2)))
     return {"sigma": float(1.4826 * mad / np.sqrt(6.0)), "row_fraction": None, "source": "second difference", "n_lines": 0}
 
@@ -155,6 +158,43 @@ def predictive_rules(dec, stack, cutoffs, noise, rng, clean=None, n_probe=4):
 
 
 # ---------------------------------------------------------------- 热化长度
+def half_whiten(v, line, row_fraction):
+    """W^(1/2)·v：每条扫描线减去它的平均值的一部分。v 是 (n, …)，line 是每个像素所在扫描线的编号。
+
+    每条线上 W = I − (c/s)·11ᵀ，c = ρ²s/(1 + ρ²s)，它的平方根是 I − [(1 − √(1−c))/s]·11ᵀ。
+    """
+    if not row_fraction:
+        return v
+    s = np.bincount(line).astype(float)
+    c = row_fraction**2 * s / (1 + row_fraction**2 * s)
+    frac = (1 - np.sqrt(1 - c)) / np.maximum(s, 1)
+    sums = np.zeros((len(s),) + v.shape[1:])
+    np.add.at(sums, line, v)
+    return v - (frac.reshape((-1,) + (1,) * (v.ndim - 1)) * sums)[line]
+
+
+def fit_lengths(Gw, y, lengths):
+    """一个温度：对每个候选的 L 做非负最小二乘，取残差最小的，在 ln L 上做抛物线插值。返回 (L, 拟合解释掉的比例)。"""
+    rss = np.array([nnls(G, y)[1] ** 2 for G in Gw])
+    k = int(np.argmin(rss))
+    L = lengths[k]
+    if 0 < k < len(rss) - 1:
+        a, b, c = rss[k - 1], rss[k], rss[k + 1]
+        if a - 2 * b + c > 0:
+            L = float(np.exp(np.log(L) + 0.5 * (a - c) / (a - 2 * b + c) * np.log(lengths[k + 1] / lengths[k])))
+    return float(L), 1 - rss[k] / float(y @ y)
+
+
+def combine_lengths(est, explained, used, lengths, consistency=1.5):
+    """各温度的估计合成一个结果（字典的含义见 HealingLengthEstimator.estimate）。"""
+    est = np.array(est)
+    inside = bool(len(est)) and bool(np.all((est > lengths[0]) & (est < lengths[-1])))
+    ok = inside and len(est) >= 2 and est.max() / est.min() <= consistency
+    return {"length": float(np.median(est)) if len(est) else None, "lower": float(est.min()) if len(est) else None,
+            "upper": float(est.max()) if len(est) else None, "per_temperature": est.tolist(), "temps_used": list(used),
+            "consistent": bool(ok), "explained": float(np.min(explained)) if explained else None}
+
+
 class HealingLengthEstimator:
     """从信号在源区之外的尾巴估计热化长度。
 
@@ -192,15 +232,7 @@ class HealingLengthEstimator:
 
         每一行上 W = I − (c/s)·11ᵀ，c = ρ²s/(1 + ρ²s)，它的平方根是 I − [(1 − √(1−c))/s]·11ᵀ。
         """
-        if not row_fraction:
-            return v
-        line = line_index(self.fit, fast_axis)
-        s = np.bincount(line).astype(float)
-        c = row_fraction**2 * s / (1 + row_fraction**2 * s)
-        frac = (1 - np.sqrt(1 - c)) / np.maximum(s, 1)
-        sums = np.zeros((len(s),) + v.shape[1:])
-        np.add.at(sums, line, v)
-        return v - (frac.reshape((-1,) + (1,) * (v.ndim - 1)) * sums)[line]
+        return half_whiten(v, line_index(self.fit, fast_axis), row_fraction)
 
     def pick_temperatures(self, stack, min_signal=0.2):
         """"只有窄桥在转变"的温度：源区的总信号最大的那个温度，以及比它低、总信号不小于最大值 min_signal 倍的温度。"""
@@ -220,19 +252,7 @@ class HealingLengthEstimator:
         Gw = [self._half_whiten(G, rho, fast_axis) for G in self.G]
         est, explained = [], []
         for j in used:
-            y = self._half_whiten(np.asarray(stack[j], float)[self.fit], rho, fast_axis)
-            rss = np.array([nnls(G, y)[1] ** 2 for G in Gw])
-            k = int(np.argmin(rss))
-            L = self.lengths[k]
-            if 0 < k < len(rss) - 1:                                     # 在 ln L 上做抛物线插值
-                a, b, c = rss[k - 1], rss[k], rss[k + 1]
-                if a - 2 * b + c > 0:
-                    L = float(np.exp(np.log(L) + 0.5 * (a - c) / (a - 2 * b + c) * np.log(self.lengths[k + 1] / self.lengths[k])))
-            est.append(float(L))
-            explained.append(1 - rss[k] / float(y @ y))
-        est = np.array(est)
-        inside = bool(len(est)) and bool(np.all((est > self.lengths[0]) & (est < self.lengths[-1])))
-        ok = inside and len(est) >= 2 and est.max() / est.min() <= consistency
-        return {"length": float(np.median(est)) if len(est) else None, "lower": float(est.min()) if len(est) else None,
-                "upper": float(est.max()) if len(est) else None, "per_temperature": est.tolist(), "temps_used": used,
-                "consistent": bool(ok), "explained": float(np.min(explained)) if explained else None}
+            L, expl = fit_lengths(Gw, self._half_whiten(np.asarray(stack[j], float)[self.fit], rho, fast_axis), self.lengths)
+            est.append(L)
+            explained.append(expl)
+        return combine_lengths(est, explained, used, self.lengths, consistency)
