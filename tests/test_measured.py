@@ -115,7 +115,12 @@ def test_registration_recovers_subpixel_shifts():
 
 
 def test_integer_alignment_minimises_the_residual():
-    """整数对齐以后剩下的偏差小于半个像素；位移一半是整数、一半是半整数时正好是 ±0.25。平移数组不插值。"""
+    """整数对齐以后剩下的偏差小于半个像素；位移一半是整数、一半是半整数时正好是 ±0.25；参考图不动；
+    位移本来就接近整数时不多挪一个像素。平移数组不插值。"""
+    whole, rest, mean = ms.integer_alignment(np.array([[0.0, 0.0], [0.05, -0.04], [0.1, 0.02], [0.15, 0.0], [1e-13, -1e-13]]))
+    assert not whole.any() and np.abs(mean).max() < 0.1
+    whole, rest, _ = ms.integer_alignment(np.array([[0.0, 0.0], [2.6, -1.4], [-0.6, 0.4]]))
+    assert np.array_equal(whole[0], [0, 0]) and whole[1][0] == 3 and np.abs(rest).max() < 0.5
     s = np.array([[0.0, 0.0], [0.5, -1.5], [1.0, 2.0], [-0.5, 0.5], [1.5, -0.5]])
     whole, rest, mean = ms.integer_alignment(s)
     assert np.abs(rest).max() < 0.5 and np.allclose(s, whole + rest + mean, rtol=0, atol=1e-12) and np.allclose(rest.mean(axis=0), 0, rtol=0, atol=1e-12)
@@ -192,7 +197,10 @@ def small():
     f = expit((np.array(TEMPS)[:, None, None] - tc) / 0.02)
     p = np.zeros(g.mask.shape)
     p[g.mask] = dec.p
-    return {"cfg": cfg, "g": g, "L": L, "dec": dec, "tc": tc, "sample": {"stack": dec.blur(p * f * (1 - f)), "tc": tc}}
+    w = p * f * (1 - f)
+    K_full = ms.tip_operator_full(g, cfg.tip_radius)                    # 衬底上针尖够得着薄膜的像素也有信号，与 WP1 的正向模型一样
+    stack = np.stack([(K_full @ dec._factor(None).solve(w[k][g.mask])).reshape(g.mask.shape) for k in range(len(TEMPS))])
+    return {"cfg": cfg, "g": g, "L": L, "dec": dec, "tc": tc, "w": w, "sample": {"stack": stack, "tc": tc}}
 
 
 def test_demo_on_the_original_grid_reproduces_the_m7_pipeline(small, tmp_path):
@@ -204,11 +212,12 @@ def test_demo_on_the_original_grid_reproduces_the_m7_pipeline(small, tmp_path):
     assert scan.label == "SYNTHETIC" and np.allclose(scan.temps, TEMPS, rtol=0, atol=1e-9)      # 存的是温度计读数，读进来换回样品温度
     res = ms.analyze(scan, healing=small["L"])
     p = res["prepared"]
-    rows = np.nonzero(g.mask.any(axis=1))[0]                            # 计算域是薄膜的外接矩形：去掉上下空的行
+    rows = np.nonzero(g.mask.any(axis=1))[0]                            # 薄膜的外接矩形：去掉上下空的行
     film = g.mask[rows[0]:rows[-1] + 1]
-    assert res["refine"] == 1 and np.array_equal(res["geom"].mask, film) and res["flags"] == [] and res["healing"]["from"] == "given"
-    assert np.abs(res["model_shift_px"]).max() == 0
-    j0 = info["extra"] - info["window"][0] + rows[0]                    # 计算域的第 0 行在窗口里的行号
+    model = res["geom"].mask                                            # 计算域在外接矩形上下各多留了几行空的格点
+    assert res["refine"] == 1 and np.array_equal(model[model.any(axis=1)], film) and res["flags"] == [] and res["healing"]["from"] == "given"
+    assert np.abs(res["model_shift_px"]).max() == 0 and res["prior"] == "potential flow"
+    j0 = info["extra"] - info["window"][0] + rows[0]                    # 薄膜的第一行在窗口里的行号
     crop = lambda a: a[..., j0:j0 + film.shape[0], :]
     noise = sc.estimate_noise(scan.stack, p.mask, margin_px=6)
     assert np.isclose(noise["sigma"], res["noise"]["sigma"], rtol=1e-12, atol=0) and abs(noise["sigma"] / info["sigma"] - 1) < 0.05
@@ -277,7 +286,7 @@ def test_subpixel_drift_is_handled_by_the_model_not_by_resampling(small, tmp_pat
         err[name] = np.sqrt(np.mean((res["tc"] - truth)[core] ** 2))
         if name == "sampled":
             assert res["refine"] == 2 and res["grid"]["h"] == 25e-9 and len({tuple(s) for s in res["model_shift_px"]}) > 1 and res["flags"] == []
-            assert res["diagnostics"]["unmodelled_shift_max_px"] < 0.13
+            assert res["diagnostics"]["unmodelled_shift_max_px"] < 0.13 and abs(res["diagnostics"]["centroid_offset_px"]) < 0.3
         else:
             assert any("没有算进模型" in f for f in res["flags"])
     assert err["sampled"] < 0.012 and err["integer"] > 1.5 * err["sampled"], err
@@ -293,14 +302,16 @@ def test_demo_with_drift_binning_and_missing_rows_runs_end_to_end(small, tmp_pat
     p = res["prepared"]
     true = np.array(info["true_shifts_px"])
     assert np.abs(np.array(p.registration["shifts_px"]) - (true - true[0])).max() < 0.15
-    assert p.registration["residual_max_px"] < 0.5 and p.registration["centre_from"] == "topography"
+    assert p.registration["rest_spread_px"] < 0.5 and p.registration["centre_from"] == "topography" and np.array_equal(p.registration["applied_px"][0], [0, 0])
+    at_ref = np.array(info["centre_without_drift_m"]) / p.h + true[0][::-1]                    # 参考图里窄桥中心的真实位置（数据像素）
+    assert np.abs(np.array(p.reference) / p.h - at_ref).max() < 0.15
     assert res["refine"] == 2 and res["tc"].shape == (2 * p.mask.shape[0], 2 * p.mask.shape[1])          # 结果在加密一倍的模型网格上
     assert res["geom"].mask.shape[1] > res["tc"].shape[1]               # 计算域比窗口长：薄膜伸出窗口的部分算进去了
     truth = ms.demo_truth(small["tc"], g.mask, info, res)
     u = res["grid"]["U"]
     core = np.isfinite(truth) & np.isfinite(res["tc"]) & (np.abs(u) < 0.4e-6) & (np.abs(u - 0.2e-6) > 0.25e-6)
     lead = np.isfinite(truth) & np.isfinite(res["tc"]) & (np.abs(u) > 0.75e-6)
-    assert abs(np.median((res["tc"] - truth)[core])) < 0.03 and abs(np.median((res["tc"] - truth)[lead])) < 0.03
+    assert np.sqrt(np.mean((res["tc"] - truth)[core] ** 2)) < 0.012 and np.sqrt(np.mean((res["tc"] - truth)[lead] ** 2)) < 0.03
     out = ms.summary(res)
     import json
     assert json.loads(json.dumps(out))["label"] == "SYNTHETIC" and out["mode"] == "tc" and out["tc_K"]["median_in_roi"] > 8.0
@@ -333,6 +344,18 @@ def test_sparse_temperatures_fall_back_to_frame_by_frame_deconvolution(small, tm
     u = res["grid"]["U"]
     inside = res["grid"]["mask"] & (np.abs(u) < 0.3e-6) & (np.abs(u - 0.2e-6) > 0.25e-6)
     assert np.all(lo[inside] <= 8.15 + 1e-9) and np.all(hi[inside] >= 8.15 - 1e-9) and np.all((hi - lo)[inside] <= 0.3 + 1e-9)
+    assert np.allclose(res["peak_frame_temperature"][inside], 8.20, rtol=0, atol=1e-9)          # 留下的温度是 7.90、8.05、8.20、8.35、8.50
+    # 最热的一幅图低于展宽段的 Tc（8.35 K）时，那里的区间上端是开的；没有任何转变的数据不给区间
+    ms.demo_scan(tmp_path / "b", small["sample"], cfg, snr=50.0, binning=1, drift=0, drop=(1, 2, 4, 5, 7, 9, 10, 11, 12), missing_rows=0, crop_half=None, seed=4)
+    res = ms.analyze(ms.load_scan(tmp_path / "b"), healing=small["L"])                          # 7.90、8.05、8.20、8.30
+    lo, hi = res["interval"]
+    lead = res["grid"]["mask"] & (np.abs(res["grid"]["U"]) > 0.8e-6)
+    assert res["mode"] == "frames" and np.isnan(hi[lead]).mean() > 0.9 and np.allclose(lo[lead][np.isfinite(lo[lead])], 8.20, rtol=0, atol=1e-9)
+    assert res["frames_summary"]["peak_in_last_frame"] > 0.5 * lead.sum() and any("最热的一幅图" in n for n in res["notes"])
+    quiet = {**small["sample"], "stack": 1e-6 * small["sample"]["stack"]}                       # 信号小到只剩噪声
+    ms.demo_scan(tmp_path / "c", quiet, cfg, snr=1e-4, binning=1, drift=0, drop=(1, 2, 4, 5, 7, 8, 10, 11), missing_rows=0, crop_half=None, seed=4)
+    res = ms.analyze(ms.load_scan(tmp_path / "c"), healing=small["L"])
+    assert np.isfinite(res["interval"][0]).mean() < 0.05 and res["frames_summary"]["without_clear_peak"] > 0.9 * res["frames_summary"]["cells_in_window"]
 
 
 def test_vertical_bridge_is_handled_by_transposing(small, tmp_path):
@@ -347,5 +370,132 @@ def test_vertical_bridge_is_handled_by_transposing(small, tmp_path):
     a = ms.analyze(ms.load_scan(tmp_path / "a"), healing=small["L"], cutoff=85e-9)
     b = ms.analyze(ms.load_scan(tmp_path / "b"), healing=small["L"], cutoff=85e-9)
     assert b["prepared"].transposed and not a["prepared"].transposed and b["prepared"].fast_axis == 1 and b["whitened"]
-    assert np.allclose(a["tc"], b["tc"], rtol=0, atol=1e-9, equal_nan=True) and np.isclose(a["noise"]["row_fraction"], b["noise"]["row_fraction"], rtol=1e-9, atol=0)
+    assert b["tc"].shape == a["tc"].T.shape and np.allclose(a["tc"].T, b["tc"], rtol=0, atol=1e-9, equal_nan=True)      # 输出转回了输入的取向
+    assert np.isclose(a["noise"]["row_fraction"], b["noise"]["row_fraction"], rtol=1e-9, atol=0)
+    assert np.allclose(a["grid"]["U"].T, b["grid"]["U"], rtol=0, atol=1e-12) and a["grid"]["centre_m"] == b["grid"]["centre_m"][::-1]
+
+
+def test_model_lines_up_with_every_frame_of_drifting_data(small, tmp_path):
+    """几乎没有噪声的演示数据（50 nm 像素、各幅图差半个像素）：模型按各幅图的位移取样以后，Tc 的方均根误差只有几 mK，
+    拟合没解释掉的信号不到 3%。位移的符号、器件位置的换算有一处反了，误差会到几十到一百 mK。"""
+    cfg, g = small["cfg"], small["g"]
+    for seed in (7, 9, 11):
+        folder = tmp_path / str(seed)
+        info = ms.demo_scan(folder, small["sample"], cfg, snr=1e4, line=0.0, drop=(), crop_half=1.05e-6, missing_rows=0, seed=seed)
+        res = ms.analyze(ms.load_scan(folder), healing=small["L"], cutoff=65e-9)
+        truth = ms.demo_truth(small["tc"], g.mask, info, res)
+        u = res["grid"]["U"]
+        # 避开凹陷（65 nm 的截止长度分辨不了它）和窄桥两端（夹具里那里是 0.2 K 的突变，50 nm 的像素定它的位置只能准到一个模型格点）
+        film = np.isfinite(truth) & np.isfinite(res["tc"]) & (np.abs(u) < 0.9e-6) & (np.abs(u - 0.2e-6) > 0.25e-6) & (np.abs(np.abs(u) - 0.6e-6) > 0.06e-6)
+        assert np.sqrt(np.mean((res["tc"] - truth)[film] ** 2)) < 0.006, seed
+        assert res["diagnostics"]["misfit_over_signal"] < 0.04 and abs(res["diagnostics"]["centroid_offset_px"]) < 0.15, seed
+        assert len({tuple(s) for s in res["model_shift_px"]}) > 1
+
+
+def test_centre_given_in_setup_refers_to_the_coldest_frame(small, tmp_path):
+    """setup.yaml 里给的 device.centre 是温度最低的那幅图里窄桥中心的位置：有形貌、有漂移时，给对了与自动定位的结果一样，
+    也不报警；给错两个像素时报出来。"""
+    cfg, g = small["cfg"], small["g"]
+    info = ms.demo_scan(tmp_path, small["sample"], cfg, snr=100.0, drop=(), crop_half=1.05e-6, missing_rows=0, seed=9)
+    auto = ms.analyze(ms.load_scan(tmp_path), healing=small["L"], cutoff=85e-9)
+    setup = yaml.safe_load((tmp_path / "setup.yaml").read_text())
+    true0 = np.array(info["centre_without_drift_m"]) + np.array(info["true_shifts_px"][0])[::-1] * setup["pixel"][0]
+    for offset, flagged in ((0.0, False), (2.0, True)):
+        setup["device"]["centre"] = [float(true0[0]), float(true0[1] + offset * setup["pixel"][1])]
+        (tmp_path / "setup.yaml").write_text(yaml.safe_dump(setup))
+        res = ms.analyze(ms.load_scan(tmp_path), healing=small["L"], cutoff=85e-9)
+        assert res["prepared"].registration["centre_from"] == "setup.yaml"
+        assert abs(res["prepared"].registration["centre_minus_topography_px"][1] - offset) < 0.2
+        if flagged:
+            assert any("device.centre" in f for f in res["flags"])
+        else:
+            truth = ms.demo_truth(small["tc"], g.mask, info, res)
+            u = res["grid"]["U"]
+            film = np.isfinite(truth) & np.isfinite(res["tc"]) & (np.abs(u) < 0.9e-6) & (np.abs(u - 0.2e-6) > 0.25e-6) & (np.abs(np.abs(u) - 0.6e-6) > 0.06e-6)
+            rms = np.sqrt(np.mean((res["tc"] - truth)[film] ** 2))
+            assert res["flags"] == [] and rms < 0.01 and np.abs(np.array(res["grid"]["centre_m"]) - np.array(auto["grid"]["centre_m"])).max() < 0.2 * 50e-9
+
+
+def test_device_is_located_despite_drift_and_missing_signal_rows(small, tmp_path):
+    """器件的位置由形貌定，不受信号里缺行和对齐后缺的边的影响：误差不超过 0.15 个数据像素。"""
+    cfg = small["cfg"]
+    for binning, seed in ((2, 3), (1, 4), (2, 5)):
+        folder = tmp_path / f"{binning}_{seed}"
+        info = ms.demo_scan(folder, small["sample"], cfg, snr=50.0, binning=binning, drop=(), crop_half=1.05e-6, missing_rows=4, seed=seed)
+        p = ms.prepare(ms.load_scan(folder))
+        true = np.array(info["true_shifts_px"])
+        at_ref = np.array(info["centre_without_drift_m"]) / p.h + (true[0] - np.array(p.registration["applied_px"][0]))[::-1]
+        assert np.abs(np.array(p.reference) / p.h - at_ref).max() < 0.15, (binning, seed)
+
+
+def test_rotated_closed_device_gets_a_usable_prior_and_runs(small, tmp_path):
+    """器件相对网格转了角度、而且整个在计算域里（左右两列只剩角上的格点）：先验改按局部宽度估，窄桥里仍是 1，分析能跑完。"""
+    cfg, h = small["cfg"], 25e-9
+    for angle in (3.0, 20.0):
+        shape, centre = (80, 120), (60.3 * h, 39.6 * h)
+        mask = ms.film_mask(shape, (h, h), {"design": DESIGN}, centre, angle)
+        geom = Geometry(h, mask, np.zeros(shape))
+        U, V = ms.device_coordinates(shape, (h, h), centre, angle)
+        tc = np.where(np.abs(U) < DESIGN["bridge_length"] / 2, 8.15, 8.35)
+        f = expit((np.array(TEMPS)[:, None, None] - tc) / 0.02)
+        notes = []
+        prior, origin_of = ms.current_prior(geom, U, mask & (np.abs(U) < 0.6e-6), angle, notes)
+        bridge = (np.abs(U) < 0.5e-6)[mask]
+        assert origin_of == "local width" and np.all(np.isfinite(prior)) and 0.8 < np.median(prior[bridge]) < 1.25 and notes
+        w = np.zeros(shape)
+        w[mask] = prior
+        w = w * f * (1 - f)
+        M = bl.ThermalDeconvolver(geom, small["L"], cfg.tip_radius, prior="flat")
+        K_full = ms.tip_operator_full(geom, cfg.tip_radius)
+        stack = np.stack([(K_full @ M._factor(None).solve(w[k][mask])).reshape(shape) for k in range(len(TEMPS))])
+        rng = np.random.default_rng(int(angle))
+        noisy = stack + 0.02 * stack.max() * rng.standard_normal(stack.shape)
+        setup = _setup([{"temperature": float(T), "file": f"{k}.npy"} for k, T in enumerate(TEMPS)])
+        setup["device"].update(centre=[float(centre[0]), float(centre[1])], angle=angle)
+        ms.save_scan(tmp_path / str(angle), setup, {f"{k}.npy": noisy[k] for k in range(len(TEMPS))})
+        res = ms.analyze(ms.load_scan(tmp_path / str(angle)), healing=small["L"], cutoff=85e-9)
+        core = res["grid"]["mask"] & (np.abs(res["grid"]["U"]) < 0.4e-6)
+        assert res["prior"] == "local width" and np.sqrt(np.mean((res["tc"][core] - 8.15) ** 2)) < 0.02
+
+
+def test_more_metadata_checks(tmp_path):
+    """角度必须给；长度写成微米、形状不对的 valid 图、只有一个温度，都报错。"""
+    a = np.zeros((24, 96))
+    images = [{"temperature": 8.0, "file": "a.npy"}, {"temperature": 8.1, "file": "b.npy"}]
+    cases = [(lambda s: s["device"].pop("angle"), "angle"), (lambda s: s["device"]["design"].update(bridge_width=0.2), "单位是 m"),
+             (lambda s: s["device"].update(centre=[1.0e-6]), "centre"), (lambda s: s["images"][0].update(valid="v.npy"), "形状"),
+             (lambda s: s["images"][1].update(temperature=8.0), "两个不同的温度"), (lambda s: s["temperature"].update(calibrated="yes"), "calibrated"),
+             (lambda s: s["images"][0].update(topography="a.npy"), "topography")]
+    for change, message in cases:
+        setup = _setup([dict(i) for i in images])
+        change(setup)
+        ms.save_scan(tmp_path, setup, {"a.npy": a, "b.npy": a, "v.npy": np.ones((3, 3), bool)})
+        with pytest.raises(ValueError, match=message):
+            ms.load_scan(tmp_path)
+    setup = _setup([dict(i) for i in images])
+    setup["device"]["design"]["bridge_width"] = "2e-7"                 # PyYAML 把不带小数点的科学计数法读成字符串：照样当数用
+    ms.save_scan(tmp_path, setup, {"a.npy": a, "b.npy": a})
+    assert ms.load_scan(tmp_path).device["design"]["bridge_width"] == 2e-7
+
+
+def test_entry_script_writes_results_for_coarse_pixels_in_both_modes(small, tmp_path):
+    """入口脚本在像素粗（模型网格加密）时两种模式都能出图和结果；换模式以后上一次的结果不留下。"""
+    import importlib.util
+    import json
+    from pathlib import Path
+
+    spec = importlib.util.spec_from_file_location("analyze_scan", Path(__file__).resolve().parents[1] / "scripts" / "analyze_scan.py")
+    cli = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(cli)
+    ms.demo_scan(tmp_path, small["sample"], small["cfg"], snr=50.0, drop=(), crop_half=1.05e-6, missing_rows=0, seed=8)
+    res, out = cli.run(tmp_path, healing=small["L"], cutoff=85e-9)
+    names = {f.name for f in out.iterdir()}
+    assert {"result.json", "tc_map.npy", "sensitivity.npy", "figure.png"} <= names and ("tc_map_plain.npy" in names) == res["whitened"]
+    saved = json.loads((out / "result.json").read_text())
+    assert saved["label"] == "SYNTHETIC" and saved["metadata"]["bias_current"] == small["cfg"].bias_current and saved["refine"] == 2
+    assert np.load(out / "tc_map.npy").shape == (2 * res["prepared"].mask.shape[0], 2 * res["prepared"].mask.shape[1])
+    res, out = cli.run(tmp_path, healing=small["L"], mode="frames")
+    names = {f.name for f in out.iterdir()}
+    assert {"interval_low.npy", "interval_high.npy", "peak_frame_temperature.npy", "figure.png"} <= names and "tc_map.npy" not in names
+    assert json.loads((out / "result.json").read_text())["mode"] == "frames"
 

@@ -51,6 +51,8 @@ def estimate_noise(stack, mask, fast_axis=1, margin_px=6, min_pixels=8, valid=No
             means.append(mu)
             inv_m.append(1.0 / v.shape[1])
         sigma2 = ss / dof
+        if sigma2 <= 0:
+            raise ValueError("衬底像素上的数完全相同，估不出噪声：背景是不是被填成了常数或被截断了？")
         means = np.array(means)                                         # (行, N_T)
         means = means - means.mean(axis=0, keepdims=True)
         var_lines = float((means**2).sum() / ((len(lines) - 1) * means.shape[1]))
@@ -60,6 +62,8 @@ def estimate_noise(stack, mask, fast_axis=1, margin_px=6, min_pixels=8, valid=No
     d2 = stack[:, :, :-2] - 2 * stack[:, :, 1:-1] + stack[:, :, 2:]
     d2 = d2[:, valid[:, :-2] & valid[:, 1:-1] & valid[:, 2:]]
     mad = np.median(np.abs(d2 - np.median(d2)))
+    if not mad > 0:
+        raise ValueError("图里相邻像素的差一半以上是零，估不出噪声：数据是不是被平滑、量化或截断过？")
     return {"sigma": float(1.4826 * mad / np.sqrt(6.0)), "row_fraction": None, "source": "second difference", "n_lines": 0}
 
 

@@ -9,7 +9,8 @@
   5. 诊断量：掩模放得对不对、热化长度对不对、残差里有没有结构。
 
 坐标：数组的行号是 y、列号是 x，像素 (j, i) 的中心在 ((i + 0.5)·dx, (j + 0.5)·dy)。器件坐标 (u, v)：
-u 沿电流方向（窄桥的轴线），v 横向，原点在窄桥中心；angle 是 u 轴相对 x 轴逆时针转过的角度（y 朝行号增大的方向）。
+u 沿电流方向（窄桥的轴线），v 横向，原点在窄桥中心；angle 是 u 轴从 +x 朝 +y 转过的角度。y 朝行号增大的方向（显示出来朝下），
+所以正的角度在显示出来的图上是顺时针；angle = 0 时 +v 就是 +y。
 """
 from __future__ import annotations
 
@@ -93,6 +94,8 @@ def read_array(path, variable=None):
         items = {k: v for k, v in loadmat(path).items() if not k.startswith("__") and np.ndim(v) == 2 and np.issubdtype(np.asarray(v).dtype, np.number)}
         if variable is None and len(items) != 1:
             raise ValueError(f"{path} 里有 {len(items)} 个二维数组（{sorted(items)}），请在 setup.yaml 的这一项里写 variable: 变量名")
+        if variable and variable not in items:
+            raise ValueError(f"{path} 里没有名叫 {variable!r} 的二维数组（有的是 {sorted(items)}）")
         a = items[variable] if variable else next(iter(items.values()))
     else:
         raise ValueError(f"不认识 {path.name} 的格式：支持 .npy、.txt/.csv/.dat、.gsf、.mat")
@@ -144,8 +147,8 @@ def load_scan(folder) -> Scan:
       device:
         design: {bridge_length, bridge_width, taper_slope, taper_length}   领结形；taper_length 可以不写（展宽段一直伸出窗口）
         outline: outline.csv                       或者给轮廓多边形（器件坐标 u, v，单位 m）；这时可另写 bridge_length
-        centre: [x, y] | auto                      窄桥中心在图里的位置；auto 或不写：由形貌通道定
-        angle: 0.0                                 窄桥轴线相对 x 轴的角度（度）
+        centre: [x, y] | auto                      窄桥中心在温度最低的那幅图里的位置；auto 或不写：由形貌通道定
+        angle: 0.0                                 窄桥轴线相对 x 轴的角度（度，必填；约定见模块开头）
       tip_radius、bias_current、harmonic、time_constant、notes …  可选，原样记下来
     """
     folder = Path(folder)
@@ -169,33 +172,82 @@ def load_scan(folder) -> Scan:
     _need(cfg, "unit", "顶层", "信号的单位，比如 nA 或 V")
     calibrated = _need(_need(cfg, "temperature", "顶层", "写 {calibrated: true} 或 {calibrated: false}"), "calibrated", " temperature 里",
                        "true：列出的是样品温度；false：是温度计读数，会按论文 SI 4 的公式换算")
+    if not isinstance(calibrated, bool):
+        raise ValueError(f"temperature.calibrated 是 {calibrated!r}，应当写 true 或 false")
     device = dict(_need(cfg, "device", "顶层", "器件的 design 或 outline，以及 centre、angle"))
     if ("design" in device) == ("outline" in device):
         raise ValueError("device 里要有 design（领结形的尺寸）或 outline（轮廓多边形的文件）其中一个，不能都有或都没有")
+    try:
+        device["angle"] = float(_need(device, "angle", " device 里", "窄桥的轴线相对图的 x 轴转过的角度，单位是度（行号朝下：正的角度在显示出来的图上是顺时针）"))
+    except TypeError:
+        raise ValueError("device.angle 应当是一个数（度）") from None
+    if abs(device["angle"]) > 360:
+        raise ValueError(f"device.angle = {device['angle']}：单位是度，应在 ±360 以内")
+    centre = device.get("centre")
+    if centre not in (None, "auto"):
+        try:
+            cx, cy = (float(v) for v in centre)
+        except (TypeError, ValueError):
+            raise ValueError("device.centre 应当写 auto，或者两个数 [x, y]（m，原点在图的左上角）") from None
+        device["centre"] = [cx, cy]
     if "design" in device:
+        design = dict(device["design"])
         for key in ("bridge_length", "bridge_width", "taper_slope"):
-            _need(device["design"], key, " device.design 里", "领结形的尺寸，单位 m（taper_slope 无量纲）")
+            _need(design, key, " device.design 里", "领结形的尺寸，单位 m（taper_slope 无量纲）")
+        for key in ("bridge_length", "bridge_width", "taper_slope", "taper_length"):
+            if design.get(key) is not None:
+                try:
+                    design[key] = float(design[key])
+                except (TypeError, ValueError):
+                    raise ValueError(f"device.design.{key} = {design[key]!r} 不是数（YAML 里科学计数法要写成 2.0e-7，不能写 2e-7）") from None
+        for key in ("bridge_length", "bridge_width", "taper_length"):
+            if design.get(key) is not None and not 1e-9 < design[key] < 1e-3:
+                raise ValueError(f"device.design.{key} = {design[key]:g} 不像是器件的尺寸：长度的单位是 m（0.2 μm 写 2.0e-7）")
+        if not 0 <= design["taper_slope"] < 20:
+            raise ValueError(f"device.design.taper_slope = {design['taper_slope']:g}：它是无量纲的（宽度每沿桥方向走 1 增加多少），应在 0 到 20 之间")
+        device["design"] = design
     else:
         device["outline_vertices"] = _read_text_matrix(folder / device["outline"])
         if device["outline_vertices"].shape[1] != 2 or len(device["outline_vertices"]) < 3:
             raise ValueError(f"{device['outline']} 应当是两列（u, v，单位 m）、至少三个顶点的多边形")
+        if np.abs(device["outline_vertices"]).max() > 1e-2:
+            raise ValueError(f"{device['outline']} 里的坐标到了 {np.abs(device['outline_vertices']).max():g}：单位是 m（1 μm 写 1.0e-6）")
+        if device.get("bridge_length") is not None:
+            device["bridge_length"] = float(device["bridge_length"])
     scale = float(cfg.get("scale", 1.0))
     frames = []
     for k, item in enumerate(images):
         t = float(_need(item, "temperature", f" images 第 {k + 1} 项", "这幅图的温度 (K)"))
-        a = read_array(folder / _need(item, "file", f" images 第 {k + 1} 项", "这幅图的文件名"), item.get("variable")).astype(float) * scale
+        if not (np.isfinite(t) and t > 0):
+            raise ValueError(f"images 第 {k + 1} 项的温度是 {t}：应当是正数 (K)")
+        a = read_array(folder / _need(item, "file", f" images 第 {k + 1} 项", "这幅图的文件名"), item.get("variable"))
+        if np.iscomplexobj(a):
+            raise ValueError(f"{item['file']} 是复数数组：请存成实数（比如锁相的 X 分量，或幅度）")
+        a = a.astype(float) * scale
         v = np.isfinite(a)
         if item.get("valid"):
-            v &= read_array(folder / item["valid"]).astype(bool)
-        topo = read_array(folder / item["topography"]).astype(float) if item.get("topography") else None
-        back = read_array(folder / item["retrace"], item.get("variable")).astype(float) * scale if item.get("retrace") else None
+            extra = read_array(folder / item["valid"], item.get("valid_variable"))
+            if extra.shape != a.shape:
+                raise ValueError(f"{item['valid']} 的形状 {extra.shape} 与 {item['file']} 的 {a.shape} 不同")
+            v &= extra.astype(bool)
+        topo = read_array(folder / item["topography"], item.get("topography_variable")).astype(float) if item.get("topography") else None
+        back = read_array(folder / item["retrace"], item.get("retrace_variable", item.get("variable"))).astype(float) * scale if item.get("retrace") else None
         frames.append((t, a, v, topo, back))
+    for name, col in (("topography", 3), ("retrace", 4)):
+        have = [f[col] is not None for f in frames]
+        if any(have) and not all(have):
+            raise ValueError(f"只有一部分图给了 {name}：要么每幅图都给，要么都不给")
     shapes = {f[1].shape for f in frames} | {f[3].shape for f in frames if f[3] is not None} | {f[4].shape for f in frames if f[4] is not None}
     if len(shapes) != 1:
         raise ValueError(f"各幅图的形状不一致：{sorted(shapes)}")
     ny, nx = shapes.pop()
     if "pixel" in cfg:
-        pixel = tuple(float(v) for v in cfg["pixel"])
+        try:
+            pixel = tuple(float(v) for v in cfg["pixel"])
+        except (TypeError, ValueError):
+            pixel = ()
+        if len(pixel) != 2:
+            raise ValueError("pixel 应当是两个数 [dx, dy]（m）")
     elif "size" in cfg:
         pixel = (float(cfg["size"][0]) / nx, float(cfg["size"][1]) / ny)
     else:
@@ -206,6 +258,8 @@ def load_scan(folder) -> Scan:
     if not calibrated:
         temps = calibrate_temperature(temps)
     (temps, signal), valid, topo, back = _merge_equal_temperatures(temps, frames)
+    if len(temps) < 2:
+        raise ValueError("至少要有两个不同的温度")
     known = {"label", "source", "pixel", "size", "fast_axis", "unit", "scale", "temperature", "images", "device"}
     return Scan(label, str(cfg.get("source", "")), pixel, fast, str(cfg["unit"]), temps, signal, valid, topo, back,
                 device, {k: v for k, v in cfg.items() if k not in known}, folder)
@@ -214,7 +268,7 @@ def load_scan(folder) -> Scan:
 def _read_text_matrix(path):
     """文本矩阵：空白或逗号分隔；# 开头的行是注释，开头不是数字的行（列名）跳过。"""
     rows = []
-    for line in Path(path).read_text().splitlines():
+    for line in Path(path).read_text(encoding="utf-8-sig").splitlines():
         if not line.strip() or line.lstrip().startswith("#"):
             continue
         try:
@@ -336,18 +390,20 @@ def refine_shift(ref, img, start, smooth=1.0, iterations=8):
 def integer_alignment(shifts):
     """把各幅图的位移分成整数部分（用平移数组来对齐，不插值）和剩下的亚像素部分。
 
-    shifts 是 (N, 2)。整数部分 n_k = round(s_k − c)，c 在 [−0.5, 0.5) 里选，使剩下的部分 s_k − n_k 最集中。
+    shifts 是 (N, 2)，第 0 幅是参考图。整数部分 n_k = round(s_k − c) − round(s_0 − c)，c 在 (−0.5, 0.5) 里选，
+    使剩下的部分 s_k − n_k 最集中；一样集中时取 |c| 最小的（位移本来就接近整数时不多挪）。参考图不动（n_0 = 0）。
     返回 (n, residual, mean)：residual = s − n − mean 是对齐之后各幅图相对平均位置的偏差，mean 是对齐后的图
-    相对参考图的平均位移（建掩模时要把它算进去）。
+    相对参考图的平均位移；s − n = residual + mean 是对齐以后第 k 幅图里的图样相对参考图的位移。
     """
     s = np.atleast_2d(np.asarray(shifts, float))
     n = np.zeros(s.shape, int)
     for axis in range(2):
         best = None
-        for c in np.linspace(-0.5, 0.45, 20):
+        for c in sorted(np.linspace(-0.45, 0.45, 19), key=abs):
             cand = np.round(s[:, axis] - c).astype(int)
+            cand = cand - cand[0]
             spread = np.std(s[:, axis] - cand)
-            if best is None or spread < best[0] - 1e-12:
+            if best is None or spread < best[0] - 1e-9:
                 best = (spread, cand)
         n[:, axis] = best[1]
     rest = s - n
@@ -394,21 +450,23 @@ def bridge_length_of(device):
     return float(device["design"]["bridge_length"]) if "design" in device else (float(device["bridge_length"]) if device.get("bridge_length") else None)
 
 
-def scan_geometry(shape, h, device, centre, angle, pad):
+def scan_geometry(shape, h, device, centre, angle, pad, halo=0):
     """计算域：薄膜在扫描窗口里的部分，加上伸出窗口之外 pad 以内的部分。
 
     热量会沿薄膜流出扫描窗口，只算窗口里的薄膜等于在窗口边上放了一堵绝热的墙。计算域取薄膜的外接矩形，
-    所以它的最左、最右两列一定有薄膜（电流的先验要用）。返回 (Geometry, (oy, ox))：窗口的像素 (j, i) 在计算域里是
-    (j + oy, i + ox)；oy、ox 可以是负的（窗口比薄膜的外接矩形大）。
+    上下再各留 halo 行空的格点（针尖在薄膜之外、够得着薄膜的位置；取样的模型要用）。左右不留：最左、最右两列
+    有薄膜，电流的先验按这两列接电极。返回 (Geometry, (oy, ox))：窗口的像素 (j, i) 在计算域里是 (j + oy, i + ox)；
+    oy、ox 可以是负的（窗口比薄膜的外接矩形大）。
     """
     ny, nx = shape
-    P = int(np.ceil(pad / h))
+    P = int(np.ceil(pad / h)) + halo
     big = film_mask((ny + 2 * P, nx + 2 * P), (h, h), device, (centre[0] + P * h, centre[1] + P * h), angle)
     if not big[P:P + ny, P:P + nx].any():
         raise ValueError("按给定的器件位置和角度，扫描窗口里没有薄膜：检查 device.centre（单位 m，原点在图的左上角）和 angle")
     rows, cols = np.nonzero(big.any(axis=1))[0], np.nonzero(big.any(axis=0))[0]
-    mask = big[rows[0]:rows[-1] + 1, cols[0]:cols[-1] + 1]
-    return Geometry(h, mask, np.zeros(mask.shape)), (P - int(rows[0]), P - int(cols[0]))
+    r0, r1 = max(int(rows[0]) - halo, 0), min(int(rows[-1]) + halo, big.shape[0] - 1)
+    mask = big[r0:r1 + 1, cols[0]:cols[-1] + 1]
+    return Geometry(h, mask, np.zeros(mask.shape)), (P - r0, P - int(cols[0]))
 
 
 def embed(a, shape, offset, fill):
@@ -443,19 +501,23 @@ def bin_pixels(a, valid, by, bx):
     return np.where(ok, cut(np.where(valid, a, 0.0)).mean(axis=(-3, -1)), np.nan), ok
 
 
-def locate_device(topo, shape, pixel, device, angle, guess=None, valid=None):
-    """由形貌通道定窄桥中心的位置：把按设计建的掩模与形貌图做配准（薄膜比衬底高）。返回 (x, y)，m。
+def locate_device(topo, shape, pixel, device, angle, guess=None):
+    """由形貌通道定窄桥中心的位置：把按设计算的"薄膜盖住的比例"与形貌图做配准（薄膜比衬底高）。返回 (x, y)，m。
 
-    形貌先减去中位数、按它的 5%–95% 范围归一，再限制在 0–1 之间，使它与掩模可比。迭代两次：第二次用第一次的结果
-    重新建掩模，位移大的时候更准。模板用的是每个像素被薄膜盖住的比例（film_coverage），不是非 0 即 1 的掩模。
+    形貌先减去中位数、按它的 5%–95% 范围归一，再限制在 0–1 之间，使它与模板可比。没有形貌数据的像素不填数：
+    两幅图一起裁到都有数据的矩形（对齐以后只有边上的几行几列没有数据）。迭代三次，每次用上一次的结果重新建模板。
     """
     t = np.asarray(topo, float)
-    ok = np.isfinite(t) if valid is None else (np.isfinite(t) & valid)
+    ok = np.isfinite(t)
+    rows, cols = np.nonzero(ok.all(axis=1))[0], np.nonzero(ok.all(axis=0))[0]
+    if len(rows) < 8 or len(cols) < 8:                                  # 有整行整列之外的缺口：退到只去掉全空的行列，缺口填中位数
+        rows, cols = np.nonzero(ok.any(axis=1))[0], np.nonzero(ok.any(axis=0))[0]
+    box = (slice(rows[0], rows[-1] + 1), slice(cols[0], cols[-1] + 1))
     lo, hi = np.percentile(t[ok], [5, 95])
-    t = np.where(ok, np.clip((t - lo) / max(hi - lo, 1e-30), 0, 1), np.nan)
+    t = np.clip((np.where(ok, t, np.nanmedian(t)) - lo) / max(hi - lo, 1e-30), 0, 1)[box]
     centre = np.array(guess if guess is not None else (shape[1] * pixel[0] / 2, shape[0] * pixel[1] / 2), float)
     for _ in range(3):
-        dy, dx = register(film_coverage(shape, pixel, device, centre, angle), t)
+        dy, dx = register(film_coverage(shape, pixel, device, centre, angle)[box], t)
         centre = centre + np.array([dx * pixel[0], dy * pixel[1]])
     return float(centre[0]), float(centre[1])
 
@@ -474,25 +536,27 @@ class Prepared:
 
     h: float
     temps: np.ndarray
-    stack: np.ndarray              # (N, ny, nx)，窗口网格，对齐以后；没有数据的像素是 0
+    stack: np.ndarray              # (N, ny, nx)，对齐以后；没有数据的像素是 0
     valid: np.ndarray              # (N, ny, nx)
     common: np.ndarray             # (ny, nx)：每一幅图都有数据的像素
-    mask: np.ndarray               # (ny, nx)：窗口网格上的薄膜
-    geom: Geometry                 # 计算域
-    offset: tuple                  # 窗口在计算域里的位置
+    mask: np.ndarray               # (ny, nx)：数据网格上的薄膜（放在各幅图的平均位置上；估噪声用）
     fast_axis: int | None          # 1：快轴沿 x；0：沿 y；None：不知道
-    centre: tuple                  # 窄桥中心，m（转置以后的坐标）
+    reference: tuple               # 窄桥中心在参考图（温度最低的那幅）里的位置，m
+    rest: np.ndarray               # (N, 2)：对齐以后第 k 幅图里的图样相对参考图的位移（数据像素，行、列）
     angle: float                   # 度（转置以后的）
     transposed: bool
-    U: np.ndarray                  # 窗口网格上的器件坐标
-    V: np.ndarray
+    device: dict                   # 转置以后的器件描述
     registration: dict
     notes: list
 
 
-def prepare(scan: Scan, pad=1.5e-6, binning=None) -> Prepared:
+def prepare(scan: Scan, binning=None) -> Prepared:
     """读进来的数据 → 可以分析的形式。步骤见模块开头的说明。binning = (by, bx)；不给时只在像素不是正方形、
-    而且长宽比是整数的时候自动合并成正方形。"""
+    而且长宽比是整数的时候自动合并成正方形。
+
+    器件的位置：setup.yaml 里给的 device.centre 指的是参考图（温度最低的那幅）里窄桥中心的位置；写 auto 或不写时，
+    在对齐以后各幅图平均的形貌上定位，再减去各幅图位移的平均，换算到参考图上。
+    """
     notes = []
     stack, valid, topo = scan.stack, scan.valid, scan.topo
     if scan.retrace is not None:                                      # 有回程：去程和回程取平均
@@ -510,58 +574,64 @@ def prepare(scan: Scan, pad=1.5e-6, binning=None) -> Prepared:
     by, bx = binning
     if (by, bx) != (1, 1):
         stack, valid2 = bin_pixels(stack, valid, by, bx)
-        topo = None if topo is None else bin_pixels(topo, valid, by, bx)[0]
+        topo = None if topo is None else bin_pixels(topo, np.isfinite(topo), by, bx)[0]      # 形貌按它自己有没有数据来合并
         valid, dx, dy = valid2, dx * bx, dy * by
         notes.append(f"像素按 {by} × {bx} 合并")
     if abs(dx - dy) > 1e-3 * dx:
         raise ValueError(f"合并以后像素仍不是正方形（{dx:.4g} × {dy:.4g} m）")
-    h, angle = float(dx), float(scan.device.get("angle", 0.0))
+    h, angle = float(dx), float(scan.device["angle"])
     fast = None if scan.fast_axis is None else (1 if scan.fast_axis == "x" else 0)
-    centre = scan.device.get("centre")
-    centre = None if centre in (None, "auto") else (float(centre[0]), float(centre[1]))
+    given = scan.device.get("centre")
+    given = None if given in (None, "auto") else (float(given[0]), float(given[1]))
+    device = scan.device
     transposed = 45.0 < angle % 180.0 < 135.0                           # 窄桥更接近竖直：整体转置，让它沿 x
     if transposed:
         stack, valid = stack.transpose(0, 2, 1), valid.transpose(0, 2, 1)
         topo = None if topo is None else topo.transpose(0, 2, 1)
         angle, fast = 90.0 - angle, None if fast is None else 1 - fast
-        centre = None if centre is None else (centre[1], centre[0])
-        notes.append("窄桥接近竖直，数组整体转置成窄桥沿 x（不插值）")
+        given = None if given is None else (given[1], given[0])
+        if "outline_vertices" in device:                                # 转置是一次镜像：器件坐标的 v 反号
+            device = {**device, "outline_vertices": np.asarray(device["outline_vertices"]) * np.array([1.0, -1.0])}
+        notes.append("窄桥接近竖直，数组整体转置成窄桥沿 x 来分析（不插值）；输出的图转回原来的取向")
     n, shape = len(stack), stack.shape[1:]
     # 漂移：各幅图的形貌相对第一幅的位移，按整数像素对齐
-    reg = {"method": "none", "shifts_px": np.zeros((n, 2)).tolist(), "applied_px": np.zeros((n, 2), int).tolist(), "residual_px": np.zeros((n, 2)).tolist()}
+    rest = np.zeros((n, 2))
+    reg = {"method": "none", "shifts_px": rest.tolist(), "applied_px": np.zeros((n, 2), int).tolist(), "rest_px": rest.tolist()}
     if topo is not None:
-        shifts = np.array([register(topo[0], topo[k]) for k in range(n)])
-        whole, rest, mean_rest = integer_alignment(shifts)
+        shifts = np.array([(0.0, 0.0)] + [register(topo[0], topo[k]) for k in range(1, n)])
+        whole, _, _ = integer_alignment(shifts)
+        rest = shifts - whole
         stack = np.array([shift_frame(np.where(valid[k], stack[k], np.nan), whole[k], np.nan) for k in range(n)])
         topo = np.array([shift_frame(topo[k], whole[k], np.nan) for k in range(n)])
         valid = np.isfinite(stack)
-        reg = {"method": "phase correlation on topography, integer-pixel alignment", "shifts_px": shifts.tolist(), "applied_px": whole.tolist(),
-               "residual_px": rest.tolist(), "residual_max_px": float(np.abs(rest).max()), "mean_offset_px": mean_rest.tolist()}
+        reg = {"method": "phase correlation and least-squares refinement on the topography; whole-pixel part removed by shifting the arrays",
+               "shifts_px": shifts.tolist(), "applied_px": whole.tolist(), "rest_px": rest.tolist(),
+               "rest_spread_px": float(np.abs(rest - rest.mean(axis=0)).max())}
     else:
         notes.append("没有形貌通道：各幅图之间的漂移没有校正")
     common = valid.all(axis=0)
-    device = scan.device
-    if transposed and "outline_vertices" in device:                     # 转置是一次镜像：器件坐标的 v 反号
-        device = {**device, "outline_vertices": np.asarray(device["outline_vertices"]) * np.array([1.0, -1.0])}
+    mean_rest = rest.mean(axis=0)
+    located = None
     if topo is not None:
         with warnings.catch_warnings():
             warnings.simplefilter("ignore", RuntimeWarning)
             topo_mean = np.nanmean(topo, axis=0)
-    if centre is None:
-        if topo is None:
-            raise ValueError("device.centre 没有给，又没有形貌通道可以用来定位：请在 setup.yaml 里写 device.centre: [x, y]（m，原点在图的左上角）")
-        centre = locate_device(topo_mean, shape, (h, h), device, angle, valid=common)
-        reg["centre_from"] = "topography"
+        guess = None if given is None else (given[0] + mean_rest[1] * h, given[1] + mean_rest[0] * h)
+        c_mean = locate_device(topo_mean, shape, (h, h), device, angle, guess=guess)
+        located = (c_mean[0] - mean_rest[1] * h, c_mean[1] - mean_rest[0] * h)               # 换算到参考图
+    if given is not None:
+        reference, reg["centre_from"] = given, "setup.yaml"
+        if located is not None:
+            reg["centre_minus_topography_px"] = [(given[0] - located[0]) / h, (given[1] - located[1]) / h]
+    elif located is not None:
+        reference, reg["centre_from"] = located, "topography"
     else:
-        reg["centre_from"] = "setup.yaml"
-        if topo is not None:
-            found = locate_device(topo_mean, shape, (h, h), device, angle, guess=centre, valid=common)
-            reg["centre_minus_topography_px"] = [(centre[0] - found[0]) / h, (centre[1] - found[1]) / h]
-    reg["centre_m"] = [float(centre[0]), float(centre[1])]
-    mask = film_mask(shape, (h, h), device, centre, angle)
-    geom, offset = scan_geometry(shape, h, device, centre, angle, pad)
-    U, V = device_coordinates(shape, (h, h), centre, angle)
-    return Prepared(h, np.asarray(scan.temps, float), np.where(valid, stack, 0.0), valid, common, mask, geom, offset, fast, centre, angle, transposed, U, V, reg, notes)
+        raise ValueError("device.centre 没有给，又没有形貌通道可以用来定位：请在 setup.yaml 里写 device.centre: [x, y]"
+                         "（m，原点在图的左上角；指温度最低的那幅图里窄桥中心的位置）")
+    reg["reference_centre_m"] = [float(reference[0]), float(reference[1])]
+    mask = film_mask(shape, (h, h), device, (reference[0] + mean_rest[1] * h, reference[1] + mean_rest[0] * h), angle)
+    return Prepared(h, np.asarray(scan.temps, float), np.where(valid, stack, 0.0), valid, common, mask, fast, reference, rest, angle, transposed,
+                    device, reg, notes)
 
 
 # ---------------------------------------------------------------- 模型网格比数据细：每幅图按自己的亚像素位移取样
@@ -607,7 +677,7 @@ class SampledDeconvolver:
     数据不重采样。模型（薄膜掩模、热扩散、针尖核）建在间距 h/r 的网格上；第 k 幅图的像素值是它盖住的 r × r 个模型格点上
     信号的平均，位置按这幅图的位移 shifts[k]（数据像素）错开：S_k = A_k·K·M̃⁻¹·w̃ + 噪声，A_k 是取样矩阵。
     这样做是因为像素粗（窄桥只有几个像素宽）而各幅图之间差半个像素时，桥边缘的像素被薄膜盖住的比例各幅图不同，
-    只按整数像素对齐会把它当成信号随温度的变化（验证集上窄桥内部的误差因此多 8–14 mK）。
+    只按整数像素对齐会把它当成信号随温度的变化（确认集上窄桥内部的误差因此多 3–20 mK，随信噪比升高而变大；D77）。
     每幅图单独解广义最小二乘（逐行偏移、逐像素权重），算式与 ThermalDeconvolver 相同，只是 K 换成 A_k·K。
     位移取整到 quantum 个模型像素，位移相同、有效像素也相同的图共用一次分解；分解很占内存（每个几十 MB），只留最近用过的 cache 个。
     r = 1、位移都是零时就是 ThermalDeconvolver。
@@ -742,20 +812,24 @@ FLAG_LIMITS = {"centroid_over_width": 0.15, "tilt_deg": 0.8, "quiet_excess": 1.3
 
 
 def analyze(scan: Scan, healing=None, cutoff=None, mode="auto", whiten=True, settings=None, binning=None, refine=None):
-    """对一组扫描图做自校准的反卷积。返回结果的字典：Tc 图等在模型网格上（间距 res["grid"]["h"]，覆盖扫描窗口）。
+    """对一组扫描图做自校准的反卷积。返回结果的字典：Tc 图等在模型网格上（间距 res["grid"]["h"]，覆盖扫描窗口），
+    取向与输入的图相同。
 
     healing、cutoff：给了就用，不给就从数据里定（M7 的做法）。mode："tc" 出 Tc 图（逐像素找峰）；"frames" 只逐幅
-    反卷积，给每幅图的单元灵敏度图和每个像素"灵敏度最大的那幅图"前后两个温度（转变温度落在这个区间里）；
-    "auto"：温度间隔的中位数不超过 4 个转变宽度时用 "tc"，否则用 "frames"。whiten：按逐行偏移白化（要知道快轴）。
-    refine：模型网格比数据细几倍（默认取使模型间距不超过 settings["model_pixel"] 的最小整数）。
-    settings 里 refine = 1、quantum 取很大（各幅图的亚像素位移当成零）就退回"只按整数像素对齐"的做法。
+    反卷积，给每幅图的单元灵敏度图和每个像素的转变温度所在的区间；"auto"：温度间隔的中位数不超过 4 个转变宽度时
+    用 "tc"，否则用 "frames"。whiten：按逐行偏移白化（要知道快轴）。
+    refine（参数，不在 settings 里）：模型网格比数据细几倍；默认取使模型间距不超过 settings["model_pixel"] 的最小整数。
+    refine=1 再加 settings={"quantum": 很大的数}（各幅图的亚像素位移当成零）就退回"只按整数像素对齐"的做法。
     """
     cfg = {**DEFAULTS, **(settings or {})}
-    if scan.meta.get("tip_radius"):
+    tip_given = bool(scan.meta.get("tip_radius"))
+    if tip_given:
         cfg["tip_radius"] = float(scan.meta["tip_radius"])
-    p = prepare(scan, pad=cfg["pad"], binning=binning)
+    p = prepare(scan, binning=binning)
     flags, notes = [], list(p.notes)
-    temps, h_d = p.temps, p.h
+    if not tip_given:
+        notes.append(f"setup.yaml 里没有 tip_radius：用了 {cfg['tip_radius'] * 1e9:.0f} nm（ASSUMED）")
+    temps, h_d, device = p.temps, p.h, p.device
     n, (ny, nx) = len(temps), p.mask.shape
     r = int(refine) if refine else max(1, int(np.ceil(h_d / cfg["model_pixel"] - 1e-9)))
     h = h_d / r
@@ -764,18 +838,15 @@ def analyze(scan: Scan, healing=None, cutoff=None, mode="auto", whiten=True, set
         mode = "tc" if step <= 4 * cfg["transition_width"] + 1e-9 else "frames"
         if mode == "frames":
             notes.append(f"温度间隔的中位数 {step:.3g} K 超过 4 个转变宽度（{4 * cfg['transition_width']:.3g} K）：不出 Tc 图，只逐幅反卷积")
-    # 各幅图对齐以后剩下的亚像素位移（相对第一幅图），取整到 quantum 个模型像素；掩模放在与它们相配的位置上
-    rest = np.asarray(p.registration["residual_px"], float) + np.asarray(p.registration.get("mean_offset_px", (0.0, 0.0)), float)
+    # 对齐以后第 k 幅图里的图样相对参考图移了 rest_k；模型里取整到 quantum 个模型像素（rq_k）。
+    # 器件放在参考图里的位置加上取整误差的平均，使模型的位置与各幅图平均起来对得上。
+    rest = p.rest
     rq = np.round(rest * r / cfg["quantum"]) * cfg["quantum"] / r
-    # p.centre 是在对齐后的平均形貌上定的（各幅图位移的平均处）；模型里第 k 幅图的图样相对器件位置移了 rq_k，所以器件放在 p.centre − mean(rq)
-    centre = (p.centre[0] - float(np.mean(rq[:, 1])) * h_d, p.centre[1] - float(np.mean(rq[:, 0])) * h_d)
-    device = scan.device
-    if p.transposed and "outline_vertices" in device:
-        device = {**device, "outline_vertices": np.asarray(device["outline_vertices"]) * np.array([1.0, -1.0])}
-    geom, origin = scan_geometry((ny * r, nx * r), h, device, centre, p.angle, cfg["pad"])
+    centre = (p.reference[0] + float(np.mean((rest - rq)[:, 1])) * h_d, p.reference[1] + float(np.mean((rest - rq)[:, 0])) * h_d)
+    reach = len(tip_kernel(h, cfg["tip_radius"])) // 2                  # 针尖核够得着的范围（模型格点）
+    geom, origin = scan_geometry((ny * r, nx * r), h, device, centre, p.angle, cfg["pad"], halo=reach + r)
     U, V = device_coordinates((ny * r, nx * r), (h, h), centre, p.angle)                      # 模型网格（窗口部分）上的器件坐标
     back = lambda a, fill=np.nan: extract(a, (ny * r, nx * r), origin, fill)
-    mask_m = back(geom.mask, False)
     margin = len(tip_kernel(h_d, cfg["tip_radius"])) // 2 + 1 + max(int(np.ceil(np.abs(rest - rest.mean(axis=0)).max() - 0.5)), 0)   # 针尖核够得着的范围，再加各幅图的错位
     fa = p.fast_axis
     # 噪声：数据网格上离薄膜足够远的衬底像素
@@ -796,8 +867,11 @@ def analyze(scan: Scan, healing=None, cutoff=None, mode="auto", whiten=True, set
     bridge = geom.mask & (np.abs(Uc) < blen / 2) if blen else None
     roi = geom.mask & (np.abs(Uc) < cfg["roi_half"]) & embed(np.ones((ny * r, nx * r), bool), geom.mask.shape, origin, False)
     lengths = np.geomspace(*cfg["healing_grid"][:2], int(cfg["healing_grid"][2]))
-    base0 = _deconvolver(geom, float(cfg["healing_default"]), cfg["tip_radius"], notes)
-    probe = SampledDeconvolver(base0, geom, cfg["tip_radius"], (ny, nx), r, origin, rq, quantum=cfg["quantum"])
+    prior, prior_from = current_prior(geom, Uc, bridge, p.angle, notes)
+    patterns = len({(tuple(rq[k]), p.valid[k].tobytes()) for k in range(n)})
+    make = lambda L: SampledDeconvolver(_deconvolver(geom, L, cfg["tip_radius"], prior), geom, cfg["tip_radius"], (ny, nx), r, origin, rq,
+                                        quantum=cfg["quantum"], cache=min(max(10, patterns + 1), 32))
+    probe = make(float(cfg["healing_default"]))
     est = None
     if bridge is not None and bridge.any():
         est = sampled_healing_length(probe, geom, lengths, bridge, data, p.valid, noise if use_whitening else None, fa_fit)
@@ -808,14 +882,14 @@ def analyze(scan: Scan, healing=None, cutoff=None, mode="auto", whiten=True, set
     else:
         L, L_from = float(cfg["healing_default"]), "default (ASSUMED)"
         notes.append("热化长度从数据里估不出来（各温度不一致、落在候选范围的边上，或者不知道窄桥在哪里）：用了默认值，它是 ASSUMED")
-    dec = SampledDeconvolver(_deconvolver(geom, L, cfg["tip_radius"], []), geom, cfg["tip_radius"], (ny, nx), r, origin, rq, quantum=cfg["quantum"])
+    dec = make(L)
     dec._ops = probe._ops                                                                     # 取样矩阵与热化长度无关，接着用
     covered = sum(dec.operator(k)[2].sum() for k in range(n))
     if sum((dec.operator(k)[2] & p.valid[k]).sum() for k in range(n)) < 0.5 * covered:
         flags.append("盖住薄膜的像素有一半以上没有数据（缺行，或对齐后落在图外）")
     out = {"label": scan.label, "source": scan.source, "unit": scan.unit, "mode": mode, "temps": temps, "prepared": p, "noise": noise, "whitened": use_whitening,
-           "healing": {"used_m": L, "from": L_from, "estimate": est}, "geom": geom, "refine": r,
-           "grid": {"h": h, "U": U, "V": V, "mask": mask_m, "centre_m": [float(centre[0]), float(centre[1])]}, "roi": back(roi, False),
+           "healing": {"used_m": L, "from": L_from, "estimate": est}, "geom": geom, "refine": r, "prior": prior_from, "meta": scan.meta,
+           "grid": {"h": h, "U": U, "V": V, "mask": back(geom.mask, False), "centre_m": [float(centre[0]), float(centre[1])]}, "roi": back(roi, False),
            "model_shift_px": rq.tolist()}
     cutoffs = np.asarray(cfg["cutoffs"], float)
     rng = np.random.default_rng(int(cfg["seed"]))
@@ -843,35 +917,81 @@ def analyze(scan: Scan, healing=None, cutoff=None, mode="auto", whiten=True, set
         out["cutoff"] = {"used_m": cut, "from": "given" if cutoff is not None else "fixed (ASSUMED)"}
     w = dec.deconvolve(data, cut, row_fraction=rho, fast_axis=fa_fit, weights=weights)
     if mode == "frames":
+        # 每个格点灵敏度最大的那幅图 k：转变温度在 T_{k−1} 和 T_{k+1} 之间。k 在序列的头或尾时那一端是开的（NaN）。
+        # 灵敏度的峰不到噪声的 3 倍的格点不给区间：噪声的大小由一份按估计水平生成的纯噪声反卷积以后逐格点的方均根估。
         kmax = np.argmax(w, axis=0)
-        lo, hi = temps[np.clip(kmax - 1, 0, n - 1)], temps[np.clip(kmax + 1, 0, n - 1)]
-        out["interval"] = (back(np.where(geom.mask, lo, np.nan)), back(np.where(geom.mask, hi, np.nan)))
+        peak = np.take_along_axis(w, kmax[None], 0)[0]
+        pure = sc.draw_noise(data.shape, noise["sigma"], noise["row_fraction"] if use_whitening else None, rng, fa_fit)
+        w_noise = np.sqrt(np.mean(dec.deconvolve(pure, cut, row_fraction=rho, fast_axis=fa_fit, weights=weights) ** 2, axis=0))
+        clear = geom.mask & (peak > 3 * w_noise)
+        lo = np.where(clear & (kmax > 0), temps[np.clip(kmax - 1, 0, n - 1)], np.nan)
+        hi = np.where(clear & (kmax < n - 1), temps[np.clip(kmax + 1, 0, n - 1)], np.nan)
+        out["interval"] = (back(lo), back(hi))
+        out["peak_frame_temperature"] = back(np.where(clear, temps[kmax], np.nan))
+        in_window = geom.mask & embed(np.ones((ny * r, nx * r), bool), geom.mask.shape, origin, False)
+        out["frames_summary"] = {"cells_in_window": int(in_window.sum()), "without_clear_peak": int((in_window & ~clear).sum()),
+                                 "peak_in_first_frame": int((in_window & clear & (kmax == 0)).sum()),
+                                 "peak_in_last_frame": int((in_window & clear & (kmax == n - 1)).sum())}
+        fs = out["frames_summary"]
+        notes.append(f"窗口里 {fs['cells_in_window']} 个薄膜格点：{fs['without_clear_peak']} 个的灵敏度没有明显高出噪声（不给区间）；"
+                     f"{fs['peak_in_first_frame']} 个在最冷的一幅图上最大（转变温度可能低于它，区间的下端空着），"
+                     f"{fs['peak_in_last_frame']} 个在最热的一幅图上最大（上端空着）")
     out["w"] = back(np.where(geom.mask, w, np.nan))
-    out["diagnostics"] = diagnostics(p, dec, data, w, noise, fa_fit, est, L, healing is not None, device, margin, rest - rq, centre)
+    out["diagnostics"] = diagnostics(p, dec, data, w, noise, fa_fit, est, L, healing is not None, device, margin, rq, centre)
     flags += out["diagnostics"].pop("flags")
     out["flags"], out["notes"], out["settings"] = flags, notes, {k: (list(v) if isinstance(v, tuple) else v) for k, v in cfg.items()}
+    if p.transposed:                                                    # 输出转回输入的取向（x、y 对调）
+        swap = lambda a: np.swapaxes(a, -1, -2)
+        for key in ("tc", "tc_plain", "w", "roi", "peak_frame_temperature"):
+            if key in out:
+                out[key] = swap(out[key])
+        if "interval" in out:
+            out["interval"] = tuple(swap(a) for a in out["interval"])
+        g = out["grid"]
+        g.update(U=swap(g["U"]), V=swap(g["V"]), mask=swap(g["mask"]), centre_m=g["centre_m"][::-1])
+        out["model_shift_px"] = [s[::-1] for s in out["model_shift_px"]]
     return out
 
 
-def _deconvolver(geom, L, tip_radius, notes):
-    """按电流分布加权的反卷积算符；电流的先验算不出来时（薄膜不连通之类）退到不加权。"""
-    try:
-        dec = bl.ThermalDeconvolver(geom, L, tip_radius)
-    except Exception as err:                                            # noqa: BLE001
-        notes.append(f"电流分布的先验算不出来（{type(err).__name__}），正则化改成不加权")
-        return bl.ThermalDeconvolver(geom, L, tip_radius, prior="flat")
-    # 掩模按任意的亚像素位置建在网格上时，边缘会有只连着一个邻居的格点，电流走不到那里（p = 0），惩罚 λ/p² 成了无穷大。
-    # 给 p 设一个下限：这些格点的灵敏度被压到零，别处不受影响。
-    dec.p = np.maximum(dec.p, P_FLOOR)
+def current_prior(geom, Uc, bridge, angle, notes):
+    """正则化用的先验权重 p = |j|²（窄桥里归一成 1），每个薄膜格点一个数。返回 (p, 来历)。
+
+    窄桥沿网格的 x 方向时用均匀电导下的势流解（与 M6、M7 相同）：电极接在计算域最左、最右两列的薄膜上。
+    器件转过一个角度时这两列只剩几个角上的格点，势流解没有意义；这时用"电流密度反比于局部宽度"：把薄膜格点按
+    沿桥的位置 u 分成一格一格，p = (最窄处的格点数 / 该处的格点数)²。势流解算不出来（薄膜不连通之类）时也退到它。
+    """
+    if abs(np.sin(np.deg2rad(angle))) < 0.02:
+        try:
+            dec = bl.ThermalDeconvolver(geom, 1e-6, 20e-9)                # 只取它算的 p（与热化长度、针尖无关）
+            if np.all(np.isfinite(dec.p)) and dec.p.max() < 1e3:
+                return np.maximum(dec.p, P_FLOOR), "potential flow"
+        except Exception:                                               # noqa: BLE001
+            pass
+        notes.append("电流分布的势流解算不出来（薄膜不连通之类），先验改按局部宽度估")
+    else:
+        notes.append("器件相对网格转了角度：电流的先验按局部宽度估（电流密度反比于宽度），不用势流解")
+    col = np.round(Uc[geom.mask] / geom.h).astype(int)
+    col -= col.min()
+    count = np.bincount(col).astype(float)
+    smooth = np.array([np.median(count[max(k - 1, 0):k + 2]) for k in range(len(count))])       # 去掉一格一格的锯齿
+    ref = np.median(smooth[np.unique(col[bridge[geom.mask]])]) if bridge is not None and bridge.any() else smooth[smooth > 0].min()
+    return np.maximum((ref / np.maximum(smooth[col], 1.0)) ** 2, P_FLOOR), "local width"
+
+
+def _deconvolver(geom, L, tip_radius, prior):
+    """热化长度 L 的反卷积算符，先验权重用给定的 prior。"""
+    dec = bl.ThermalDeconvolver(geom, L, tip_radius, prior="flat")
+    dec.p = np.asarray(prior, float)
     return dec
 
 
-def diagnostics(p: Prepared, dec, data, w, noise, fast_axis, est, L, healing_given, device, margin, unmodelled, centre):
+def diagnostics(p: Prepared, dec, data, w, noise, fast_axis, est, L, healing_given, device, margin, model_shift, centre):
     """不靠真值能查的几件事。返回的字典里 flags 是超出界限的项的文字说明（界限见 FLAG_LIMITS）。
 
     1. 残差 S − A·K·M̃⁻¹·w̃：扣掉每条扫描线的平均以后的方均根 / σ（模型对的时候接近 1）；其中超出噪声的部分与信号的
        方均根之比 misfit_over_signal（模型没解释掉的信号的比例，不随信噪比变）；沿快轴相邻像素的相关系数。
-    2. 掩模的横向位置：窄桥信号最强的几幅图里，信号沿横向的重心相对掩模中线的偏移（数据像素），和它沿桥的变化（角度）。
+    2. 掩模的横向位置：窄桥信号最强的三幅图里，信号沿横向的重心相对掩模中线的偏移，和它沿桥的变化（角度）。
+       每幅图按模型给它的位置（器件位置加这幅图的位移）来量，三幅取平均。
     3. 衬底上有没有信号：衬底像素（扣掉线平均）的方均根 / 由二阶差分估的 σ。掩模放错了，薄膜的信号会落在"衬底"上。
     4. 热化长度：从尾巴估出来的值与实际用的值之比。
     5. 配准：模型没有算进去的亚像素位移（取整剩下的）。
@@ -888,33 +1008,40 @@ def diagnostics(p: Prepared, dec, data, w, noise, fast_axis, est, L, healing_giv
     out["residual_within_line_over_sigma"] = float(np.sqrt(np.mean(within[ok] ** 2)) / sigma)
     out["residual_line_mean_over_sigma"] = float(np.sqrt(np.nanmean(means**2)) / sigma)
     signal = float(np.sqrt(np.mean(data[np.isfinite(resid)] ** 2)))
-    out["misfit_over_signal"] = float(np.sqrt(max(np.mean(within[ok] ** 2) - sigma**2, 0.0)) / signal)
+    out["misfit_over_signal"] = float(np.sqrt(max(np.mean(within[ok] ** 2) - sigma**2, 0.0)) / max(signal, 1e-300))
     a, b = within[:, :, :-1], within[:, :, 1:]
     pair = np.isfinite(a) & np.isfinite(b)
     out["residual_lag1_along_fast_axis"] = float(np.sum(a[pair] * b[pair]) / max(np.sum(within[ok] ** 2), 1e-300))
     if out["misfit_over_signal"] > FLAG_LIMITS["misfit_over_signal"]:
         flags.append(f"拟合没有解释掉的信号是信号方均根的 {100 * out['misfit_over_signal']:.0f}%（残差是噪声的 {out['residual_within_line_over_sigma']:.2f} 倍）："
                      "掩模、热化长度或针尖核可能不对")
-    # 横向重心（数据网格；掩模中线按模型用的位置）
+    # 横向重心：每幅图用模型给它的器件位置
     blen = bridge_length_of(device)
     if blen and "design" in device:
-        Ud, Vd = device_coordinates(p.mask.shape, (p.h, p.h), centre, p.angle)
-        half = device["design"]["bridge_width"] / 2 + margin * p.h
-        band = (np.abs(Ud) < blen / 2 - 0.1e-6) & (np.abs(Vd) < half) & p.common
-        total = np.array([s[band].sum() for s in p.stack])
-        S = np.clip(p.stack[np.argsort(total)[-3:]].mean(axis=0), 0, None)
-        col = np.round(Ud / p.h).astype(int)
-        u_c, v_c = [], []
-        for c in np.unique(col[band]):
-            sel = band & (col == c)
-            if S[sel].sum() > 0:
-                u_c.append(c * p.h)
-                v_c.append(float((Vd[sel] * S[sel]).sum() / S[sel].sum()))
-        if len(v_c) >= 4:
-            slope, _ = np.polyfit(u_c, v_c, 1)
-            out["centroid_offset_px"] = float(np.median(v_c) / p.h)
-            out["centroid_offset_over_width"] = float(np.median(v_c) / device["design"]["bridge_width"])
-            out["centroid_tilt_deg"] = float(np.rad2deg(np.arctan(slope)))
+        width = device["design"]["bridge_width"]
+        base = device_coordinates(p.mask.shape, (p.h, p.h), centre, p.angle)[0]
+        core = (np.abs(base) < blen / 2 - 0.1e-6) & p.common
+        best = np.argsort([np.abs(s[core & p.mask]).sum() for s in p.stack])[-3:]
+        offsets, tilts = [], []
+        for k in best:
+            ck = (centre[0] + model_shift[k][1] * p.h, centre[1] + model_shift[k][0] * p.h)
+            Ud, Vd = device_coordinates(p.mask.shape, (p.h, p.h), ck, p.angle)
+            band = (np.abs(Ud) < blen / 2 - 0.1e-6) & (np.abs(Vd) < width / 2 + margin * p.h) & p.valid[k]
+            S = np.clip(p.stack[k], 0, None)
+            col = np.round(Ud / p.h).astype(int)
+            u_c, v_c = [], []
+            for c in np.unique(col[band]):
+                sel = band & (col == c)
+                if S[sel].sum() > 0:
+                    u_c.append(c * p.h)
+                    v_c.append(float((Vd[sel] * S[sel]).sum() / S[sel].sum()))
+            if len(v_c) >= 4:
+                offsets.append(float(np.median(v_c)))
+                tilts.append(float(np.rad2deg(np.arctan(np.polyfit(u_c, v_c, 1)[0]))))
+        if offsets:
+            out["centroid_offset_px"] = float(np.mean(offsets) / p.h)
+            out["centroid_offset_over_width"] = float(np.mean(offsets) / width)
+            out["centroid_tilt_deg"] = float(np.mean(tilts))
             if abs(out["centroid_offset_over_width"]) > FLAG_LIMITS["centroid_over_width"]:
                 flags.append(f"窄桥信号的横向重心偏离掩模中线 {out['centroid_offset_px']:+.2f} 个像素（桥宽的 {100 * out['centroid_offset_over_width']:+.0f}%）："
                              "掩模的位置（device.centre）可能不对")
@@ -939,6 +1066,7 @@ def diagnostics(p: Prepared, dec, data, w, noise, fast_axis, est, L, healing_giv
         ratio = out["healing_estimate_over_used"]
         if healing_given and est["consistent"] and not 1 / FLAG_LIMITS["healing_ratio"] < ratio < FLAG_LIMITS["healing_ratio"]:
             flags.append(f"指定的热化长度 {L * 1e6:.2f} μm 与从信号的尾巴估出来的 {est['lower'] * 1e6:.2f} μm 相差 {max(ratio, 1 / ratio):.2f} 倍")
+    unmodelled = p.rest - np.asarray(model_shift, float)
     out["unmodelled_shift_max_px"] = float(np.abs(unmodelled - unmodelled.mean(axis=0)).max())
     if out["unmodelled_shift_max_px"] >= 0.25:
         flags.append(f"各幅图之间有 {out['unmodelled_shift_max_px']:.2f} 个像素的错位没有算进模型（settings 里的 quantum 太大）")
@@ -950,21 +1078,37 @@ def diagnostics(p: Prepared, dec, data, w, noise, fast_axis, est, L, healing_giv
 
 
 def summary(res):
-    """结果里能写进 JSON 的部分（标量和小数组；大的图另存）。"""
+    """结果里能写进 JSON 的部分（标量和小数组；大的图另存）。长度的单位是 m，温度是 K；*_px 是数据像素。
+    registration 和 model_shift_px 里的位移是（行，列），在分析时的取向下（窄桥竖直的数据转置过，见 transposed）。"""
     p = res["prepared"]
-    clean = lambda v: None if v is None else (v.tolist() if isinstance(v, np.ndarray) else v)
+
+    def clean(v):
+        if isinstance(v, dict):
+            return {str(k): clean(x) for k, x in v.items()}
+        if isinstance(v, (list, tuple)):
+            return [clean(x) for x in v]
+        if isinstance(v, np.ndarray):
+            return v.tolist()
+        if isinstance(v, np.generic):
+            return v.item()
+        return v
+
     est = res["healing"]["estimate"]
     roi = res["roi"]
-    return {"label": res["label"], "source": res["source"], "unit": res["unit"], "mode": res["mode"], "temperatures_K": res["temps"].tolist(),
-            "data_pixel_m": p.h, "data_shape": list(p.mask.shape), "model_pixel_m": res["grid"]["h"], "refine": res["refine"], "transposed": p.transposed,
-            "fast_axis_along_bridge": None if p.fast_axis is None else bool(p.fast_axis == 1), "noise": res["noise"], "whitened": res["whitened"],
-            "healing_length": {"used_m": res["healing"]["used_m"], "from": res["healing"]["from"],
-                               "estimate": None if est is None else {k: clean(v) for k, v in est.items()}},
-            "cutoff": res["cutoff"], "registration": p.registration, "model_shift_px": res["model_shift_px"], "device_centre_m": res["grid"]["centre_m"],
-            "diagnostics": res["diagnostics"], "flags": res["flags"], "notes": res["notes"], "film_cells_in_model": int(res["geom"].n),
-            "tc_K": None if "tc" not in res else {"median_in_roi": float(np.nanmedian(res["tc"][roi])), "min_in_roi": float(np.nanmin(res["tc"][roi])),
-                                                   "max_in_roi": float(np.nanmax(res["tc"][roi]))},
-            "settings": res["settings"]}
+    out = {"label": res["label"], "source": res["source"], "unit": res["unit"], "mode": res["mode"], "temperatures_K": res["temps"].tolist(),
+           "data_pixel_m": p.h, "data_shape": list(p.mask.shape), "model_pixel_m": res["grid"]["h"], "refine": res["refine"], "transposed": p.transposed,
+           "fast_axis_along_bridge": None if p.fast_axis is None else bool(p.fast_axis == 1), "noise": res["noise"], "whitened": res["whitened"],
+           "healing_length": {"used_m": res["healing"]["used_m"], "from": res["healing"]["from"],
+                              "estimate_m": None if est is None else {**{k: est[k] for k in ("length", "lower", "upper", "per_temperature", "consistent", "explained")},
+                                                                      "temperatures_used_K": [float(res["temps"][k]) for k in est["temps_used"]]}},
+           "cutoff": res["cutoff"], "prior": res["prior"], "registration": p.registration, "model_shift_px": res["model_shift_px"],
+           "device_centre_m": res["grid"]["centre_m"], "diagnostics": res["diagnostics"], "flags": res["flags"], "notes": res["notes"],
+           "film_cells_in_model": int(res["geom"].n), "metadata": res["meta"], "settings": res["settings"]}
+    if "tc" in res:
+        out["tc_K"] = {"median_in_roi": float(np.nanmedian(res["tc"][roi])), "min_in_roi": float(np.nanmin(res["tc"][roi])), "max_in_roi": float(np.nanmax(res["tc"][roi]))}
+    if "frames_summary" in res:
+        out["frames_summary"] = res["frames_summary"]
+    return clean(out)
 
 
 # ---------------------------------------------------------------- 演示数据

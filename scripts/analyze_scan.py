@@ -10,8 +10,9 @@
         --mode tc|frames    出 Tc 图，或只逐幅反卷积（默认按温度间隔自动选）
         --no-whiten         不按逐行偏移白化
 数据文件夹的格式（setup.yaml 加每个温度一幅二维数组）见 reports/wp4_data_delivery.md。
-输出：analysis/result.json（噪声、热化长度、截止长度、配准、诊断量、报警）、analysis/tc_map.npy（或 interval_*.npy）、
-analysis/sensitivity.npy（各温度的单元灵敏度图）、analysis/figure.png。
+输出：analysis/result.json（数据的来历、噪声、热化长度、截止长度、配准、诊断量、报警）、analysis/tc_map.npy
+（白化时另有不白化的 tc_map_plain.npy；温度太稀时改出 interval_low.npy、interval_high.npy、peak_frame_temperature.npy）、
+analysis/sensitivity.npy（各温度的单元灵敏度图）、analysis/figure.png。图都在模型网格上，取向与输入的图相同。
 """
 import argparse
 import json
@@ -32,16 +33,22 @@ import numpy as np
 from boson.inverse import measured as ms
 
 
+OUTPUTS = ("result.json", "sensitivity.npy", "tc_map.npy", "tc_map_plain.npy", "interval_low.npy", "interval_high.npy", "peak_frame_temperature.npy", "figure.png")
+
+
 def figure(res, path):
     """结果的总览图：信号最强的一幅原始图和掩模、Tc 图（或转变温度的区间）、稳定性曲线、诊断量。"""
     p = res["prepared"]
-    ext = [0, p.mask.shape[1] * p.h * 1e6, p.mask.shape[0] * p.h * 1e6, 0]
+    turn = (lambda a: a.T) if p.transposed else (lambda a: a)           # 准备好的数据在"窄桥沿 x"的取向下；画图时转回输入的取向
+    frame_mask = turn(p.mask)
+    h_m, model_mask = res["grid"]["h"], res["grid"]["mask"]
+    ext = [0, frame_mask.shape[1] * p.h * 1e6, frame_mask.shape[0] * p.h * 1e6, 0]
     fig, axes = plt.subplots(2, 2, figsize=(13, 8))
     k = int(np.argmax([np.abs(s[p.mask]).sum() for s in p.stack]))
     ax = axes[0, 0]
-    im = ax.imshow(np.where(p.valid[k], p.stack[k], np.nan), extent=ext, cmap="viridis")
-    ax.contour(np.linspace(ext[0], ext[1], p.mask.shape[1]), np.linspace(ext[3], ext[2], p.mask.shape[0]), p.mask, [0.5], colors="w", linewidths=0.6)
-    ax.set(title=f"aligned frame at {res['temps'][k]:.2f} K (white: film mask)", xlabel="along the bridge (μm)", ylabel="across (μm)")
+    im = ax.imshow(turn(np.where(p.valid[k], p.stack[k], np.nan)), extent=ext, cmap="viridis")
+    ax.contour((np.arange(model_mask.shape[1]) + 0.5) * h_m * 1e6, (np.arange(model_mask.shape[0]) + 0.5) * h_m * 1e6, model_mask, [0.5], colors="w", linewidths=0.6)
+    ax.set(title=f"aligned frame at {res['temps'][k]:.2f} K (white: film mask of the model)", xlabel="x (μm)", ylabel="y (μm)")
     fig.colorbar(im, ax=ax, label=f"signal ({res['unit']})", shrink=0.8)
     ax = axes[0, 1]
     if "tc" in res:
@@ -49,10 +56,10 @@ def figure(res, path):
         ax.set(title="local $T_c$ (self-calibrated deconvolution)")
         fig.colorbar(im, ax=ax, label="K", shrink=0.8)
     else:
-        im = ax.imshow(0.5 * (res["interval"][0] + res["interval"][1]), extent=ext, cmap="coolwarm")
-        ax.set(title="temperature of the frame with the largest sensitivity\n(the transition lies between the neighbouring frames)")
+        im = ax.imshow(res["peak_frame_temperature"], extent=ext, cmap="coolwarm")
+        ax.set(title="temperature of the frame with the largest sensitivity\n(the transition lies between the neighbouring frames; blank: no clear peak)")
         fig.colorbar(im, ax=ax, label="K", shrink=0.8)
-    ax.set(xlabel="along the bridge (μm)", ylabel="across (μm)")
+    ax.set(xlabel="x (μm)", ylabel="y (μm)")
     ax = axes[1, 0]
     c = res["cutoff"]
     if "stability_K" in c:
@@ -63,7 +70,7 @@ def figure(res, path):
         ax.legend(fontsize=8)
         ax.grid(alpha=0.3, which="both")
     else:
-        total = [np.nansum(np.where(p.mask, w, 0.0)) for w in res["w"]]
+        total = [np.nansum(np.where(model_mask, w, 0.0)) for w in res["w"]]
         ax.plot(res["temps"], total, "o-")
         ax.set(xlabel="temperature (K)", ylabel="summed unit sensitivity (arb.)", title=f"cut-off {c['used_m'] * 1e9:.0f} nm ({c['from']})")
         ax.grid(alpha=0.3)
@@ -92,13 +99,18 @@ def run(folder, healing=None, cutoff=None, mode="auto", whiten=True):
     res = ms.analyze(scan, healing=healing, cutoff=cutoff, mode=mode, whiten=whiten)
     out = Path(folder) / "analysis"
     out.mkdir(exist_ok=True)
+    for name in OUTPUTS:                                               # 上一次分析留下的文件先删掉，免得两种模式的结果混在一起
+        (out / name).unlink(missing_ok=True)
     (out / "result.json").write_text(json.dumps(ms.summary(res), indent=2, ensure_ascii=False))
     np.save(out / "sensitivity.npy", res["w"])
     if "tc" in res:
         np.save(out / "tc_map.npy", res["tc"])
+        if "tc_plain" in res:
+            np.save(out / "tc_map_plain.npy", res["tc_plain"])
     else:
         np.save(out / "interval_low.npy", res["interval"][0])
         np.save(out / "interval_high.npy", res["interval"][1])
+        np.save(out / "peak_frame_temperature.npy", res["peak_frame_temperature"])
     figure(res, out / "figure.png")
     return res, out
 
@@ -111,10 +123,12 @@ def report(res):
     rho = "没有估" if n["row_fraction"] is None else f"{n['row_fraction']:.2f}"
     print(f"  噪声：σ = {n['sigma']:.3g} {res['unit']}（{n['source']}），逐行偏移 / σ = {rho}；白化：{'是' if res['whitened'] else '否'}")
     print(f"  热化长度：{h['used_m'] * 1e6:.2f} μm（{h['from']}）；截止长度：{c['used_m'] * 1e9:.0f} nm（{c['from']}）")
-    print(f"  配准：{p.registration['method']}；各幅图之间的亚像素位移最大 {p.registration.get('residual_max_px', 0.0):.2f} 个像素（已算进模型）；窄桥中心由 {p.registration['centre_from']} 定")
+    print(f"  配准：{p.registration['method']}；对齐以后各幅图之间还差最多 {p.registration.get('rest_spread_px', 0.0):.2f} 个像素（算进了模型）；窄桥中心由 {p.registration['centre_from']} 定")
     if "tc" in res:
         roi = res["roi"]
         print(f"  Tc（离窄桥中心 1.6 μm 以内的薄膜）：中位数 {np.nanmedian(res['tc'][roi]):.3f} K，范围 {np.nanmin(res['tc'][roi]):.3f}–{np.nanmax(res['tc'][roi]):.3f} K")
+    else:
+        print("  没有出 Tc 图（温度太稀）：给的是每个格点的转变温度所在的区间，见下面的说明")
     print(f"  诊断：线内残差 / σ = {d['residual_within_line_over_sigma']:.2f}，残差超出噪声的部分 / 信号 = {d['misfit_over_signal']:.3f}"
           + (f"，横向重心偏移 {d['centroid_offset_px']:+.2f} 个像素" if "centroid_offset_px" in d else ""))
     for note in res["notes"]:
@@ -131,6 +145,8 @@ def demo(keep=None):
     import run_m6 as m6
     from boson.inverse import synth
 
+    if keep and Path(keep).exists() and any(Path(keep).iterdir()):
+        raise SystemExit(f"{keep} 已经存在而且不是空的：--keep 要一个新的或空的目录，免得盖掉里面的数据")
     cfg = m6.synth_config()
     sample = synth.make_sample(900_000, cfg, m6.wp4_film())
     tmp = Path(tempfile.mkdtemp())

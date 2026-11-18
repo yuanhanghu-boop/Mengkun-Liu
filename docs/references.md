@@ -213,3 +213,11 @@ arXiv 论文读的是全文；条目里注明 not opened、search snippet 或 bi
 - SI 第 8 节（Fig. S8）："we assume the characteristic thermalization length scale l_D = 0.5 µm"。
 - 正文，极化激元成像的讨论："the spatial resolution perpendicular to the bridge is effectively set by the bridge width (see supplemental materials)"。这句话说的是用窄桥探测 hBN 里的极化激元时的分辨率，不是 Tc 成像；M6 的报告没有引用它。
 
+### M8 用到的论文原文和图（2026-11-18）
+
+出处同上（arXiv:2504.14547 v1 的 PDF 文本层和内嵌图片）。
+
+- 正文："All temperatures in this report are calibrated (calibration method is detailed in SI)"。所以 Fig. 2(a) 上标的温度是样品温度。
+- SI 第 4 节（Temperature calibration）：样品温度与温度计读数的关系取 T_sample = (T_raw^α + ΔT^α)^(1/α)，"With two anchor points, we have α = 1.398 and ΔT ~ 5.224 K"。两个锚点是 50 nm 厚的 Nb 的 8.5 K 和 20 nm 厚样品的 6.7 K。文本层里这个式子的上下标是乱的，式子的形式按简介第 4 节和上下文（高温极限 T_sample = T_raw，低温趋于 ΔT）确定。
+- Fig. 2(a)、2(b) 上画的器件轮廓（digitized）：窄桥宽 0.195 μm、长 1.30 μm，展宽段每侧的斜率 0.30（一条边 0.31）。由两个代理分别从图上读出，两幅图一致。读法和数字见 `scripts/digitize_fig2a.py` 和 `data/digitized/README.md`。
+

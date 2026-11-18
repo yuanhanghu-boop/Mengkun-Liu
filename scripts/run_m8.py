@@ -128,7 +128,7 @@ def demo_job(job):
                 "err": _errors(res, info, truth["tc"], truth["zone"]), "cutoff_nm": res["cutoff"]["used_m"] * 1e9, "healing_um": res["healing"]["used_m"] * 1e6,
                 "healing_from": res["healing"]["from"], "flags": res["flags"], "sigma_ratio": res["noise"]["sigma"] / (info["sigma"] / info["binning"]),
                 "row_fraction": res["noise"]["row_fraction"], "registration_error_px": float(np.abs(np.array(p.registration["shifts_px"]) - (true - true[0])).max()),
-                "residual_px": p.registration.get("residual_max_px", 0.0), "within_line": res["diagnostics"]["residual_within_line_over_sigma"],
+                "residual_px": p.registration.get("rest_spread_px", 0.0), "within_line": res["diagnostics"]["residual_within_line_over_sigma"],
                 "misfit": res["diagnostics"]["misfit_over_signal"], "refine": res["refine"]}
     return out
 
@@ -255,8 +255,8 @@ def stage_reg(n=12):
                     p = ms.prepare(ms.load_scan(tmp))
                 true = np.array(info["true_shifts_px"])
                 shift.append(np.array(p.registration["shifts_px"]) - (true - true[0]))
-                D = np.mean(true - np.array(p.registration["applied_px"]), axis=0)
-                centre.append(np.array(p.centre) / p.h - (np.array(info["centre_without_drift_m"]) / p.h + D[::-1]))
+                at_ref = (true[0] - np.array(p.registration["applied_px"][0]))[::-1]       # 参考图里器件相对"没有漂移时的窗口"的位移（x, y）
+                centre.append(np.array(p.reference) / p.h - (np.array(info["centre_without_drift_m"]) / p.h + at_ref))
             shift, centre = np.concatenate(shift), np.array(centre)
             out[f"{half * 1e6:g}um_bin{binning}"] = {
                 "taper_in_window_um": r4((half - cfg.bridge_length / 2) * 1e6), "pixel_nm": r4(cfg.h * binning * 1e9),
