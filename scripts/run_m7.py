@@ -905,7 +905,8 @@ def stage_diag():
     print("# M7 事后的诊断\n")
     print("由 `python scripts/run_m7.py diag` 生成。全部是合成数据，是看过测试集和确认集以后做的分析：只用来解释结果，不是验收，规则没有据此改动。\n")
     print("## 1 信噪比 10：规则相对\"白化、用真值选\"的差来自哪里（评估窗口，mK）\n")
-    print("| 数据 | 行偏移 | 规则 | 选择最长取 210 nm | 最长取 155 nm | 去掉差最大的 2 个样本 | 选 ≥155 / ≥290 nm 的样本 | 灾难样本数（其中选了 ≥290 nm 的） | 差最大的 2 个样本：选的截止长度 (nm)、规则的误差、参照的误差 (mK) |\n|---|---|---|---|---|---|---|---|---|")
+    print("\"≥290 nm 的改用参照\"：只把选到 290–400 nm 的样本换成参照的截止长度，别的不动，看差还剩多少。\n")
+    print("| 数据 | 行偏移 | 规则 | ≥290 nm 的改用参照 | 选择最长取 210 nm | 最长取 155 nm | 去掉差最大的 2 个样本 | 选 ≥155 / ≥290 nm 的样本 | 灾难样本数（其中选了 ≥290 nm 的） | 差最大的 2 个样本：选的截止长度 (nm)、规则的误差、参照的误差 (mK) |\n|---|---|---|---|---|---|---|---|---|---|")
     for name in sets:
         for line in LINES:
             recs = load(f"{name} 信噪比 10 行偏移 {line:g}")
@@ -919,8 +920,9 @@ def stage_diag():
             a.rows, b.rows = [full.rows[j] for j in keep], [ref.rows[j] for j in keep]
             cat = e_rule > 1.5 * e_ref
             capped = [pm(tally_of(recs, "white", lambda r, c=c: min(rule(r), c)).difference(ref, "roi_background")) for c in (6, 5)]
+            swapped = pm(tally_of(recs, "white", lambda r: k if rule(r) >= 7 else rule(r)).difference(ref, "roi_background"))
             worst = "；".join(f"{nm(picks[j])}、{e_rule[j]:.0f}、{e_ref[j]:.0f}" for j in order)
-            print(f"| {name} | {line:g}σ | {pm(full.difference(ref, 'roi_background'))} | {capped[0]} | {capped[1]} | {pm(a.difference(b, 'roi_background'))} | "
+            print(f"| {name} | {line:g}σ | {pm(full.difference(ref, 'roi_background'))} | {swapped} | {capped[0]} | {capped[1]} | {pm(a.difference(b, 'roi_background'))} | "
                   f"{int((picks >= 5).sum())} / {int((picks >= 7).sum())}（共 {len(recs)}） | {int(cat.sum())}（{int((cat & (picks >= 7)).sum())}） | {worst} |")
     print("\n## 2 信噪比 100：窄桥内部，规则与\"白化、用真值选\"逐样本比较 (mK)\n")
     print("| 数据 | 行偏移 | 选得比参照短的比例 | 逐样本差的中位数（选短了的样本） | 差超过 10 mK 的样本数 | 差最大的 3 个 |\n|---|---|---|---|---|---|")
