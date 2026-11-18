@@ -323,10 +323,10 @@ def stage_figure(i=0, snr=30.0):
     for ax, k in zip(axes[0], (2, len(scan.temps) // 2, len(scan.temps) - 4)):
         im = ax.imshow(np.where(scan.valid[k], scan.stack[k], np.nan) * 1e6, extent=ext, cmap="viridis")
         ax.contour(np.linspace(ext[0], ext[1], p.mask.shape[1]), np.linspace(ext[3], ext[2], p.mask.shape[0]), p.mask, [0.5], colors="w", linewidths=0.6)
-        ax.set(title=f"raw frame, T = {scan.temps[k]:.2f} K (white: mask placed from topography)", xlabel="x (μm)", ylabel="y (μm)")
+        ax.set(title=f"raw frame at {scan.temps[k]:.2f} K", xlabel="x (μm)", ylabel="y (μm)")
         fig.colorbar(im, ax=ax, label="signal (μV)", shrink=0.8)
     lim = (np.nanmin(tc_true[res["roi"]]) - 0.02, np.nanmax(tc_true[res["roi"]]) + 0.02)
-    for ax, img, title in ((axes[1, 0], tc_true, "true $T_c$ (binned to the data grid)"), (axes[1, 1], res["tc"], "estimated $T_c$ (self-calibrated deconvolution)")):
+    for ax, img, title in ((axes[1, 0], tc_true, f"true $T_c$ (on the model grid, {res['grid']['h'] * 1e9:.0f} nm)"), (axes[1, 1], res["tc"], "estimated $T_c$ (self-calibrated deconvolution)")):
         im = ax.imshow(img, extent=ext, cmap="coolwarm", vmin=lim[0], vmax=lim[1])
         ax.set(title=title, xlabel="x (μm)", ylabel="y (μm)")
         fig.colorbar(im, ax=ax, label="K", shrink=0.8)
@@ -358,7 +358,8 @@ def stage_figure(i=0, snr=30.0):
              f"centroid offset: {d.get('centroid_offset_px', float('nan')):+.2f} px", f"model grid: {res['grid']['h'] * 1e9:.1f} nm (data pixel / {res['refine']})",
              f"flags: {len(res['flags'])}"]
     ax.text(0.0, 1.0, "\n".join(lines), va="top", family="monospace", fontsize=9)
-    fig.suptitle("M8 · SYNTHETIC demo of the measured-data interface (drift, binned pixels, unequal temperatures, missing rows); not measured data", fontsize=11)
+    fig.suptitle("M8 · SYNTHETIC demo of the measured-data interface (drift, binned pixels, unequal temperatures, missing rows); not measured data\n"
+                 "top row: three of the raw frames as stored, each with its own drift; white line: film mask at the position found from the topography channel", fontsize=10)
     fig.tight_layout()
     OUT_FIG.mkdir(exist_ok=True)
     fig.savefig(OUT_FIG / "m8_demo.png", dpi=110)

@@ -5,4 +5,6 @@ __pycache__/
 .venv/
 # WP4 的合成数据由 scripts/run_m6.py 生成，体积大，不入库
 data/wp4/
+# 论文 Fig. 2(a) 数字化得到的二维图由 scripts/digitize_fig2a.py 生成，来自有版权的论文图，不入库
+data/fig2a/
 models/*.lock
