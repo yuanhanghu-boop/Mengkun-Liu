@@ -41,7 +41,7 @@ def peak_temperature(stack, temps, mask, floor=0.05):
     温度间隔 0.04 K 时，插值误差的最大值由 4 mK 降到 1 mK（间隔 0.08 K 时由 18 mK 降到 4 mK）。
     没有估计：薄膜之外；信号最大值不到整叠图最大值的 floor 倍（信号太弱，峰的位置由噪声决定）。
     峰落在温度序列两端时取端点温度（真实的峰可能在序列之外）。
-    温度序列可以不等间距（升序）：这时抛物线过三个不等距的点，顶点限制在相邻两个温度点的中点之间。
+    温度序列可以不等间距，但必须严格递增：这时抛物线过三个不等距的点，顶点限制在相邻两个温度点的中点之间。
     等间距时走原来的算式，结果与 M6 逐位相同。
     """
     temps = np.asarray(temps, float)
@@ -52,6 +52,8 @@ def peak_temperature(stack, temps, mask, floor=0.05):
     pos = (y0 > 0) & (top > 0) & (y2 > 0)
     a, b, c = (np.where(pos, np.log(np.where(pos, v, 1.0)), v) for v in (y0, top, y2))
     step = np.diff(temps)
+    if np.any(step <= 0):
+        raise ValueError("温度序列必须严格递增（同一个温度有两幅图时先把它们平均）")
     if np.allclose(step, step[0], rtol=1e-9, atol=0):
         curv = a - 2 * b + c
         inner = (k > 0) & (k < len(temps) - 1) & (curv < 0)
@@ -132,7 +134,7 @@ class ThermalDeconvolver:
             self.p = (j2 / np.nanmedian(narrow))[geom.mask]      # 桥端的内角处电流集中，那里略大于 1
         else:
             self.p = np.ones(geom.n)
-        self._lu = {}
+        self._lu, self._weights = {}, []
 
     def lam(self, cutoff):
         """截止长度 l_c (m) 对应的 λ。"""
@@ -162,13 +164,19 @@ class ThermalDeconvolver:
 
         返回 (分解, ω, R, B = KᵀΩR, Y = A⁻¹B, G = BᵀY, s = 每行的权重和)，A = KᵀΩK + λ·M̃·P⁻²·M̃。
         """
-        key = ("gls", cutoff, fast_axis, None if weights is None else np.asarray(weights, float).tobytes())
+        n = int(self.mask.sum())
+        om = np.ones(n) if weights is None else np.asarray(weights, float)[self.mask]      # 只有薄膜像素的权重起作用
+        wkey = None if weights is None else om.tobytes()
+        if wkey is not None and wkey not in self._weights:                                 # 带权重的分解很占内存：只留最近的两组权重
+            if len(self._weights) >= 2:
+                old = self._weights.pop(0)
+                self._lu = {k: v for k, v in self._lu.items() if not (isinstance(k, tuple) and k[3] == old)}
+            self._weights.append(wkey)
+        key = ("gls", cutoff, fast_axis, wkey)
         if key not in self._lu:
-            n = int(self.mask.sum())
             if weights is None:
-                om, lu = np.ones(n), self._factor(cutoff)
+                lu = self._factor(cutoff)
             else:
-                om = np.asarray(weights, float)[self.mask]
                 A = self.K.T @ sp.diags(om) @ self.K + self.lam(cutoff) * (self.M @ sp.diags(self.p**-2) @ self.M)
                 lu = spla.splu(A.tocsc())
             line = line_index(self.mask, fast_axis)
@@ -182,7 +190,8 @@ class ThermalDeconvolver:
         """把信号图 (…, ny, nx) 反卷积成单元灵敏度图 w̃ 的估计。cutoff 是截止长度 l_c (m)，必须大于 0。
 
         row_fraction：逐行偏移的标准差与白噪声标准差之比 ρ（0 = 噪声是白的）。fast_axis：扫描的快轴，
-        1 表示沿 x（图的每一行共用一个偏移），0 表示沿 y。weights：逐像素的权重 (ny, nx)，0 表示没有数据。
+        1 表示沿 x（图的每一行共用一个偏移），0 表示沿 y。weights：逐像素的权重 (ny, nx)，0 表示没有数据
+        （那里的数据不看，可以是 NaN）。
         row_fraction = 0 且不给权重时就是 M6 的算法，结果逐位相同。
         """
         if row_fraction == 0 and weights is None:
@@ -194,7 +203,7 @@ class ThermalDeconvolver:
         small = np.eye(len(d)) - rd[:, None] * G * rd[None, :]
 
         def solve(v):
-            wv = om[:, None] * v
+            wv = np.where(om[:, None] > 0, om[:, None] * v, 0.0)                  # 权重为零的像素不参加（那里的数据可以是 NaN）
             wv = wv - om[:, None] * (R @ (d[:, None] * (R.T @ wv)))               # W·S
             x = lu.solve(self.K.T @ wv)
             if row_fraction > 0:                                                  # Woodbury：减去的低秩项

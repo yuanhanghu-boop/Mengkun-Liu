@@ -103,8 +103,10 @@ def choose_cutoff(cutoffs, curve, tol):
     没有这样的就取敏感程度最小的那个。cutoffs 升序。返回下标。
 
     要求相邻的一档也稳定，是为了不被短的一端偶然落在容差内的一个点骗过去。只看短的一端而不要求更长的都稳定，
-    是因为白化以后最长的几档可能重新变得不稳定（正则化太强时，行平均里的信号被当成行偏移，展宽段的灵敏度被压得很小），
-    那不是"噪声开始失控"的位置。
+    是因为白化以后最长的几档在低信噪比下有时又超过容差（正则化太强时，行平均里的信号被当成行偏移，展宽段的灵敏度
+    被压得很小），那不是"噪声开始失控"的位置。
+    这个规则只管"别太短"。白化的估计在截止长度很长时另有一个与噪声无关的偏差，稳定性曲线看不见它；
+    第一段稳定的截止长度落得很长时（低信噪比下约 5% 的样本），结果会带着这个偏差。
     """
     ok = np.asarray(curve) <= tol
     for k in range(len(ok)):
@@ -165,35 +167,40 @@ class HealingLengthEstimator:
     （混进来的源随温度升高而增多），并检查各温度的估计是否一致。
     """
 
-    def __init__(self, geom, tip_radius, lengths, source_mask, fit_mask=None, fast_axis=1):
-        self.mask, self.lengths, self.fast_axis = geom.mask, np.asarray(lengths, float), fast_axis
+    def __init__(self, geom, tip_radius, lengths, source_mask, fit_mask=None, bridge_axis=1):
+        """bridge_axis：窄桥沿哪个方向（1 = 沿 x）。源按沿桥的位置一格一个未知数，在垂直于桥的方向上均匀。
+        它是器件的性质，与扫描的快轴无关（快轴在 estimate 里给）。"""
+        self.mask, self.lengths = geom.mask, np.asarray(lengths, float)
         self.fit = geom.mask if fit_mask is None else (fit_mask & geom.mask)
         self.source = source_mask & geom.mask
         K = tip_operator(geom, tip_radius).tocsc()
-        cols = np.nonzero(self.source.any(axis=0))[0] if fast_axis == 1 else np.nonzero(self.source.any(axis=1))[0]
+        cols = np.nonzero(self.source.any(axis=0))[0] if bridge_axis == 1 else np.nonzero(self.source.any(axis=1))[0]
         idx = np.full(geom.mask.shape, -1)
         idx[geom.mask] = np.arange(geom.n)
-        E = np.zeros((geom.n, len(cols)))                               # 每一列源的指示向量
+        E = np.zeros((geom.n, len(cols)))                               # 沿桥每一格源的指示向量
         for k, c in enumerate(cols):
-            cells = idx[:, c][self.source[:, c]] if fast_axis == 1 else idx[c, :][self.source[c, :]]
+            cells = idx[:, c][self.source[:, c]] if bridge_axis == 1 else idx[c, :][self.source[c, :]]
             E[cells, k] = 1.0
         self.sel = self.fit[geom.mask]                                   # 薄膜单元里参加拟合的
         self.G = []
         for L in self.lengths:
             M = (sp.identity(geom.n) + (L / geom.h) ** 2 * geom.L).tocsc()
             self.G.append((K @ spla.splu(M).solve(E))[self.sel])         # (n_fit, 列数)
-        self.line = line_index(self.fit, fast_axis)
 
-    def _half_whiten(self, v, row_fraction):
-        """W^(1/2)·v：每一行减去它的平均值的一部分（见 ThermalDeconvolver 的说明）。v 是 (n_fit, …)。"""
+    def _half_whiten(self, v, row_fraction, fast_axis=1):
+        """W^(1/2)·v：每一行减去它的平均值的一部分（见 ThermalDeconvolver 的说明）。v 是 (n_fit, …)。
+
+        每一行上 W = I − (c/s)·11ᵀ，c = ρ²s/(1 + ρ²s)，它的平方根是 I − [(1 − √(1−c))/s]·11ᵀ。
+        """
         if not row_fraction:
             return v
-        s = np.bincount(self.line).astype(float)
+        line = line_index(self.fit, fast_axis)
+        s = np.bincount(line).astype(float)
         c = row_fraction**2 * s / (1 + row_fraction**2 * s)
         frac = (1 - np.sqrt(1 - c)) / np.maximum(s, 1)
         sums = np.zeros((len(s),) + v.shape[1:])
-        np.add.at(sums, self.line, v)
-        return v - (frac.reshape((-1,) + (1,) * (v.ndim - 1)) * sums)[self.line]
+        np.add.at(sums, line, v)
+        return v - (frac.reshape((-1,) + (1,) * (v.ndim - 1)) * sums)[line]
 
     def pick_temperatures(self, stack, min_signal=0.2):
         """"只有窄桥在转变"的温度：源区的总信号最大的那个温度，以及比它低、总信号不小于最大值 min_signal 倍的温度。"""
@@ -201,7 +208,7 @@ class HealingLengthEstimator:
         k = int(np.argmax(total))
         return [j for j in range(k + 1) if total[j] >= min_signal * total[k]]
 
-    def estimate(self, stack, noise=None, min_signal=0.2, consistency=1.5):
+    def estimate(self, stack, noise=None, min_signal=0.2, consistency=1.5, fast_axis=1):
         """返回 {"length": 各温度估计的中位数, "lower": 最小值（工作值）, "upper": 最大值, "per_temperature", "temps_used",
         "consistent", "explained": 拟合解释掉的信号比例}。
 
@@ -210,10 +217,10 @@ class HealingLengthEstimator:
         """
         rho = (noise or {}).get("row_fraction") or 0.0
         used = self.pick_temperatures(stack, min_signal)
-        Gw = [self._half_whiten(G, rho) for G in self.G]
+        Gw = [self._half_whiten(G, rho, fast_axis) for G in self.G]
         est, explained = [], []
         for j in used:
-            y = self._half_whiten(np.asarray(stack[j], float)[self.fit], rho)
+            y = self._half_whiten(np.asarray(stack[j], float)[self.fit], rho, fast_axis)
             rss = np.array([nnls(G, y)[1] ** 2 for G in Gw])
             k = int(np.argmin(rss))
             L = self.lengths[k]

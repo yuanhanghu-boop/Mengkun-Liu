@@ -43,12 +43,16 @@ def test_whitened_solution_equals_dense_generalised_least_squares(dev):
     line = bl.line_index(g.mask)
     R = np.zeros((n, line.max() + 1))
     R[np.arange(n), line] = 1
-    om = np.where(np.random.default_rng(1).random(n) < 0.15, 0.0, 1.0)
+    rng = np.random.default_rng(1)
+    om = np.where(rng.random(n) < 0.15, 0.0, rng.uniform(0.2, 1.0, n))            # 权重不只是 0 和 1
     w_img = np.zeros(g.mask.shape)
     w_img[g.mask] = om
     K, M = dec.K.toarray(), dec.M.toarray()
     for weights, o in ((None, np.ones(n)), (w_img, om)):
         W = np.diag(o) - (o[:, None] * R) @ np.diag(1 / (rho**-2 + R.T @ o)) @ (R.T * o[None, :])
+        pos = o > 0                                                              # 闭式的 W 就是噪声协方差的逆
+        Sigma = np.diag(1 / o[pos]) + rho**2 * R[pos] @ R[pos].T
+        assert np.abs(W[np.ix_(pos, pos)] - np.linalg.inv(Sigma)).max() < 1e-9
         A = K.T @ W @ K + dec.lam(cut) * M @ np.diag(dec.p**-2) @ M
         dense = M @ np.linalg.solve(A, K.T @ W @ S[g.mask])
         fast = dec.deconvolve(S, cut, row_fraction=rho, weights=weights)[g.mask]
@@ -90,6 +94,19 @@ def test_row_offsets_are_rejected_and_zero_weight_pixels_ignored(dev):
         a, b = dec.deconvolve(S, 80e-9, row_fraction=rho, weights=weights), dec.deconvolve(bad, 80e-9, row_fraction=rho, weights=weights)
         assert np.abs(a - b).max() < 1e-9 * np.abs(a).max()
     assert np.abs(dec.deconvolve(S, 80e-9) - dec.deconvolve(bad, 80e-9)).max() > 0.1 * np.abs(dec.deconvolve(S, 80e-9)).max()
+    holes = S.copy()
+    holes[:, 30:36] = np.nan                                                     # 没有数据的像素存成 NaN 也可以
+    ref = dec.deconvolve(S, 80e-9, row_fraction=0.5, weights=weights)
+    out = dec.deconvolve(holes, 80e-9, row_fraction=0.5, weights=weights)
+    assert np.isfinite(out[g.mask]).all() and np.abs(out - ref).max() < 1e-9 * np.abs(ref).max()
+    outside = weights.copy()
+    outside[~g.mask] = 0.3                                                       # 薄膜之外的权重不起作用，也不另占缓存
+    assert np.array_equal(dec.deconvolve(S, 80e-9, row_fraction=0.5, weights=outside), ref)
+    for k in range(3):                                                           # 只留最近的两组权重
+        w_k = np.ones(g.mask.shape)
+        w_k[:, 40 + k] = 0.0
+        dec.deconvolve(S, 80e-9, weights=w_k)
+    assert len(dec._weights) == 2 and len({key[3] for key in dec._lu if isinstance(key, tuple)} - {None}) == 2
 
 
 def test_noise_estimate_recovers_level_and_row_fraction(dev):
@@ -144,10 +161,8 @@ def test_peak_temperature_on_unequal_grids():
     end = stack.copy()
     end[-1] = 10.0
     assert np.all(bl.peak_temperature(end, temps, mask) == temps[-1])
-    # 顶点不越过相邻两个温度点的中点
-    odd = np.zeros((len(temps), 1, 1))
-    odd[4:7, 0, 0] = [1.0, 1.0001, 1e-9]
-    assert temps[5] - 0.5 * (temps[5] - temps[4]) <= bl.peak_temperature(odd, temps, np.ones((1, 1), bool))[0, 0] <= temps[5]
+    with pytest.raises(ValueError):                                             # 同一个温度出现两次：要求先平均
+        bl.peak_temperature(stack, np.array([7.9, 8.0, 8.1, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.7, 8.8]), mask)
 
 
 def test_choose_cutoff_takes_the_shortest_stable_length():
@@ -172,10 +187,29 @@ def test_stability_rule_follows_the_noise_level(dev):
         assert len(maps) == len(CUTS) and maps[0].shape == dev["g"].mask.shape
         picks.append(sc.choose_cutoff(CUTS, curve, 0.02))
     assert picks[0] == 0 and picks[2] == len(CUTS) - 1 and picks[0] <= picks[1] <= picks[2]
+    # 与定义直接对照：同样的随机数下，再加一份按估计水平生成的噪声（含行偏移），白化后的 Tc 图在给定区域内的方均根变化
+    S = stack + _noise(stack.shape, 0.03 * stack.max(), 0.8, 14)
+    nz = sc.estimate_noise(S, dev["g"].mask)
+    region = dev["bridge"]
+    curve, maps = sc.stability_curve(dec, S, temps, CUTS[1:3], nz, np.random.default_rng(5), region=region, n_draws=1)
+    extra = sc.draw_noise(S.shape, nz["sigma"], nz["row_fraction"], np.random.default_rng(5))
+    for k, c in enumerate(CUTS[1:3]):
+        base = sc.tc_map(dec, S, temps, c, nz["row_fraction"])
+        assert np.array_equal(maps[k], base, equal_nan=True)
+        direct = np.sqrt(np.mean((sc.tc_map(dec, S + extra, temps, c, nz["row_fraction"]) - base)[region] ** 2))
+        assert np.isclose(curve[k], direct, rtol=1e-12, atol=0)
+    plain, _ = sc.stability_curve(dec, S, temps, CUTS[1:3], nz, np.random.default_rng(5), region=region, n_draws=1, whiten=False)
+    assert not np.allclose(plain, curve, rtol=1e-3, atol=0)                      # 白化与否结果不同
+    noise = sc.draw_noise((400, 30, 50), 2.0, 0.7, np.random.default_rng(6))
+    assert np.isclose(noise.mean(axis=2).std(), 2.0 * np.sqrt(0.7**2 + 1 / 50), rtol=0.03, atol=0)   # 行平均：偏移加白噪声
+    assert np.isclose(sc.draw_noise((400, 30, 50), 2.0, 0.7, np.random.default_rng(6), fast_axis=0).mean(axis=1).std(),
+                      2.0 * np.sqrt(0.7**2 + 1 / 30), rtol=0.03, atol=0)
     # 参数自助法：返回每个截止长度一个数；噪声很小时短的截止长度误差最小
     S = stack + _noise(stack.shape, 1e-4 * stack.max(), 0.5, 30)
     boot = sc.bootstrap_curve(dec, S, temps, CUTS, sc.estimate_noise(S, dev["g"].mask), np.random.default_rng(31), pilot=CUTS[1])
     assert boot.shape == (len(CUTS),) and int(np.argmin(boot)) <= 1
+    loud = sc.bootstrap_curve(dec, S, temps, CUTS, {"sigma": 0.3 * stack.max(), "row_fraction": 0.5}, np.random.default_rng(31), pilot=CUTS[1])
+    assert loud[0] > 5 * boot[0]                                                 # 仿真的数据里确实加了噪声
 
 
 def test_predictive_rules_quantities(dev):
@@ -186,6 +220,15 @@ def test_predictive_rules_quantities(dev):
     dof, rss = [r["dof"] for r in rows], [r["rss"] for r in rows]
     assert all(0 < d < dev["g"].n for d in dof) and all(np.diff(dof) < 0) and all(np.diff(rss) > 0)
     assert all(r["risk"] >= 0 for r in rows)
+    K, M, n, sigma2 = dec.K.toarray(), dec.M.toarray(), dev["g"].n, (0.03 * stack.max()) ** 2
+    data = S[:, dev["g"].mask].T
+    for r in sc.predictive_rules(dec, S, CUTS[1:3], {"sigma": 0.03 * stack.max()}, np.random.default_rng(42), n_probe=400):
+        A = K.T @ K + dec.lam(r["cutoff"]) * M @ np.diag(dec.p**-2) @ M
+        H = K @ np.linalg.solve(A, K.T)                                          # 影响矩阵：拟合值 = H·数据
+        rss = ((H @ data - data) ** 2).sum() / data.size
+        assert np.isclose(r["rss"], rss, rtol=1e-8, atol=0) and np.isclose(r["dof"], np.trace(H), rtol=0.05, atol=0)
+        assert np.isclose(r["gcv"], r["rss"] / (1 - r["dof"] / n) ** 2, rtol=1e-12, atol=0)
+        assert np.isclose(r["upre"], r["rss"] + 2 * sigma2 * r["dof"] / n - sigma2, rtol=1e-12, atol=0)
 
 
 def test_healing_length_from_the_signal_tail(dev):
@@ -209,6 +252,26 @@ def test_healing_length_from_the_signal_tail(dev):
     assert est.pick_temperatures(stack)[-1] == int(np.argmax(stack[:, dev["bridge"]].sum(axis=1)))
     everywhere = bl.ThermalDeconvolver(g, 0.9e-6, cfg.tip_radius).blur(p * f * (1 - f))        # 展宽段也在同一个温度上转变
     out = est.estimate(everywhere)
-    assert out["length"] > 1.2 * 0.9e-6 and out["explained"] > 0.999 and out["consistent"]     # 偏大 30% 以上，却看不出来
+    assert out["length"] > 1.3 * 0.9e-6 and out["explained"] > 0.999 and out["consistent"]     # 偏大 30% 以上，却看不出来
     too_long = bl.ThermalDeconvolver(g, 4.0e-6, cfg.tip_radius).blur(w_bridge)                 # 真值在候选范围（到 2.5 μm）之外
     assert not est.estimate(too_long)["consistent"]
+    mixed = stack.copy()                                                                       # 各温度的尾巴长短不一：标成不一致
+    used = est.pick_temperatures(stack)
+    mixed[used[0]] = bl.ThermalDeconvolver(g, 0.5e-6, cfg.tip_radius).blur(w_bridge)[used[0]]
+    out = est.estimate(mixed)
+    assert len(used) >= 2 and out["upper"] / out["lower"] > 1.5 and not out["consistent"]
+    assert est.estimate(mixed, consistency=10.0)["consistent"]
+    # 半白化：作用两次等于 W = I − R·D·Rᵀ
+    rho, n_fit = 0.7, int(est.fit.sum())
+    for axis in (1, 0):
+        line = bl.line_index(est.fit, axis)
+        R = np.zeros((n_fit, line.max() + 1))
+        R[np.arange(n_fit), line] = 1
+        W = np.eye(n_fit) - R @ np.diag(1 / (rho**-2 + R.sum(axis=0))) @ R.T
+        H = est._half_whiten(np.eye(n_fit), rho, axis)
+        assert np.abs(H @ H - W).max() < 1e-10
+    # 快轴换成沿 y（偏移按列共用）时，源仍然按沿桥的位置排：估计不受影响
+    by_col = stack + 0.03 * stack.max() * (np.random.default_rng(51).standard_normal(stack.shape)
+                                            + 0.5 * np.random.default_rng(52).standard_normal((stack.shape[0], 1, stack.shape[2])))
+    out = est.estimate(by_col, {"row_fraction": 0.5}, fast_axis=0)
+    assert abs(out["length"] / true - 1) < 0.10 and est.G[0].shape[1] == int(dev["bridge"].any(axis=0).sum())

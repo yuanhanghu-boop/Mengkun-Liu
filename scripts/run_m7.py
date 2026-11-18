@@ -1,5 +1,7 @@
 #!/usr/bin/env python
-"""M7 入口：自校准的反卷积。不靠真值，从数据本身定噪声水平、热化长度和截止长度，再做反卷积。
+"""M7 入口：自校准的反卷积。不靠真值，从数据本身定噪声水平和截止长度，再做反卷积。
+
+主结果里热化长度仍用假设的 0.86 μm（ASSUMED）；"热化长度也从数据里估"是单独的一种做法（rule_estL），另外列出。
 
 用法：
   python scripts/run_m7.py val      在验证集上比较各种选法，写 reports/m7_validation.json 和 figures/m7_validation.png。
@@ -9,6 +11,7 @@
   python scripts/run_m7.py figures  只根据两个结果文件重画图
   python scripts/run_m7.py all      依次做 val 和 test
   加 --quick：用很少的样本把流程走一遍，结果写到 data/wp4/quick/，只用来检查代码。
+  加 --resume：每个条件算完都存在 data/wp4/m7_cache/ 里；中途断了，加这个选项重跑时已算完的条件直接读（代码改过就不要用）。
 数据用 M6 生成的 data/wp4/*.npz（没有就自动生成，见 scripts/run_m6.py）。只用本机 CPU；不需要 PyTorch。
 """
 import os
@@ -21,6 +24,7 @@ if STAGE in ("val", "test", "all"):                   # 按样本并行，每个
 
 import dataclasses
 import json
+import pickle
 import time
 from collections import OrderedDict
 from multiprocessing import Pool
@@ -52,24 +56,32 @@ REG = ("roi", "bridge_core", "bridge_ends", "taper")
 LENGTHS = np.geomspace(float(SELF["healing_grid"][0]), float(SELF["healing_grid"][1]), int(SELF["healing_grid"][2]))
 N_DRAWS = int(SELF["n_draws"])
 r4 = m6.r4
+RESUME = "--resume" in sys.argv
+CACHE = m6.DATA / ("quick" if QUICK else "") / "m7_cache"
+OFFSET_BINS = ((0.0, 0.5), (0.5, 1.0), (1.0, 1.5))    # 盲测按真实的逐行偏移比例分三段
 _W = {}                                               # 每个工作进程自己的评估环境
 
 
 # ---------------------------------------------------------------- 噪声条件
-def make_noisy(clean, cond, i, seed0):
+def make_noisy(clean, cond, i, seed0, ref=None):
     """按条件 cond 给第 i 个样本加噪声。返回 (带噪声的图, 白噪声的真实标准差, 逐行偏移的真实比例, 真实信噪比)。
 
-    standard：M6 的噪声（白噪声加逐行偏移），随机数种子与 M6 相同。blind：每个样本的信噪比（8–150，对数均匀）
-    和逐行偏移比例（0–1.5）随机。其余是只用于评估的压力测试（ASSUMED），信噪比 30：
+    standard：M6 的噪声（白噪声加逐行偏移），随机数种子与 M6 相同；ref 不是 None 时信噪比按它算（噪声的绝对大小
+    与另一组数据相同），否则按这叠图自己的最大值。perp：同样的噪声，但偏移是每一列共用一个（快轴垂直于窄桥）。
+    blind：每个样本的信噪比（8–150，对数均匀）和逐行偏移比例（0–1.5）随机。
+    其余是只用于评估的压力测试（ASSUMED），信噪比 30：
       walk   逐行偏移沿慢轴做随机游走（相邻两行的偏移相关），每一步的标准差是 0.25σ；
       smear  白噪声沿快轴经过一个单极点低通（时间常数 1.5 个像素，锁相的时间常数），方差保持 σ²，另加 0.5σ 的逐行偏移；
       gain   每一行的信号乘以 1 + g，g 的标准差 5%（针尖–样品耦合逐行起伏），另加 M6 的噪声。
     """
     kind = cond["kind"]
-    peak = float(np.abs(clean).max())
+    peak = float(np.abs(clean).max()) if ref is None else float(ref)
     if kind == "standard":
         snr, line = cond["snr"], cond["line"]
-        return m6.noisy(clean, snr, seed0 + i, line).astype(float), peak / snr, line, snr
+        return m6.noisy(clean, snr, seed0 + i, line, peak).astype(float), peak / snr, line, snr
+    if kind == "perp":
+        snr, line = cond["snr"], cond["line"]
+        return m6.noisy(clean.transpose(0, 2, 1), snr, seed0 + i, line, peak).transpose(0, 2, 1).astype(float), peak / snr, line, snr
     if kind == "blind":
         rng = np.random.default_rng(12_000_000 + i)
         snr, line = float(np.exp(rng.uniform(np.log(8.0), np.log(150.0)))), float(rng.uniform(0.0, 1.5))
@@ -90,7 +102,7 @@ def make_noisy(clean, cond, i, seed0):
         return clean + sigma * out + 0.5 * sigma * rng.standard_normal((*clean.shape[:2], 1)), sigma, 0.5, snr
     if kind == "gain":
         gain = 1 + 0.05 * rng.standard_normal((clean.shape[0], clean.shape[1], 1))
-        return m6.noisy(clean * gain, snr, seed0 + i, 0.5).astype(float), sigma, 0.5, snr
+        return m6.noisy(clean * gain, snr, seed0 + i, 0.5, peak).astype(float), sigma, 0.5, snr      # 噪声按没乘增益的信号定
     raise ValueError(kind)
 
 
@@ -131,45 +143,54 @@ def analyse(job):
     clean = job["clean"].astype(float)
     d1 = {"tc": job["tc"][None], "defect_mask": job["defect_mask"][None], "defects": np.array(json.dumps([job["defects"]]))}
     truth = bench.truth(d1, 0, job.get("width"))
-    S, sigma, line, snr = make_noisy(clean, cond, i, job["seed0"])
-    nz = sc.estimate_noise(S, bench.mask)
+    S, sigma, line, snr = make_noisy(clean, cond, i, job["seed0"], job.get("ref"))
+    fa = 0 if cond["kind"] == "perp" else 1                           # 快轴：1 沿窄桥（x），0 垂直于窄桥
+    nz = sc.estimate_noise(S, bench.mask, fast_axis=fa)
     rec = {"i": i, "sigma_true": sigma, "line_true": line, "snr_true": snr, "sigma": nz["sigma"], "rho": nz["row_fraction"],
-           "snr_est": float(bl.smooth_in_film(S, bench.mask, 1.5).max() / nz["sigma"]), "L": est.estimate(S, nz)}
+           "snr_est": float(bl.smooth_in_film(S, bench.mask, 1.5).max() / nz["sigma"]), "L": est.estimate(S, nz, fast_axis=fa)}
     rng = np.random.default_rng(11_000_000 + i)
     roi, temps, dec = bench.reg["roi"], bench.temps, bench.dec
-    curve, maps = sc.stability_curve(dec, S, temps, CUT, nz, rng, region=roi, n_draws=N_DRAWS, whiten=True)
+    curve, maps = sc.stability_curve(dec, S, temps, CUT, nz, rng, region=roi, n_draws=N_DRAWS, whiten=True, fast_axis=fa)
     rec["stab_white"], rec["rows_white"] = curve, [_row(mp, truth) for mp in maps]
     if "plain" in want:
-        curve_p, maps_p = sc.stability_curve(dec, S, temps, CUT, nz, rng, region=roi, n_draws=N_DRAWS, whiten=False)
+        curve_p, maps_p = sc.stability_curve(dec, S, temps, CUT, nz, rng, region=roi, n_draws=N_DRAWS, whiten=False, fast_axis=fa)
         rec["stab_plain"] = curve_p
     else:
         maps_p = [sc.tc_map(dec, S, temps, c) for c in CUT]
     rec["rows_plain"] = [_row(mp, truth) for mp in maps_p]
     if "boot" in want:
         pilot = CUT[sc.choose_cutoff(CUT, curve, float(SELF["tolerance"]))]
-        rec["boot"] = sc.bootstrap_curve(dec, S, temps, CUT, nz, rng, pilot, region=roi, n_draws=N_DRAWS)
+        rec["boot"] = sc.bootstrap_curve(dec, S, temps, CUT, nz, rng, pilot, region=roi, n_draws=N_DRAWS, fast_axis=fa)
     if "pred" in want:
         rec["pred"] = sc.predictive_rules(dec, S, CUT, nz, rng, clean=clean)
     if "estL" in want:
         if rec["L"]["lower"] is not None and rec["L"]["consistent"]:
             Lq = float(LENGTHS[max(int(np.searchsorted(LENGTHS, rec["L"]["lower"], side="right")) - 1, 0)])   # 取不大于估计值的那一档
-            curve_l, maps_l = sc.stability_curve(_dec_for(Lq), S, temps, CUT, nz, rng, region=roi, n_draws=N_DRAWS, whiten=True)
+            curve_l, maps_l = sc.stability_curve(_dec_for(Lq), S, temps, CUT, nz, rng, region=roi, n_draws=N_DRAWS, whiten=True, fast_axis=fa)
             rec["L_used"], rec["stab_estL"], rec["rows_estL"] = Lq, curve_l, [_row(mp, truth) for mp in maps_l]
         else:                                                         # 估计不可信：沿用假设的热化长度
             rec["L_used"], rec["stab_estL"], rec["rows_estL"] = None, rec["stab_white"], rec["rows_white"]
     return rec
 
 
-def run(data, cond, want=(), seed0=8_000_000, width=None, label=""):
-    """对数据集 data 的每个样本在条件 cond 下做 analyse（4 个进程）。"""
+def run(data, cond, want=(), seed0=8_000_000, width=None, label="", ref=None):
+    """对数据集 data 的每个样本在条件 cond 下做 analyse（4 个进程）。ref：每个样本定噪声大小用的参考信号（默认各自的最大值）。"""
+    saved = CACHE / (label.replace(" ", "_") + ".pkl")
+    if RESUME and label and saved.exists():
+        print(f"  {label}: 读已算完的结果", flush=True)
+        return pickle.loads(saved.read_bytes())
     defects = json.loads(str(data["defects"]))
     jobs = [{"i": i, "clean": data["stack"][i], "tc": data["tc"][i].astype(float), "defect_mask": data["defect_mask"][i],
-             "defects": defects[i], "cond": cond, "want": set(want), "seed0": seed0, "width": width} for i in range(len(data["tc"]))]
+             "defects": defects[i], "cond": cond, "want": set(want), "seed0": seed0, "width": width,
+             "ref": None if ref is None else float(ref[i])} for i in range(len(data["tc"]))]
     t0 = time.time()
     if "pool" not in _W:                                  # 进程池只建一次：每个进程里的分解可以一直用
         _W["pool"] = Pool(4, initializer=_init)
     recs = _W["pool"].map(analyse, jobs, chunksize=2)
     print(f"  {label or cond}: {len(recs)} 个样本，{time.time() - t0:.0f} s", flush=True)
+    if label:
+        CACHE.mkdir(parents=True, exist_ok=True)
+        saved.write_bytes(pickle.dumps(recs))
     return recs
 
 
@@ -191,10 +212,36 @@ def errors(t):
 
 
 def regret(t, ref):
-    """t 减 ref 的误差之差 (mK) 和配对自助法的标准差；另给"灾难率"：单个样本在评估窗口内的误差超过 ref 的 1.5 倍的比例。"""
+    """t 减 ref 的误差之差 (mK) 和配对自助法的标准差；另给"灾难率"：单个样本的误差超过 ref 的 1.5 倍的比例，
+    评估窗口（catastrophic_rate，验收标准用的）和窄桥内部（catastrophic_rate_core）各算一个。"""
     out = {k: t.difference(ref, k + "_background") for k in REG}
-    out["catastrophic_rate"] = r4(float(np.mean([sample_error(a) > 1.5 * sample_error(b) for a, b in zip(t.rows, ref.rows)])))
+    for key, region in (("catastrophic_rate", "roi"), ("catastrophic_rate_core", "bridge_core")):
+        out[key] = r4(float(np.mean([sample_error(a, region) > 1.5 * sample_error(b, region) for a, b in zip(t.rows, ref.rows)])))
     return out
+
+
+def core_samples(t, ref):
+    """逐样本的窄桥内部误差平方和与像素数（t 和参照 ref），留给表格阶段把验证集和测试集合起来算。"""
+    key = "bridge_core_background"
+    return {"sq": [r4(r["sq_" + key]) for r in t.rows], "sq_ref": [r4(r["sq_" + key]) for r in ref.rows], "n": [int(r["n_" + key]) for r in t.rows]}
+
+
+def rule_all_longer(r, variant="white", tol=None):
+    """最初试过的规则（已放弃，留着作对照）：最短的、使它和所有更长的截止长度都稳定的那个。"""
+    ok = np.asarray(r["stab_" + variant]) <= (float(SELF["tolerance"]) if tol is None else tol)
+    for k in range(len(ok)):
+        if ok[k:].all():
+            return k
+    return int(np.argmin(r["stab_" + variant]))
+
+
+def fallback_fraction(recs):
+    """热化长度的估计不可用（各温度不一致或落在候选范围的边上）、退回假设值的样本比例。"""
+    return r4(float(np.mean([r["L_used"] is None for r in recs])))
+
+
+def counts(recs, pick):
+    return np.bincount([int(pick(r)) for r in recs], minlength=len(CUT)).tolist()
 
 
 def best_global(recs, variant):
@@ -259,13 +306,16 @@ def stage_val():
     val = m6.load_split("val")
     n_val = 8 if QUICK else 50
     fl = films()
-    out = {"note": "验证集（合成数据）。这一步用来定规则和容差，可以反复看；测试集只在规则定下来以后跑一次。",
+    out = {"note": "验证集（合成数据）。这一步用来定规则和容差，可以反复看；测试集只在规则定下来以后跑一次。"
+                   "regret_mK 一律是相对\"白化、用真值选一个共同的截止长度\"的差；regret_vs_own_variant_mK 是相对同一种拟合（白化或不白化）自己的参照",
            "cutoffs_nm": [r4(c * 1e9) for c in CUT], "tolerances_mK": [1e3 * t for t in TOLS], "conditions": {}}
     for snr in SNRS:
         for line in ((0.5,) if QUICK else LINES):
-            want = ("plain", "boot", "pred") if line == 0.5 else ("plain",)
+            want = ("plain", "boot", "pred") if line == 0.5 else ("plain", "pred") if line == 0 else ("plain",)
             recs = run(val, {"kind": "standard", "snr": snr, "line": line}, want, seed0=7_000_000, label=f"验证集 信噪比 {snr:g} 行偏移 {line:g}")
             c = {"noise": noise_stats(recs)}
+            k_white = best_global(recs, "white")
+            ref_w = tally_of(recs, "white", lambda r: k_white)         # 所有规则共用的参照：白化、用真值选一个共同的截止长度
             for variant in ("plain", "white"):
                 k_val = best_global(recs, variant)
                 ref = tally_of(recs, variant, lambda r: k_val)
@@ -274,14 +324,16 @@ def stage_val():
                      "per_sample_oracle_mK": errors(tally_of(recs, variant, lambda r: best_per_sample(r, variant))), "stability_rule": {}}
                 for tol in TOLS:
                     t = tally_of(recs, variant, lambda r: rule(r, variant, tol))
-                    picks = np.bincount([rule(r, variant, tol) for r in recs], minlength=len(CUT))
-                    v["stability_rule"][f"{1e3 * tol:g}"] = {"error_mK": errors(t), "regret_mK": regret(t, ref), "chosen_counts": picks.tolist()}
+                    v["stability_rule"][f"{1e3 * tol:g}"] = {"error_mK": errors(t), "regret_mK": regret(t, ref_w), "regret_vs_own_variant_mK": regret(t, ref),
+                                                             "chosen_counts": counts(recs, lambda r: rule(r, variant, tol))}
                 c[variant] = v
+            t = tally_of(recs, "white", rule)
+            c["white"]["frozen_rule_core_samples"] = core_samples(t, ref_w)
+            t = tally_of(recs, "white", rule_all_longer)               # 放弃的旧规则，留作对照
+            c["white"]["rule_all_longer_stable"] = {"error_mK": errors(t), "regret_mK": regret(t, ref_w), "chosen_counts": counts(recs, rule_all_longer)}
             if "boot" in want:
-                ref = tally_of(recs, "white", lambda r: c["white"]["tuned_with_truth"]["index"])
                 t = tally_of(recs, "white", lambda r: int(np.argmin(r["boot"])))
-                c["bootstrap_rule"] = {"error_mK": errors(t), "regret_mK": regret(t, ref),
-                                       "chosen_counts": np.bincount([int(np.argmin(r["boot"])) for r in recs], minlength=len(CUT)).tolist()}
+                c["bootstrap_rule"] = {"error_mK": errors(t), "regret_mK": regret(t, ref_w), "chosen_counts": counts(recs, lambda r: int(np.argmin(r["boot"])))}
             if "pred" in want:                                         # 按预测误差选的规则：不白化的最小二乘
                 ref = tally_of(recs, "plain", lambda r: c["plain"]["tuned_with_truth"]["index"])
                 noise_var = lambda r: r["sigma"] ** 2 * (1 + (r["rho"] or 0.0) ** 2)
@@ -292,8 +344,8 @@ def stage_val():
                 c["predictive_rules"] = {}
                 for name, pick in picks.items():
                     t = tally_of(recs, "plain", pick)
-                    c["predictive_rules"][name] = {"error_mK": errors(t), "regret_mK": regret(t, ref),
-                                                   "chosen_counts": np.bincount([pick(r) for r in recs], minlength=len(CUT)).tolist()}
+                    c["predictive_rules"][name] = {"error_mK": errors(t), "regret_mK": regret(t, ref_w), "regret_vs_own_variant_mK": regret(t, ref),
+                                                   "chosen_counts": counts(recs, pick)}
                 c["predictive_rules"]["residual_over_noise_variance_median"] = [
                     r4(float(np.median([r["pred"][j]["rss"] / noise_var(r) for r in recs]))) for j in range(len(CUT))]
                 c["predictive_rules"]["risk_curve_median_relative"] = [
@@ -400,7 +452,11 @@ def strategies(recs, k_plain, k_white, lookup=None):
             out[name]["regret_vs_oracle_global_mK"] = regret(T[name], T["oracle_global"])
     out["white_tuned"]["minus_m6_mK"] = regret(T["white_tuned"], T["m6"])
     out["rule"]["minus_m6_mK"] = regret(T["rule"], T["m6"])
-    out["rule"]["chosen_counts"] = np.bincount([rule(r) for r in recs], minlength=len(CUT)).tolist()
+    out["rule"]["chosen_counts"] = counts(recs, rule)
+    out["rule"]["core_samples"] = core_samples(T["rule"], T["white_tuned"])
+    if "rule_estL" in T:
+        out["rule_estL"]["fallback_fraction"] = fallback_fraction(recs)
+        out["rule_estL"]["minus_rule_mK"] = regret(T["rule_estL"], T["rule"])
     out["oracle_global"]["cutoff_nm"] = r4(CUT[kg] * 1e9)
     out["m6"]["cutoff_nm"], out["white_tuned"]["cutoff_nm"] = r4(CUT[k_plain] * 1e9), r4(CUT[k_white] * 1e9)
     return out, T
@@ -419,11 +475,13 @@ def stage_test():
     n_pair, pre = (8, "quick_") if QUICK else (100, "")
     seeds = m6.SEED0["test"] + np.arange(n_pair)
     out = {"note": "测试集（合成数据）。规则、容差和热化长度的估计方法都在验证集上定好以后才跑，没有回头调过。"
+                   "独立评审之后用同样的规则和容差重跑过一次，只为补充诊断量（分区域的灾难率、盲测按偏移分段、快轴方向、"
+                   "噪声绝对大小相同的失配、全新种子的确认集）；原有条件的数字不变，只有 gain 一项因为改正了噪声的定标而变。"
                    "误差是背景 Tc 的方均根误差 (mK)，[数值, 自助法标准差]；regret 是与参照的差，[差, 配对自助法标准差]",
            "settings": {"tolerance_mK": 1e3 * float(SELF["tolerance"]), "n_draws": N_DRAWS, "cutoffs_nm": [r4(c * 1e9) for c in CUT],
                         "healing_grid_um": [r4(x * 1e6) for x in LENGTHS], "source_margin_um": 1e6 * float(SELF["source_margin"]),
                         "stability_region": "评估窗口（器件中心 ±1.6 μm 的薄膜）"},
-           "standard": {}, "noise": {}, "healing_length": {}, "mismatch": {}}
+           "standard": {}, "noise": {}, "healing_length": {}, "healing_length_other_mismatch": {}, "mismatch": {}, "mismatch_equal_noise": {}}
     T_std = {}
     for snr in SNRS:
         for line in ((0.5,) if QUICK else LINES):
@@ -441,9 +499,28 @@ def stage_test():
          "rule": tally_of(recs, "white", rule), "oracle_sample": tally_of(recs, "white", lambda r: best_per_sample(r, "white"))}
     out["blind"] = {name: {"error_mK": errors(t)} for name, t in T.items()}
     out["blind"]["rule"].update(regret_vs_white_true_snr_mK=regret(T["rule"], T["white_true_snr"]), minus_m6_true_snr_mK=regret(T["rule"], T["m6_true_snr"]),
-                                chosen_counts=np.bincount([rule(r) for r in recs], minlength=len(CUT)).tolist())
-    out["blind"]["what"] = "每个样本的信噪比 8–150（对数均匀）、逐行偏移 0–1.5σ 随机；参照是知道真实信噪比时查验证集的表（按最近的一档）"
+                                chosen_counts=counts(recs, rule))
+    out["blind"]["what"] = "每个样本的信噪比 8–150（对数均匀）、逐行偏移 0–1.5σ 随机；参照是知道真实信噪比时查验证集的表（按最近的一档；表是在逐行偏移 0.5σ 下定的）"
+    out["blind"]["by_row_offset"] = {}
+    for lo, hi in OFFSET_BINS:                                         # 按真实的逐行偏移比例分段：M6 的表在哪一段失效
+        idx = [j for j, r in enumerate(recs) if lo <= r["line_true"] < hi or (hi == OFFSET_BINS[-1][1] and r["line_true"] == hi)]
+        part = {"n": len(idx)}
+        for name, t in T.items():
+            sub = m6.Tally()
+            sub.rows = [t.rows[j] for j in idx]
+            part[name] = errors(sub)
+        out["blind"]["by_row_offset"][f"{lo:g}-{hi:g}"] = part
     out["noise"]["blind"] = noise_stats(recs)
+    # 快轴的方向：同样大小的噪声，偏移改成每一列共用一个（快轴垂直于窄桥），管线里也按列处理；与快轴沿窄桥的标准条件配对比较
+    out["fast_axis"] = {"what": "快轴垂直于窄桥（偏移按列共用），逐行偏移 0.5σ；minus_along 是减去快轴沿窄桥（标准条件、同样的样本）的差"}
+    for snr in SNRS:
+        key = cond_key(snr, 0.5)
+        recs = run(test, {"kind": "perp", "snr": snr, "line": 0.5}, (), label=f"测试集 快轴垂直于窄桥 信噪比 {snr:g}")
+        res, Tp = strategies(recs, tuned(snr, 0.5, "plain"), tuned(snr, 0.5, "white"))
+        for name in ("m6", "white_tuned", "rule", "oracle_global"):
+            res[name]["minus_along_mK"] = {k: Tp[name].difference(T_std[key][name], k + "_background") for k in REG}
+        res["noise_estimate"] = noise_stats(recs)
+        out["fast_axis"][f"{snr:g}"] = res
     # 压力测试：噪声不是规则假设的那种（ASSUMED，只用于评估），信噪比 30
     out["stress"] = {}
     for kind, what in (("walk", "逐行偏移沿慢轴随机游走（每步 0.25σ）"), ("smear", "白噪声沿快轴低通（时间常数 1.5 像素），另加 0.5σ 的逐行偏移"),
@@ -459,6 +536,9 @@ def stage_test():
             ("transition_width_0.04K", dict(film=dataclasses.replace(film, transition_width=0.04)), "paired_width_0.04K", 0.04, False),
             ("bridge_boundary_25nm", dict(tc_options={"offset_smooth": 25e-9}), "paired_bridge_boundary_25nm", None, False),
             ("bridge_boundary_moved_150nm", dict(tc_options={"offset_half_length": cfg.bridge_length / 2 + 150e-9}), "paired_bridge_boundary_moved_150nm", None, False)]
+    used_stats = lambda recs: (lambda u: [r4(x * 1e6) for x in np.percentile(u, [5, 50, 95])] if len(u) else None)(
+        np.array([r["L_used"] for r in recs if r["L_used"] is not None]))
+    main_peak = np.abs(test["stack"][:n_pair]).reshape(n_pair, -1).max(axis=1)        # 主测试集里同种子样本的最大信号
     for name, kw, fname, width, with_L in sets:
         data = m6.generate(pre + fname, seeds, **kw)
         out["mismatch"][name] = {}
@@ -469,8 +549,34 @@ def stage_test():
             if with_L:
                 tag = name.split("_")[-1]
                 out["healing_length"][f"{tag}_snr{snr:g}"] = healing_stats(recs, healing_length(kw["film"]))
-                used = np.array([r["L_used"] for r in recs if r["L_used"] is not None])
-                res["rule_estL"]["length_used_um_5_50_95"] = [r4(x * 1e6) for x in np.percentile(used, [5, 50, 95])] if len(used) else None
+                res["rule_estL"]["length_used_um_5_50_95"] = used_stats(recs)
+            else:                                                      # 热化长度没变、别的地方失配时，估计值偏不偏
+                out["healing_length_other_mismatch"][f"{name}_snr{snr:g}"] = healing_stats(recs, healing_length(kw.get("film", film)))
+        if with_L:                                                     # 同样的失配，噪声的绝对大小与主测试集相同（而不是信噪比相同）
+            out["mismatch_equal_noise"][name] = {}
+            for snr in SNRS:
+                recs = run(data, {"kind": "standard", "snr": snr, "line": 0.5}, ("estL",), ref=main_peak, label=f"{name} 噪声绝对大小相同 信噪比 {snr:g}")
+                res, _ = strategies(recs, tuned(snr, 0.5, "plain"), tuned(snr, 0.5, "white"))
+                res["rule_estL"]["length_used_um_5_50_95"] = used_stats(recs)
+                res["snr_actual_median"] = r4(float(np.median([np.abs(data["stack"][i]).max() / r["sigma_true"] for i, r in enumerate(recs)])))
+                out["mismatch_equal_noise"][name][f"{snr:g}"] = res
+    # 确认集：样本和噪声的随机数种子都没用过（主测试集在 M6 里已经用来量过"不白化"的失败，不算全新）
+    n_conf = 8 if QUICK else 100
+    conf = m6.generate(pre + "m7_confirm", 600_000 + np.arange(n_conf))
+    out["confirmation"] = {"what": f"{n_conf} 个新样本（种子 600000 起），噪声种子 9000000 起；规则、容差、参照用的截止长度都与测试集相同", "standard": {}}
+    T_conf = {}
+    for snr in SNRS:
+        for line in ((0.5,) if QUICK else LINES):
+            recs = run(conf, {"kind": "standard", "snr": snr, "line": line}, (), seed0=9_000_000, label=f"确认集 信噪比 {snr:g} 行偏移 {line:g}")
+            key = cond_key(snr, line)
+            out["confirmation"]["standard"][key], T_conf[key] = strategies(recs, tuned(snr, line, "plain"), tuned(snr, line, "white"))
+    recs = run(conf, {"kind": "blind"}, (), seed0=9_000_000, label="确认集 盲测")
+    T = {"m6_true_snr": tally_of(recs, "plain", lambda r: k_true(r, "plain")), "white_true_snr": tally_of(recs, "white", lambda r: k_true(r, "white")),
+         "rule": tally_of(recs, "white", rule)}
+    out["confirmation"]["blind"] = {name: {"error_mK": errors(t)} for name, t in T.items()}
+    out["confirmation"]["blind"]["rule"].update(regret_vs_white_true_snr_mK=regret(T["rule"], T["white_true_snr"]),
+                                                minus_m6_true_snr_mK=regret(T["rule"], T["m6_true_snr"]), chosen_counts=counts(recs, rule))
+    out["confirmation"]["acceptance"] = acceptance({"standard": out["confirmation"]["standard"]}, T_conf)
     out["acceptance"] = acceptance(out, T_std)
     (OUT_REP / "m7_results.json").write_text(json.dumps(out, indent=2, ensure_ascii=False))
     fig_selfcal(out)
@@ -486,14 +592,27 @@ def acceptance(out, T_std):
         add("白化：逐行偏移加倍（1σ）与没有逐行偏移相比，窄桥内部的误差之差 (mK)", max(d, key=abs), "≤ 2", max(np.abs(d)) <= 2)
         d = [std[cond_key(s, 0.0)]["white_tuned"]["minus_m6_mK"][k][0] for s in SNRS for k in ("roi", "bridge_core")]
         add("白化：没有逐行偏移时，白化相对不白化的损失 (mK)", max(d), "≤ 1", max(d) <= 1)
-    reg = [std[cond_key(s, 0.5)]["rule"]["regret_vs_white_tuned_mK"] for s in SNRS]
-    add("规则：评估窗口内相对用真值选的截止长度的差 (mK)", max(r["roi"][0] for r in reg), "≤ 3", max(r["roi"][0] for r in reg) <= 3)
-    add("规则：窄桥内部相对用真值选的截止长度的差 (mK)", max(r["bridge_core"][0] for r in reg), "≤ 2", max(r["bridge_core"][0] for r in reg) <= 2)
-    add("规则：灾难率（单个样本的误差超过参照的 1.5 倍）", max(r["catastrophic_rate"] for r in reg), "≤ 0.05", max(r["catastrophic_rate"] for r in reg) <= 0.05)
+    reg = {key: c["rule"]["regret_vs_white_tuned_mK"] for key, c in std.items()}          # 全部标准条件（信噪比 × 逐行偏移）
+    where = lambda key: key[3:].replace("_line", "、行偏移 ") + "σ"
+    for name, pick, limit, text in (("规则：评估窗口内相对用真值选的截止长度的差 (mK)", lambda r: r["roi"][0], 3, "≤ 3"),
+                                    ("规则：窄桥内部相对用真值选的截止长度的差 (mK)", lambda r: r["bridge_core"][0], 2, "≤ 2"),
+                                    ("规则：灾难率（单个样本在评估窗口内的误差超过参照的 1.5 倍）", lambda r: r["catastrophic_rate"], 0.05, "≤ 0.05")):
+        worst = max(reg, key=lambda key: pick(reg[key]))
+        add(f"{name}，最差的是信噪比 {where(worst)}", pick(reg[worst]), text, pick(reg[worst]) <= limit)
+    worst = max(reg, key=lambda key: reg[key]["catastrophic_rate_core"])
+    rows.append({"criterion": f"（不在事先定的标准里，供参考）规则：窄桥内部的灾难率，最差的是信噪比 {where(worst)}",
+                 "worst_value": reg[worst]["catastrophic_rate_core"], "limit": "—", "passed": None})
+    if "mismatch" not in out:                                          # 确认集：只有上面几条
+        return rows
     mis = [(n, s, v["rule"]["regret_vs_oracle_global_mK"]["roi"][0]) for n, c in out["mismatch"].items() for s, v in c.items()]
     if mis:
         worst = max(mis, key=lambda x: x[2])
         add(f"规则：模型失配下相对该情形自己的最优截止长度的差 (mK)，最差的是 {worst[0]}、信噪比 {worst[1]}", worst[2], "≤ 5", worst[2] <= 5)
+    mis = [(n, s, v["rule_estL"]["regret_vs_oracle_global_mK"]["roi"][0]) for n, c in out["mismatch"].items() for s, v in c.items() if "rule_estL" in v]
+    if mis:
+        worst = max(mis, key=lambda x: x[2])
+        rows.append({"criterion": f"（不在事先定的标准里，供参考）热化长度也用估计值时的同一个差 (mK)，最差的是 {worst[0]}、信噪比 {worst[1]}；"
+                                  "参照仍是按 0.86 μm 做反卷积时最好的共同截止长度", "worst_value": r4(worst[2]), "limit": "—", "passed": None})
     sig = [abs(v["sigma_ratio_worst"] - 1) for v in out["noise"].values()]
     add("噪声估计：σ 的相对误差（最差的样本）", max(sig), "≤ 0.10", max(sig) <= 0.10)
     rho = [abs(v["row_fraction_error_worst"]) for v in out["noise"].values() if "row_fraction_error_worst" in v]
@@ -510,12 +629,15 @@ def acceptance(out, T_std):
 def fig_selfcal(out):
     fig, axes = plt.subplots(2, 3, figsize=(17.5, 10))
     names = {"m6": "M6: plain, cut-off tuned with truth", "white_tuned": "whitened, cut-off tuned with truth",
-             "rule": "self-calibrated (whitened + stability rule)", "oracle_sample": "per-sample best cut-off (not attainable)"}
-    colors = {"m6": "C1", "white_tuned": "C3", "rule": "k", "oracle_sample": "0.6"}
+             "rule": "self-calibrated (whitened + stability rule), assumed $L_{th}$ = 0.86 μm", "rule_estL": "same, $L_{th}$ estimated from the data",
+             "oracle_sample": "per-sample best cut-off (not attainable)"}
+    colors = {"m6": "C1", "white_tuned": "C3", "rule": "k", "rule_estL": "C4", "oracle_sample": "0.6"}
     snr = np.array(SNRS)
     for ax, region, title in ((axes[0, 0], "bridge_core", "(a) inside the bridge"), (axes[0, 1], "roi", "(b) whole evaluation window")):
         for name in names:
             if name == "oracle_sample" and region != "roi":          # 每个样本各自最好的截止长度是按评估窗口的误差挑的
+                continue
+            if name not in out["standard"][cond_key(SNRS[0], 0.5)]:
                 continue
             vals = [out["standard"][cond_key(s, 0.5)][name]["error_mK"][region] for s in SNRS]
             ax.errorbar(snr, [v[0] for v in vals], yerr=[v[1] for v in vals], fmt="o-", color=colors[name], capsize=3, label=names[name])
@@ -528,7 +650,7 @@ def fig_selfcal(out):
         for name in ("m6", "rule"):
             vals = [out["standard"][cond_key(s, l)][name]["error_mK"]["bridge_core"] for l in lines]
             ax.errorbar(lines, [v[0] for v in vals], yerr=[v[1] for v in vals], fmt="o-" if k else "s--", color=colors[name], capsize=3,
-                        label=f"{names[name].split(':')[0].split(' (')[0]}, SNR {s:g}")
+                        label=f"{'M6 (plain)' if name == 'm6' else 'self-calibrated'}, SNR {s:g}")
     ax.set(xlabel="row offset / white noise", ylabel="rms error of $T_c$ inside the bridge (mK)", title="(c) Row-offset noise", ylim=(0, None))
     ax.legend(fontsize=8)
     ax = axes[1, 0]
@@ -573,7 +695,8 @@ def fig_selfcal(out):
     ax.legend(fontsize=8)
     for ax in axes.flat:
         ax.grid(alpha=0.3)
-    fig.suptitle("M7 · Self-calibrated deconvolution on SYNTHETIC test data (noise level, healing length and cut-off length all taken from the data itself)", fontsize=11)
+    fig.suptitle("M7 · Self-calibrated deconvolution on SYNTHETIC test data (noise level and cut-off length taken from the data itself; "
+                 "healing length: ASSUMED 0.86 μm unless marked as estimated)", fontsize=11)
     fig.tight_layout()
     OUT_FIG.mkdir(parents=True, exist_ok=True)
     fig.savefig(OUT_FIG / "m7_selfcal.png", dpi=110)
@@ -606,13 +729,23 @@ def stage_tables():
             g = r["regret_mK"]
             cells.append(f"{pm(g['roi'])} / {pm(g['bridge_core'])}；{g['catastrophic_rate']:.2f}；{r['chosen_counts']}")
         print(f"| {snr} | {line} | " + " | ".join(cells) + " |")
-    print(f"\n### 表 V3 各种选法相对\"用真值选\"的差 (mK)，行偏移 0.5σ：评估窗口 / 窄桥内部；选中各截止长度的样本数（截止长度 {val['cutoffs_nm']} nm）\n")
-    print("| 信噪比 | 稳定性规则（白化，容差 " + tol + " mK） | 稳定性规则（不白化） | 参数自助法（白化） | 真实的预测风险最小 | GCV | UPRE | 偏差原理 |\n|---|---|---|---|---|---|---|---|")
+    print(f"\n### 表 V3 各种选法相对\"白化、用真值选\"的差 (mK)，行偏移 0.5σ：评估窗口 / 窄桥内部；选中各截止长度的样本数（截止长度 {val['cutoffs_nm']} nm）\n")
+    print("所有列用同一个参照（白化、在验证集上用真值选一个共同的截止长度）。后四列是不白化的拟合，所以差里也含\"没有白化\"的代价。\n")
+    print("| 信噪比 | 稳定性规则（白化，容差 " + tol + " mK） | 旧规则（它和所有更长的都稳定，已放弃） | 稳定性规则（不白化） | 参数自助法（白化） | 真实的预测风险最小 | GCV | UPRE | 偏差原理 |\n|---|---|---|---|---|---|---|---|---|")
+    cell = lambda r: f"{pm(r['regret_mK']['roi'])} / {pm(r['regret_mK']['bridge_core'])}；{r['chosen_counts']}"
     for snr in SNRS:
         c = C[cond_key(snr, 0.5)]
-        cell = lambda r: f"{pm(r['regret_mK']['roi'])} / {pm(r['regret_mK']['bridge_core'])}；{r['chosen_counts']}"
-        print(f"| {snr:g} | {cell(c['white']['stability_rule'][tol])} | {cell(c['plain']['stability_rule'][tol])} | {cell(c['bootstrap_rule'])} | "
+        print(f"| {snr:g} | {cell(c['white']['stability_rule'][tol])} | {cell(c['white']['rule_all_longer_stable'])} | {cell(c['plain']['stability_rule'][tol])} | {cell(c['bootstrap_rule'])} | "
               + " | ".join(cell(c["predictive_rules"][n]) for n in ("true_predictive_risk", "gcv", "upre", "discrepancy")) + " |")
+    print("\n同一张表，没有逐行偏移（行偏移 0）时的预测误差类规则；用真值选出的截止长度下标：不白化 / 白化\n")
+    print("| 信噪比 | 用真值选的下标 | 真实的预测风险最小 | GCV | UPRE | 偏差原理 |\n|---|---|---|---|---|---|")
+    for line in (0.0, 0.5):
+        for snr in SNRS:
+            c = C.get(cond_key(snr, line))
+            if c is None or "predictive_rules" not in c:
+                continue
+            print(f"| {snr:g}（行偏移 {line:g}σ） | {c['plain']['tuned_with_truth']['index']} / {c['white']['tuned_with_truth']['index']} | "
+                  + " | ".join(cell(c["predictive_rules"][n]) for n in ("true_predictive_risk", "gcv", "upre", "discrepancy")) + " |")
     print("\n残差的方差 / 噪声的方差（中位数，随截止长度）：")
     for snr in SNRS:
         print(f"- 信噪比 {snr:g}：{C[cond_key(snr, 0.5)]['predictive_rules']['residual_over_noise_variance_median']}")
@@ -638,16 +771,37 @@ def stage_tables():
     for n, label in names.items():
         if n in out["standard"][cond_key(SNRS[0], 0.5)]:
             print(f"| {label} | " + " | ".join(four(out["standard"][cond_key(s, 0.5)][n]["error_mK"]) for s in SNRS) + " |")
-    print("\n### 表 2 自校准相对各参照的差 (mK)：评估窗口 / 窄桥内部；灾难率；选中各截止长度的样本数\n")
-    print("| 条件 | 减\"白化、用真值选\" | 减 M6 的做法 | 灾难率 | 选中的截止长度 |\n|---|---|---|---|---|")
-    for key, c in out["standard"].items():
-        r = c["rule"]
-        a, b = r["regret_vs_white_tuned_mK"], r["minus_m6_mK"]
-        print(f"| 信噪比 {key[3:].replace('_line', '，行偏移 ')}σ | {pm(a['roi'])} / {pm(a['bridge_core'])} | {pm(b['roi'])} / {pm(b['bridge_core'])} | "
-              f"{a['catastrophic_rate']:.3f} | {r['chosen_counts']} |")
-    b = out["blind"]["rule"]
-    print(f"| 盲测（信噪比和行偏移随机） | {pm(b['regret_vs_white_true_snr_mK']['roi'])} / {pm(b['regret_vs_white_true_snr_mK']['bridge_core'])} | "
-          f"{pm(b['minus_m6_true_snr_mK']['roi'])} / {pm(b['minus_m6_true_snr_mK']['bridge_core'])} | {b['regret_vs_white_true_snr_mK']['catastrophic_rate']:.3f} | {b['chosen_counts']} |")
+    def table2(std, blind):
+        print("| 条件 | 减\"白化、用真值选\"：评估窗口 / 窄桥内部 / 窄桥两端 | 减 M6 的做法：评估窗口 / 窄桥内部 | 灾难率：评估窗口 / 窄桥内部 | 选中的截止长度 |\n|---|---|---|---|---|")
+        for key, c in std.items():
+            r = c["rule"]
+            a, b = r["regret_vs_white_tuned_mK"], r["minus_m6_mK"]
+            print(f"| 信噪比 {key[3:].replace('_line', '，行偏移 ')}σ | {pm(a['roi'])} / {pm(a['bridge_core'])} / {pm(a['bridge_ends'])} | {pm(b['roi'])} / {pm(b['bridge_core'])} | "
+                  f"{a['catastrophic_rate']:.3f} / {a['catastrophic_rate_core']:.3f} | {r['chosen_counts']} |")
+        b = blind["rule"]
+        a = b["regret_vs_white_true_snr_mK"]
+        print(f"| 盲测（信噪比和行偏移随机） | {pm(a['roi'])} / {pm(a['bridge_core'])} / {pm(a['bridge_ends'])} | "
+              f"{pm(b['minus_m6_true_snr_mK']['roi'])} / {pm(b['minus_m6_true_snr_mK']['bridge_core'])} | {a['catastrophic_rate']:.3f} / {a['catastrophic_rate_core']:.3f} | {b['chosen_counts']} |")
+
+    print("\n### 表 2 自校准相对各参照的差 (mK)；灾难率；选中各截止长度的样本数\n")
+    table2(out["standard"], out["blind"])
+    print("\n盲测按真实的逐行偏移分段：评估窗口 / 窄桥内部 (mK)\n")
+    print("| 逐行偏移 / 白噪声 | 样本数 | M6 的做法（知道真实信噪比查表） | 白化（知道真实信噪比查表） | 自校准 |\n|---|---|---|---|---|")
+    two = lambda e: f"{e['roi'][0]:.3g} / {e['bridge_core'][0]:.3g}"
+    for rng_, part in out["blind"]["by_row_offset"].items():
+        print(f"| {rng_} | {part['n']} | {two(part['m6_true_snr'])} | {two(part['white_true_snr'])} | {two(part['rule'])} |")
+    # 信噪比 100、窄桥内部：把验证集和测试集合起来看规则相对"白化、用真值选"的差
+    print("\n窄桥内部、行偏移 0.5σ：规则减\"白化、用真值选\"(mK)，验证集 / 测试集 / 两者合并；去掉贡献最大的 5 个样本以后（合并）\n")
+    for snr in SNRS:
+        parts = [C[cond_key(snr, 0.5)]["white"]["frozen_rule_core_samples"], out["standard"][cond_key(snr, 0.5)]["rule"]["core_samples"]]
+        def diff(ps, drop=0):
+            sq, ref, n = (np.concatenate([p[k] for p in ps]) for k in ("sq", "sq_ref", "n"))
+            keep = np.argsort(sq - ref)[: len(sq) - drop]
+            a, b = m6.Tally(), m6.Tally()
+            a.rows = [{"sq_x": sq[j], "n_x": n[j]} for j in keep]
+            b.rows = [{"sq_x": ref[j], "n_x": n[j]} for j in keep]
+            return pm(a.difference(b, "x"))
+        print(f"- 信噪比 {snr:g}：{diff(parts[:1])} / {diff(parts[1:])} / {diff(parts)}；去掉 5 个：{diff(parts, 5)}")
     print("\n### 表 3 逐行偏移：窄桥内部 / 评估窗口的误差 (mK)\n")
     print("| 信噪比 | 行偏移 | M6 的做法 | 白化，用真值选 | 自校准 |\n|---|---|---|---|---|")
     for key, c in out["standard"].items():
@@ -659,6 +813,14 @@ def stage_tables():
         g = c["rule"]["regret_vs_oracle_global_mK"]
         print(f"| {c['what']} | {four(c['m6']['error_mK'])} | {four(c['rule']['error_mK'])} | {four(c['oracle_global']['error_mK'])}（{c['oracle_global']['cutoff_nm']:.0f} nm） | "
               f"{pm(g['roi'])} / {pm(g['bridge_core'])} | {c['noise_estimate']['sigma_ratio_mean']} |")
+    print("\n### 表 4b 快轴的方向（逐行偏移 0.5σ）：快轴垂直于窄桥时的误差，和它减去快轴沿窄桥时的差。评估窗口 / 窄桥内部 (mK)\n")
+    print("| 信噪比 | M6 的做法 | 减沿窄桥 | 白化，用真值选 | 减沿窄桥 | 自校准 | 减沿窄桥 | 行偏移比例的估计误差（平均） |\n|---|---|---|---|---|---|---|---|")
+    for snr in SNRS:
+        c = out["fast_axis"][f"{snr:g}"]
+        cells = []
+        for n in ("m6", "white_tuned", "rule"):
+            cells += [two(c[n]["error_mK"]), f"{pm(c[n]['minus_along_mK']['roi'])} / {pm(c[n]['minus_along_mK']['bridge_core'])}"]
+        print(f"| {snr:g} | " + " | ".join(cells) + f" | {c['noise_estimate']['row_fraction_error_mean']} |")
     print("\n### 表 5 噪声估计\n")
     print("| 条件 | σ 估计 / 真值：平均 ± 标准差（最差） | 行偏移比例的误差：平均 ± 标准差（最差） |\n|---|---|---|")
     for key, n in out["noise"].items():
@@ -668,17 +830,46 @@ def stage_tables():
     print("| 真值 | 信噪比 | 样本数 | 中位数 | 工作值（各温度里最小的） | 工作值的范围 | 工作值大于真值的比例 | 各温度一致的比例 |\n|---|---|---|---|---|---|---|---|")
     for k, h in sorted(out["healing_length"].items(), key=lambda kv: (kv[1]["true_um"], float(kv[0].split("snr")[1]))):
         print(hrow(k, h))
-    print("\n### 表 7 模型失配（方法按 0.86 μm、0.02 K）：评估窗口 / 窄桥内部 / 窄桥两端 / 展宽段 (mK)\n")
-    print("| 情形 | 信噪比 | M6 的做法 | 自校准 | 自校准，热化长度用估计值 | 这批样本上最好的共同截止长度 | 自校准减最好的（评估窗口） |\n|---|---|---|---|---|---|---|")
-    for name, c in out["mismatch"].items():
-        for snr, r in c.items():
-            est = four(r["rule_estL"]["error_mK"]) + f"（用 {r['rule_estL']['length_used_um_5_50_95']} μm）" if "rule_estL" in r else "—"
-            print(f"| {name} | {snr} | {four(r['m6']['error_mK'])} | {four(r['rule']['error_mK'])} | {est} | {four(r['oracle_global']['error_mK'])} | "
-                  f"{pm(r['rule']['regret_vs_oracle_global_mK']['roi'])} |")
+    print("\n热化长度没变（0.86 μm）、别的地方失配时的估计：\n")
+    print("| 情形 | 信噪比 | 中位数 5/50/95% | 工作值 5/50/95% | 各温度一致的比例 |\n|---|---|---|---|---|")
+    for k, h in out["healing_length_other_mismatch"].items():
+        print(f"| {k.split('_snr')[0]} | {k.split('_snr')[1]} | {h['median_of_temperatures_5_50_95']} | {h['lower_5_50_95']} | {h['fraction_consistent']} |")
+    print("\n按估计的热化长度做反卷积时，估计不可用、退回 0.86 μm 的样本比例：")
+    print("- 主测试集（0.86 μm）：" + "、".join(f"信噪比 {s:g}：{out['standard'][cond_key(s, 0.5)]['rule_estL']['fallback_fraction']}" for s in SNRS))
+    for name in ("true_healing_length_0.5um", "true_healing_length_1.5um"):
+        print(f"- {name}：" + "、".join(f"信噪比 {s}：{r['rule_estL']['fallback_fraction']}" for s, r in out["mismatch"][name].items()))
+    def table7(block):
+        print("| 情形 | 信噪比 | M6 的做法 | 白化，M6 用的截止长度 | 自校准 | 自校准，热化长度用估计值 | 这批样本上最好的共同截止长度 | 自校准减最好的（评估窗口） | 用估计值减不用（评估窗口 / 展宽段） |\n|---|---|---|---|---|---|---|---|---|")
+        for name, c in block.items():
+            for snr, r in c.items():
+                has = "rule_estL" in r
+                est = four(r["rule_estL"]["error_mK"]) + f"（用 {r['rule_estL']['length_used_um_5_50_95']} μm）" if has else "—"
+                gain = f"{pm(r['rule_estL']['minus_rule_mK']['roi'])} / {pm(r['rule_estL']['minus_rule_mK']['taper'])}" if has else "—"
+                tag = f"{snr}（实际 {r['snr_actual_median']:.3g}）" if "snr_actual_median" in r else snr
+                print(f"| {name} | {tag} | {four(r['m6']['error_mK'])} | {four(r['white_tuned']['error_mK'])} | {four(r['rule']['error_mK'])} | {est} | "
+                      f"{four(r['oracle_global']['error_mK'])}（{r['oracle_global']['cutoff_nm']:.0f} nm） | {pm(r['rule']['regret_vs_oracle_global_mK']['roi'])} | {gain} |")
+
+    print("\n### 表 7 模型失配（方法按 0.86 μm、0.02 K），信噪比相同：评估窗口 / 窄桥内部 / 窄桥两端 / 展宽段 (mK)\n")
+    table7(out["mismatch"])
+    print("\n### 表 7b 热化长度失配，噪声的绝对大小与主测试集相同（括号里是这组数据实际的信噪比，中位数）\n")
+    table7(out["mismatch_equal_noise"])
+    verdict = lambda a: "—" if a["passed"] is None else "达到" if a["passed"] else "没达到"
     print("\n### 表 8 验收标准（docs/phase2_plan.md 里事先定的）\n")
     print("| 标准 | 最不利的数值 | 要求 | 结果 |\n|---|---|---|---|")
     for a in out["acceptance"]:
-        print(f"| {a['criterion']} | {a['worst_value']} | {a['limit']} | {'达到' if a['passed'] else '没达到'} |")
+        print(f"| {a['criterion']} | {a['worst_value']} | {a['limit']} | {verdict(a)} |")
+    conf = out["confirmation"]
+    print(f"\n### 表 9 确认集：{conf['what']}\n")
+    print("背景 Tc 的方均根误差 (mK)，评估窗口 / 窄桥内部 / 窄桥两端 / 展宽段\n")
+    print("| 条件 | M6 的做法 | 白化，用真值选 | 自校准 |\n|---|---|---|---|")
+    for key, c in conf["standard"].items():
+        print(f"| 信噪比 {key[3:].replace('_line', '，行偏移 ')}σ | " + " | ".join(four(c[n]["error_mK"]) for n in ("m6", "white_tuned", "rule")) + " |")
+    print("| 盲测 | " + " | ".join(four(conf["blind"][n]["error_mK"]) for n in ("m6_true_snr", "white_true_snr", "rule")) + " |")
+    print()
+    table2(conf["standard"], conf["blind"])
+    print("\n| 标准（确认集） | 最不利的数值 | 要求 | 结果 |\n|---|---|---|---|")
+    for a in conf["acceptance"]:
+        print(f"| {a['criterion']} | {a['worst_value']} | {a['limit']} | {verdict(a)} |")
 
 
 if __name__ == "__main__":
