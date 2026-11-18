@@ -13,6 +13,7 @@
 | M5 电路仿真、噪声预算、原理图、台架测试计划（WP2） | 完成，见 `reports/wp2_noise_budget.md`、`reports/wp2_bench_test_plan.md` |
 | M6 合成数据、三条反演基线、评估指标（WP4） | 完成，经三轮独立评审后修订（只有合成数据；真实数据的验证尚未做），见 `reports/wp4_inversion.md` |
 | M7 自校准的反卷积（第二阶段，设计见 `docs/phase2_plan.md`） | 见 `reports/wp4_selfcal.md`（只有合成数据） |
+| M8 真实数据接口（第二阶段） | 见 `reports/wp4_measured.md`、数据交付说明 `reports/wp4_data_delivery.md`（只有合成数据和数字化的论文图，没有实测数据） |
 
 M1 的材料参数和 R(T) 都是 `ASSUMED`。M2 改用论文图数字化的 R(T) 和器件轮廓（`data/digitized/`，不是原始数据），热学参数仍是 `ASSUMED`。结果只能看趋势，不能当作定量预测。出处见 `docs/assumptions.md`，文献清单见 `docs/references.md`。WP3 的数字用的是占位的针尖模型，并以论文的红外实验为锚点，不确定度是量级的。M4 的文献核对发现 M3 基准用的薄膜方块电阻（0.26 Ω）低于文献范围，见 `reports/wp1_report.md` 末尾的更正。M5 的电路寄生参数（回路电感、引线电感和电阻）都是 `ASSUMED` 的量级；台架分析脚本附带的演示用的是模型生成的数据，不是测量结果。M6 的反演全部在 WP1 模型生成的合成数据上评估，随机 Tc 图和噪声的分布都是 `ASSUMED`，指标不能当作真实数据上的预期。
 
@@ -138,6 +139,30 @@ python scripts/run_m7.py tables > reports/m7_tables.md
 python scripts/run_m7.py diag > reports/m7_diagnostics.md
 ```
 
+分析一组多温度的扫描图（M8，真实数据接口）。数据先整理成一个文件夹（`setup.yaml` 加每个温度一幅二维数组，格式见 `reports/wp4_data_delivery.md`），结果写在该文件夹的 `analysis/` 里。`--demo` 用模型现生成一个合成样本、做成"仿真的真实数据"（漂移、合并像素、不等间隔的温度、缺行）走一遍流程，约 30 秒，不留文件；加 `--keep 目录` 把示例数据文件夹和结果留下来看格式：
+
+```bash
+python scripts/analyze_scan.py 数据目录
+python scripts/analyze_scan.py --demo --keep 某个目录
+```
+
+M8 的检验（全部是合成数据；用 M6、M7 生成的 `data/wp4/` 里的样本，没有就自动生成）。`demo`：各种情形下的 Tc 误差与原始网格比较（4 核、40 个样本约 40 分钟）；`diag`：故意给错掩模的位置、角度、桥宽或热化长度，看诊断量报不报（约 25 分钟）；`reg`：配准的精度（约 15 秒）。默认用 M7 的确认集，写 `reports/m8_results.json`；`--set val` 用验证集（调诊断界限时用），写 `reports/m8_dev.json`：
+
+```bash
+python scripts/run_m8.py demo
+python scripts/run_m8.py diag
+python scripts/run_m8.py reg
+python scripts/run_m8.py tables > reports/m8_tables.md
+python scripts/run_m8.py figure
+```
+
+把论文 Fig. 2(a) 的七幅 NFPC 图数字化成同样的文件夹格式（M9 要用）。论文图片有版权，图和数字化出来的二维数组都不入库，输出在被忽略的 `data/fig2a/`：
+
+```bash
+pdfimages -png -f 3 -l 4 2504.14547.pdf fig        # 得到 fig-001.png (Fig. 2)
+python scripts/digitize_fig2a.py 图片所在目录
+```
+
 分析 PTC 台架数据（步骤和数据格式见 `reports/wp2_bench_test_plan.md`）。`--demo` 用模型生成的数据走一遍流程，不留文件；加 `--keep 目录` 把示例文件、图和结果留下来看格式：
 
 ```bash
@@ -173,8 +198,9 @@ src/boson/readout/     WP2：集总电–热模型及其标定（lumped、calibr
                        原理图（schematic）、PTC 台架数据分析（bench）
 netlists/              M5 的 ngspice 网表（由 run_m5.py 生成，可单独运行）
 src/boson/thz/         WP3：Mattis–Bardeen 电导率、THz 信号链
-src/boson/inverse/     WP4：合成数据（synth）、逐点找峰和模型反卷积（baselines）、U-Net（unet）、评估指标（metrics）、自校准（selfcal）
-scripts/               run_m1.py … run_m7.py、analyze_bench.py、digitize_paper_figures.py
+src/boson/inverse/     WP4：合成数据（synth）、逐点找峰和模型反卷积（baselines）、U-Net（unet）、评估指标（metrics）、自校准（selfcal）、
+                       真实数据的读入和分析（measured）
+scripts/               run_m1.py … run_m8.py、analyze_bench.py、analyze_scan.py、digitize_paper_figures.py、digitize_fig2a.py
 tests/                 解析解对比、能量守恒、雅可比、伴随法、网格收敛、数据驱动模型、解调与临界电流、集总模型、THz 链、
                        网表与解析噪声的对照、台架分析流程、反演的正向模型和指标
 figures/、reports/     图与报告

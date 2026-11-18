@@ -333,3 +333,19 @@ def test_sparse_temperatures_fall_back_to_frame_by_frame_deconvolution(small, tm
     u = res["grid"]["U"]
     inside = res["grid"]["mask"] & (np.abs(u) < 0.3e-6) & (np.abs(u - 0.2e-6) > 0.25e-6)
     assert np.all(lo[inside] <= 8.15 + 1e-9) and np.all(hi[inside] >= 8.15 - 1e-9) and np.all((hi - lo)[inside] <= 0.3 + 1e-9)
+
+
+def test_vertical_bridge_is_handled_by_transposing(small, tmp_path):
+    """窄桥沿图的 y 方向（angle = 90°）时整体转置再分析：结果等于原来的结果转置；快轴跟着换。"""
+    cfg = small["cfg"]
+    ms.demo_scan(tmp_path / "a", small["sample"], cfg, snr=50.0, binning=1, drift=0, drop=(), missing_rows=0, crop_half=None, seed=6, topography=False, give_centre=True)
+    setup = yaml.safe_load((tmp_path / "a" / "setup.yaml").read_text())
+    arrays = {item["file"]: np.load(tmp_path / "a" / item["file"]).T for item in setup["images"]}
+    setup["fast_axis"], setup["device"]["angle"] = "y", 90.0
+    setup["device"]["centre"] = setup["device"]["centre"][::-1]
+    ms.save_scan(tmp_path / "b", setup, arrays)
+    a = ms.analyze(ms.load_scan(tmp_path / "a"), healing=small["L"], cutoff=85e-9)
+    b = ms.analyze(ms.load_scan(tmp_path / "b"), healing=small["L"], cutoff=85e-9)
+    assert b["prepared"].transposed and not a["prepared"].transposed and b["prepared"].fast_axis == 1 and b["whitened"]
+    assert np.allclose(a["tc"], b["tc"], rtol=0, atol=1e-9, equal_nan=True) and np.isclose(a["noise"]["row_fraction"], b["noise"]["row_fraction"], rtol=1e-9, atol=0)
+

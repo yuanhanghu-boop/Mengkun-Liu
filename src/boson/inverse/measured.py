@@ -609,12 +609,13 @@ class SampledDeconvolver:
     这样做是因为像素粗（窄桥只有几个像素宽）而各幅图之间差半个像素时，桥边缘的像素被薄膜盖住的比例各幅图不同，
     只按整数像素对齐会把它当成信号随温度的变化（验证集上窄桥内部的误差因此多 8–14 mK）。
     每幅图单独解广义最小二乘（逐行偏移、逐像素权重），算式与 ThermalDeconvolver 相同，只是 K 换成 A_k·K。
-    位移取整到 quantum 个模型像素，位移相同、有效像素也相同的图共用一次分解。r = 1、位移都是零时就是 ThermalDeconvolver。
+    位移取整到 quantum 个模型像素，位移相同、有效像素也相同的图共用一次分解；分解很占内存（每个几十 MB），只留最近用过的 cache 个。
+    r = 1、位移都是零时就是 ThermalDeconvolver。
     接口与 ThermalDeconvolver 相同（mask、deconvolve、blur），所以 selfcal 里的稳定性规则可以直接用；
     不同的是 deconvolve 的输入在数据网格上、必须是整叠图 (N, ny, nx)，输出在模型网格上。
     """
 
-    def __init__(self, base: bl.ThermalDeconvolver, geom, tip_radius, data_shape, refine, origin, shifts, quantum=0.25, cache=24):
+    def __init__(self, base: bl.ThermalDeconvolver, geom, tip_radius, data_shape, refine, origin, shifts, quantum=0.25, cache=10):
         self.base, self.mask, self.M, self.p, self.lam = base, base.mask, base.M, base.p, base.lam
         self.Kfull = tip_operator_full(geom, tip_radius)
         self.data_shape, self.r, self.origin = tuple(data_shape), int(refine), tuple(origin)
@@ -734,7 +735,10 @@ DEFAULTS = {
     "quantum": 0.25,                     # 各幅图的亚像素位移取整到这么多个模型像素（位移相同的图共用一次分解）
     "seed": 0,
 }
-FLAG_LIMITS = {"centroid_px": 0.5, "tilt_deg": 2.0, "quiet_excess": 1.3, "healing_ratio": 1.3, "misfit_over_signal": 0.08}
+P_FLOOR = 1e-4                           # 先验权重 p = |j|²（窄桥里是 1）的下限
+# 报警的界限，在验证集的前 20 个样本上定（D79）：正确的输入下各量的 5%–95% 范围是重心 ±0.13 个桥宽、倾斜 ±0.4°、
+# 没解释掉的信号 0–0.06、热化长度之比 0.87–1.04；故意给错时见 reports/m8_tables.md 的表 2
+FLAG_LIMITS = {"centroid_over_width": 0.15, "tilt_deg": 0.8, "quiet_excess": 1.3, "healing_ratio": 1.3, "misfit_over_signal": 0.10}
 
 
 def analyze(scan: Scan, healing=None, cutoff=None, mode="auto", whiten=True, settings=None, binning=None, refine=None):
@@ -852,10 +856,14 @@ def analyze(scan: Scan, healing=None, cutoff=None, mode="auto", whiten=True, set
 def _deconvolver(geom, L, tip_radius, notes):
     """按电流分布加权的反卷积算符；电流的先验算不出来时（薄膜不连通之类）退到不加权。"""
     try:
-        return bl.ThermalDeconvolver(geom, L, tip_radius)
+        dec = bl.ThermalDeconvolver(geom, L, tip_radius)
     except Exception as err:                                            # noqa: BLE001
         notes.append(f"电流分布的先验算不出来（{type(err).__name__}），正则化改成不加权")
         return bl.ThermalDeconvolver(geom, L, tip_radius, prior="flat")
+    # 掩模按任意的亚像素位置建在网格上时，边缘会有只连着一个邻居的格点，电流走不到那里（p = 0），惩罚 λ/p² 成了无穷大。
+    # 给 p 设一个下限：这些格点的灵敏度被压到零，别处不受影响。
+    dec.p = np.maximum(dec.p, P_FLOOR)
+    return dec
 
 
 def diagnostics(p: Prepared, dec, data, w, noise, fast_axis, est, L, healing_given, device, margin, unmodelled, centre):
@@ -905,9 +913,11 @@ def diagnostics(p: Prepared, dec, data, w, noise, fast_axis, est, L, healing_giv
         if len(v_c) >= 4:
             slope, _ = np.polyfit(u_c, v_c, 1)
             out["centroid_offset_px"] = float(np.median(v_c) / p.h)
+            out["centroid_offset_over_width"] = float(np.median(v_c) / device["design"]["bridge_width"])
             out["centroid_tilt_deg"] = float(np.rad2deg(np.arctan(slope)))
-            if abs(out["centroid_offset_px"]) > FLAG_LIMITS["centroid_px"]:
-                flags.append(f"窄桥信号的横向重心偏离掩模中线 {out['centroid_offset_px']:+.2f} 个像素：掩模的位置（device.centre）可能不对")
+            if abs(out["centroid_offset_over_width"]) > FLAG_LIMITS["centroid_over_width"]:
+                flags.append(f"窄桥信号的横向重心偏离掩模中线 {out['centroid_offset_px']:+.2f} 个像素（桥宽的 {100 * out['centroid_offset_over_width']:+.0f}%）："
+                             "掩模的位置（device.centre）可能不对")
             if abs(out["centroid_tilt_deg"]) > FLAG_LIMITS["tilt_deg"]:
                 flags.append(f"信号的重心沿桥倾斜 {out['centroid_tilt_deg']:+.1f}°：掩模的角度（device.angle）可能不对")
     # 衬底上的信号

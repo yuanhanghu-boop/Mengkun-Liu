@@ -60,6 +60,22 @@ CASES = {
 }
 _W = {}
 r4 = m6.r4
+KINDS = {"重心偏离": "centroid", "倾斜": "tilt", "衬底像素": "substrate", "指定的热化长度": "healing", "没有解释掉": "misfit", "达到容差": "stability",
+         "没有算进模型": "unmodelled shift", "与形貌通道定出来": "centre vs topography", "没有数据": "missing data"}
+
+
+def input_flags(flags):
+    """有没有"输入可能不对"的报警。"没有一个截止长度达到容差"说的是数据太吵，不算在内（另在 flag_kinds 里计数）。"""
+    return any("达到容差" not in f for f in flags)
+
+
+def flag_kinds(rows, key):
+    """各种报警出现在多少个样本里。"""
+    out = {}
+    for r in rows:
+        for kind in {name for f in r[key]["flags"] for word, name in KINDS.items() if word in f}:
+            out[kind] = out.get(kind, 0) + 1
+    return out
 
 
 def _init():
@@ -152,7 +168,7 @@ def stage_demo(name, n):
              "residual_px_max": r4(float(np.max([r[key]["residual_px"] for r in rows]))),
              "within_line_median": r4(float(np.median([r[key]["within_line"] for r in rows]))),
              "misfit_over_signal_median": r4(float(np.median([r[key]["misfit"] for r in rows]))), "refine": int(rows[0][key]["refine"]),
-             "flagged_fraction": r4(float(np.mean([bool(r[key]["flags"]) for r in rows])))}
+             "flagged_fraction": r4(float(np.mean([input_flags(r[key]["flags"]) for r in rows]))), "flag_kinds": flag_kinds(rows, key)}
         out.setdefault(case, {})[snr] = c
     return {"n": n, "cases": out, "settings": {k: {kk: (list(vv) if isinstance(vv, tuple) else vv) for kk, vv in v[0].items()} for k, v in CASES.items()}}
 
@@ -199,7 +215,7 @@ def diag_job(job):
             res, info = _analyse(sample, truth, snr, 800_000 + i, kw, tweak, **options)
             d = res["diagnostics"]
             out[f"{name}|{snr:g}"] = {"flags": res["flags"], "err": _errors(res, info, truth["tc"], truth["zone"]),
-                                      "values": {k: d.get(k) for k in ("misfit_over_signal", "centroid_offset_px", "centroid_tilt_deg", "quiet_excess",
+                                      "values": {k: d.get(k) for k in ("misfit_over_signal", "centroid_offset_over_width", "centroid_tilt_deg", "quiet_excess",
                                                                          "healing_estimate_over_used")}}
     return out
 
@@ -217,7 +233,7 @@ def stage_diag(name, n):
         case, snr = key.split("|")
         vals = {k: [r[key]["values"][k] for r in rows if r[key]["values"][k] is not None] for k in rows[0][key]["values"]}
         out.setdefault(case, {})[snr] = {
-            "should_be_flagged": WRONG[case][3], "flagged_fraction": r4(float(np.mean([bool(r[key]["flags"]) for r in rows]))),
+            "should_be_flagged": WRONG[case][3], "flagged_fraction": r4(float(np.mean([input_flags(r[key]["flags"]) for r in rows]))), "flag_kinds": flag_kinds(rows, key),
             "error_mK": {k: r4(1e3 * _tally(rows, key, k).rmse("x")) for k in ("roi", "bridge_core")},
             "values_5_50_95": {k: [r4(x) for x in np.percentile(v, [5, 50, 95])] if v else None for k, v in vals.items()}}
     return {"n": n, "limits": ms.FLAG_LIMITS, "cases": out}
@@ -267,7 +283,7 @@ def stage_tables():
                 for snr, c in by_snr.items():
                     e, g = c["error_mK"], c["minus_original_mK"]
                     print(f"| {case} | {snr} | " + " / ".join(f"{e[k][0]:.3g}" for k in REG) + f" | {pm(g['roi'])} / {pm(g['bridge_core'])} | {c['cutoff_nm_counts']} | "
-                          f"{c['healing_um_median']} | {c['registration_error_px_max']} | {c['refine']} | {c['misfit_over_signal_median']} | {c['flagged_fraction']} |")
+                          f"{c['healing_um_median']} | {c['registration_error_px_max']} | {c['refine']} | {c['misfit_over_signal_median']} | {c['flagged_fraction']} {c.get('flag_kinds') or ''} |")
         if "reg" in out:
             d = out["reg"]
             print(f"\n### 表 3 配准的精度（{d['n_seeds']} 组随机漂移）：{d['what']}\n")
@@ -278,13 +294,15 @@ def stage_tables():
         if "diag" in out:
             d = out["diag"]
             print(f"\n### 表 2 故意给错的输入：诊断量报不报（{d['n']} 个样本；界限 {d['limits']}）\n")
-            print("| 情形 | 信噪比 | 应当报 | 报了的比例 | 误差 (mK)：评估窗口 / 窄桥内部 | 没解释掉的信号 / 信号 | 重心偏移 (px) | 重心倾斜 (°) | 衬底起伏/σ | 热化长度：估计/所用 |\n|---|---|---|---|---|---|---|---|---|---|")
+            print("\"报了的比例\"只算\"输入可能不对\"的报警；花括号里是各种报警出现的样本数（stability 是\"没有一个截止长度达到容差\"，说的是数据太吵）。"
+                  "后五列是中位数（5%–95% 分位）。\n")
+            print("| 情形 | 信噪比 | 应当报 | 报了的比例 | 误差 (mK)：评估窗口 / 窄桥内部 | 没解释掉的信号 / 信号 | 重心偏移 / 桥宽 | 重心倾斜 (°) | 衬底起伏/σ | 热化长度：估计/所用 |\n|---|---|---|---|---|---|---|---|---|---|")
             for case, by_snr in d["cases"].items():
                 for snr, c in by_snr.items():
                     v = c["values_5_50_95"]
                     mid = lambda k: "—" if v[k] is None else f"{v[k][1]:.2f}（{v[k][0]:.2f}–{v[k][2]:.2f}）"
-                    print(f"| {case} | {snr} | {'是' if c['should_be_flagged'] else '否'} | {c['flagged_fraction']} | {c['error_mK']['roi']} / {c['error_mK']['bridge_core']} | "
-                          + " | ".join(mid(k) for k in ("misfit_over_signal", "centroid_offset_px", "centroid_tilt_deg", "quiet_excess", "healing_estimate_over_used")) + " |")
+                    print(f"| {case} | {snr} | {'是' if c['should_be_flagged'] else '否'} | {c['flagged_fraction']} {c.get('flag_kinds') or ''} | {c['error_mK']['roi']} / {c['error_mK']['bridge_core']} | "
+                          + " | ".join(mid(k) for k in ("misfit_over_signal", "centroid_offset_over_width", "centroid_tilt_deg", "quiet_excess", "healing_estimate_over_used")) + " |")
         print()
 
 
