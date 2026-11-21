@@ -113,13 +113,13 @@ python scripts/run_m6.py tables > reports/m6_tables.md
 python scripts/run_m6.py eval --quick
 ```
 
-运行 M7（自校准的反卷积：不靠真值，从数据本身定噪声水平和截止长度；热化长度在主结果里仍用假设的 0.86 μm，"从数据里估热化长度"是另列的一种做法）。用的是 M6 生成的数据，不需要 PyTorch。先在验证集上比较各种选法（4 核约 12 分钟），规则和容差在这一步定：
+运行 M7（自校准的反卷积：不靠真值，从数据本身定噪声水平和截止长度；热化长度在主结果里仍用假设的 0.86 μm，"从数据里估热化长度"是另列的一种做法）。用的是 M6 生成的数据，不需要 PyTorch。先在验证集上比较各种选法（4 核约 17 分钟）。规则和容差是在改动前（窄桥 1.2 μm）的验证集上定的，D82 重跑时没有重调：
 
 ```bash
 python scripts/run_m7.py val
 ```
 
-再用定下来的规则在测试集、模型失配的数据和一组全新种子的确认集上评估（4 核约 55 分钟；第一次运行另要生成确认集的 100 个样本），生成 `reports/m7_results.json` 和 `figures/m7_selfcal.png`：
+再用定下来的规则在测试集、模型失配的数据和一组全新种子的确认集上评估（4 核约 80 分钟；第一次运行另要生成确认集的 100 个样本），生成 `reports/m7_results.json` 和 `figures/m7_selfcal.png`：
 
 ```bash
 python scripts/run_m7.py test
