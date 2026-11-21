@@ -14,6 +14,7 @@
 | M6 合成数据、三条反演基线、评估指标（WP4） | 完成，经三轮独立评审后修订（只有合成数据；真实数据的验证尚未做），见 `reports/wp4_inversion.md` |
 | M7 自校准的反卷积（第二阶段，设计见 `docs/phase2_plan.md`） | 见 `reports/wp4_selfcal.md`（只有合成数据） |
 | M8 真实数据接口（第二阶段） | 见 `reports/wp4_measured.md`、数据交付说明 `reports/wp4_data_delivery.md`（只有合成数据和数字化的论文图，没有实测数据） |
+| M9 论文 Fig. 2(a) 的定性检验（第二阶段） | 见 `reports/wp4_fig2a_check.md`（数字化的论文图，只作定性判断）；第二阶段的总结在 `reports/phase2_summary.md` |
 
 M1 的材料参数和 R(T) 都是 `ASSUMED`。M2 改用论文图数字化的 R(T) 和器件轮廓（`data/digitized/`，不是原始数据），热学参数仍是 `ASSUMED`。结果只能看趋势，不能当作定量预测。出处见 `docs/assumptions.md`，文献清单见 `docs/references.md`。WP3 的数字用的是占位的针尖模型，并以论文的红外实验为锚点，不确定度是量级的。2026-11-21 按 Henry 的决定改了三处参数并重跑（`docs/decisions.md` D82）：Fig. 2 器件的窄桥长 1.2 → 1.30 μm（M2–M8）；整片膜用桥区台阶校准的方块电阻 1.29 Ω，不再用拟合出的 0.26 Ω（它在文献范围之外）；M2–M5 的薄膜到衬底传热系数取文献经验值的上限 1×10⁵ W/(m²·K)。改动前的版本在提交 `2290549`。M5 的电路寄生参数（回路电感、引线电感和电阻）都是 `ASSUMED` 的量级；台架分析脚本附带的演示用的是模型生成的数据，不是测量结果。M6 的反演全部在 WP1 模型生成的合成数据上评估，随机 Tc 图和噪声的分布都是 `ASSUMED`，指标不能当作真实数据上的预期。
 
@@ -157,11 +158,21 @@ python scripts/run_m8.py tables > reports/m8_tables.md
 python scripts/run_m8.py figure
 ```
 
-把论文 Fig. 2(a) 的七幅 NFPC 图数字化成同样的文件夹格式（M9 要用）。论文图片有版权，图和数字化出来的二维数组都不入库，输出在被忽略的 `data/fig2a/`：
+把论文 Fig. 2(a) 的七幅 NFPC 图数字化成同样的文件夹格式（M8 的 `fig2a` 和 M9 要用）。论文图片有版权，图和数字化出来的二维数组都不入库，输出在被忽略的 `data/fig2a/`：
 
 ```bash
 pdfimages -png -f 3 -l 4 2504.14547.pdf fig        # 得到 fig-001.png (Fig. 2)
 python scripts/digitize_fig2a.py 图片所在目录
+```
+
+M9：数字化的 Fig. 2(a) 的定性检验（要先有上一步生成的 `data/fig2a/`）。`simple` 是不用模型的量（约 1 秒）；`model` 是主配置加 10 个"只改一样"的配置，残差在同一批像素上比（4 核约 11 分钟）；`emulate` 是 7 组答案已知的仿真数据照 M8 的原样分析（约 5 分钟，要先跑 `model`）。后两步各占约 5 GB 内存，不要同时跑别的分析。结果写 `reports/m9_results.json`（只有汇总的数和一维的剖面）：
+
+```bash
+python scripts/run_m9.py simple
+python scripts/run_m9.py model
+python scripts/run_m9.py emulate
+python scripts/run_m9.py tables > reports/m9_tables.md
+python scripts/run_m9.py figure
 ```
 
 分析 PTC 台架数据（步骤和数据格式见 `reports/wp2_bench_test_plan.md`）。`--demo` 用模型生成的数据走一遍流程，不留文件；加 `--keep 目录` 把示例文件、图和结果留下来看格式：
@@ -201,7 +212,7 @@ netlists/              M5 的 ngspice 网表（由 run_m5.py 生成，可单独�
 src/boson/thz/         WP3：Mattis–Bardeen 电导率、THz 信号链
 src/boson/inverse/     WP4：合成数据（synth）、逐点找峰和模型反卷积（baselines）、U-Net（unet）、评估指标（metrics）、自校准（selfcal）、
                        真实数据的读入和分析（measured）
-scripts/               run_m1.py … run_m8.py、analyze_bench.py、analyze_scan.py、digitize_paper_figures.py、digitize_fig2a.py
+scripts/               run_m1.py … run_m9.py、analyze_bench.py、analyze_scan.py、digitize_paper_figures.py、digitize_fig2a.py
 tests/                 解析解对比、能量守恒、雅可比、伴随法、网格收敛、数据驱动模型、解调与临界电流、集总模型、THz 链、
                        网表与解析噪声的对照、台架分析流程、反演的正向模型和指标
 figures/、reports/     图与报告
