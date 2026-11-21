@@ -317,7 +317,7 @@ def stage_val():
     val = m6.load_split("val")
     n_val = 8 if QUICK else 50
     fl = films()
-    out = {"note": "验证集（合成数据）。这一步用来定规则和容差，可以反复看；测试集只在规则定下来以后跑一次。"
+    out = {"note": "验证集（合成数据）。规则和容差是在改动前（窄桥 1.2 μm）的验证集上定的；2026-11-21 窄桥改成 1.30 μm 后按原样重跑，没有重调，所以这里的数是对照，不是定规则用的。"
                    "regret_mK 一律是相对\"白化、用真值选一个共同的截止长度\"的差；regret_vs_own_variant_mK 是相对同一种拟合（白化或不白化）自己的参照",
            "cutoffs_nm": [r4(c * 1e9) for c in CUT], "tolerances_mK": [1e3 * t for t in TOLS], "conditions": {}}
     for snr in SNRS:
@@ -485,9 +485,8 @@ def stage_test():
     fl, film = films(), m6.wp4_film()
     n_pair, pre = (8, "quick_") if QUICK else (100, "")
     seeds = m6.SEED0["test"] + np.arange(n_pair)
-    out = {"note": "测试集（合成数据）。规则、容差和热化长度的估计方法都在验证集上定好以后才跑，没有回头调过。"
-                   "独立评审之后用同样的规则和容差重跑过一次，只为补充诊断量（分区域的灾难率、盲测按偏移分段、快轴方向、"
-                   "噪声绝对大小相同的失配、全新种子的确认集）；原有条件的数字不变，只有 gain 一项因为改正了噪声的定标而变。"
+    out = {"note": "测试集（合成数据）。规则、容差和热化长度的估计方法是在改动前（窄桥 1.2 μm）的验证集上定的，定好以后才跑测试集。"
+                   "2026-11-21 窄桥改成 1.30 μm 后验证集、测试集、失配数据和确认集全部重跑，规则、容差和验收标准没有重调。"
                    "误差是背景 Tc 的方均根误差 (mK)，[数值, 自助法标准差]；regret 是与参照的差，[差, 配对自助法标准差]",
            "settings": {"tolerance_mK": 1e3 * float(SELF["tolerance"]), "n_draws": N_DRAWS, "cutoffs_nm": [r4(c * 1e9) for c in CUT],
                         "healing_grid_um": [r4(x * 1e6) for x in LENGTHS], "source_margin_um": 1e6 * float(SELF["source_margin"]),
@@ -732,7 +731,7 @@ def stage_tables():
     val = json.loads((OUT_REP / "m7_validation.json").read_text())
     C = val["conditions"]
     tol = f"{1e3 * float(SELF['tolerance']):g}"
-    print("## 验证集（规则在这里定）\n")
+    print("## 验证集（规则是在改动前的验证集上定的；这里是窄桥改成 1.30 μm 后按原样重跑的结果）\n")
     print("### 表 V1 用真值选截止长度时的误差 (mK)：不白化 / 白化。评估窗口、窄桥内部\n")
     print("| 信噪比 | 行偏移 | 不白化：截止长度 (nm) | 评估窗口 | 窄桥内部 | 白化：截止长度 (nm) | 评估窗口 | 窄桥内部 |\n|---|---|---|---|---|---|---|---|")
     for key, c in C.items():
@@ -786,7 +785,7 @@ def stage_tables():
     names = {"m6": "M6 的做法（不白化，用真值选）", "white_tuned": "白化，用真值选", "rule": "自校准（白化 + 稳定性规则）",
              "rule_estL": "自校准，热化长度也用估计值", "rule_plain": "稳定性规则，不白化", "bootstrap": "参数自助法", "lookup": "按估计的信噪比查表",
              "oracle_global": "这批样本上最好的共同截止长度", "oracle_sample": "每个样本各自最好的截止长度"}
-    print("\n## 测试集（规则定下来以后才跑；评审后用同样的规则和容差重跑过一次补诊断量，原有条件的数字不变）\n")
+    print("\n## 测试集（规则定下来以后才跑；2026-11-21 重跑时规则和容差没有重调）\n")
     print("### 表 1 背景 Tc 的方均根误差 (mK)，行偏移 0.5σ：评估窗口 / 窄桥内部 / 窄桥两端 / 展宽段\n")
     print("| 做法 | " + " | ".join(f"信噪比 {s:g}" for s in SNRS) + " |\n|---|" + "---|" * len(SNRS))
     for n, label in names.items():
