@@ -2,7 +2,8 @@
 
 输入：N_T 个温度的光电流图（先除以整叠图的最大值）加一个薄膜掩模通道。
 输出两个通道：归一化的局部 Tc，(Tc − TC_REF)/TC_SCALE；缺陷的对数几率（经 sigmoid 是概率）。
-三层下采样（每层 2×2 最大池化），所以图的两个边长都要是 8 的整数倍。
+三层下采样（每层 2×2 最大池化）。图的边长不是 8 的整数倍时，在外圈补零凑够（薄膜之外的输入本来就是 0），输出再裁回原来的大小；
+边长已经是 8 的整数倍时与不补完全一样。
 """
 from __future__ import annotations
 
@@ -33,6 +34,10 @@ class UNet(nn.Module):
         self.pool = nn.MaxPool2d(2)
 
     def forward(self, x):
+        ny, nx = x.shape[-2:]
+        py, px = -ny % 8, -nx % 8                            # 要补的行数、列数
+        if py or px:
+            x = nn.functional.pad(x, (px // 2, px - px // 2, py // 2, py - py // 2))
         skips = []
         for enc in self.enc:
             x = enc(x)
@@ -41,7 +46,7 @@ class UNet(nn.Module):
         x = self.mid(x)
         for up, dec, skip in zip(self.up, self.dec, reversed(skips)):
             x = dec(torch.cat([up(x), skip], dim=1))
-        return self.head(x)
+        return self.head(x)[..., py // 2:py // 2 + ny, px // 2:px // 2 + nx]
 
 
 def to_input(stack, mask):

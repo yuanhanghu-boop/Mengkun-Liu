@@ -80,16 +80,23 @@ def bridge_time_constant(dev) -> float:
     return float(th2[bridge].mean() / th1[bridge].mean())
 
 
-def lumped_from_2d(cfg, T_ref=8.33, fracs=np.linspace(0.8, 1.05, 26), **device_kw):
+def lumped_from_2d(cfg, T_ref=None, fracs=np.linspace(0.6, 1.05, 46), **device_kw):
     """集总参数：R_n 取桥区正常态电阻；G 调到使集总模型在 T_ref 的最大回路增益等于二维模型的；
     C = G × 桥区热响应时间（由二维线性热学问题算出）。返回 (LumpedBridge, 信息字典)。
+
+    T_ref 不给时取 params/default.yaml 的 fig4_device.check_temperature（M3 的检验温度）。
+    标定温度上二维模型的偏置扫描必须连续，回路增益的最大值必须落在 fracs 的内部，否则报错：
+    最大值在边上时得到的 G 是错的，而且不会有别的迹象。
     """
+    T_ref = float(cfg["fig4_device"]["check_temperature"]) if T_ref is None else T_ref
     dev = fig4_device(cfg, **device_kw)
     film = dev["film"]
     R_n = region_squares(dev["geom"], 1) * film.rho_n / film.thickness
     L2d, f2d, rows = loop_gain_2d(dev, T_ref, fracs)
     if np.isnan(rows[:, 2]).any():
         raise RuntimeError(f"二维模型在 T_ref = {T_ref} K 的偏置扫描中有不收敛的点；请选更高的标定温度")
+    if not fracs[0] < f2d < fracs[-1]:
+        raise RuntimeError(f"二维模型在 T_ref = {T_ref} K 的回路增益最大值落在偏置扫描范围的边上（I/I_c = {f2d:.3f}）；请放宽 fracs")
     tau = bridge_time_constant(dev)
     lump = LumpedBridge(R_n=R_n, tc=dev["tc"], width=dev["law"].width, beta_I=dev["beta_Ic"], G=1e-7, C=1e-7 * tau)
     fr = np.linspace(0.05, 0.95, 91)

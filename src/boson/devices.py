@@ -21,12 +21,20 @@ def critical_current_fit(csv_path=ROOT / "data" / "digitized" / "fig4a_Ic.csv"):
     return -k, -b / k, data
 
 
+def paper_film(cfg):
+    """M2–M5 用的未校准薄膜：materials.yaml 的默认值，再用 default.yaml 的 paper_film 段覆盖（现在只有 h_sub）。
+
+    M1 和 M6–M8 用 make_film(cfg)，不受这一段影响（D82）。
+    """
+    return dataclasses.replace(make_film(cfg), **{k: float(v) for k, v in (cfg.get("paper_film") or {}).items()})
+
+
 def m2_film(cfg):
-    """M2 校准的薄膜参数（ρ_n 来自 Fig. 2(c) 的桥区台阶，κ 由 Wiedemann–Franz 重算）。"""
+    """M2 校准的薄膜参数（ρ_n 来自 Fig. 2(c) 的桥区台阶，κ 由 Wiedemann–Franz 重算；其余取 paper_film）。"""
     bt = cfg["bowtie"]
     g = bowtie_geometry(50e-9, float(bt["bridge_length"]), float(bt["bridge_width"]),
                         float(bt["taper_length"]), float(bt["taper_slope"]), 8.5, 7.8)
-    return calibrate(g, load_fit(), make_film(cfg))[1]
+    return calibrate(g, load_fit(), paper_film(cfg))[1]
 
 
 def fig4_device(cfg, width=None, thickness=None, h=25e-9, rho_scale=None, w=None,

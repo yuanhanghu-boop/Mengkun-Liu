@@ -248,7 +248,8 @@ def stage_reg(n=12):
     g = cfg.geometry()
     sample = {"stack": np.zeros((len(cfg.temperatures), *g.mask.shape)), "tc": np.zeros(g.mask.shape)}
     out = {}
-    for half in (0.9e-6, 1.0e-6, 1.2e-6, 1.6e-6, 2.0e-6):
+    for taper in (0.3e-6, 0.4e-6, 0.6e-6, 1.0e-6, 2.0e-6 - cfg.bridge_length / 2):   # 窗口里每端的展宽段；最后一个是演示数据的设置（沿桥 ±2.0 μm）
+        half = cfg.bridge_length / 2 + taper
         for binning in (1, 2):
             shift, centre = [], []
             for seed in range(n):

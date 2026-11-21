@@ -14,11 +14,13 @@ tip:
   power: 1.0e-9             # W，薄膜吸收的功率；ASSUMED
 
 # ---- M2：按论文数据驱动的算例 ----
-bowtie:                     # 领结形器件，取自 Fig. 2(b) 光刻轮廓（digitized，data/digitized/fig2b_outline.csv）
-  bridge_length: 1.2e-6     # m
+bowtie:                     # 领结形器件，取自 Fig. 2(a)、2(b) 上画的轮廓（digitized）
+  bridge_length: 1.30e-6    # m；图上画的轮廓读出 1.30 μm（M8，两个代理分别读）。2026-11-21 前用的 1.2 μm 来自过粗的 fig2b_outline.csv（D82）
   bridge_width: 0.2e-6      # m
   taper_slope: 0.6          # 展宽段宽度随距离的增长率（无量纲）
-  taper_length: 3.6e-6      # m，每侧展宽段长度；ASSUMED（计算域，比扫描窗口多 0.95 μm）
+  taper_length: 3.6e-6      # m，每侧展宽段长度；ASSUMED（计算域，比扫描窗口多 1.0 μm）
+paper_film:                 # M2–M5 的薄膜参数，覆盖 params/materials.yaml 里的同名项（M1 和 M6–M8 不受影响；D82）
+  h_sub: 1.0e+5             # W/(m²·K)；ASSUMED：Nb 输运拟合的文献经验值 1×10⁴–1×10⁵ 的上限（Henry 2026-11-21 定；此前 2×10⁵）。扫描 1×10⁴–1×10⁶
 scan:                       # Fig. 2 的扫描窗口（digitized，Fig. 2(b) 坐标范围）
   window_half_x: 3.25e-6    # m，沿电流方向的半长
   window_half_y: 1.3e-6     # m，横向半宽
@@ -34,7 +36,9 @@ fig4_device:                # Fig. 4 的 Nb + hBN 器件，用于检验临界电
   taper_slope: 0.6          # ASSUMED（沿用 Fig. 2 器件）
   taper_length: 2.4e-6      # m；ASSUMED（计算域）
   transition_width: 0.01    # K；由 Fig. 4(a) 尖峰半高宽约 17 μA 估计（digitized，目测）
-  rho_scale: 0.185          # 薄膜电阻率相对桥区校准值的比值；取 M2 的拟合结果（来源未确认）
+  check_temperature: 8.39   # K；M3 的检验温度（解调、几何扫参、集总模型的标定都在这里做）：候选温度里恒流偏置扫描仍然连续的最低一个。
+                            #   run_m3.py 会核对它；薄膜参数变了要跟着改（2026-11-21 前是 8.27 K，D82）
+  rho_scale: 1.0            # 薄膜电阻率相对桥区校准值的比值；1 = 整片膜用 Fig. 2(c) 桥区台阶的校准值（Henry 2026-11-21 定，D82）。此前取 M2 拟合的 0.185（方块电阻 0.26 Ω，在文献范围之外）
 demod:
   amplitude: 50.0e-9        # m，针尖振幅 A（高度在 0–2A 之间变化）；ASSUMED
   decay: 20.0e-9            # m，近场耦合衰减长度；ASSUMED（取针尖半径量级）
@@ -50,7 +54,7 @@ readout:
   demo_power_step: 1.0e-12      # W，时域演示的光功率台阶
 thz:
   tc: 8.452                     # K，Fig. 4 型器件的 Tc*（M3 拟合）
-  operating_temperature: 8.27   # K，工作点（M3 的检验温度）
+  operating_temperature: 8.39     # K；方案 B、C 的工作温度 = M3 的检验温度（fig4_device.check_temperature）
   gap_ratio: 3.9                # 2Δ(0)/(k_B·Tc)；Nb 文献范围 3.5–4.1（体材强耦合约 3.9）
   numerical_aperture: 0.4       # 聚焦光学的数值孔径；ASSUMED（扫描 0.2–0.6）
   current_cutoff: 1.0e-6        # m，面电流耗散的截断半径（薄膜横向尺度）；ASSUMED
@@ -134,15 +138,15 @@ bench:                            # 室温台架：开关型 PTC 热敏电阻。
 
 # ---- M6：WP4 反演（合成数据、三条基线、评估） ----
 inverse:                          # 所有随机分布的范围都是 ASSUMED（见 docs/assumptions.md 第 7 节）
-  geometry:                       # 领结形器件：桥长、桥宽、展宽斜率取 Fig. 2(b) 的轮廓；展宽段长度是计算域
+  geometry:                       # 领结形器件：桥长取 Fig. 2(a)、2(b) 上画的轮廓（digitized，1.30 μm；2026-11-21 前是 1.2 μm，D82）；展宽段长度是计算域
     h: 25.0e-9                    # m，像素（网格）间距
-    bridge_length: 1.2e-6
+    bridge_length: 1.30e-6
     bridge_width: 0.2e-6
     taper_slope: 0.6
     taper_length: 2.0e-6          # m；ASSUMED（计算域；评估只用中间的一段，见 roi_half_x）
   temperatures: {start: 7.80, stop: 8.56, step: 0.04}   # K，浴温序列（20 个温度）；ASSUMED（实验设计）
   bias_current: 10.0e-6           # A；论文 Fig. 2
-  rho_n: 6.98e-8                  # Ω·m；M2 桥区校准值（方块电阻 1.40 Ω）
+  rho_n: 6.98e-8                  # Ω·m（方块电阻 1.40 Ω）；M2 在桥长 1.2 μm 下的桥区校准值。桥长改成 1.30 μm 后有意不改（D82）：M6–M8 的薄膜参数和热化长度 0.86 μm 保持不变
   transition_width: 0.02          # K，局部转变的 logistic 宽度；ASSUMED（M3 由 Fig. 4(a) 估 0.01 K，M2 拟合的台阶 0.025–0.08 K）
   tc_lead: [8.30, 8.40]           # K，展宽段的平均 Tc
   bridge_offset: [-0.25, -0.05]   # K，桥区平均 Tc 相对展宽段的偏移
@@ -152,7 +156,7 @@ inverse:                          # 所有随机分布的范围都是 ASSUMED（
   defect_depth: [0.15, 0.40]      # K，缺陷中心的 Tc 降低量
   defect_radius: [50.0e-9, 120.0e-9]   # m，缺陷的高斯半径 σ
   defect_bridge_prob: 0.6         # 缺陷落在窄桥里的概率；只决定两类缺陷的比例，没有做扫描
-  roi_half_x: 1.6e-6              # m，评估区域沿电流方向的半长（离计算域两端 1.0 μm，避开边界对热扩散的影响）
+  roi_half_x: 1.6e-6              # m，评估区域沿电流方向的半长（离计算域两端 1.05 μm，避开边界对热扩散的影响）
   noise:
     snr_train: [10.0, 300.0]      # 训练时每个样本随机取的信噪比（对数均匀）；信噪比 = 整叠图的最大信号 / 白噪声标准差
     snr_eval: [10.0, 30.0, 100.0] # 评估用的信噪比

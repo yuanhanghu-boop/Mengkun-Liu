@@ -44,14 +44,18 @@ def pmap(fn, items, workers=3):
         return list(ex.map(fn, items))
 
 
+# 两种薄膜的名字（也是 m5_results.json 里的键）。基准：整片膜用 M2 桥区台阶的校准值；对照：方块电阻取文献范围的上限 2.0 Ω（D82）
+BASE, COMP = "baseline film", "comparison film (2.0 ohm/sq)"
+
+
 def load_films():
     """两种薄膜的集总模型（M4 由二维模型标定）和各自的恒流参考温度。"""
     m4 = json.loads((ROOT / "reports" / "m4_results.json").read_text())["wp2_stability"]
-    base, lit = m4["baseline_film_0.26_ohm"]["lumped"], m4["literature_film_1.40_ohm"]["lumped"]
+    base, lit = m4["baseline_film"]["lumped"], m4["comparison_film"]["lumped"]
     common = dict(tc=base["tc_K"], width=base["width_K"], beta_I=base["beta_I_uA_per_K"] * 1e-6)
     mk = lambda d: LumpedBridge(R_n=d["R_n_ohm"], G=d["G_W_per_K"], C=d["C_J_per_K"], **common)
-    return {"baseline film (0.26 ohm/sq)": (mk(base), base["T_ref_K"]),
-            "literature film (1.40 ohm/sq)": (mk(lit), lit["T_ref_K"])}
+    return {BASE: (mk(base), base["T_ref_K"]),
+            COMP: (mk(lit), lit["T_ref_K"])}
 
 
 def amplifier(name, tia=False):
@@ -401,7 +405,7 @@ def write_netlists(films):
     NETLISTS.mkdir(exist_ok=True)
     for old in NETLISTS.glob("*.cir"):
         old.unlink()
-    lump, T_ref = films["baseline film (0.26 ohm/sq)"]
+    lump, T_ref = films[BASE]
     T_demo = float(FE["demo_bath_temperature"])
     fe = frontends()
     cols = {"tran": "time v(d) | time v(temp) = T - T0 | time i(Vsen) | time v(out)",
@@ -508,7 +512,7 @@ def fig_transients(lump, T_bath, op, tr, limits):
 
 
 def fig_noise(films, rows, curves):
-    lump, T_ref = films["baseline film (0.26 ohm/sq)"]
+    lump, T_ref = films[BASE]
     fe = frontends()
     fig, axes = plt.subplots(2, 2, figsize=(14, 10))
     ax, ax2 = axes[0]
@@ -528,18 +532,18 @@ def fig_noise(films, rows, curves):
            title="(a) Responsivity at the amplifier output (baseline film)")
     ax2.set(xlabel="frequency (Hz)", ylabel="NEP (W/√Hz)", title="(b) Noise-equivalent power (white amplifier noise)")
     ax = axes[1, 0]
-    sel = [r for r in rows["baseline film (0.26 ohm/sq)"] + rows["literature film (1.40 ohm/sq)"] if r.get("stable")]
+    sel = [r for r in rows[BASE] + rows[COMP] if r.get("stable")]
     x = np.arange(len(sel))
     ax.bar(x, [r["nep_W_rtHz"][0] for r in sel], color="0.85", label="total")
     for k, (term, m) in enumerate(zip(TERMS, "osv^D<>x")):
         v = np.array([r["nep_terms_W_rtHz"][term][0] or np.nan for r in sel])
         ax.plot(x, v, m, color=f"C{k}", ms=6, mfc="none", label=term.replace("_", " "))
-    n_base = sum(1 for r in rows["baseline film (0.26 ohm/sq)"] if r.get("stable"))
+    n_base = sum(1 for r in rows[BASE] if r.get("stable"))
     ax.axvline(n_base - 0.5, color="k", lw=0.8)
     ax.set_xticks(x)
     ax.set_xticklabels([f"{r['frontend']}\n{r['T_bath_K']} K" for r in sel], fontsize=7)
     ax.set(yscale="log", ylim=(1e-17, 3e-12), ylabel="NEP contribution (W/√Hz)",
-           title="(c) Noise terms at 50 kHz; left: baseline film, right: literature film")
+           title="(c) Noise terms at 50 kHz; left: baseline film, right: comparison film")
     ax.legend(fontsize=7, ncol=3, loc="lower left")
     ax.grid(alpha=0.3, axis="y")
     ax = axes[1, 1]
@@ -564,7 +568,7 @@ def main():
     films = load_films()
     m3 = json.loads((ROOT / "reports" / "m3_results.json").read_text())["demodulation"]["linear_coefficients"]
     signal = {"P_abs": float(FE["absorbed_power"]), "c": (m3["c1"], m3["c2"])}
-    base, T_ref = films["baseline film (0.26 ohm/sq)"]
+    base, T_ref = films[BASE]
     T_demo = float(FE["demo_bath_temperature"])
 
     names = write_netlists(films)

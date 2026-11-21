@@ -25,7 +25,7 @@ class SynthConfig:
     """合成数据的设定（SI 单位）。区间都是均匀分布的上下限。"""
 
     h: float = 25e-9
-    bridge_length: float = 1.2e-6
+    bridge_length: float = 1.30e-6
     bridge_width: float = 0.2e-6
     taper_slope: float = 0.6
     taper_length: float = 2.0e-6
@@ -125,7 +125,7 @@ def add_noise(stack, snr, rng, line_fraction=0.5, ref=None):
 
 
 def wp4_film(cfg_all: dict, transition_width=0.02, rho_n=6.98e-8) -> Film:
-    """WP4 用的薄膜：电阻率取 M2 桥区的校准值（方块电阻 1.40 Ω），局部转变宽度 transition_width；
+    """WP4 用的薄膜：电阻率取 M2 在桥长 1.2 μm 下的桥区校准值（方块电阻 1.40 Ω；桥长改成 1.30 μm 后有意不改，D82），局部转变宽度 transition_width；
     其余（膜厚、到衬底的传热系数等）沿用 WP1 的默认值，导热系数由 Wiedemann–Franz 给出。"""
     from ..params import make_film
     film = dataclasses.replace(make_film(cfg_all), rho_n=rho_n, transition_width=transition_width, kappa=None)

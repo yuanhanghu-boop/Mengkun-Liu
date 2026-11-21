@@ -23,9 +23,10 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 from boson.coupling import response_map, solve
+from boson.devices import paper_film
 from boson.electrical import LogisticSumLaw
 from boson.geometry import bowtie_geometry
-from boson.params import load_config, make_film
+from boson.params import load_config
 from boson.rt_fit import calibrate, evaluate, fit_logistic_sum, load_curve, load_fit, save_fit
 from boson.scan import nonlinear_scan, quarter_points
 from boson.thermal import healing_length
@@ -51,7 +52,7 @@ def model(h, scenario="shared", scale=1.0):
     if (h, scenario, scale) not in _MODELS:
         g = bowtie_geometry(h, float(BT["bridge_length"]), float(BT["bridge_width"]),
                             float(BT["taper_length"]), float(BT["taper_slope"]), 8.5, 7.8, window_half=WX)
-        g.law, film, info = calibrate(g, load_fit(), make_film(CFG), scenario, scale)
+        g.law, film, info = calibrate(g, load_fit(), paper_film(CFG), scenario, scale)
         _MODELS[(h, scenario, scale)] = (g, film, info)
     return _MODELS[(h, scenario, scale)]
 
@@ -101,8 +102,8 @@ def outputs(g, film, T_br, T_bk, a_tip=A_TIP, bias=BIAS):
     r2, _ = linear_map(g, film, T_bk, a_tip, bias)
     jc, ic = g.ny // 2, g.nx // 2
     prof = r1[jc, ic + round(float(BT["bridge_length"]) / 2 / g.h):]
-    k = int(np.argmax(prof < 0.1 * prof[0]))
-    spread = g.h * (k - 1 + (prof[k - 1] - 0.1 * prof[0]) / (prof[k - 1] - prof[k]))
+    k = int(np.argmax(prof < 0.1 * prof[0]))                 # 信号在计算域内没有降到 10% 时（热化长度长、展宽段自己也有响应）记 NaN
+    spread = g.h * (k - 1 + (prof[k - 1] - 0.1 * prof[0]) / (prof[k - 1] - prof[k])) if k > 0 else np.nan
     return {"bridge_peak": float(r1.max()), "bulk_ref": float(r2[jc, ic + round(2e-6 / g.h)]),
             "spread_10pct": float(spread), "ratio_int": integrated(r1, g) / integrated(r2, g)}
 
@@ -137,7 +138,8 @@ def main():
 
     # ---- 2. 温度扫描 ----
     # 基准：展宽段与桥区同一种薄膜，标称温度，没有可调参数。
-    # 调整：温度轴偏移 δ + 展宽段电阻率比值 r 两个参数，对 11 个数据点做最小二乘。
+    # 调整：只有温度轴偏移 δ 一个参数，对 11 个数据点做最小二乘；整片膜同一个电阻率（D82）。
+    # 留作对照、后面不用："δ + 展宽段电阻率比值 r"的两参数拟合（2026-11-21 前的做法；r 落在文献范围之外）。
     # 另外检验两种替代解释：窗口归属方案（不加偏移）、针尖局部加热（完整非线性解）。
     Tf = np.arange(6.6, 8.7501, 0.025)
     powers = [1e-8, 3e-8, 1e-7]
@@ -149,12 +151,15 @@ def main():
         offsets, scales = np.arange(0.0, 0.3001, 0.005), np.logspace(-2, 0.3, 70)
         grid = np.array([[rms(norm(np.interp(Td + d, Tf, I0 + r * (I1 - I0)))) for r in scales] for d in offsets])
         kd, kr = np.unravel_index(np.argmin(grid), grid.shape)
-        d_best, r_best = float(offsets[kd]), float(scales[kr])
-        I_adj, _ = sweep(pool, Tf, "shared", r_best)
+        d_two, r_two = float(offsets[kd]), float(scales[kr])          # 两参数拟合：只记录
+        I_two, _ = sweep(pool, Tf, "shared", r_two)
+        one = np.array([rms(norm(np.interp(Td + d, Tf, I1))) for d in offsets])
+        d_best, r_best, I_adj = float(offsets[np.argmin(one)]), 1.0, I1
         nl = {P: np.array(pool.map(nl_task, [(t + dT_ff, P, 200e-9) for t in Td])) for P in powers}
         maps = {key: [v[2] for v in pool.map(lin_task, [(H_FINE, "shared", r, t + d, True) for t in T_FIG2A])]
                 for key, r, d in (("baseline", 1.0, 0.0), ("adjusted", r_best, d_best))}
     curves = {"baseline": norm(np.interp(Td, Tf, I1)), "adjusted": norm(np.interp(Td + d_best, Tf, I_adj)),
+              "two_parameter_fit_not_used": norm(np.interp(Td + d_two, Tf, I_two)),
               "window_attribution": norm(np.interp(Td, Tf, Iw)),
               **{f"nonlinear_{P * 1e9:g}nW": norm(nl[P]) for P in powers}}
     g, film, info = model(H_COARSE, "shared", r_best)
@@ -163,9 +168,11 @@ def main():
                           "sheet_resistance_taper_ohm": r_best * info["rho_n_ohm_m"] / film.thickness,
                           "window_scenario": model(H_COARSE, "window")[2]}
     out["temperature_sweep"] = {
-        "T_data_K": Td.tolist(), "data": data.tolist(), "best_offset_K": d_best, "best_taper_scale": r_best,
-        "offset_range_within_10pct_rms": [float(offsets[grid[:, kr] < 1.1 * grid.min()].min()),
-                                          float(offsets[grid[:, kr] < 1.1 * grid.min()].max())],
+        "T_data_K": Td.tolist(), "data": data.tolist(), "best_offset_K": d_best, "taper_scale": r_best,
+        "offset_range_within_10pct_rms": [float(offsets[one < 1.1 * one.min()].min()), float(offsets[one < 1.1 * one.min()].max())],
+        "two_parameter_fit_not_used": {"offset_K": d_two, "taper_scale": r_two, "rms": float(grid.min()),
+                                       "sheet_resistance_taper_ohm": r_two * model(H_COARSE)[2]["rho_n_ohm_m"] / model(H_COARSE)[1].thickness,
+                                       "note": "2026-11-21 前的做法；比值对应的方块电阻在文献范围（1.4–2.0 Ω）之外，后面的计算不用"},
         "curves": {k: np.round(v, 3).tolist() for k, v in curves.items()},
         "rms": {k: rms(v) for k, v in curves.items()},
         "model_R_ohm_baseline": {f"{t:g}": float(np.interp(t, Tf, R_model)) for t in (6.7, 7.8, 8.1, 8.3, 8.7)},
@@ -198,7 +205,7 @@ def main():
     sens = {}
     for name, make in variations.items():
         hi, lo = (outputs(gg, ff, T_br, T_bk, **kw) for gg, ff, kw in (make(2.0), make(0.5)))
-        sens[name] = {k: float(np.log(hi[k] / lo[k]) / np.log(4.0)) for k in ref}
+        sens[name] = {k: float(np.log(hi[k] / lo[k]) / np.log(4.0)) if np.isfinite(hi[k]) and np.isfinite(lo[k]) else None for k in ref}
     floor = {f"{e:g}": {k: v / ref[k] for k, v in outputs(g, rep(film, rho_floor=e), T_br, T_bk).items()}
              for e in (1e-6, 1e-5, 1e-3, 1e-2)}
     out["sensitivity"] = {"T_bridge_K": T_br, "T_bulk_K": T_bk, "reference": ref, "log_slopes": sens,
@@ -206,7 +213,7 @@ def main():
 
     # ---- 5. 热化长度：随 h_sub 变化，与 Fig. 2(b) 的低转变温度区对比 ----
     scan = []
-    for hs in np.logspace(np.log10(2e4), np.log10(2e6), 9):
+    for hs in np.logspace(4, 6, 9):                            # 1×10⁴–1×10⁶ W/(m²·K)，中间一个点是基准 1×10⁵
         f2 = rep(film, h_sub=float(hs))
         prof = np.array([linear_map(g, f2, t + d_best)[0][g.ny // 2] for t in T_FIG2A])
         scan.append({"h_sub": float(hs), "L_th_um": healing_length(f2) * 1e6,
@@ -242,7 +249,7 @@ def main():
     ext = [-gf.nx * gf.h / 2 * um, gf.nx * gf.h / 2 * um, -gf.ny * gf.h / 2 * um, gf.ny * gf.h / 2 * um]
     fig, ax = plt.subplots(len(T_FIG2A), 2, figsize=(10, 11.5), constrained_layout=True, sharex=True, sharey=True)
     titles = {"baseline": "Baseline: one film, nominal T",
-              "adjusted": f"Adjusted: T + {d_best:.2f} K, taper resistivity × {r_best:.2f}"}
+              "adjusted": f"Adjusted: T + {d_best:.2f} K (one film)"}
     for col, key in enumerate(("baseline", "adjusted")):
         vmax = max(m.max() for m in maps[key]) * P_REF * um
         for row, (Tn, m) in enumerate(zip(T_FIG2A[::-1], maps[key][::-1])):   # 高温在上，与论文一致
@@ -264,7 +271,8 @@ def main():
     a = ax[0, 0]
     a.plot(Td, data, "ko", ms=7, mfc="none", label="digitized Fig. 2(c)")
     for key, style, lab in (("baseline", "C0--", "baseline (no free parameter)"),
-                            ("adjusted", "C0-", f"adjusted: T + {d_best:.2f} K, taper ρ × {r_best:.2f}"),
+                            ("adjusted", "C0-", f"adjusted: T + {d_best:.2f} K (one film)"),
+                            ("two_parameter_fit_not_used", "0.6", f"not used: T + {d_two:.2f} K, taper ρ × {r_two:.2f}"),
                             ("window_attribution", "C2-.", "alternative: 'window' attribution"),
                             ("nonlinear_100nW", "C3:", "baseline + tip heating, 100 nW")):
         a.plot(Td, curves[key], style, marker=".", label=f"{lab} (rms {rms(curves[key]):.2f})")
@@ -288,7 +296,7 @@ def main():
     a.text(0.52, 0.03, "SI: 0.5 μm", fontsize=8, color="0.4", transform=a.get_xaxis_transform())
     a.set(xlabel="healing length $L_{th}$ (μm), varied through $h_{sub}$",
           ylabel="half-length of low-T zone (μm)", title="(c) Low transition-temperature zone vs $L_{th}$")
-    a.set_xticks([0.3, 0.5, 1, 2], ["0.3", "0.5", "1", "2"])
+    a.set_xticks([0.5, 1, 2, 4], ["0.5", "1", "2", "4"])
     a.minorticks_off()
     a.legend(fontsize=8)
     a = ax[1, 1]
@@ -297,7 +305,7 @@ def main():
               "spread: 10% distance from bridge end", "integrated bridge / bulk ratio"]
     y = np.arange(len(names))
     for k, (key, lab) in enumerate(zip(keys, labels)):
-        a.barh(y + (k - 1.5) * 0.2, [sens[n][key] for n in names], height=0.2, label=lab)
+        a.barh(y + (k - 1.5) * 0.2, [np.nan if sens[n][key] is None else sens[n][key] for n in names], height=0.2, label=lab)
     a.set_yticks(y, names)
     a.invert_yaxis()
     a.axvline(0, color="k", lw=0.6)
@@ -309,7 +317,7 @@ def main():
     print(f"拟合 rms {fit['rms_ohm']:.3f} Ω；桥区 {info['R_bridge_ohm']:.2f} Ω，体区 {info['R_bulk_ohm']:.2f} Ω；"
           f"ρ_n = {info['rho_n_ohm_m']:.3g} Ω·m；κ = {film.kappa:.2f}；L_th = {healing_length(film) * um:.2f} μm")
     print(f"远场平移 {dT_ff:.3f} K；调整：偏移 {d_best:.3f} K（rms 增加 10% 以内的范围 "
-          f"{out['temperature_sweep']['offset_range_within_10pct_rms']}），展宽段电阻率比值 {r_best:.3f}")
+          f"{out['temperature_sweep']['offset_range_within_10pct_rms']}）；不用的两参数拟合：偏移 {d_two:.3f} K，比值 {r_two:.3f}")
     print("rms：", {k: round(v, 3) for k, v in out["temperature_sweep"]["rms"].items()})
     for k, v in curves.items():
         print(f"  {k:20s}", np.round(v, 2).tolist())
@@ -318,7 +326,7 @@ def main():
     print("h_sub 扫描 (L_th, 半长)：", [(round(s["L_th_um"], 2), round(s["zone_half_um"], 2)) for s in scan])
     print("参考输出：", {k: float(f"{v:.4g}") for k, v in ref.items()})
     for n, v in sens.items():
-        print(f"  {n:22s}", {k: round(x, 2) for k, x in v.items()})
+        print(f"  {n:22s}", {k: None if x is None else round(x, 2) for k, x in v.items()})
     print("ε 下限相对变化：", {e: {k: round(x, 4) for k, x in v.items()} for e, v in floor.items()})
     print(f"用时 {time.time() - t0:.0f} s")
 

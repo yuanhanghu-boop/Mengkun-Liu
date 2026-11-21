@@ -11,8 +11,8 @@
   },
   "netlists": [
     "current_tran_8.15K.cir",
-    "current_ac_8.33K.cir",
-    "current_noise_8.33K.cir",
+    "current_ac_8.39K.cir",
+    "current_noise_8.39K.cir",
     "shunt_tran_8.15K.cir",
     "shunt_ac_8.15K.cir",
     "shunt_noise_8.15K.cir",
@@ -24,232 +24,232 @@
   ],
   "transients_baseline_film": {
     "T_bath_K": 8.15,
-    "T0_K": 8.198,
-    "I0_uA": 127.7,
+    "T0_K": 8.29,
+    "I0_uA": 81.77,
     "power_step_W": 1e-12,
     "current": {
       "stable": false,
-      "dT_end_uK": 47360.0,
-      "late_swing_uK": 0.002,
+      "dT_end_uK": -139700.0,
+      "late_swing_uK": 0.0,
       "oscillation_period_ns": null,
-      "dI_end_nA": -76.67,
-      "python_dT_end_uK": 47360.0,
-      "python_dI_end_nA": -76.67
+      "dI_end_nA": 249.5,
+      "python_dT_end_uK": -139700.0,
+      "python_dI_end_nA": 249.5
     },
     "shunt": {
       "stable": true,
-      "dT_end_uK": 7.419,
+      "dT_end_uK": 6.477,
       "late_swing_uK": 3e-08,
       "oscillation_period_ns": null,
-      "dI_end_nA": -3.178,
-      "python_dT_end_uK": 7.419,
-      "python_dI_end_nA": -3.178
+      "dI_end_nA": -2.825,
+      "python_dT_end_uK": 6.476,
+      "python_dI_end_nA": -2.826
     },
     "tia": {
       "stable": true,
-      "dT_end_uK": 11.99,
-      "late_swing_uK": 0.0004736,
+      "dT_end_uK": 8.823,
+      "late_swing_uK": 0.0001351,
       "oscillation_period_ns": null,
-      "dI_end_nA": -4.342
+      "dI_end_nA": -3.636
     },
     "shunt_remote": {
       "stable": false,
       "dT_end_uK": null,
-      "late_swing_uK": 108300.0,
-      "oscillation_period_ns": 549.4,
+      "late_swing_uK": 637000.0,
+      "oscillation_period_ns": 641.0,
       "dI_end_nA": null
     },
     "tia_no_bypass": {
       "stable": false,
       "dT_end_uK": null,
-      "late_swing_uK": 107400.0,
-      "oscillation_period_ns": 206.0,
+      "late_swing_uK": 595500.0,
+      "oscillation_period_ns": 246.6,
       "dI_end_nA": null
     }
   },
   "loop_inductance_limit": {
-    "baseline film (0.26 ohm/sq)": [
+    "baseline film": [
       {
         "T_bath_K": 8.15,
         "R_shunt_ohm": 0.05,
-        "loop_gain": 2.416,
-        "L_max_analytic_nH": 4.951,
+        "loop_gain": 6.984,
+        "L_max_analytic_nH": 7.114,
         "L_max_spice_bracket_nH": [
-          4.969,
-          4.98
+          7.139,
+          7.155
         ],
         "spice_bracket_over_analytic": [
           1.0035,
           1.0058
         ],
-        "L_max_worst_case_nH": 4.83
+        "L_max_worst_case_nH": 5.161
       },
       {
         "T_bath_K": 8.15,
         "R_shunt_ohm": 0.5,
-        "loop_gain": 2.416,
-        "L_max_analytic_nH": 5.341,
+        "loop_gain": 6.984,
+        "L_max_analytic_nH": 7.284,
         "L_max_spice_bracket_nH": [
-          5.36,
-          5.372
-        ],
-        "spice_bracket_over_analytic": [
-          1.0035,
-          1.0058
-        ],
-        "L_max_worst_case_nH": 5.221
-      },
-      {
-        "T_bath_K": 8.15,
-        "R_shunt_ohm": 2.0,
-        "loop_gain": 2.416,
-        "L_max_analytic_nH": 6.642,
-        "L_max_spice_bracket_nH": [
-          6.68,
-          6.695
+          7.326,
+          7.343
         ],
         "spice_bracket_over_analytic": [
           1.0058,
           1.0081
         ],
-        "L_max_worst_case_nH": 6.516
+        "L_max_worst_case_nH": 5.397
+      },
+      {
+        "T_bath_K": 8.15,
+        "R_shunt_ohm": 2.0,
+        "loop_gain": 6.984,
+        "L_max_analytic_nH": 7.849,
+        "L_max_spice_bracket_nH": [
+          7.895,
+          7.913
+        ],
+        "spice_bracket_over_analytic": [
+          1.0058,
+          1.0081
+        ],
+        "L_max_worst_case_nH": 6.096
       },
       {
         "T_bath_K": 8.03,
         "R_shunt_ohm": 0.05,
-        "loop_gain": 4.258,
-        "L_max_analytic_nH": 2.8,
+        "loop_gain": 10.94,
+        "L_max_analytic_nH": 5.24,
         "L_max_spice_bracket_nH": [
-          2.803,
-          2.81
-        ],
-        "spice_bracket_over_analytic": [
-          1.0013,
-          1.0035
-        ],
-        "L_max_worst_case_nH": 2.652
-      },
-      {
-        "T_bath_K": 8.03,
-        "R_shunt_ohm": 0.5,
-        "loop_gain": 4.258,
-        "L_max_analytic_nH": 2.969,
-        "L_max_spice_bracket_nH": [
-          2.973,
-          2.98
-        ],
-        "spice_bracket_over_analytic": [
-          1.0013,
-          1.0035
-        ],
-        "L_max_worst_case_nH": 2.829
-      },
-      {
-        "T_bath_K": 8.03,
-        "R_shunt_ohm": 2.0,
-        "loop_gain": 4.258,
-        "L_max_analytic_nH": 3.535,
-        "L_max_spice_bracket_nH": [
-          3.547,
-          3.555
+          5.259,
+          5.27
         ],
         "spice_bracket_over_analytic": [
           1.0035,
           1.0058
         ],
-        "L_max_worst_case_nH": 3.401
+        "L_max_worst_case_nH": 3.319
+      },
+      {
+        "T_bath_K": 8.03,
+        "R_shunt_ohm": 0.5,
+        "loop_gain": 10.94,
+        "L_max_analytic_nH": 5.342,
+        "L_max_spice_bracket_nH": [
+          5.361,
+          5.373
+        ],
+        "spice_bracket_over_analytic": [
+          1.0035,
+          1.0058
+        ],
+        "L_max_worst_case_nH": 3.494
+      },
+      {
+        "T_bath_K": 8.03,
+        "R_shunt_ohm": 2.0,
+        "loop_gain": 10.94,
+        "L_max_analytic_nH": 5.683,
+        "L_max_spice_bracket_nH": [
+          5.716,
+          5.728
+        ],
+        "spice_bracket_over_analytic": [
+          1.0058,
+          1.0081
+        ],
+        "L_max_worst_case_nH": 3.982
       }
     ],
-    "literature film (1.40 ohm/sq)": [
+    "comparison film (2.0 ohm/sq)": [
       {
         "T_bath_K": 8.15,
         "R_shunt_ohm": 0.05,
-        "loop_gain": 6.391,
-        "L_max_analytic_nH": 4.957,
+        "loop_gain": 8.092,
+        "L_max_analytic_nH": 8.181,
         "L_max_spice_bracket_nH": [
-          4.986,
-          4.997
+          8.229,
+          8.247
         ],
         "spice_bracket_over_analytic": [
           1.0058,
           1.0081
         ],
-        "L_max_worst_case_nH": 3.814
+        "L_max_worst_case_nH": 5.209
       },
       {
         "T_bath_K": 8.15,
         "R_shunt_ohm": 0.5,
-        "loop_gain": 6.391,
-        "L_max_analytic_nH": 5.06,
+        "loop_gain": 8.092,
+        "L_max_analytic_nH": 8.325,
         "L_max_spice_bracket_nH": [
-          5.089,
-          5.1
+          8.373,
+          8.392
         ],
         "spice_bracket_over_analytic": [
           1.0058,
           1.0081
         ],
-        "L_max_worst_case_nH": 3.95
+        "L_max_worst_case_nH": 5.431
       },
       {
         "T_bath_K": 8.15,
         "R_shunt_ohm": 2.0,
-        "loop_gain": 6.391,
-        "L_max_analytic_nH": 5.401,
+        "loop_gain": 8.092,
+        "L_max_analytic_nH": 8.802,
         "L_max_spice_bracket_nH": [
-          5.445,
-          5.457
+          8.873,
+          8.893
         ],
         "spice_bracket_over_analytic": [
           1.0081,
           1.0103
         ],
-        "L_max_worst_case_nH": 4.363
+        "L_max_worst_case_nH": 6.086
       },
       {
         "T_bath_K": 8.03,
         "R_shunt_ohm": 0.05,
-        "loop_gain": 10.13,
-        "L_max_analytic_nH": 3.605,
+        "loop_gain": 12.42,
+        "L_max_analytic_nH": 6.142,
         "L_max_spice_bracket_nH": [
-          3.618,
-          3.626
+          6.178,
+          6.192
         ],
         "spice_bracket_over_analytic": [
-          1.0035,
-          1.0058
+          1.0058,
+          1.0081
         ],
-        "L_max_worst_case_nH": 2.45
+        "L_max_worst_case_nH": 3.366
       },
       {
         "T_bath_K": 8.03,
         "R_shunt_ohm": 0.5,
-        "loop_gain": 10.13,
-        "L_max_analytic_nH": 3.666,
+        "loop_gain": 12.42,
+        "L_max_analytic_nH": 6.231,
         "L_max_spice_bracket_nH": [
-          3.687,
-          3.695
+          6.267,
+          6.282
         ],
         "spice_bracket_over_analytic": [
           1.0058,
           1.0081
         ],
-        "L_max_worst_case_nH": 2.549
+        "L_max_worst_case_nH": 3.52
       },
       {
         "T_bath_K": 8.03,
         "R_shunt_ohm": 2.0,
-        "loop_gain": 10.13,
-        "L_max_analytic_nH": 3.868,
+        "loop_gain": 12.42,
+        "L_max_analytic_nH": 6.528,
         "L_max_spice_bracket_nH": [
-          3.89,
-          3.899
+          6.566,
+          6.58
         ],
         "spice_bracket_over_analytic": [
           1.0058,
           1.0081
         ],
-        "L_max_worst_case_nH": 2.834
+        "L_max_worst_case_nH": 3.992
       }
     ]
   },
@@ -276,45 +276,45 @@
     "note": "2 kΩ 拆成 1 kΩ + 1 kΩ，中点对地接电容；偏置源噪声的 NEP 除以这个倍数"
   },
   "relative_change_of_total_nep_50kHz_baseline_film": {
-    "current, 8.33 K": {
-      "sense_leads_0_ohm": -0.1177,
-      "sense_leads_40_ohm": 0.1157,
-      "lead_temperature_200_K": 0.02938,
-      "coupling_capacitor_0.1_uF": 0.01445,
-      "coupling_capacitor_10_uF": -0.0001456
+    "current, 8.39 K": {
+      "sense_leads_0_ohm": -0.03972,
+      "sense_leads_40_ohm": 0.04179,
+      "lead_temperature_200_K": 0.009532,
+      "coupling_capacitor_0.1_uF": 0.004665,
+      "coupling_capacitor_10_uF": -4.676e-05
     },
     "shunt, 8.15 K": {
-      "sense_leads_0_ohm": -0.1394,
-      "sense_leads_40_ohm": 0.1346,
-      "lead_temperature_200_K": 0.03524,
-      "coupling_capacitor_0.1_uF": 0.01735,
-      "coupling_capacitor_10_uF": -0.0001751
+      "sense_leads_0_ohm": -0.1395,
+      "sense_leads_40_ohm": 0.1347,
+      "lead_temperature_200_K": 0.03526,
+      "coupling_capacitor_0.1_uF": 0.01737,
+      "coupling_capacitor_10_uF": -0.0001752
     }
   },
   "tia_nep_with_0.1uF_bypass_W_rtHz": {
-    "baseline film (0.26 ohm/sq), 8.33 K": [
-      5.09e-14,
-      5.276e-14
+    "baseline film, 8.39 K": [
+      2.341e-14,
+      2.661e-14
     ],
-    "baseline film (0.26 ohm/sq), 8.15 K": [
-      5.769e-14,
-      5.871e-14
+    "baseline film, 8.15 K": [
+      5.331e-14,
+      5.479e-14
     ],
-    "baseline film (0.26 ohm/sq), 8.03 K": [
-      9.403e-14,
-      9.433e-14
+    "baseline film, 8.03 K": [
+      6.843e-14,
+      6.968e-14
     ],
-    "literature film (1.40 ohm/sq), 8.39 K": [
-      2.94e-14,
-      3.379e-14
+    "comparison film (2.0 ohm/sq), 8.39 K": [
+      2.161e-14,
+      2.552e-14
     ],
-    "literature film (1.40 ohm/sq), 8.15 K": [
-      5.738e-14,
-      5.976e-14
+    "comparison film (2.0 ohm/sq), 8.15 K": [
+      4.832e-14,
+      5.072e-14
     ],
-    "literature film (1.40 ohm/sq), 8.03 K": [
-      7.402e-14,
-      7.603e-14
+    "comparison film (2.0 ohm/sq), 8.03 K": [
+      6.035e-14,
+      6.26e-14
     ]
   },
   "tia_input_inductance_nH": {
@@ -344,8 +344,8 @@
     ],
     "line_resistance_ohm": 1.0,
     "device_impedance_ohm": [
-      -4.702,
-      -2.805
+      -5.551,
+      -4.587
     ],
     "ngspice_and_poles_agree": 16,
     "grid": [
@@ -354,19 +354,19 @@
         "bypass_capacitance_uF": 0.047,
         "stable": [
           true,
-          false
+          true
         ],
         "stable_from_poles": [
           true,
-          false
+          true
         ],
         "stable_from_poles_worst_case": [
-          true,
+          false,
           false
         ],
         "pole_growth_rate_per_s": [
-          -1527000.0,
-          515700.0
+          -1941000.0,
+          -1448000.0
         ],
         "marginal_for_transient": [
           false,
@@ -375,17 +375,17 @@
         "load_peak_estimate_ohm": 3.14,
         "resonance_kHz": 1964.0,
         "response_100k_over_50k": [
-          1.003,
-          1.004
+          1.002,
+          1.003
         ],
         "nep_analytic_W_rtHz": [
           [
-            5.736e-14,
-            5.743e-14
+            5.286e-14,
+            5.304e-14
           ],
           [
-            9.385e-14,
-            9.362e-14
+            6.803e-14,
+            6.81e-14
           ]
         ]
       },
@@ -405,8 +405,8 @@
           true
         ],
         "pole_growth_rate_per_s": [
-          -2846000.0,
-          -1876000.0
+          -3044000.0,
+          -2811000.0
         ],
         "marginal_for_transient": [
           false,
@@ -416,16 +416,16 @@
         "resonance_kHz": 1346.0,
         "response_100k_over_50k": [
           1.004,
-          1.007
+          1.004
         ],
         "nep_analytic_W_rtHz": [
           [
-            5.769e-14,
-            5.871e-14
+            5.331e-14,
+            5.479e-14
           ],
           [
-            9.403e-14,
-            9.433e-14
+            6.843e-14,
+            6.968e-14
           ]
         ]
       },
@@ -445,8 +445,8 @@
           true
         ],
         "pole_growth_rate_per_s": [
-          -2006000.0,
-          -1340000.0
+          -2155000.0,
+          -1983000.0
         ],
         "marginal_for_transient": [
           false,
@@ -455,17 +455,17 @@
         "load_peak_estimate_ohm": 1.627,
         "resonance_kHz": 620.9,
         "response_100k_over_50k": [
-          0.9613,
-          0.9259
+          0.9655,
+          0.9606
         ],
         "nep_analytic_W_rtHz": [
           [
-            6.592e-14,
-            8.65e-14
+            6.426e-14,
+            9.004e-14
           ],
           [
-            9.88e-14,
-            1.12e-13
+            7.853e-14,
+            1.036e-13
           ]
         ]
       },
@@ -485,8 +485,8 @@
           true
         ],
         "pole_growth_rate_per_s": [
-          -311500.0,
-          -217400.0
+          -330700.0,
+          -308200.0
         ],
         "marginal_for_transient": [
           false,
@@ -495,17 +495,17 @@
         "load_peak_estimate_ohm": 1.627,
         "resonance_kHz": 287.0,
         "response_100k_over_50k": [
-          0.6292,
-          0.5731
+          0.6408,
+          0.6273
         ],
         "nep_analytic_W_rtHz": [
           [
-            1.632e-13,
-            3.096e-13
+            1.798e-13,
+            3.463e-13
           ],
           [
-            1.729e-13,
-            3.04e-13
+            1.967e-13,
+            3.737e-13
           ]
         ]
       },
@@ -525,8 +525,8 @@
           false
         ],
         "pole_growth_rate_per_s": [
-          846400.0,
-          2889000.0
+          432100.0,
+          924800.0
         ],
         "marginal_for_transient": [
           false,
@@ -536,16 +536,16 @@
         "resonance_kHz": 1259.0,
         "response_100k_over_50k": [
           1.006,
-          1.004
+          1.006
         ],
         "nep_analytic_W_rtHz": [
           [
-            5.736e-14,
-            5.743e-14
+            5.286e-14,
+            5.304e-14
           ],
           [
-            9.385e-14,
-            9.362e-14
+            6.803e-14,
+            6.81e-14
           ]
         ]
       },
@@ -554,19 +554,19 @@
         "bypass_capacitance_uF": 0.1,
         "stable": [
           true,
-          false
+          true
         ],
         "stable_from_poles": [
           true,
-          false
+          true
         ],
         "stable_from_poles_worst_case": [
-          true,
+          false,
           false
         ],
         "pole_growth_rate_per_s": [
-          -474100.0,
-          495900.0
+          -671500.0,
+          -438900.0
         ],
         "marginal_for_transient": [
           false,
@@ -575,17 +575,17 @@
         "load_peak_estimate_ohm": 3.516,
         "resonance_kHz": 863.4,
         "response_100k_over_50k": [
-          1.014,
-          1.02
+          1.013,
+          1.014
         ],
         "nep_analytic_W_rtHz": [
           [
-            5.769e-14,
-            5.871e-14
+            5.331e-14,
+            5.479e-14
           ],
           [
-            9.403e-14,
-            9.433e-14
+            6.843e-14,
+            6.968e-14
           ]
         ]
       },
@@ -605,8 +605,8 @@
           true
         ],
         "pole_growth_rate_per_s": [
-          -1405000.0,
-          -1197000.0
+          -1447000.0,
+          -1398000.0
         ],
         "marginal_for_transient": [
           false,
@@ -616,16 +616,16 @@
         "resonance_kHz": 398.3,
         "response_100k_over_50k": [
           1.005,
-          1.002
+          1.006
         ],
         "nep_analytic_W_rtHz": [
           [
-            6.592e-14,
-            8.65e-14
+            6.426e-14,
+            9.004e-14
           ],
           [
-            9.88e-14,
-            1.12e-13
+            7.853e-14,
+            1.036e-13
           ]
         ]
       },
@@ -645,8 +645,8 @@
           true
         ],
         "pole_growth_rate_per_s": [
-          -341600.0,
-          -237300.0
+          -363000.0,
+          -338000.0
         ],
         "marginal_for_transient": [
           false,
@@ -655,17 +655,17 @@
         "load_peak_estimate_ohm": 1.627,
         "resonance_kHz": 184.1,
         "response_100k_over_50k": [
-          0.6376,
-          0.5761
+          0.6501,
+          0.6355
         ],
         "nep_analytic_W_rtHz": [
           [
-            1.632e-13,
-            3.096e-13
+            1.798e-13,
+            3.463e-13
           ],
           [
-            1.729e-13,
-            3.04e-13
+            1.967e-13,
+            3.737e-13
           ]
         ]
       },
@@ -685,8 +685,8 @@
           false
         ],
         "pole_growth_rate_per_s": [
-          1963000.0,
-          6400000.0
+          1549000.0,
+          2041000.0
         ],
         "marginal_for_transient": [
           false,
@@ -695,17 +695,17 @@
         "load_peak_estimate_ohm": 20.14,
         "resonance_kHz": 719.9,
         "response_100k_over_50k": [
-          1.009,
-          0.9458
+          1.013,
+          1.009
         ],
         "nep_analytic_W_rtHz": [
           [
-            5.736e-14,
-            5.743e-14
+            5.286e-14,
+            5.304e-14
           ],
           [
-            9.385e-14,
-            9.362e-14
+            6.803e-14,
+            6.81e-14
           ]
         ]
       },
@@ -725,8 +725,8 @@
           false
         ],
         "pole_growth_rate_per_s": [
-          642000.0,
-          1612000.0
+          444600.0,
+          677200.0
         ],
         "marginal_for_transient": [
           false,
@@ -736,16 +736,16 @@
         "resonance_kHz": 493.6,
         "response_100k_over_50k": [
           1.039,
-          0.9931
+          1.039
         ],
         "nep_analytic_W_rtHz": [
           [
-            5.769e-14,
-            5.871e-14
+            5.331e-14,
+            5.478e-14
           ],
           [
-            9.403e-14,
-            9.433e-14
+            6.843e-14,
+            6.967e-14
           ]
         ]
       },
@@ -765,8 +765,8 @@
           false
         ],
         "pole_growth_rate_per_s": [
-          -288900.0,
-          -80960.0
+          -331300.0,
+          -281600.0
         ],
         "marginal_for_transient": [
           false,
@@ -775,17 +775,17 @@
         "load_peak_estimate_ohm": 2.464,
         "resonance_kHz": 227.7,
         "response_100k_over_50k": [
-          1.215,
-          1.44
+          1.19,
+          1.22
         ],
         "nep_analytic_W_rtHz": [
           [
-            6.592e-14,
-            8.649e-14
+            6.426e-14,
+            9.003e-14
           ],
           [
-            9.88e-14,
-            1.12e-13
+            7.853e-14,
+            1.036e-13
           ]
         ]
       },
@@ -805,8 +805,8 @@
           true
         ],
         "pole_growth_rate_per_s": [
-          -487700.0,
-          -443200.0
+          -496700.0,
+          -486100.0
         ],
         "marginal_for_transient": [
           false,
@@ -815,17 +815,17 @@
         "load_peak_estimate_ohm": 1.627,
         "resonance_kHz": 105.2,
         "response_100k_over_50k": [
-          0.6121,
-          0.5237
+          0.6292,
+          0.6092
         ],
         "nep_analytic_W_rtHz": [
           [
-            1.632e-13,
-            3.096e-13
+            1.798e-13,
+            3.463e-13
           ],
           [
-            1.729e-13,
-            3.04e-13
+            1.967e-13,
+            3.737e-13
           ]
         ]
       },
@@ -845,8 +845,8 @@
           false
         ],
         "pole_growth_rate_per_s": [
-          2876000.0,
-          8299000.0
+          1905000.0,
+          3245000.0
         ],
         "marginal_for_transient": [
           false,
@@ -855,17 +855,17 @@
         "load_peak_estimate_ohm": 57.91,
         "resonance_kHz": 421.1,
         "response_100k_over_50k": [
-          0.9403,
-          0.6952
+          0.9795,
+          0.9327
         ],
         "nep_analytic_W_rtHz": [
           [
-            5.736e-14,
-            5.743e-14
+            5.286e-14,
+            5.304e-14
           ],
           [
-            9.385e-14,
-            9.362e-14
+            6.803e-14,
+            6.81e-14
           ]
         ]
       },
@@ -885,8 +885,8 @@
           false
         ],
         "pole_growth_rate_per_s": [
-          998500.0,
-          3453000.0
+          801100.0,
+          1034000.0
         ],
         "marginal_for_transient": [
           false,
@@ -895,17 +895,17 @@
         "load_peak_estimate_ohm": 27.48,
         "resonance_kHz": 288.7,
         "response_100k_over_50k": [
-          1.008,
-          0.7186
+          1.052,
+          0.9995
         ],
         "nep_analytic_W_rtHz": [
           [
-            5.769e-14,
-            5.871e-14
+            5.33e-14,
+            5.478e-14
           ],
           [
-            9.403e-14,
-            9.434e-14
+            6.843e-14,
+            6.968e-14
           ]
         ]
       },
@@ -925,8 +925,8 @@
           false
         ],
         "pole_growth_rate_per_s": [
-          67560.0,
-          275500.0
+          25150.0,
+          74810.0
         ],
         "marginal_for_transient": [
           false,
@@ -935,17 +935,17 @@
         "load_peak_estimate_ohm": 6.241,
         "resonance_kHz": 133.2,
         "response_100k_over_50k": [
-          2.873,
-          0.8938
+          2.928,
+          2.811
         ],
         "nep_analytic_W_rtHz": [
           [
-            6.592e-14,
-            8.649e-14
+            6.425e-14,
+            9.003e-14
           ],
           [
-            9.88e-14,
-            1.12e-13
+            7.853e-14,
+            1.036e-13
           ]
         ]
       },
@@ -962,11 +962,11 @@
         ],
         "stable_from_poles_worst_case": [
           true,
-          true
+          false
         ],
         "pole_growth_rate_per_s": [
-          -131200.0,
-          -86750.0
+          -140300.0,
+          -129700.0
         ],
         "marginal_for_transient": [
           false,
@@ -975,17 +975,17 @@
         "load_peak_estimate_ohm": 1.726,
         "resonance_kHz": 61.54,
         "response_100k_over_50k": [
-          0.2525,
-          0.175
+          0.2727,
+          0.2491
         ],
         "nep_analytic_W_rtHz": [
           [
-            1.632e-13,
-            3.096e-13
+            1.798e-13,
+            3.463e-13
           ],
           [
-            1.729e-13,
-            3.04e-13
+            1.967e-13,
+            3.737e-13
           ]
         ]
       }
@@ -993,16 +993,16 @@
   },
   "tia_capacitor_loop_inductance_limit_baseline_film": {
     "8.15 K": {
-      "limit_from_poles_nH": 5.343,
-      "shunt_loop_formula_nH": 5.341,
-      "worst_case_formula_nH": 5.221,
+      "limit_from_poles_nH": 7.285,
+      "shunt_loop_formula_nH": 7.284,
+      "worst_case_formula_nH": 5.397,
       "ngspice_stable_at_0.8x": true,
       "ngspice_stable_at_1.2x": false
     },
     "8.03 K": {
-      "limit_from_poles_nH": 2.97,
-      "shunt_loop_formula_nH": 2.969,
-      "worst_case_formula_nH": 2.829,
+      "limit_from_poles_nH": 5.343,
+      "shunt_loop_formula_nH": 5.342,
+      "worst_case_formula_nH": 3.494,
       "ngspice_stable_at_0.8x": true,
       "ngspice_stable_at_1.2x": false
     }
@@ -1010,35 +1010,35 @@
   "tia_offset_voltage_baseline_film": {
     "8.15 K": {
       "load_resistance_ohm": 1.626,
-      "dI_per_uV_uA": 0.3251,
-      "ohmic_estimate_uA_per_uV": -0.4903,
+      "dI_per_uV_uA": 0.2548,
+      "ohmic_estimate_uA_per_uV": -0.2711,
       "offset_to_reach_0.4_and_0.6_uV": [
-        6.333,
-        -6.436
+        17.43,
+        -17.36
       ],
       "steady_state_at_offset": {
         "-150 uV": [
           {
             "R_over_Rn": 1.0,
-            "dI_uA": 39.63
+            "dI_uA": -3.232
           }
         ],
         "-30 uV": [
           {
-            "R_over_Rn": 0.8972,
-            "dI_uA": -5.039
+            "R_over_Rn": 0.6725,
+            "dI_uA": -6.403
           }
         ],
         "+30 uV": [
           {
-            "R_over_Rn": 0.09095,
-            "dI_uA": 7.749
+            "R_over_Rn": 0.3283,
+            "dI_uA": 9.362
           }
         ],
         "+150 uV": [
           {
-            "R_over_Rn": 0.0001001,
-            "dI_uA": -59.77
+            "R_over_Rn": 0.0001083,
+            "dI_uA": 11.4
           }
         ]
       },
@@ -1046,35 +1046,35 @@
     },
     "8.03 K": {
       "load_resistance_ohm": 1.626,
-      "dI_per_uV_uA": 0.8484,
-      "ohmic_estimate_uA_per_uV": -0.4903,
+      "dI_per_uV_uA": 0.3378,
+      "ohmic_estimate_uA_per_uV": -0.2711,
       "offset_to_reach_0.4_and_0.6_uV": [
-        4.954,
-        -5.351
+        18.67,
+        -18.86
       ],
       "steady_state_at_offset": {
         "-150 uV": [
           {
             "R_over_Rn": 1.0,
-            "dI_uA": 32.58
+            "dI_uA": -10.61
           }
         ],
         "-30 uV": [
           {
-            "R_over_Rn": 0.9277,
-            "dI_uA": -12.51
+            "R_over_Rn": 0.6587,
+            "dI_uA": -8.509
           }
         ],
         "+30 uV": [
           {
-            "R_over_Rn": 0.02799,
-            "dI_uA": 21.92
+            "R_over_Rn": 0.3382,
+            "dI_uA": 12.66
           }
         ],
         "+150 uV": [
           {
-            "R_over_Rn": 0.0001,
-            "dI_uA": -49.15
+            "R_over_Rn": 0.0001005,
+            "dI_uA": 37.46
           }
         ]
       },
@@ -1082,1051 +1082,196 @@
     }
   },
   "shunt_choices": {
-    "baseline film (0.26 ohm/sq)": [
+    "baseline film": [
       {
         "R_shunt_ohm": 0.1,
         "8.15 K": {
-          "nep_W_rtHz": 3.019e-12,
-          "responsivity_at_input_V_per_W": 284.5,
-          "L_max_nH": 4.994,
-          "L_max_worst_case_nH": 4.873,
-          "L_no_ringing_nH": 0.9997,
-          "R_shunt_over_limit": 0.02127,
-          "R_shunt_over_worst_case_limit": 0.02246,
-          "tau_eff_ns": 1.085
+          "nep_W_rtHz": 3.346e-12,
+          "responsivity_at_input_V_per_W": 256.7,
+          "L_max_nH": 7.133,
+          "L_max_worst_case_nH": 5.188,
+          "L_no_ringing_nH": 2.552,
+          "R_shunt_over_limit": 0.01801,
+          "R_shunt_over_worst_case_limit": 0.03648,
+          "tau_eff_ns": 1.309
         },
         "8.03 K": {
-          "nep_W_rtHz": 3.075e-12,
-          "responsivity_at_input_V_per_W": 279.3,
-          "L_max_nH": 2.819,
-          "L_max_worst_case_nH": 2.672,
-          "L_no_ringing_nH": 0.9013,
-          "R_shunt_over_limit": 0.03565,
-          "R_shunt_over_worst_case_limit": 0.0408,
-          "tau_eff_ns": 1.042
+          "nep_W_rtHz": 3.655e-12,
+          "responsivity_at_input_V_per_W": 235.0,
+          "L_max_nH": 5.251,
+          "L_max_worst_case_nH": 3.34,
+          "L_no_ringing_nH": 2.234,
+          "R_shunt_over_limit": 0.0218,
+          "R_shunt_over_worst_case_limit": 0.05817,
+          "tau_eff_ns": 1.17
         }
       },
       {
         "R_shunt_ohm": 0.5,
         "8.15 K": {
-          "nep_W_rtHz": 5.523e-13,
-          "responsivity_at_input_V_per_W": 1557.0,
-          "L_max_nH": 5.341,
-          "L_max_worst_case_nH": 5.221,
-          "L_no_ringing_nH": 1.185,
-          "R_shunt_over_limit": 0.1063,
-          "R_shunt_over_worst_case_limit": 0.1123,
-          "tau_eff_ns": 1.271
+          "nep_W_rtHz": 6.21e-13,
+          "responsivity_at_input_V_per_W": 1384.0,
+          "L_max_nH": 7.284,
+          "L_max_worst_case_nH": 5.397,
+          "L_no_ringing_nH": 2.727,
+          "R_shunt_over_limit": 0.09007,
+          "R_shunt_over_worst_case_limit": 0.1824,
+          "tau_eff_ns": 1.442
         },
         "8.03 K": {
-          "nep_W_rtHz": 5.251e-13,
-          "responsivity_at_input_V_per_W": 1638.0,
-          "L_max_nH": 2.969,
-          "L_max_worst_case_nH": 2.829,
-          "L_no_ringing_nH": 1.055,
-          "R_shunt_over_limit": 0.1782,
-          "R_shunt_over_worst_case_limit": 0.204,
-          "tau_eff_ns": 1.288
+          "nep_W_rtHz": 6.668e-13,
+          "responsivity_at_input_V_per_W": 1289.0,
+          "L_max_nH": 5.342,
+          "L_max_worst_case_nH": 3.494,
+          "L_no_ringing_nH": 2.374,
+          "R_shunt_over_limit": 0.109,
+          "R_shunt_over_worst_case_limit": 0.2909,
+          "tau_eff_ns": 1.307
         }
       },
       {
         "R_shunt_ohm": 1.0,
         "8.15 K": {
-          "nep_W_rtHz": 2.446e-13,
-          "responsivity_at_input_V_per_W": 3531.0,
-          "L_max_nH": 5.775,
-          "L_max_worst_case_nH": 5.654,
-          "L_no_ringing_nH": 1.454,
-          "R_shunt_over_limit": 0.2127,
-          "R_shunt_over_worst_case_limit": 0.2246,
-          "tau_eff_ns": 1.56
+          "nep_W_rtHz": 2.807e-13,
+          "responsivity_at_input_V_per_W": 3069.0,
+          "L_max_nH": 7.472,
+          "L_max_worst_case_nH": 5.642,
+          "L_no_ringing_nH": 2.963,
+          "R_shunt_over_limit": 0.1801,
+          "R_shunt_over_worst_case_limit": 0.3648,
+          "tau_eff_ns": 1.642
         },
         "8.03 K": {
-          "nep_W_rtHz": 2.072e-13,
-          "responsivity_at_input_V_per_W": 4177.0,
-          "L_max_nH": 3.158,
-          "L_max_worst_case_nH": 3.022,
-          "L_no_ringing_nH": 1.287,
-          "R_shunt_over_limit": 0.3565,
-          "R_shunt_over_worst_case_limit": 0.408,
-          "tau_eff_ns": 1.749
+          "nep_W_rtHz": 2.936e-13,
+          "responsivity_at_input_V_per_W": 2934.0,
+          "L_max_nH": 5.456,
+          "L_max_worst_case_nH": 3.669,
+          "L_no_ringing_nH": 2.565,
+          "R_shunt_over_limit": 0.218,
+          "R_shunt_over_worst_case_limit": 0.5817,
+          "tau_eff_ns": 1.521
         }
       },
       {
         "R_shunt_ohm": 2.0,
         "8.15 K": {
-          "nep_W_rtHz": 9.231e-14,
-          "responsivity_at_input_V_per_W": 9642.0,
-          "L_max_nH": 6.642,
-          "L_max_worst_case_nH": 6.516,
-          "L_no_ringing_nH": 2.151,
-          "R_shunt_over_limit": 0.4253,
-          "R_shunt_over_worst_case_limit": 0.4493,
-          "tau_eff_ns": 2.458
+          "nep_W_rtHz": 1.115e-13,
+          "responsivity_at_input_V_per_W": 7845.0,
+          "L_max_nH": 7.849,
+          "L_max_worst_case_nH": 6.096,
+          "L_no_ringing_nH": 3.512,
+          "R_shunt_over_limit": 0.3603,
+          "R_shunt_over_worst_case_limit": 0.7296,
+          "tau_eff_ns": 2.21
         },
-        "8.03 K": {
-          "nep_W_rtHz": 5.198e-14,
-          "responsivity_at_input_V_per_W": 18580.0,
-          "L_max_nH": 3.535,
-          "L_max_worst_case_nH": 3.401,
-          "L_no_ringing_nH": 1.983,
-          "R_shunt_over_limit": 0.713,
-          "R_shunt_over_worst_case_limit": 0.8161,
-          "tau_eff_ns": 4.39
-        }
+        "8.03 K": "unstable"
       }
     ],
-    "literature film (1.40 ohm/sq)": [
+    "comparison film (2.0 ohm/sq)": [
       {
         "R_shunt_ohm": 0.1,
         "8.15 K": {
-          "nep_W_rtHz": 4.264e-12,
-          "responsivity_at_input_V_per_W": 201.4,
-          "L_max_nH": 4.969,
-          "L_max_worst_case_nH": 3.83,
-          "L_no_ringing_nH": 1.74,
-          "R_shunt_over_limit": 0.01498,
-          "R_shunt_over_worst_case_limit": 0.0269,
-          "tau_eff_ns": 0.7555
+          "nep_W_rtHz": 3.889e-12,
+          "responsivity_at_input_V_per_W": 220.9,
+          "L_max_nH": 8.197,
+          "L_max_worst_case_nH": 5.236,
+          "L_no_ringing_nH": 2.981,
+          "R_shunt_over_limit": 0.01375,
+          "R_shunt_over_worst_case_limit": 0.03607,
+          "tau_eff_ns": 1.143
         },
         "8.03 K": {
-          "nep_W_rtHz": 4.632e-12,
-          "responsivity_at_input_V_per_W": 185.4,
-          "L_max_nH": 3.612,
-          "L_max_worst_case_nH": 2.461,
-          "L_no_ringing_nH": 1.525,
-          "R_shunt_over_limit": 0.01849,
-          "R_shunt_over_worst_case_limit": 0.04324,
-          "tau_eff_ns": 0.6803
+          "nep_W_rtHz": 4.298e-12,
+          "responsivity_at_input_V_per_W": 199.8,
+          "L_max_nH": 6.152,
+          "L_max_worst_case_nH": 3.383,
+          "L_no_ringing_nH": 2.607,
+          "R_shunt_over_limit": 0.01613,
+          "R_shunt_over_worst_case_limit": 0.05397,
+          "tau_eff_ns": 1.009
         }
       },
       {
         "R_shunt_ohm": 0.5,
         "8.15 K": {
-          "nep_W_rtHz": 8.021e-13,
-          "responsivity_at_input_V_per_W": 1071.0,
-          "L_max_nH": 5.06,
-          "L_max_worst_case_nH": 3.95,
-          "L_no_ringing_nH": 1.841,
-          "R_shunt_over_limit": 0.07489,
-          "R_shunt_over_worst_case_limit": 0.1345,
-          "tau_eff_ns": 0.8192
+          "nep_W_rtHz": 7.353e-13,
+          "responsivity_at_input_V_per_W": 1169.0,
+          "L_max_nH": 8.325,
+          "L_max_worst_case_nH": 5.431,
+          "L_no_ringing_nH": 3.131,
+          "R_shunt_over_limit": 0.06877,
+          "R_shunt_over_worst_case_limit": 0.1804,
+          "tau_eff_ns": 1.23
         },
         "8.03 K": {
-          "nep_W_rtHz": 8.577e-13,
-          "responsivity_at_input_V_per_W": 1002.0,
-          "L_max_nH": 3.666,
-          "L_max_worst_case_nH": 2.549,
-          "L_no_ringing_nH": 1.606,
-          "R_shunt_over_limit": 0.09243,
-          "R_shunt_over_worst_case_limit": 0.2162,
-          "tau_eff_ns": 0.7467
+          "nep_W_rtHz": 8.042e-13,
+          "responsivity_at_input_V_per_W": 1069.0,
+          "L_max_nH": 6.231,
+          "L_max_worst_case_nH": 3.52,
+          "L_no_ringing_nH": 2.727,
+          "R_shunt_over_limit": 0.08067,
+          "R_shunt_over_worst_case_limit": 0.2699,
+          "tau_eff_ns": 1.094
         }
       },
       {
         "R_shunt_ohm": 1.0,
         "8.15 K": {
-          "nep_W_rtHz": 3.697e-13,
-          "responsivity_at_input_V_per_W": 2329.0,
-          "L_max_nH": 5.174,
-          "L_max_worst_case_nH": 4.093,
-          "L_no_ringing_nH": 1.976,
-          "R_shunt_over_limit": 0.1498,
-          "R_shunt_over_worst_case_limit": 0.269,
-          "tau_eff_ns": 0.9114
+          "nep_W_rtHz": 3.414e-13,
+          "responsivity_at_input_V_per_W": 2522.0,
+          "L_max_nH": 8.484,
+          "L_max_worst_case_nH": 5.661,
+          "L_no_ringing_nH": 3.329,
+          "R_shunt_over_limit": 0.1375,
+          "R_shunt_over_worst_case_limit": 0.3607,
+          "tau_eff_ns": 1.353
         },
         "8.03 K": {
-          "nep_W_rtHz": 3.863e-13,
-          "responsivity_at_input_V_per_W": 2229.0,
-          "L_max_nH": 3.733,
-          "L_max_worst_case_nH": 2.65,
-          "L_no_ringing_nH": 1.716,
-          "R_shunt_over_limit": 0.1849,
-          "R_shunt_over_worst_case_limit": 0.4324,
-          "tau_eff_ns": 0.8466
+          "nep_W_rtHz": 3.678e-13,
+          "responsivity_at_input_V_per_W": 2340.0,
+          "L_max_nH": 6.33,
+          "L_max_worst_case_nH": 3.691,
+          "L_no_ringing_nH": 2.886,
+          "R_shunt_over_limit": 0.1613,
+          "R_shunt_over_worst_case_limit": 0.5397,
+          "tau_eff_ns": 1.218
         }
       },
       {
         "R_shunt_ohm": 2.0,
         "8.15 K": {
-          "nep_W_rtHz": 1.543e-13,
-          "responsivity_at_input_V_per_W": 5641.0,
-          "L_max_nH": 5.401,
-          "L_max_worst_case_nH": 4.363,
-          "L_no_ringing_nH": 2.283,
-          "R_shunt_over_limit": 0.2996,
-          "R_shunt_over_worst_case_limit": 0.538,
-          "tau_eff_ns": 1.155
+          "nep_W_rtHz": 1.451e-13,
+          "responsivity_at_input_V_per_W": 5986.0,
+          "L_max_nH": 8.802,
+          "L_max_worst_case_nH": 6.086,
+          "L_no_ringing_nH": 3.772,
+          "R_shunt_over_limit": 0.2751,
+          "R_shunt_over_worst_case_limit": 0.7214,
+          "tau_eff_ns": 1.67
         },
-        "8.03 K": {
-          "nep_W_rtHz": 1.515e-13,
-          "responsivity_at_input_V_per_W": 5749.0,
-          "L_max_nH": 3.868,
-          "L_max_worst_case_nH": 2.834,
-          "L_no_ringing_nH": 1.968,
-          "R_shunt_over_limit": 0.3697,
-          "R_shunt_over_worst_case_limit": 0.8648,
-          "tau_eff_ns": 1.134
-        }
+        "8.03 K": "unstable"
       }
     ]
   },
   "noise_budget": {
-    "baseline film (0.26 ohm/sq)": [
-      {
-        "frontend": "current",
-        "T_bath_K": 8.33,
-        "T_K": 8.34,
-        "I_uA": 56.71,
-        "R_ohm": 0.4133,
-        "loop_gain": 0.4762,
-        "beta": 5.637,
-        "Z_ohm": 5.612,
-        "load_resistance_ohm": 2000.0,
-        "max_load_resistance_ohm": null,
-        "max_load_resistance_worst_case_ohm": null,
-        "amplifier": "LMH6629",
-        "stable": true,
-        "responsivity_at_output_V_per_W": [
-          1559000.0,
-          1559000.0
-        ],
-        "output_noise_nV_rtHz": {
-          "amp_voltage": [
-            75.35,
-            75.06
-          ],
-          "thermal_fluctuation": [
-            36.09,
-            36.09
-          ],
-          "device_johnson": [
-            8.972,
-            8.972
-          ],
-          "shunt": [
-            0.0,
-            0.0
-          ],
-          "series": [
-            1.571,
-            1.571
-          ],
-          "lead": [
-            39.69,
-            39.69
-          ],
-          "feedback": [
-            0.0,
-            0.0
-          ],
-          "amp_current": [
-            12.9,
-            12.46
-          ],
-          "total": [
-            93.83,
-            93.54
-          ]
-        },
-        "nep_terms_W_rtHz": {
-          "amp_voltage": [
-            4.834e-14,
-            4.815e-14
-          ],
-          "thermal_fluctuation": [
-            2.315e-14,
-            2.315e-14
-          ],
-          "device_johnson": [
-            5.755e-15,
-            5.755e-15
-          ],
-          "shunt": [
-            0.0,
-            0.0
-          ],
-          "series": [
-            1.008e-15,
-            1.008e-15
-          ],
-          "lead": [
-            2.546e-14,
-            2.546e-14
-          ],
-          "feedback": [
-            0.0,
-            0.0
-          ],
-          "amp_current": [
-            8.275e-15,
-            7.992e-15
-          ]
-        },
-        "nep_W_rtHz": [
-          6.019e-14,
-          6.001e-14
-        ],
-        "bias_source_nep_per_uV_W_rtHz": [
-          1.75e-13,
-          1.75e-13
-        ],
-        "bias_source_noise_equal_to_total_uV_rtHz": [
-          0.3439,
-          0.3428
-        ],
-        "snr_1Hz": [
-          4854.0,
-          2469.0
-        ],
-        "min_power_snr1_1Hz_W": [
-          2.06e-13,
-          4.05e-13
-        ],
-        "nep_analytic_W_rtHz": [
-          6.019e-14,
-          6.001e-14
-        ]
-      },
-      {
-        "frontend": "shunt",
-        "T_bath_K": 8.33,
-        "T_K": 8.34,
-        "I_uA": 56.71,
-        "R_ohm": 0.4133,
-        "loop_gain": 0.4762,
-        "beta": 5.637,
-        "Z_ohm": 5.612,
-        "load_resistance_ohm": 0.4999,
-        "max_load_resistance_ohm": null,
-        "max_load_resistance_worst_case_ohm": null,
-        "amplifier": "LMH6629",
-        "stable": true,
-        "responsivity_at_output_V_per_W": [
-          128500.0,
-          128500.0
-        ],
-        "output_noise_nV_rtHz": {
-          "amp_voltage": [
-            75.35,
-            75.06
-          ],
-          "thermal_fluctuation": [
-            2.975,
-            2.975
-          ],
-          "device_johnson": [
-            0.7395,
-            0.7395
-          ],
-          "shunt": [
-            1.354,
-            1.354
-          ],
-          "series": [
-            0.1295,
-            0.1295
-          ],
-          "lead": [
-            39.89,
-            39.89
-          ],
-          "feedback": [
-            0.0,
-            0.0
-          ],
-          "amp_current": [
-            10.41,
-            10.02
-          ],
-          "total": [
-            85.96,
-            85.66
-          ]
-        },
-        "nep_terms_W_rtHz": {
-          "amp_voltage": [
-            5.864e-13,
-            5.842e-13
-          ],
-          "thermal_fluctuation": [
-            2.315e-14,
-            2.315e-14
-          ],
-          "device_johnson": [
-            5.755e-15,
-            5.755e-15
-          ],
-          "shunt": [
-            1.053e-14,
-            1.053e-14
-          ],
-          "series": [
-            1.008e-15,
-            1.008e-15
-          ],
-          "lead": [
-            3.104e-13,
-            3.104e-13
-          ],
-          "feedback": [
-            0.0,
-            0.0
-          ],
-          "amp_current": [
-            8.1e-14,
-            7.797e-14
-          ]
-        },
-        "nep_W_rtHz": [
-          6.689e-13,
-          6.666e-13
-        ],
-        "bias_source_nep_per_uV_W_rtHz": [
-          1.75e-13,
-          1.75e-13
-        ],
-        "bias_source_noise_equal_to_total_uV_rtHz": [
-          3.822,
-          3.809
-        ],
-        "snr_1Hz": [
-          436.7,
-          222.3
-        ],
-        "min_power_snr1_1Hz_W": [
-          2.29e-12,
-          4.499e-12
-        ],
-        "nep_analytic_W_rtHz": [
-          6.689e-13,
-          6.666e-13
-        ]
-      },
-      {
-        "frontend": "tia",
-        "T_bath_K": 8.33,
-        "T_K": 8.34,
-        "I_uA": 56.71,
-        "R_ohm": 0.4133,
-        "loop_gain": 0.4762,
-        "beta": 5.637,
-        "Z_ohm": 5.612,
-        "load_resistance_ohm": 1.626,
-        "max_load_resistance_ohm": null,
-        "max_load_resistance_worst_case_ohm": null,
-        "amplifier": "LMH6629",
-        "stable": true,
-        "responsivity_at_output_V_per_W": [
-          2217000.0,
-          2223000.0
-        ],
-        "output_noise_nV_rtHz": {
-          "amp_voltage": [
-            130.3,
-            198.8
-          ],
-          "thermal_fluctuation": [
-            51.33,
-            51.45
-          ],
-          "device_johnson": [
-            12.76,
-            12.79
-          ],
-          "shunt": [
-            2.08,
-            2.086
-          ],
-          "series": [
-            0.199,
-            0.1995
-          ],
-          "lead": [
-            16.96,
-            26.04
-          ],
-          "feedback": [
-            3.996,
-            3.984
-          ],
-          "amp_current": [
-            3.062,
-            2.81
-          ],
-          "total": [
-            141.7,
-            207.5
-          ]
-        },
-        "nep_terms_W_rtHz": {
-          "amp_voltage": [
-            5.876e-14,
-            8.945e-14
-          ],
-          "thermal_fluctuation": [
-            2.315e-14,
-            2.315e-14
-          ],
-          "device_johnson": [
-            5.755e-15,
-            5.755e-15
-          ],
-          "shunt": [
-            9.383e-16,
-            9.383e-16
-          ],
-          "series": [
-            8.976e-17,
-            8.976e-17
-          ],
-          "lead": [
-            7.648e-15,
-            1.172e-14
-          ],
-          "feedback": [
-            1.802e-15,
-            1.793e-15
-          ],
-          "amp_current": [
-            1.381e-15,
-            1.264e-15
-          ]
-        },
-        "nep_W_rtHz": [
-          6.392e-14,
-          9.334e-14
-        ],
-        "bias_source_nep_per_uV_W_rtHz": [
-          1.559e-14,
-          1.559e-14
-        ],
-        "bias_source_noise_equal_to_total_uV_rtHz": [
-          4.1,
-          5.988
-        ],
-        "snr_1Hz": [
-          4570.0,
-          1588.0
-        ],
-        "min_power_snr1_1Hz_W": [
-          2.188e-13,
-          6.299e-13
-        ],
-        "nep_analytic_W_rtHz": [
-          6.391e-14,
-          9.332e-14
-        ]
-      },
-      {
-        "frontend": "current",
-        "T_bath_K": 8.15,
-        "T_K": 8.198,
-        "I_uA": 127.7,
-        "R_ohm": 0.4133,
-        "loop_gain": 2.416,
-        "beta": 12.7,
-        "Z_ohm": -4.702,
-        "load_resistance_ohm": 2000.0,
-        "max_load_resistance_ohm": 4.702,
-        "max_load_resistance_worst_case_ohm": 4.452,
-        "amplifier": "LMH6629",
-        "stable": false
-      },
-      {
-        "frontend": "shunt",
-        "T_bath_K": 8.15,
-        "T_K": 8.198,
-        "I_uA": 127.7,
-        "R_ohm": 0.4133,
-        "loop_gain": 2.416,
-        "beta": 12.7,
-        "Z_ohm": -4.702,
-        "load_resistance_ohm": 0.4999,
-        "max_load_resistance_ohm": 4.702,
-        "max_load_resistance_worst_case_ohm": 4.452,
-        "amplifier": "LMH6629",
-        "stable": true,
-        "responsivity_at_output_V_per_W": [
-          155700.0,
-          155700.0
-        ],
-        "output_noise_nV_rtHz": {
-          "amp_voltage": [
-            75.35,
-            75.06
-          ],
-          "thermal_fluctuation": [
-            3.543,
-            3.543
-          ],
-          "device_johnson": [
-            0.5784,
-            0.5784
-          ],
-          "shunt": [
-            1.649,
-            1.649
-          ],
-          "series": [
-            0.1578,
-            0.1578
-          ],
-          "lead": [
-            39.88,
-            39.88
-          ],
-          "feedback": [
-            0.0,
-            0.0
-          ],
-          "amp_current": [
-            10.46,
-            10.07
-          ],
-          "total": [
-            85.99,
-            85.69
-          ]
-        },
-        "nep_terms_W_rtHz": {
-          "amp_voltage": [
-            4.84e-13,
-            4.822e-13
-          ],
-          "thermal_fluctuation": [
-            2.276e-14,
-            2.276e-14
-          ],
-          "device_johnson": [
-            3.715e-15,
-            3.715e-15
-          ],
-          "shunt": [
-            1.059e-14,
-            1.059e-14
-          ],
-          "series": [
-            1.013e-15,
-            1.013e-15
-          ],
-          "lead": [
-            2.562e-13,
-            2.562e-13
-          ],
-          "feedback": [
-            0.0,
-            0.0
-          ],
-          "amp_current": [
-            6.716e-14,
-            6.466e-14
-          ]
-        },
-        "nep_W_rtHz": [
-          5.523e-13,
-          5.504e-13
-        ],
-        "bias_source_nep_per_uV_W_rtHz": [
-          1.76e-13,
-          1.76e-13
-        ],
-        "bias_source_noise_equal_to_total_uV_rtHz": [
-          3.138,
-          3.127
-        ],
-        "snr_1Hz": [
-          529.0,
-          269.2
-        ],
-        "min_power_snr1_1Hz_W": [
-          1.89e-12,
-          3.714e-12
-        ],
-        "nep_analytic_W_rtHz": [
-          5.523e-13,
-          5.504e-13
-        ]
-      },
-      {
-        "frontend": "tia",
-        "T_bath_K": 8.15,
-        "T_K": 8.198,
-        "I_uA": 127.7,
-        "R_ohm": 0.4133,
-        "loop_gain": 2.416,
-        "beta": 12.7,
-        "Z_ohm": -4.702,
-        "load_resistance_ohm": 1.626,
-        "max_load_resistance_ohm": 4.702,
-        "max_load_resistance_worst_case_ohm": 4.452,
-        "amplifier": "LMH6629",
-        "stable": true,
-        "responsivity_at_output_V_per_W": [
-          4354000.0,
-          4378000.0
-        ],
-        "output_noise_nV_rtHz": {
-          "amp_voltage": [
-            266.6,
-            362.0
-          ],
-          "thermal_fluctuation": [
-            99.09,
-            99.63
-          ],
-          "device_johnson": [
-            16.18,
-            16.27
-          ],
-          "shunt": [
-            4.903,
-            4.93
-          ],
-          "series": [
-            0.4691,
-            0.4716
-          ],
-          "lead": [
-            34.93,
-            47.57
-          ],
-          "feedback": [
-            4.231,
-            4.203
-          ],
-          "amp_current": [
-            3.242,
-            2.965
-          ],
-          "total": [
-            287.1,
-            378.9
-          ]
-        },
-        "nep_terms_W_rtHz": {
-          "amp_voltage": [
-            6.123e-14,
-            8.27e-14
-          ],
-          "thermal_fluctuation": [
-            2.276e-14,
-            2.276e-14
-          ],
-          "device_johnson": [
-            3.715e-15,
-            3.715e-15
-          ],
-          "shunt": [
-            1.126e-15,
-            1.126e-15
-          ],
-          "series": [
-            1.077e-16,
-            1.077e-16
-          ],
-          "lead": [
-            8.021e-15,
-            1.087e-14
-          ],
-          "feedback": [
-            9.716e-16,
-            9.601e-16
-          ],
-          "amp_current": [
-            7.446e-16,
-            6.772e-16
-          ]
-        },
-        "nep_W_rtHz": [
-          6.594e-14,
-          8.655e-14
-        ],
-        "bias_source_nep_per_uV_W_rtHz": [
-          1.871e-14,
-          1.871e-14
-        ],
-        "bias_source_noise_equal_to_total_uV_rtHz": [
-          3.524,
-          4.626
-        ],
-        "snr_1Hz": [
-          4431.0,
-          1712.0
-        ],
-        "min_power_snr1_1Hz_W": [
-          2.257e-13,
-          5.841e-13
-        ],
-        "nep_analytic_W_rtHz": [
-          6.592e-14,
-          8.65e-14
-        ]
-      },
-      {
-        "frontend": "current",
-        "T_bath_K": 8.03,
-        "T_K": 8.115,
-        "I_uA": 169.6,
-        "R_ohm": 0.4133,
-        "loop_gain": 4.258,
-        "beta": 16.85,
-        "Z_ohm": -2.805,
-        "load_resistance_ohm": 2000.0,
-        "max_load_resistance_ohm": 2.805,
-        "max_load_resistance_worst_case_ohm": 2.451,
-        "amplifier": "LMH6629",
-        "stable": false
-      },
-      {
-        "frontend": "shunt",
-        "T_bath_K": 8.03,
-        "T_K": 8.115,
-        "I_uA": 169.6,
-        "R_ohm": 0.4133,
-        "loop_gain": 4.258,
-        "beta": 16.85,
-        "Z_ohm": -2.805,
-        "load_resistance_ohm": 0.4999,
-        "max_load_resistance_ohm": 2.805,
-        "max_load_resistance_worst_case_ohm": 2.451,
-        "amplifier": "LMH6629",
-        "stable": true,
-        "responsivity_at_output_V_per_W": [
-          163800.0,
-          163800.0
-        ],
-        "output_noise_nV_rtHz": {
-          "amp_voltage": [
-            75.35,
-            75.06
-          ],
-          "thermal_fluctuation": [
-            3.689,
-            3.689
-          ],
-          "device_johnson": [
-            0.5229,
-            0.5229
-          ],
-          "shunt": [
-            1.794,
-            1.794
-          ],
-          "series": [
-            0.1716,
-            0.1716
-          ],
-          "lead": [
-            39.88,
-            39.88
-          ],
-          "feedback": [
-            0.0,
-            0.0
-          ],
-          "amp_current": [
-            10.48,
-            10.09
-          ],
-          "total": [
-            86.0,
-            85.7
-          ]
-        },
-        "nep_terms_W_rtHz": {
-          "amp_voltage": [
-            4.601e-13,
-            4.584e-13
-          ],
-          "thermal_fluctuation": [
-            2.253e-14,
-            2.253e-14
-          ],
-          "device_johnson": [
-            3.193e-15,
-            3.193e-15
-          ],
-          "shunt": [
-            1.095e-14,
-            1.095e-14
-          ],
-          "series": [
-            1.048e-15,
-            1.048e-15
-          ],
-          "lead": [
-            2.435e-13,
-            2.435e-13
-          ],
-          "feedback": [
-            0.0,
-            0.0
-          ],
-          "amp_current": [
-            6.4e-14,
-            6.161e-14
-          ]
-        },
-        "nep_W_rtHz": [
-          5.251e-13,
-          5.233e-13
-        ],
-        "bias_source_nep_per_uV_W_rtHz": [
-          1.82e-13,
-          1.82e-13
-        ],
-        "bias_source_noise_equal_to_total_uV_rtHz": [
-          2.886,
-          2.876
-        ],
-        "snr_1Hz": [
-          556.4,
-          283.2
-        ],
-        "min_power_snr1_1Hz_W": [
-          1.797e-12,
-          3.532e-12
-        ],
-        "nep_analytic_W_rtHz": [
-          5.251e-13,
-          5.233e-13
-        ]
-      },
-      {
-        "frontend": "tia",
-        "T_bath_K": 8.03,
-        "T_K": 8.115,
-        "I_uA": 169.6,
-        "R_ohm": 0.4133,
-        "loop_gain": 4.258,
-        "beta": 16.85,
-        "Z_ohm": -2.805,
-        "load_resistance_ohm": 1.626,
-        "max_load_resistance_ohm": 2.805,
-        "max_load_resistance_worst_case_ohm": 2.451,
-        "amplifier": "LMH6629",
-        "stable": true,
-        "responsivity_at_output_V_per_W": [
-          6556000.0,
-          6573000.0
-        ],
-        "output_noise_nV_rtHz": {
-          "amp_voltage": [
-            625.0,
-            714.9
-          ],
-          "thermal_fluctuation": [
-            147.7,
-            148.1
-          ],
-          "device_johnson": [
-            20.93,
-            20.99
-          ],
-          "shunt": [
-            12.8,
-            12.83
-          ],
-          "series": [
-            1.224,
-            1.227
-          ],
-          "lead": [
-            81.79,
-            93.93
-          ],
-          "feedback": [
-            4.491,
-            4.43
-          ],
-          "amp_current": [
-            3.442,
-            3.125
-          ],
-          "total": [
-            647.8,
-            736.5
-          ]
-        },
-        "nep_terms_W_rtHz": {
-          "amp_voltage": [
-            9.532e-14,
-            1.088e-13
-          ],
-          "thermal_fluctuation": [
-            2.253e-14,
-            2.253e-14
-          ],
-          "device_johnson": [
-            3.193e-15,
-            3.193e-15
-          ],
-          "shunt": [
-            1.952e-15,
-            1.952e-15
-          ],
-          "series": [
-            1.867e-16,
-            1.867e-16
-          ],
-          "lead": [
-            1.248e-14,
-            1.429e-14
-          ],
-          "feedback": [
-            6.85e-16,
-            6.74e-16
-          ],
-          "amp_current": [
-            5.249e-16,
-            4.754e-16
-          ]
-        },
-        "nep_W_rtHz": [
-          9.881e-14,
-          1.121e-13
-        ],
-        "bias_source_nep_per_uV_W_rtHz": [
-          3.243e-14,
-          3.243e-14
-        ],
-        "bias_source_noise_equal_to_total_uV_rtHz": [
-          3.047,
-          3.456
-        ],
-        "snr_1Hz": [
-          2957.0,
-          1322.0
-        ],
-        "min_power_snr1_1Hz_W": [
-          3.382e-13,
-          7.562e-13
-        ],
-        "nep_analytic_W_rtHz": [
-          9.88e-14,
-          1.12e-13
-        ]
-      }
-    ],
-    "literature film (1.40 ohm/sq)": [
+    "baseline film": [
       {
         "frontend": "current",
         "T_bath_K": 8.39,
-        "T_K": 8.401,
-        "I_uA": 25.77,
-        "R_ohm": 2.234,
-        "loop_gain": 0.5514,
-        "beta": 2.562,
-        "Z_ohm": 20.48,
+        "T_K": 8.403,
+        "I_uA": 24.84,
+        "R_ohm": 2.062,
+        "loop_gain": 0.6444,
+        "beta": 2.469,
+        "Z_ohm": 23.85,
         "load_resistance_ohm": 2000.0,
         "max_load_resistance_ohm": null,
         "max_load_resistance_worst_case_ohm": null,
         "amplifier": "LMH6629",
         "stable": true,
         "responsivity_at_output_V_per_W": [
-          4539000.0,
-          4539000.0
+          6909000.0,
+          6909000.0
         ],
         "output_noise_nV_rtHz": {
           "amp_voltage": [
@@ -2134,114 +1279,114 @@
             75.06
           ],
           "thermal_fluctuation": [
-            103.9,
-            103.9
+            135.5,
+            135.5
           ],
           "device_johnson": [
-            16.9,
-            16.9
+            20.07,
+            20.07
           ],
           "shunt": [
             0.0,
             0.0
           ],
           "series": [
-            5.611,
-            5.611
+            6.502,
+            6.502
           ],
           "lead": [
-            39.13,
-            39.13
+            39.0,
+            39.0
           ],
           "feedback": [
             0.0,
             0.0
           ],
           "amp_current": [
-            19.92,
-            19.31
+            21.47,
+            20.82
           ],
           "total": [
-            136.8,
-            136.6
+            162.7,
+            162.5
           ]
         },
         "nep_terms_W_rtHz": {
           "amp_voltage": [
-            1.66e-14,
-            1.654e-14
+            1.091e-14,
+            1.086e-14
           ],
           "thermal_fluctuation": [
-            2.29e-14,
-            2.29e-14
+            1.962e-14,
+            1.962e-14
           ],
           "device_johnson": [
-            3.723e-15,
-            3.723e-15
+            2.905e-15,
+            2.905e-15
           ],
           "shunt": [
             0.0,
             0.0
           ],
           "series": [
-            1.236e-15,
-            1.236e-15
+            9.41e-16,
+            9.41e-16
           ],
           "lead": [
-            8.621e-15,
-            8.621e-15
+            5.645e-15,
+            5.645e-15
           ],
           "feedback": [
             0.0,
             0.0
           ],
           "amp_current": [
-            4.389e-15,
-            4.254e-15
+            3.108e-15,
+            3.013e-15
           ]
         },
         "nep_W_rtHz": [
-          3.015e-14,
-          3.01e-14
+          2.355e-14,
+          2.352e-14
         ],
         "bias_source_nep_per_uV_W_rtHz": [
-          2.147e-13,
-          2.147e-13
+          1.634e-13,
+          1.634e-13
         ],
         "bias_source_noise_equal_to_total_uV_rtHz": [
-          0.1404,
-          0.1402
+          0.1441,
+          0.1439
         ],
         "snr_1Hz": [
-          9690.0,
-          4924.0
+          12410.0,
+          6301.0
         ],
         "min_power_snr1_1Hz_W": [
-          1.032e-13,
-          2.031e-13
+          8.061e-14,
+          1.587e-13
         ],
         "nep_analytic_W_rtHz": [
-          3.015e-14,
-          3.01e-14
+          2.355e-14,
+          2.352e-14
         ]
       },
       {
         "frontend": "shunt",
         "T_bath_K": 8.39,
-        "T_K": 8.401,
-        "I_uA": 25.77,
-        "R_ohm": 2.234,
-        "loop_gain": 0.5514,
-        "beta": 2.562,
-        "Z_ohm": 20.48,
+        "T_K": 8.403,
+        "I_uA": 24.84,
+        "R_ohm": 2.062,
+        "loop_gain": 0.6444,
+        "beta": 2.469,
+        "Z_ohm": 23.85,
         "load_resistance_ohm": 0.4999,
         "max_load_resistance_ohm": null,
         "max_load_resistance_worst_case_ohm": null,
         "amplifier": "LMH6629",
         "stable": true,
         "responsivity_at_output_V_per_W": [
-          111300.0,
-          111300.0
+          146800.0,
+          146800.0
         ],
         "output_noise_nV_rtHz": {
           "amp_voltage": [
@@ -2249,20 +1394,20 @@
             75.06
           ],
           "thermal_fluctuation": [
-            2.55,
-            2.55
+            2.879,
+            2.879
           ],
           "device_johnson": [
-            0.4146,
-            0.4146
+            0.4264,
+            0.4264
           ],
           "shunt": [
-            1.439,
-            1.439
+            1.444,
+            1.444
           ],
           "series": [
-            0.1377,
-            0.1377
+            0.1381,
+            0.1381
           ],
           "lead": [
             39.89,
@@ -2277,216 +1422,216 @@
             10.03
           ],
           "total": [
-            85.94,
-            85.64
+            85.95,
+            85.66
           ]
         },
         "nep_terms_W_rtHz": {
           "amp_voltage": [
-            6.768e-13,
-            6.742e-13
+            5.134e-13,
+            5.114e-13
           ],
           "thermal_fluctuation": [
-            2.29e-14,
-            2.29e-14
+            1.962e-14,
+            1.962e-14
           ],
           "device_johnson": [
-            3.723e-15,
-            3.723e-15
+            2.905e-15,
+            2.905e-15
           ],
           "shunt": [
-            1.292e-14,
-            1.292e-14
+            9.837e-15,
+            9.837e-15
           ],
           "series": [
-            1.236e-15,
-            1.236e-15
+            9.41e-16,
+            9.41e-16
           ],
           "lead": [
-            3.582e-13,
-            3.582e-13
+            2.717e-13,
+            2.717e-13
           ],
           "feedback": [
             0.0,
             0.0
           ],
           "amp_current": [
-            9.36e-14,
-            9.011e-14
+            7.101e-14,
+            6.836e-14
           ]
         },
         "nep_W_rtHz": [
-          7.719e-13,
-          7.692e-13
+          5.856e-13,
+          5.835e-13
         ],
         "bias_source_nep_per_uV_W_rtHz": [
-          2.147e-13,
-          2.147e-13
+          1.634e-13,
+          1.634e-13
         ],
         "bias_source_noise_equal_to_total_uV_rtHz": [
-          3.595,
-          3.582
+          3.583,
+          3.571
         ],
         "snr_1Hz": [
-          378.5,
-          192.6
+          498.9,
+          253.9
         ],
         "min_power_snr1_1Hz_W": [
-          2.642e-12,
-          5.191e-12
+          2.004e-12,
+          3.938e-12
         ],
         "nep_analytic_W_rtHz": [
-          7.719e-13,
-          7.692e-13
+          5.856e-13,
+          5.835e-13
         ]
       },
       {
         "frontend": "tia",
         "T_bath_K": 8.39,
-        "T_K": 8.401,
-        "I_uA": 25.77,
-        "R_ohm": 2.234,
-        "loop_gain": 0.5514,
-        "beta": 2.562,
-        "Z_ohm": 20.48,
+        "T_K": 8.403,
+        "I_uA": 24.84,
+        "R_ohm": 2.062,
+        "loop_gain": 0.6444,
+        "beta": 2.469,
+        "Z_ohm": 23.85,
         "load_resistance_ohm": 1.626,
         "max_load_resistance_ohm": null,
         "max_load_resistance_worst_case_ohm": null,
         "amplifier": "LMH6629",
         "stable": true,
         "responsivity_at_output_V_per_W": [
-          2160000.0,
-          2168000.0
+          2868000.0,
+          2879000.0
         ],
         "output_noise_nV_rtHz": {
           "amp_voltage": [
-            103.0,
-            198.1
+            102.5,
+            198.9
           ],
           "thermal_fluctuation": [
-            49.47,
-            49.65
+            56.27,
+            56.47
           ],
           "device_johnson": [
-            8.044,
-            8.073
+            8.333,
+            8.363
           ],
           "shunt": [
-            0.6814,
-            0.6838
+            0.5914,
+            0.5935
           ],
           "series": [
-            0.06518,
-            0.06541
+            0.05658,
+            0.05678
           ],
           "lead": [
-            13.42,
-            25.97
+            13.36,
+            26.08
           ],
           "feedback": [
-            4.043,
-            4.029
+            4.046,
+            4.032
           ],
           "amp_current": [
-            3.099,
-            2.842
+            3.101,
+            2.844
           ],
           "total": [
-            115.4,
-            206.1
+            118.1,
+            208.6
           ]
         },
         "nep_terms_W_rtHz": {
           "amp_voltage": [
-            4.767e-14,
-            9.137e-14
+            3.572e-14,
+            6.909e-14
           ],
           "thermal_fluctuation": [
-            2.29e-14,
-            2.29e-14
+            1.962e-14,
+            1.962e-14
           ],
           "device_johnson": [
-            3.723e-15,
-            3.723e-15
+            2.905e-15,
+            2.905e-15
           ],
           "shunt": [
-            3.154e-16,
-            3.154e-16
+            2.062e-16,
+            2.062e-16
           ],
           "series": [
-            3.017e-17,
-            3.017e-17
+            1.972e-17,
+            1.972e-17
           ],
           "lead": [
-            6.214e-15,
-            1.198e-14
+            4.657e-15,
+            9.059e-15
           ],
           "feedback": [
-            1.872e-15,
-            1.859e-15
+            1.411e-15,
+            1.401e-15
           ],
           "amp_current": [
-            1.434e-15,
-            1.311e-15
+            1.081e-15,
+            9.88e-16
           ]
         },
         "nep_W_rtHz": [
-          5.343e-14,
-          9.505e-14
+          4.116e-14,
+          7.247e-14
         ],
         "bias_source_nep_per_uV_W_rtHz": [
-          5.24e-15,
-          5.24e-15
+          3.426e-15,
+          3.426e-15
         ],
         "bias_source_noise_equal_to_total_uV_rtHz": [
-          10.2,
-          18.14
+          12.01,
+          21.15
         ],
         "snr_1Hz": [
-          5468.0,
-          1559.0
+          7099.0,
+          2045.0
         ],
         "min_power_snr1_1Hz_W": [
-          1.829e-13,
-          6.415e-13
+          1.409e-13,
+          4.89e-13
         ],
         "nep_analytic_W_rtHz": [
-          5.342e-14,
-          9.504e-14
+          4.114e-14,
+          7.244e-14
         ]
       },
       {
         "frontend": "current",
         "T_bath_K": 8.15,
-        "T_K": 8.278,
-        "I_uA": 87.74,
-        "R_ohm": 2.234,
-        "loop_gain": 6.391,
-        "beta": 8.721,
-        "Z_ohm": -6.677,
+        "T_K": 8.29,
+        "I_uA": 81.77,
+        "R_ohm": 2.062,
+        "loop_gain": 6.984,
+        "beta": 8.128,
+        "Z_ohm": -5.551,
         "load_resistance_ohm": 2000.0,
-        "max_load_resistance_ohm": 6.677,
-        "max_load_resistance_worst_case_ohm": 3.718,
+        "max_load_resistance_ohm": 5.551,
+        "max_load_resistance_worst_case_ohm": 2.741,
         "amplifier": "LMH6629",
         "stable": false
       },
       {
         "frontend": "shunt",
         "T_bath_K": 8.15,
-        "T_K": 8.278,
-        "I_uA": 87.74,
-        "R_ohm": 2.234,
-        "loop_gain": 6.391,
-        "beta": 8.721,
-        "Z_ohm": -6.677,
+        "T_K": 8.29,
+        "I_uA": 81.77,
+        "R_ohm": 2.062,
+        "loop_gain": 6.984,
+        "beta": 8.128,
+        "Z_ohm": -5.551,
         "load_resistance_ohm": 0.4999,
-        "max_load_resistance_ohm": 6.677,
-        "max_load_resistance_worst_case_ohm": 3.718,
+        "max_load_resistance_ohm": 5.551,
+        "max_load_resistance_worst_case_ohm": 2.741,
         "amplifier": "LMH6629",
         "stable": true,
         "responsivity_at_output_V_per_W": [
-          107100.0,
-          107100.0
+          138400.0,
+          138400.0
         ],
         "output_noise_nV_rtHz": {
           "amp_voltage": [
@@ -2494,20 +1639,857 @@
             75.06
           ],
           "thermal_fluctuation": [
-            2.418,
-            2.418
+            2.678,
+            2.678
           ],
           "device_johnson": [
-            0.2019,
-            0.2019
+            0.2068,
+            0.2068
           ],
           "shunt": [
-            1.593,
-            1.593
+            1.62,
+            1.62
           ],
           "series": [
-            0.1524,
-            0.1524
+            0.155,
+            0.155
+          ],
+          "lead": [
+            39.88,
+            39.88
+          ],
+          "feedback": [
+            0.0,
+            0.0
+          ],
+          "amp_current": [
+            10.45,
+            10.06
+          ],
+          "total": [
+            85.95,
+            85.65
+          ]
+        },
+        "nep_terms_W_rtHz": {
+          "amp_voltage": [
+            5.444e-13,
+            5.423e-13
+          ],
+          "thermal_fluctuation": [
+            1.935e-14,
+            1.935e-14
+          ],
+          "device_johnson": [
+            1.494e-15,
+            1.494e-15
+          ],
+          "shunt": [
+            1.17e-14,
+            1.17e-14
+          ],
+          "series": [
+            1.12e-15,
+            1.12e-15
+          ],
+          "lead": [
+            2.882e-13,
+            2.882e-13
+          ],
+          "feedback": [
+            0.0,
+            0.0
+          ],
+          "amp_current": [
+            7.551e-14,
+            7.27e-14
+          ]
+        },
+        "nep_W_rtHz": [
+          6.21e-13,
+          6.188e-13
+        ],
+        "bias_source_nep_per_uV_W_rtHz": [
+          1.945e-13,
+          1.945e-13
+        ],
+        "bias_source_noise_equal_to_total_uV_rtHz": [
+          3.194,
+          3.182
+        ],
+        "snr_1Hz": [
+          470.5,
+          239.4
+        ],
+        "min_power_snr1_1Hz_W": [
+          2.126e-12,
+          4.176e-12
+        ],
+        "nep_analytic_W_rtHz": [
+          6.21e-13,
+          6.188e-13
+        ]
+      },
+      {
+        "frontend": "tia",
+        "T_bath_K": 8.15,
+        "T_K": 8.29,
+        "I_uA": 81.77,
+        "R_ohm": 2.062,
+        "loop_gain": 6.984,
+        "beta": 8.128,
+        "Z_ohm": -5.551,
+        "load_resistance_ohm": 1.626,
+        "max_load_resistance_ohm": 5.551,
+        "max_load_resistance_worst_case_ohm": 2.741,
+        "amplifier": "LMH6629",
+        "stable": true,
+        "responsivity_at_output_V_per_W": [
+          3646000.0,
+          3666000.0
+        ],
+        "output_noise_nV_rtHz": {
+          "amp_voltage": [
+            221.4,
+            319.6
+          ],
+          "thermal_fluctuation": [
+            70.55,
+            70.94
+          ],
+          "device_johnson": [
+            5.447,
+            5.477
+          ],
+          "shunt": [
+            3.843,
+            3.863
+          ],
+          "series": [
+            0.3676,
+            0.3696
+          ],
+          "lead": [
+            29.01,
+            42.0
+          ],
+          "feedback": [
+            4.195,
+            4.171
+          ],
+          "amp_current": [
+            3.215,
+            2.942
+          ],
+          "total": [
+            234.3,
+            330.2
+          ]
+        },
+        "nep_terms_W_rtHz": {
+          "amp_voltage": [
+            6.073e-14,
+            8.72e-14
+          ],
+          "thermal_fluctuation": [
+            1.935e-14,
+            1.935e-14
+          ],
+          "device_johnson": [
+            1.494e-15,
+            1.494e-15
+          ],
+          "shunt": [
+            1.054e-15,
+            1.054e-15
+          ],
+          "series": [
+            1.008e-16,
+            1.008e-16
+          ],
+          "lead": [
+            7.957e-15,
+            1.146e-14
+          ],
+          "feedback": [
+            1.151e-15,
+            1.138e-15
+          ],
+          "amp_current": [
+            8.818e-16,
+            8.026e-16
+          ]
+        },
+        "nep_W_rtHz": [
+          6.428e-14,
+          9.008e-14
+        ],
+        "bias_source_nep_per_uV_W_rtHz": [
+          1.751e-14,
+          1.751e-14
+        ],
+        "bias_source_noise_equal_to_total_uV_rtHz": [
+          3.671,
+          5.144
+        ],
+        "snr_1Hz": [
+          4545.0,
+          1645.0
+        ],
+        "min_power_snr1_1Hz_W": [
+          2.2e-13,
+          6.079e-13
+        ],
+        "nep_analytic_W_rtHz": [
+          6.426e-14,
+          9.004e-14
+        ]
+      },
+      {
+        "frontend": "current",
+        "T_bath_K": 8.03,
+        "T_K": 8.249,
+        "I_uA": 102.3,
+        "R_ohm": 2.062,
+        "loop_gain": 10.94,
+        "beta": 10.17,
+        "Z_ohm": -4.587,
+        "load_resistance_ohm": 2000.0,
+        "max_load_resistance_ohm": 4.587,
+        "max_load_resistance_worst_case_ohm": 1.719,
+        "amplifier": "LMH6629",
+        "stable": false
+      },
+      {
+        "frontend": "shunt",
+        "T_bath_K": 8.03,
+        "T_K": 8.249,
+        "I_uA": 102.3,
+        "R_ohm": 2.062,
+        "loop_gain": 10.94,
+        "beta": 10.17,
+        "Z_ohm": -4.587,
+        "load_resistance_ohm": 0.4999,
+        "max_load_resistance_ohm": 4.587,
+        "max_load_resistance_worst_case_ohm": 1.719,
+        "amplifier": "LMH6629",
+        "stable": true,
+        "responsivity_at_output_V_per_W": [
+          128900.0,
+          128900.0
+        ],
+        "output_noise_nV_rtHz": {
+          "amp_voltage": [
+            75.35,
+            75.06
+          ],
+          "thermal_fluctuation": [
+            2.482,
+            2.482
+          ],
+          "device_johnson": [
+            0.1707,
+            0.1707
+          ],
+          "shunt": [
+            1.654,
+            1.654
+          ],
+          "series": [
+            0.1583,
+            0.1583
+          ],
+          "lead": [
+            39.88,
+            39.88
+          ],
+          "feedback": [
+            0.0,
+            0.0
+          ],
+          "amp_current": [
+            10.46,
+            10.07
+          ],
+          "total": [
+            85.95,
+            85.65
+          ]
+        },
+        "nep_terms_W_rtHz": {
+          "amp_voltage": [
+            5.846e-13,
+            5.823e-13
+          ],
+          "thermal_fluctuation": [
+            1.926e-14,
+            1.926e-14
+          ],
+          "device_johnson": [
+            1.324e-15,
+            1.324e-15
+          ],
+          "shunt": [
+            1.283e-14,
+            1.283e-14
+          ],
+          "series": [
+            1.228e-15,
+            1.228e-15
+          ],
+          "lead": [
+            3.094e-13,
+            3.094e-13
+          ],
+          "feedback": [
+            0.0,
+            0.0
+          ],
+          "amp_current": [
+            8.113e-14,
+            7.81e-14
+          ]
+        },
+        "nep_W_rtHz": [
+          6.668e-13,
+          6.645e-13
+        ],
+        "bias_source_nep_per_uV_W_rtHz": [
+          2.132e-13,
+          2.132e-13
+        ],
+        "bias_source_noise_equal_to_total_uV_rtHz": [
+          3.127,
+          3.116
+        ],
+        "snr_1Hz": [
+          438.2,
+          223.0
+        ],
+        "min_power_snr1_1Hz_W": [
+          2.282e-12,
+          4.484e-12
+        ],
+        "nep_analytic_W_rtHz": [
+          6.668e-13,
+          6.645e-13
+        ]
+      },
+      {
+        "frontend": "tia",
+        "T_bath_K": 8.03,
+        "T_K": 8.249,
+        "I_uA": 102.3,
+        "R_ohm": 2.062,
+        "loop_gain": 10.94,
+        "beta": 10.17,
+        "Z_ohm": -4.587,
+        "load_resistance_ohm": 1.626,
+        "max_load_resistance_ohm": 4.587,
+        "max_load_resistance_worst_case_ohm": 1.719,
+        "amplifier": "LMH6629",
+        "stable": true,
+        "responsivity_at_output_V_per_W": [
+          3643000.0,
+          3663000.0
+        ],
+        "output_noise_nV_rtHz": {
+          "amp_voltage": [
+            274.9,
+            369.9
+          ],
+          "thermal_fluctuation": [
+            70.15,
+            70.54
+          ],
+          "device_johnson": [
+            4.825,
+            4.852
+          ],
+          "shunt": [
+            5.096,
+            5.124
+          ],
+          "series": [
+            0.4874,
+            0.4901
+          ],
+          "lead": [
+            36.02,
+            48.61
+          ],
+          "feedback": [
+            4.237,
+            4.209
+          ],
+          "amp_current": [
+            3.247,
+            2.969
+          ],
+          "total": [
+            286.2,
+            379.8
+          ]
+        },
+        "nep_terms_W_rtHz": {
+          "amp_voltage": [
+            7.547e-14,
+            1.01e-13
+          ],
+          "thermal_fluctuation": [
+            1.926e-14,
+            1.926e-14
+          ],
+          "device_johnson": [
+            1.324e-15,
+            1.324e-15
+          ],
+          "shunt": [
+            1.399e-15,
+            1.399e-15
+          ],
+          "series": [
+            1.338e-16,
+            1.338e-16
+          ],
+          "lead": [
+            9.886e-15,
+            1.327e-14
+          ],
+          "feedback": [
+            1.163e-15,
+            1.149e-15
+          ],
+          "amp_current": [
+            8.913e-16,
+            8.105e-16
+          ]
+        },
+        "nep_W_rtHz": [
+          7.855e-14,
+          1.037e-13
+        ],
+        "bias_source_nep_per_uV_W_rtHz": [
+          2.324e-14,
+          2.324e-14
+        ],
+        "bias_source_noise_equal_to_total_uV_rtHz": [
+          3.38,
+          4.462
+        ],
+        "snr_1Hz": [
+          3719.0,
+          1429.0
+        ],
+        "min_power_snr1_1Hz_W": [
+          2.689e-13,
+          6.997e-13
+        ],
+        "nep_analytic_W_rtHz": [
+          7.853e-14,
+          1.036e-13
+        ]
+      }
+    ],
+    "comparison film (2.0 ohm/sq)": [
+      {
+        "frontend": "current",
+        "T_bath_K": 8.39,
+        "T_K": 8.407,
+        "I_uA": 22.82,
+        "R_ohm": 3.2,
+        "loop_gain": 0.8448,
+        "beta": 2.268,
+        "Z_ohm": 84.81,
+        "load_resistance_ohm": 2000.0,
+        "max_load_resistance_ohm": null,
+        "max_load_resistance_worst_case_ohm": null,
+        "amplifier": "LMH6629",
+        "stable": true,
+        "responsivity_at_output_V_per_W": [
+          20780000.0,
+          20780000.0
+        ],
+        "output_noise_nV_rtHz": {
+          "amp_voltage": [
+            75.35,
+            75.06
+          ],
+          "thermal_fluctuation": [
+            407.6,
+            407.6
+          ],
+          "device_johnson": [
+            50.9,
+            50.9
+          ],
+          "shunt": [
+            0.0,
+            0.0
+          ],
+          "series": [
+            21.27,
+            21.27
+          ],
+          "lead": [
+            36.96,
+            36.96
+          ],
+          "feedback": [
+            0.0,
+            0.0
+          ],
+          "amp_current": [
+            47.23,
+            45.86
+          ],
+          "total": [
+            422.5,
+            422.3
+          ]
+        },
+        "nep_terms_W_rtHz": {
+          "amp_voltage": [
+            3.627e-15,
+            3.613e-15
+          ],
+          "thermal_fluctuation": [
+            1.962e-14,
+            1.962e-14
+          ],
+          "device_johnson": [
+            2.45e-15,
+            2.45e-15
+          ],
+          "shunt": [
+            0.0,
+            0.0
+          ],
+          "series": [
+            1.024e-15,
+            1.024e-15
+          ],
+          "lead": [
+            1.779e-15,
+            1.779e-15
+          ],
+          "feedback": [
+            0.0,
+            0.0
+          ],
+          "amp_current": [
+            2.273e-15,
+            2.207e-15
+          ]
+        },
+        "nep_W_rtHz": [
+          2.033e-14,
+          2.032e-14
+        ],
+        "bias_source_nep_per_uV_W_rtHz": [
+          1.778e-13,
+          1.778e-13
+        ],
+        "bias_source_noise_equal_to_total_uV_rtHz": [
+          0.1144,
+          0.1143
+        ],
+        "snr_1Hz": [
+          14370.0,
+          7291.0
+        ],
+        "min_power_snr1_1Hz_W": [
+          6.96e-14,
+          1.372e-13
+        ],
+        "nep_analytic_W_rtHz": [
+          2.033e-14,
+          2.032e-14
+        ]
+      },
+      {
+        "frontend": "shunt",
+        "T_bath_K": 8.39,
+        "T_K": 8.407,
+        "I_uA": 22.82,
+        "R_ohm": 3.2,
+        "loop_gain": 0.8448,
+        "beta": 2.268,
+        "Z_ohm": 84.81,
+        "load_resistance_ohm": 0.4999,
+        "max_load_resistance_ohm": null,
+        "max_load_resistance_worst_case_ohm": null,
+        "amplifier": "LMH6629",
+        "stable": true,
+        "responsivity_at_output_V_per_W": [
+          137000.0,
+          137000.0
+        ],
+        "output_noise_nV_rtHz": {
+          "amp_voltage": [
+            75.35,
+            75.06
+          ],
+          "thermal_fluctuation": [
+            2.687,
+            2.687
+          ],
+          "device_johnson": [
+            0.3356,
+            0.3356
+          ],
+          "shunt": [
+            1.466,
+            1.466
+          ],
+          "series": [
+            0.1402,
+            0.1402
+          ],
+          "lead": [
+            39.89,
+            39.89
+          ],
+          "feedback": [
+            0.0,
+            0.0
+          ],
+          "amp_current": [
+            10.43,
+            10.04
+          ],
+          "total": [
+            85.95,
+            85.65
+          ]
+        },
+        "nep_terms_W_rtHz": {
+          "amp_voltage": [
+            5.502e-13,
+            5.481e-13
+          ],
+          "thermal_fluctuation": [
+            1.962e-14,
+            1.962e-14
+          ],
+          "device_johnson": [
+            2.45e-15,
+            2.45e-15
+          ],
+          "shunt": [
+            1.07e-14,
+            1.07e-14
+          ],
+          "series": [
+            1.024e-15,
+            1.024e-15
+          ],
+          "lead": [
+            2.912e-13,
+            2.912e-13
+          ],
+          "feedback": [
+            0.0,
+            0.0
+          ],
+          "amp_current": [
+            7.613e-14,
+            7.329e-14
+          ]
+        },
+        "nep_W_rtHz": [
+          6.275e-13,
+          6.254e-13
+        ],
+        "bias_source_nep_per_uV_W_rtHz": [
+          1.778e-13,
+          1.778e-13
+        ],
+        "bias_source_noise_equal_to_total_uV_rtHz": [
+          3.53,
+          3.518
+        ],
+        "snr_1Hz": [
+          465.6,
+          236.9
+        ],
+        "min_power_snr1_1Hz_W": [
+          2.148e-12,
+          4.22e-12
+        ],
+        "nep_analytic_W_rtHz": [
+          6.275e-13,
+          6.254e-13
+        ]
+      },
+      {
+        "frontend": "tia",
+        "T_bath_K": 8.39,
+        "T_K": 8.407,
+        "I_uA": 22.82,
+        "R_ohm": 3.2,
+        "loop_gain": 0.8448,
+        "beta": 2.268,
+        "Z_ohm": 84.81,
+        "load_resistance_ohm": 1.626,
+        "max_load_resistance_ohm": null,
+        "max_load_resistance_worst_case_ohm": null,
+        "amplifier": "LMH6629",
+        "stable": true,
+        "responsivity_at_output_V_per_W": [
+          2764000.0,
+          2775000.0
+        ],
+        "output_noise_nV_rtHz": {
+          "amp_voltage": [
+            102.1,
+            203.6
+          ],
+          "thermal_fluctuation": [
+            54.23,
+            54.44
+          ],
+          "device_johnson": [
+            6.772,
+            6.798
+          ],
+          "shunt": [
+            0.1743,
+            0.175
+          ],
+          "series": [
+            0.01668,
+            0.01674
+          ],
+          "lead": [
+            13.33,
+            26.7
+          ],
+          "feedback": [
+            4.06,
+            4.046
+          ],
+          "amp_current": [
+            3.112,
+            2.854
+          ],
+          "total": [
+            116.7,
+            212.6
+          ]
+        },
+        "nep_terms_W_rtHz": {
+          "amp_voltage": [
+            3.695e-14,
+            7.337e-14
+          ],
+          "thermal_fluctuation": [
+            1.962e-14,
+            1.962e-14
+          ],
+          "device_johnson": [
+            2.45e-15,
+            2.45e-15
+          ],
+          "shunt": [
+            6.307e-17,
+            6.307e-17
+          ],
+          "series": [
+            6.033e-18,
+            6.033e-18
+          ],
+          "lead": [
+            4.823e-15,
+            9.624e-15
+          ],
+          "feedback": [
+            1.469e-15,
+            1.458e-15
+          ],
+          "amp_current": [
+            1.126e-15,
+            1.028e-15
+          ]
+        },
+        "nep_W_rtHz": [
+          4.222e-14,
+          7.661e-14
+        ],
+        "bias_source_nep_per_uV_W_rtHz": [
+          1.048e-15,
+          1.048e-15
+        ],
+        "bias_source_noise_equal_to_total_uV_rtHz": [
+          40.3,
+          73.12
+        ],
+        "snr_1Hz": [
+          6919.0,
+          1934.0
+        ],
+        "min_power_snr1_1Hz_W": [
+          1.445e-13,
+          5.17e-13
+        ],
+        "nep_analytic_W_rtHz": [
+          4.221e-14,
+          7.659e-14
+        ]
+      },
+      {
+        "frontend": "current",
+        "T_bath_K": 8.15,
+        "T_K": 8.312,
+        "I_uA": 70.63,
+        "R_ohm": 3.2,
+        "loop_gain": 8.092,
+        "beta": 7.02,
+        "Z_ohm": -7.27,
+        "load_resistance_ohm": 2000.0,
+        "max_load_resistance_ohm": 7.27,
+        "max_load_resistance_worst_case_ohm": 2.772,
+        "amplifier": "LMH6629",
+        "stable": false
+      },
+      {
+        "frontend": "shunt",
+        "T_bath_K": 8.15,
+        "T_K": 8.312,
+        "I_uA": 70.63,
+        "R_ohm": 3.2,
+        "loop_gain": 8.092,
+        "beta": 7.02,
+        "Z_ohm": -7.27,
+        "load_resistance_ohm": 0.4999,
+        "max_load_resistance_ohm": 7.27,
+        "max_load_resistance_worst_case_ohm": 2.772,
+        "amplifier": "LMH6629",
+        "stable": true,
+        "responsivity_at_output_V_per_W": [
+          116900.0,
+          116900.0
+        ],
+        "output_noise_nV_rtHz": {
+          "amp_voltage": [
+            75.35,
+            75.06
+          ],
+          "thermal_fluctuation": [
+            2.267,
+            2.267
+          ],
+          "device_johnson": [
+            0.1516,
+            0.1516
+          ],
+          "shunt": [
+            1.583,
+            1.583
+          ],
+          "series": [
+            0.1514,
+            0.1514
           ],
           "lead": [
             39.88,
@@ -2528,210 +2510,210 @@
         },
         "nep_terms_W_rtHz": {
           "amp_voltage": [
-            7.033e-13,
-            7.006e-13
+            6.447e-13,
+            6.423e-13
           ],
           "thermal_fluctuation": [
-            2.256e-14,
-            2.256e-14
+            1.94e-14,
+            1.94e-14
           ],
           "device_johnson": [
-            1.884e-15,
-            1.884e-15
+            1.297e-15,
+            1.297e-15
           ],
           "shunt": [
-            1.487e-14,
-            1.487e-14
+            1.354e-14,
+            1.354e-14
           ],
           "series": [
-            1.423e-15,
-            1.423e-15
+            1.296e-15,
+            1.296e-15
           ],
           "lead": [
-            3.722e-13,
-            3.722e-13
+            3.412e-13,
+            3.412e-13
           ],
           "feedback": [
             0.0,
             0.0
           ],
           "amp_current": [
-            9.75e-14,
-            9.387e-14
+            8.937e-14,
+            8.604e-14
           ]
         },
         "nep_W_rtHz": [
-          8.021e-13,
-          7.993e-13
+          7.353e-13,
+          7.327e-13
         ],
         "bias_source_nep_per_uV_W_rtHz": [
-          2.471e-13,
-          2.471e-13
+          2.25e-13,
+          2.25e-13
         ],
         "bias_source_noise_equal_to_total_uV_rtHz": [
-          3.247,
-          3.235
+          3.268,
+          3.256
         ],
         "snr_1Hz": [
-          364.2,
-          185.4
+          397.3,
+          202.2
         ],
         "min_power_snr1_1Hz_W": [
-          2.746e-12,
-          5.394e-12
+          2.517e-12,
+          4.945e-12
         ],
         "nep_analytic_W_rtHz": [
-          8.021e-13,
-          7.993e-13
+          7.353e-13,
+          7.327e-13
         ]
       },
       {
         "frontend": "tia",
         "T_bath_K": 8.15,
-        "T_K": 8.278,
-        "I_uA": 87.74,
-        "R_ohm": 2.234,
-        "loop_gain": 6.391,
-        "beta": 8.721,
-        "Z_ohm": -6.677,
+        "T_K": 8.312,
+        "I_uA": 70.63,
+        "R_ohm": 3.2,
+        "loop_gain": 8.092,
+        "beta": 7.02,
+        "Z_ohm": -7.27,
         "load_resistance_ohm": 1.626,
-        "max_load_resistance_ohm": 6.677,
-        "max_load_resistance_worst_case_ohm": 3.718,
+        "max_load_resistance_ohm": 7.27,
+        "max_load_resistance_worst_case_ohm": 2.772,
         "amplifier": "LMH6629",
         "stable": true,
         "responsivity_at_output_V_per_W": [
-          2682000.0,
-          2696000.0
+          2869000.0,
+          2884000.0
         ],
         "output_noise_nV_rtHz": {
           "amp_voltage": [
-            186.6,
-            287.6
+            174.5,
+            276.6
           ],
           "thermal_fluctuation": [
-            60.51,
-            60.83
+            55.65,
+            55.94
           ],
           "device_johnson": [
-            5.053,
-            5.079
+            3.722,
+            3.741
           ],
           "shunt": [
-            2.986,
-            3.001
+            2.672,
+            2.685
           ],
           "series": [
-            0.2856,
-            0.2871
+            0.2556,
+            0.2569
           ],
           "lead": [
-            24.45,
-            37.78
+            22.86,
+            36.33
           ],
           "feedback": [
-            4.167,
-            4.145
+            4.156,
+            4.135
           ],
           "amp_current": [
-            3.193,
-            2.923
+            3.185,
+            2.917
           ],
           "total": [
-            197.8,
-            296.5
+            184.7,
+            284.6
           ]
         },
         "nep_terms_W_rtHz": {
           "amp_voltage": [
-            6.958e-14,
-            1.067e-13
+            6.081e-14,
+            9.591e-14
           ],
           "thermal_fluctuation": [
-            2.256e-14,
-            2.256e-14
+            1.94e-14,
+            1.94e-14
           ],
           "device_johnson": [
-            1.884e-15,
-            1.884e-15
+            1.297e-15,
+            1.297e-15
           ],
           "shunt": [
-            1.113e-15,
-            1.113e-15
+            9.312e-16,
+            9.312e-16
           ],
           "series": [
-            1.065e-16,
-            1.065e-16
+            8.908e-17,
+            8.908e-17
           ],
           "lead": [
-            9.119e-15,
-            1.402e-14
+            7.968e-15,
+            1.26e-14
           ],
           "feedback": [
-            1.554e-15,
-            1.537e-15
+            1.449e-15,
+            1.434e-15
           ],
           "amp_current": [
-            1.191e-15,
-            1.084e-15
+            1.11e-15,
+            1.011e-15
           ]
         },
         "nep_W_rtHz": [
-          7.378e-14,
-          1.1e-13
+          6.437e-14,
+          9.869e-14
         ],
         "bias_source_nep_per_uV_W_rtHz": [
-          1.85e-14,
-          1.85e-14
+          1.547e-14,
+          1.547e-14
         ],
         "bias_source_noise_equal_to_total_uV_rtHz": [
-          3.988,
-          5.946
+          4.16,
+          6.379
         ],
         "snr_1Hz": [
-          3960.0,
-          1347.0
+          4539.0,
+          1501.0
         ],
         "min_power_snr1_1Hz_W": [
-          2.525e-13,
-          7.422e-13
+          2.203e-13,
+          6.66e-13
         ],
         "nep_analytic_W_rtHz": [
-          7.376e-14,
-          1.1e-13
+          6.435e-14,
+          9.865e-14
         ]
       },
       {
         "frontend": "current",
         "T_bath_K": 8.03,
-        "T_K": 8.233,
-        "I_uA": 110.5,
-        "R_ohm": 2.234,
-        "loop_gain": 10.13,
-        "beta": 10.98,
-        "Z_ohm": -5.41,
+        "T_K": 8.278,
+        "I_uA": 87.49,
+        "R_ohm": 3.2,
+        "loop_gain": 12.42,
+        "beta": 8.696,
+        "Z_ohm": -6.198,
         "load_resistance_ohm": 2000.0,
-        "max_load_resistance_ohm": 5.41,
-        "max_load_resistance_worst_case_ohm": 2.313,
+        "max_load_resistance_ohm": 6.198,
+        "max_load_resistance_worst_case_ohm": 1.853,
         "amplifier": "LMH6629",
         "stable": false
       },
       {
         "frontend": "shunt",
         "T_bath_K": 8.03,
-        "T_K": 8.233,
-        "I_uA": 110.5,
-        "R_ohm": 2.234,
-        "loop_gain": 10.13,
-        "beta": 10.98,
-        "Z_ohm": -5.41,
+        "T_K": 8.278,
+        "I_uA": 87.49,
+        "R_ohm": 3.2,
+        "loop_gain": 12.42,
+        "beta": 8.696,
+        "Z_ohm": -6.198,
         "load_resistance_ohm": 0.4999,
-        "max_load_resistance_ohm": 5.41,
-        "max_load_resistance_worst_case_ohm": 2.313,
+        "max_load_resistance_ohm": 6.198,
+        "max_load_resistance_worst_case_ohm": 1.853,
         "amplifier": "LMH6629",
         "stable": true,
         "responsivity_at_output_V_per_W": [
-          100200.0,
-          100200.0
+          106900.0,
+          106900.0
         ],
         "output_noise_nV_rtHz": {
           "amp_voltage": [
@@ -2739,20 +2721,20 @@
             75.06
           ],
           "thermal_fluctuation": [
-            2.248,
-            2.248
+            2.064,
+            2.064
           ],
           "device_johnson": [
-            0.1668,
-            0.1668
+            0.1235,
+            0.1235
           ],
           "shunt": [
-            1.624,
-            1.624
+            1.603,
+            1.603
           ],
           "series": [
-            0.1554,
-            0.1554
+            0.1534,
+            0.1534
           ],
           "lead": [
             39.88,
@@ -2767,219 +2749,219 @@
             10.06
           ],
           "total": [
-            85.94,
+            85.93,
             85.64
           ]
         },
         "nep_terms_W_rtHz": {
           "amp_voltage": [
-            7.52e-13,
-            7.492e-13
+            7.052e-13,
+            7.025e-13
           ],
           "thermal_fluctuation": [
-            2.244e-14,
-            2.244e-14
+            1.932e-14,
+            1.932e-14
           ],
           "device_johnson": [
-            1.665e-15,
-            1.665e-15
+            1.156e-15,
+            1.156e-15
           ],
           "shunt": [
-            1.621e-14,
-            1.621e-14
+            1.501e-14,
+            1.501e-14
           ],
           "series": [
-            1.551e-15,
-            1.551e-15
+            1.435e-15,
+            1.435e-15
           ],
           "lead": [
-            3.98e-13,
-            3.98e-13
+            3.732e-13,
+            3.732e-13
           ],
           "feedback": [
             0.0,
             0.0
           ],
           "amp_current": [
-            1.043e-13,
-            1.004e-13
+            9.778e-14,
+            9.414e-14
           ]
         },
         "nep_W_rtHz": [
-          8.577e-13,
-          8.547e-13
+          8.042e-13,
+          8.014e-13
         ],
         "bias_source_nep_per_uV_W_rtHz": [
-          2.693e-13,
-          2.693e-13
+          2.493e-13,
+          2.493e-13
         ],
         "bias_source_noise_equal_to_total_uV_rtHz": [
-          3.185,
-          3.174
+          3.226,
+          3.215
         ],
         "snr_1Hz": [
-          340.6,
-          173.4
+          363.3,
+          184.9
         ],
         "min_power_snr1_1Hz_W": [
-          2.936e-12,
-          5.768e-12
+          2.753e-12,
+          5.408e-12
         ],
         "nep_analytic_W_rtHz": [
-          8.577e-13,
-          8.547e-13
+          8.042e-13,
+          8.014e-13
         ]
       },
       {
         "frontend": "tia",
         "T_bath_K": 8.03,
-        "T_K": 8.233,
-        "I_uA": 110.5,
-        "R_ohm": 2.234,
-        "loop_gain": 10.13,
-        "beta": 10.98,
-        "Z_ohm": -5.41,
+        "T_K": 8.278,
+        "I_uA": 87.49,
+        "R_ohm": 3.2,
+        "loop_gain": 12.42,
+        "beta": 8.696,
+        "Z_ohm": -6.198,
         "load_resistance_ohm": 1.626,
-        "max_load_resistance_ohm": 5.41,
-        "max_load_resistance_worst_case_ohm": 2.313,
+        "max_load_resistance_ohm": 6.198,
+        "max_load_resistance_worst_case_ohm": 1.853,
         "amplifier": "LMH6629",
         "stable": true,
         "responsivity_at_output_V_per_W": [
-          2661000.0,
-          2676000.0
+          2726000.0,
+          2740000.0
         ],
         "output_noise_nV_rtHz": {
           "amp_voltage": [
-            227.4,
-            325.1
+            199.1,
+            299.0
           ],
           "thermal_fluctuation": [
-            59.72,
-            60.05
+            52.66,
+            52.94
           ],
           "device_johnson": [
-            4.432,
-            4.456
+            3.151,
+            3.167
           ],
           "shunt": [
-            3.986,
-            4.008
+            3.298,
+            3.316
           ],
           "series": [
-            0.3813,
-            0.3834
+            0.3155,
+            0.3172
           ],
           "lead": [
-            29.79,
-            42.72
+            26.09,
+            39.28
           ],
           "feedback": [
-            4.2,
-            4.175
+            4.177,
+            4.154
           ],
           "amp_current": [
-            3.219,
-            2.945
+            3.201,
+            2.93
           ],
           "total": [
-            237.1,
-            333.5
+            207.7,
+            306.3
           ]
         },
         "nep_terms_W_rtHz": {
           "amp_voltage": [
-            8.544e-14,
-            1.215e-13
+            7.303e-14,
+            1.091e-13
           ],
           "thermal_fluctuation": [
-            2.244e-14,
-            2.244e-14
+            1.932e-14,
+            1.932e-14
           ],
           "device_johnson": [
-            1.665e-15,
-            1.665e-15
+            1.156e-15,
+            1.156e-15
           ],
           "shunt": [
-            1.498e-15,
-            1.498e-15
+            1.21e-15,
+            1.21e-15
           ],
           "series": [
-            1.433e-16,
-            1.433e-16
+            1.158e-16,
+            1.158e-16
           ],
           "lead": [
-            1.119e-14,
-            1.596e-14
+            9.57e-15,
+            1.434e-14
           ],
           "feedback": [
-            1.578e-15,
-            1.56e-15
+            1.532e-15,
+            1.516e-15
           ],
           "amp_current": [
-            1.209e-15,
-            1.101e-15
+            1.174e-15,
+            1.069e-15
           ]
         },
         "nep_W_rtHz": [
-          8.909e-14,
-          1.246e-13
+          7.619e-14,
+          1.118e-13
         ],
         "bias_source_nep_per_uV_W_rtHz": [
-          2.489e-14,
-          2.489e-14
+          2.01e-14,
+          2.01e-14
         ],
         "bias_source_noise_equal_to_total_uV_rtHz": [
-          3.58,
-          5.008
+          3.79,
+          5.559
         ],
         "snr_1Hz": [
-          3279.0,
-          1189.0
+          3834.0,
+          1326.0
         ],
         "min_power_snr1_1Hz_W": [
-          3.05e-13,
-          8.41e-13
+          2.608e-13,
+          7.543e-13
         ],
         "nep_analytic_W_rtHz": [
-          8.908e-14,
-          1.246e-13
+          7.618e-14,
+          1.117e-13
         ]
       }
     ]
   },
   "nep_by_amplifier_50kHz_W_rtHz": {
-    "baseline film (0.26 ohm/sq)": {
-      "current, 8.33 K": {
-        "LMH6629": 6.019e-14,
-        "OPA211": 8.134e-14,
-        "SR560-class": 2.526e-13
+    "baseline film": {
+      "current, 8.39 K": {
+        "LMH6629": 2.355e-14,
+        "OPA211": 2.631e-14,
+        "SR560-class": 5.919e-14
       },
       "shunt, 8.15 K": {
-        "LMH6629": 5.523e-13,
-        "OPA211": 7.827e-13,
-        "SR560-class": 2.531e-12
+        "LMH6629": 6.21e-13,
+        "OPA211": 8.802e-13,
+        "SR560-class": 2.847e-12
       },
       "shunt, 8.03 K": {
-        "LMH6629": 5.251e-13,
-        "OPA211": 7.441e-13,
-        "SR560-class": 2.406e-12
+        "LMH6629": 6.668e-13,
+        "OPA211": 9.451e-13,
+        "SR560-class": 3.056e-12
       }
     },
-    "literature film (1.40 ohm/sq)": {
+    "comparison film (2.0 ohm/sq)": {
       "current, 8.39 K": {
-        "LMH6629": 3.015e-14,
-        "OPA211": 3.514e-14,
-        "SR560-class": 8.827e-14
+        "LMH6629": 2.033e-14,
+        "OPA211": 2.055e-14,
+        "SR560-class": 2.647e-14
       },
       "shunt, 8.15 K": {
-        "LMH6629": 8.021e-13,
-        "OPA211": 1.137e-12,
-        "SR560-class": 3.677e-12
+        "LMH6629": 7.353e-13,
+        "OPA211": 1.042e-12,
+        "SR560-class": 3.371e-12
       },
       "shunt, 8.03 K": {
-        "LMH6629": 8.577e-13,
-        "OPA211": 1.216e-12,
-        "SR560-class": 3.932e-12
+        "LMH6629": 8.042e-13,
+        "OPA211": 1.14e-12,
+        "SR560-class": 3.687e-12
       }
     }
   },
@@ -2987,166 +2969,166 @@
     "baseline film, 8.15 K": {
       "R_shunt_ohm": [
         0.02,
-        0.0345,
-        0.05952,
-        0.1027,
-        0.1772,
-        0.3056,
-        0.5273,
-        0.9096,
-        1.569,
-        2.707
+        0.03285,
+        0.05396,
+        0.08863,
+        0.1456,
+        0.2391,
+        0.3927,
+        0.6451,
+        1.06,
+        1.74
       ],
       "nep_W_rtHz": [
-        1.535e-11,
-        8.872e-12,
-        5.115e-12,
-        2.938e-12,
-        1.676e-12,
-        9.443e-13,
-        5.204e-13,
-        2.751e-13,
-        1.337e-13,
-        5.431e-14
+        1.697e-11,
+        1.031e-11,
+        6.253e-12,
+        3.783e-12,
+        2.28e-12,
+        1.364e-12,
+        8.07e-13,
+        4.679e-13,
+        2.617e-13,
+        1.366e-13
       ],
       "L_max_nH": [
-        4.925,
-        4.938,
-        4.959,
-        4.997,
-        5.061,
-        5.173,
-        5.365,
-        5.696,
-        6.268,
-        7.255
+        7.103,
+        7.108,
+        7.116,
+        7.129,
+        7.15,
+        7.185,
+        7.243,
+        7.339,
+        7.495,
+        7.751
       ],
-      "max_load_resistance_worst_case_ohm": 4.452,
-      "max_load_resistance_mid_transition_ohm": 4.702,
-      "thermal_fluctuation_nep_W_rtHz": 2.276e-14
+      "max_load_resistance_worst_case_ohm": 2.741,
+      "max_load_resistance_mid_transition_ohm": 5.551,
+      "thermal_fluctuation_nep_W_rtHz": 1.935e-14
     },
     "baseline film, 8.03 K": {
       "R_shunt_ohm": [
         0.02,
-        0.03248,
-        0.05275,
-        0.08566,
-        0.1391,
-        0.2259,
-        0.3669,
-        0.5958,
-        0.9676,
-        1.571
+        0.03133,
+        0.04909,
+        0.07691,
+        0.1205,
+        0.1888,
+        0.2958,
+        0.4634,
+        0.7259,
+        1.137
       ],
       "nep_W_rtHz": [
-        1.583e-11,
-        9.701e-12,
-        5.93e-12,
-        3.608e-12,
-        2.179e-12,
-        1.298e-12,
-        7.563e-13,
-        4.227e-13,
-        2.178e-13,
-        9.291e-14
+        1.86e-11,
+        1.184e-11,
+        7.529e-12,
+        4.776e-12,
+        3.02e-12,
+        1.898e-12,
+        1.183e-12,
+        7.258e-13,
+        4.344e-13,
+        2.486e-13
       ],
       "L_max_nH": [
-        2.788,
-        2.793,
-        2.801,
-        2.813,
-        2.833,
-        2.866,
-        2.919,
-        3.005,
-        3.146,
-        3.373
+        5.233,
+        5.236,
+        5.24,
+        5.246,
+        5.256,
+        5.272,
+        5.296,
+        5.334,
+        5.393,
+        5.487
       ],
-      "max_load_resistance_worst_case_ohm": 2.451,
-      "max_load_resistance_mid_transition_ohm": 2.805,
-      "thermal_fluctuation_nep_W_rtHz": 2.253e-14
+      "max_load_resistance_worst_case_ohm": 1.719,
+      "max_load_resistance_mid_transition_ohm": 4.587,
+      "thermal_fluctuation_nep_W_rtHz": 1.926e-14
     },
-    "literature film, 8.15 K": {
+    "comparison film, 8.15 K": {
       "R_shunt_ohm": [
         0.02,
-        0.03388,
-        0.05739,
-        0.09722,
-        0.1647,
-        0.279,
-        0.4726,
-        0.8005,
-        1.356,
-        2.297
+        0.03289,
+        0.05408,
+        0.08893,
+        0.1462,
+        0.2405,
+        0.3954,
+        0.6502,
+        1.069,
+        1.758
       ],
       "nep_W_rtHz": [
-        2.158e-11,
-        1.271e-11,
-        7.478e-12,
-        4.388e-12,
-        2.564e-12,
-        1.488e-12,
-        8.523e-13,
-        4.774e-13,
-        2.564e-13,
-        1.267e-13
+        1.966e-11,
+        1.193e-11,
+        7.236e-12,
+        4.379e-12,
+        2.642e-12,
+        1.586e-12,
+        9.438e-13,
+        5.533e-13,
+        3.16e-13,
+        1.72e-13
       ],
       "L_max_nH": [
-        4.95,
-        4.954,
-        4.959,
-        4.968,
-        4.983,
-        5.009,
-        5.053,
-        5.128,
-        5.255,
-        5.469
+        8.172,
+        8.176,
+        8.183,
+        8.194,
+        8.212,
+        8.242,
+        8.291,
+        8.372,
+        8.506,
+        8.725
       ],
-      "max_load_resistance_worst_case_ohm": 3.718,
-      "max_load_resistance_mid_transition_ohm": 6.677,
-      "thermal_fluctuation_nep_W_rtHz": 2.256e-14
+      "max_load_resistance_worst_case_ohm": 2.772,
+      "max_load_resistance_mid_transition_ohm": 7.27,
+      "thermal_fluctuation_nep_W_rtHz": 1.94e-14
     },
-    "literature film, 8.03 K": {
+    "comparison film, 8.03 K": {
       "R_shunt_ohm": [
         0.02,
-        0.03229,
-        0.05213,
-        0.08416,
-        0.1359,
-        0.2194,
-        0.3542,
-        0.5718,
-        0.9232,
-        1.49
+        0.03157,
+        0.04984,
+        0.07868,
+        0.1242,
+        0.1961,
+        0.3095,
+        0.4887,
+        0.7714,
+        1.218
       ],
       "nep_W_rtHz": [
-        2.35e-11,
-        1.452e-11,
-        8.964e-12,
-        5.519e-12,
-        3.386e-12,
-        2.065e-12,
-        1.246e-12,
-        7.393e-13,
-        4.255e-13,
-        2.315e-13
+        2.177e-11,
+        1.376e-11,
+        8.693e-12,
+        5.481e-12,
+        3.447e-12,
+        2.158e-12,
+        1.342e-12,
+        8.245e-13,
+        4.971e-13,
+        2.898e-13
       ],
       "L_max_nH": [
-        3.601,
-        3.603,
-        3.606,
-        3.61,
-        3.617,
-        3.628,
-        3.646,
-        3.675,
-        3.723,
-        3.799
+        6.136,
+        6.139,
+        6.142,
+        6.148,
+        6.157,
+        6.171,
+        6.194,
+        6.229,
+        6.285,
+        6.373
       ],
-      "max_load_resistance_worst_case_ohm": 2.313,
-      "max_load_resistance_mid_transition_ohm": 5.41,
-      "thermal_fluctuation_nep_W_rtHz": 2.244e-14
+      "max_load_resistance_worst_case_ohm": 1.853,
+      "max_load_resistance_mid_transition_ohm": 6.198,
+      "thermal_fluctuation_nep_W_rtHz": 1.932e-14
     }
   },
   "bench_demo_SYNTHETIC": {

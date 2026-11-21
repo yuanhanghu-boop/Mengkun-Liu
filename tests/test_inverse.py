@@ -216,7 +216,7 @@ def test_regions_truth_and_tally(m6):
     """评估区域的像素数、缺陷的分类和影响区、误差的累加，各用手算的数对一遍。"""
     bench = m6.Bench()
     counts = {k: int(v.sum()) for k, v in bench.reg.items()}
-    assert counts == {"roi": 1984, "bridge": 384, "taper": 1600, "bridge_core": 256, "bridge_ends": 128}
+    assert counts == {"roi": 1888, "bridge": 416, "taper": 1472, "bridge_core": 288, "bridge_ends": 128}   # 窄桥 52 × 8 个格点（1.30 μm）
     assert not (bench.reg["bridge_core"] & bench.reg["bridge_ends"]).any()
     h, g = bench.h, bench.geom
     tc = np.full(g.mask.shape, 8.3)
@@ -253,7 +253,7 @@ def test_regions_truth_and_tally(m6):
     assert np.isclose(tally.rmse("roi_background"), 0.010, rtol=1e-9, atol=0)
     assert np.isclose(tally.rmse("in_bridge_strong"), 0.200, rtol=1e-9, atol=0)
     assert np.isclose(tally.rmse("in_bridge_weak"), 0.010, rtol=1e-9, atol=0)
-    n_lab, n_all = int((bench.reg["bridge"] & t["label"]).sum()), 384
+    n_lab, n_all = int((bench.reg["bridge"] & t["label"]).sum()), 416
     n_big = int(t["defects"][0][4].sum())
     expect = np.sqrt((n_big * 0.2**2 + (n_all - n_big) * 0.01**2) / n_all)
     assert np.isclose(tally.rmse("bridge"), expect, rtol=1e-9, atol=0) and tally.col("n_bridge_defect")[0] == n_lab
@@ -326,7 +326,7 @@ def test_generate_refuses_stale_cache(m6, small, tmp_path, monkeypatch):
     monkeypatch.setattr(m6, "DATA", tmp_path)
     a = m6.generate("demo", np.array([5, 6]), cfg, film, workers=1)
     b = m6.generate("demo", np.array([5, 6]), cfg, film, workers=1)
-    assert a["stack"].shape == (2, 2, 24, 96) and np.array_equal(a["stack"], b["stack"])
+    assert a["stack"].shape == (2, 2, 24, 100) and np.array_equal(a["stack"], b["stack"])
     assert str(b["fingerprint"]) == m6.fingerprint(cfg, film) != m6.fingerprint(cfg, film, {"offset_smooth": 25e-9})
     for changed in (dict(cfg=dataclasses.replace(cfg, tc_lead=(9.0, 9.1)), film=film),
                     dict(cfg=cfg, film=dataclasses.replace(film, transition_width=0.08)),
@@ -347,6 +347,21 @@ def test_resolution_from_modulation_transfer():
     assert np.isclose(mt.resolution_from_mtf(periods, [0.25, 0.75, 0.9]), 0.5 * np.sqrt(0.2 * 0.4) * 1e-6, rtol=1e-9, atol=0)
     assert mt.resolution_from_mtf(periods, [0.6, 0.8, 0.9]) == 0.1e-6 and mt.resolution_from_mtf(periods, [0.1, 0.2, 0.3]) is None
     assert mt.stays_above([0.1, 0.6, 0.9]) and not mt.stays_above([0.1, 0.9, 0.4]) and not mt.stays_above([0.1, 0.2, 0.3])
+
+
+def test_unet_accepts_sizes_that_are_not_multiples_of_eight():
+    """边长不是 8 的整数倍时在外圈补零再裁回：输出与输入同样大，等于在补好的图上算出来再裁掉外圈；是 8 的整数倍时不补。"""
+    torch = pytest.importorskip("torch")
+    from boson.inverse import unet
+    torch.manual_seed(0)
+    net = unet.UNet(3, base=8).eval()
+    x = torch.randn(2, 3, 56, 212)                           # 桥长 1.30 μm 时的网格：212 = 4 × 53
+    with torch.no_grad():
+        y = net(x)
+        padded = torch.nn.functional.pad(x, (2, 2, 0, 0))    # 216 = 8 × 27
+        full = net(padded)
+    assert y.shape == (2, 2, 56, 212) and full.shape == (2, 2, 56, 216)
+    assert torch.equal(y, full[..., 2:214])
 
 
 def test_unet_shapes_and_learning():

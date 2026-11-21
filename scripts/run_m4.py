@@ -93,9 +93,10 @@ def main():
     m3 = json.loads((ROOT / "reports" / "m3_results.json").read_text())
 
     # ================= A. WP2：集总电–热稳定性 =================
-    # 基准：M3 的薄膜（方块电阻 0.26 Ω，低于文献范围）；对照：M2 的桥区校准值（1.40 Ω，与文献一致）
+    # 基准：整片膜用 M2 桥区台阶的校准值（D82）；对照：方块电阻取文献范围的上限 2.0 Ω。两者都在 M3 的检验温度上标定
     lump, info = lumped_from_2d(CFG)
-    lump_hi, info_hi = lumped_from_2d(CFG, T_ref=8.39, rho_scale=1.0)
+    lump_hi, info_hi = lumped_from_2d(CFG, rho_scale=float(CFG["fig4_device"]["rho_scale"]) * 2.0 / info["sheet_resistance_ohm"])
+    KEY_HI = "sheet resistance 2.0 ohm (literature upper bound)"       # M3 里同一个对照算例的名字
     R_cur, R_volt, paper = float(RD["series_resistance"]), float(RD["shunt_resistance"]), float(RD["paper_runaway_onset"])
     Tb = np.linspace(8.0, 8.44, 89)
     L = np.full((FR.size, Tb.size), np.nan)
@@ -124,11 +125,15 @@ def main():
     strip = lambda d: {k: v for k, v in d.items() if k != "sweep"}
     out["wp2_stability"] = {
         "series_resistance_ohm": R_cur, "shunt_resistance_ohm": R_volt, "paper_runaway_onset_K": paper,
-        "baseline_film_0.26_ohm": {"lumped": {**strip(info), "C_J_per_K": lump.C, "tc_K": lump.tc, "width_K": lump.width,
-                                              "beta_I_uA_per_K": lump.beta_I * 1e6}, **summ,
-                                   "runaway_onset_2d_K": m3["critical_current"]["runaway"]["baseline"]["T_runaway_K"]},
-        "literature_film_1.40_ohm": {"lumped": {**strip(info_hi), "C_J_per_K": lump_hi.C}, **summ_hi,
-                                     "runaway_onset_2d_K": m3["critical_current"]["runaway"]["sheet resistance x5.4 (bridge value)"]["T_runaway_K"]},
+        "baseline_film": {"description": "whole film at the sheet resistance calibrated from the bridge steps of Fig. 2(c)",
+                          "lumped": {**strip(info), "C_J_per_K": lump.C, "tc_K": lump.tc, "width_K": lump.width,
+                                     "beta_I_uA_per_K": lump.beta_I * 1e6}, **summ,
+                          "runaway_onset_2d_K": m3["critical_current"]["runaway"]["baseline"]["T_runaway_K"],
+                          "runaway_onset_2d_bracket_K": m3["critical_current"]["runaway"]["baseline"]["bracket_K"]},
+        "comparison_film": {"description": "sheet resistance 2.0 ohm, upper end of the literature range for 50 nm sputtered Nb",
+                            "lumped": {**strip(info_hi), "C_J_per_K": lump_hi.C}, **summ_hi,
+                            "runaway_onset_2d_K": m3["critical_current"]["runaway"][KEY_HI]["T_runaway_K"],
+                            "runaway_onset_2d_bracket_K": m3["critical_current"]["runaway"][KEY_HI]["bracket_K"]},
         "beta_at_L_max": {f"{T:g}": beta_at(lump, T) for T in (8.33, 8.27, 8.21, 8.09)},
         "voltage_bias_all_stable": bool(np.nanmin(tau_v) > 0),
         "voltage_bias_tau_eff_over_tau_range": [float(np.nanmin(tau_v)), float(np.nanmax(tau_v))],
@@ -160,10 +165,10 @@ def main():
                                         note="M2 adjusted model, bridge peak; R is the baseline-model device resistance at 7.8 K"),
         "B: 250 nm x 50 nm near Ic": dict(resp=geo[(250.0, 50.0)]["responsivity_at_L0.5_V_per_W"], film=(info["rho_ohm_m"], 50e-9),
                                           T=float(TZ["operating_temperature"]), tc=float(TZ["tc"]), R=0.5 * info["R_n_ohm"],
-                                          xi=1 + 2 * beta_B, note="M3 geometry sweep at loop gain 0.5 (film 0.26 ohm/sq)"),
+                                          xi=1 + 2 * beta_B, note=f"M3 geometry sweep at loop gain 0.5 (film {info['sheet_resistance_ohm']:.2f} ohm/sq)"),
         "C: 50 nm x 20 nm near Ic": dict(resp=geo[(50.0, 20.0)]["responsivity_at_L0.5_V_per_W"], film=(info["rho_ohm_m"], 20e-9),
                                          T=float(TZ["operating_temperature"]), tc=float(TZ["tc"]), R=0.5 * info["R_n_ohm"] * 12.5,
-                                         xi=1 + 2 * beta_B, note="M3 geometry sweep at loop gain 0.5 (film 0.26 ohm/sq, 20 nm)"),
+                                         xi=1 + 2 * beta_B, note=f"M3 geometry sweep at loop gain 0.5 (film {info['rho_ohm_m'] / 20e-9:.2f} ohm/sq, 20 nm)"),
     }
     noise = {k: fz.noise_density(float(TZ["amp_noise"]), s["R"], s["T"], lump.G, s["resp"], s["xi"]) for k, s in scen.items()}
     rs_ratio = lambda f, s: fz.film_surface_resistance(f, *s["film"]) / fz.film_surface_resistance(f, rho_ref, d_ref)
@@ -196,9 +201,9 @@ def main():
         "tip_data_file": str(tip_file.relative_to(ROOT)), "tip_data_is_placeholder": tip_file == TIP_PLACEHOLDER,
         "reference_film": {"rho_ohm_m": rho_ref, "thickness_m": d_ref, "sheet_resistance_ohm": rho_ref / d_ref},
         "bandwidth_Hz_absolute_chain_only": B, "target_snr": target, "c1": c1,
-        "gap_frequency_THz": {f"{T:g}": float(gap_frequency(T, float(TZ["tc"]), gap_ratio)) / 1e12 for T in (4.2, 6.7, 7.79, 8.27)},
+        "gap_frequency_THz": {f"{T:g}": float(gap_frequency(T, float(TZ["tc"]), gap_ratio)) / 1e12 for T in (4.2, 6.7, 7.79, float(TZ["operating_temperature"]))},
         "absorption_ratio": {f"{T:g} K": {f"{f:g} THz": float(surface_resistance_ratio(f * 1e12, T, float(TZ["tc"]), gap_ratio)[0])
-                                          for f in (0.25, 0.5, 1.0, 2.0, 3.0)} for T in (6.7, 7.79, 8.27)},
+                                          for f in (0.25, 0.5, 1.0, 2.0, 3.0)} for T in (6.7, 7.79, float(TZ["operating_temperature"]))},
         "scenarios": {k: {"responsivity_V_per_W": s["resp"], "film_sheet_resistance_ohm": s["film"][0] / s["film"][1],
                           "film_thickness_nm": s["film"][1] * 1e9, "temperature_K": s["T"], "resistance_ohm": s["R"],
                           "johnson_factor": s["xi"], "note": s["note"], "noise_V_per_rtHz": noise[k][0],
@@ -225,7 +230,7 @@ def main():
     # ================= 图 =================
     figdir = ROOT / "figures"
     fig, ax = plt.subplots(2, 2, figsize=(12, 9), constrained_layout=True)
-    fig.suptitle(f"Lumped model, baseline film {info['sheet_resistance_ohm']:.2f} Ω/sq (unconfirmed; literature 1.4–2.0), "
+    fig.suptitle(f"Lumped model, baseline film {info['sheet_resistance_ohm']:.2f} Ω/sq (calibrated from Fig. 2(c); literature 1.4–2.0), "
                  f"transition width {lump.width} K (by eye from Fig. 4a)", fontsize=10)
     onset = summ["runaway_onset_K"]
     a = ax[0, 0]
@@ -317,7 +322,7 @@ def main():
 
     # ================= 摘要 =================
     r3 = lambda v: float(f"{v:.3g}") if isinstance(v, (int, float)) and v is not None else v
-    for key in ("baseline_film_0.26_ohm", "literature_film_1.40_ohm"):
+    for key in ("baseline_film", "comparison_film"):
         s = out["wp2_stability"][key]
         print(key, {k: r3(v) for k, v in s["lumped"].items()})
         print("   起始 K:", r3(s["runaway_onset_K"]), "二维:", r3(s["runaway_onset_2d_K"]), "| 对上论文所需倍数 G:", r3(s["factor_on_G_to_match_paper"]),

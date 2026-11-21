@@ -2,6 +2,10 @@
 
 2026-11-21 · 第二阶段 M8（含精简评审和报告数字核对后的更正）最终汇报之后，Henry 要的交接快照（`main`，已推送，181 个测试：180 个通过，1 个要论文图片的跳过）
 
+> **2026-11-21 起：参数改动后的重跑正在进行（D82），下面各节的数字大多还是改动前的。** Henry 定了：窄桥长 1.2 → 1.30 μm 并重跑 M2–M8；整片膜用桥区校准的电阻率（1.29 Ω，不再拟合展宽段比值）；传热系数在 M2–M5 取 1×10⁵（M1、M6–M8 不动）；M6 重训。
+> 已做完：参数和代码的改动；M2–M5 的脚本重跑（`reports/m2…m5_results.json`、图、`netlists/` 是新的）；测试通过。
+> 没做完：(a) M6–M8 的长链（数据生成 → 训练 → `eval` → `seeds` → M7 `val`、`test` → M8），由草稿目录里的 `rerun/chain.sh` 在后台跑，约 7 小时；容器重启后它不会自己接着跑，要按 README 的顺序手工续跑（`run_m6.py train`、`eval`、`seeds`，`run_m7.py val --resume`、`test --resume`，`run_m8.py diag --set val -n 20`、`demo`、`diag -n 30`、`reg`、`fig2a`，再出各自的 `tables`、图）。新权重 `models/wp4_unet.pt` 训练完要入库。(b) 所有报告和文档的文字（`reports/wp1_report.md` 的 M2、M3 部分，`wp2_noise_budget.md`，`wp3_feasibility_memo.md`，`wp4_*.md`，`docs/assumptions.md`，本文件第 2、3 节，README，CLAUDE.md）还是旧数字，要对着新的结果文件重写。
+
 新会话先读 `CLAUDE.md`（规则与约定）和本文件（进度与未决事项），再按需读报告。本文件只记录仓库里别处查不到或容易漏掉的东西。
 
 ## 1. 现在停在哪里

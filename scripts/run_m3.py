@@ -37,6 +37,9 @@ SOLVE_KW = dict(max_dT=1.0, max_dF=0.25, max_iter=60)
 
 BETA_I, TC, _ic = critical_current_fit()          # I_c = β_I·(Tc* − T)，由 Fig. 4(a) 拟合
 BETA_J = BETA_I / (W0 * D0)                       # A/(m²·K)
+T_CHECK = float(DEV["check_temperature"])         # 检验温度：基准器件恒流偏置扫描连续的最低候选温度（下面会核对）
+T_CANDIDATES = (8.27, 8.33, 8.36, 8.39, 8.41, 8.43)
+FR_RUN = np.linspace(0.55, 1.15, 41)              # 找回路增益最大值用的偏置范围（I/I_c）
 _DEVICES = {}
 
 
@@ -85,6 +88,20 @@ def bias_sweep(a):
     return np.array(rows)
 
 
+def runaway_task(kw):
+    """从低到高试候选温度，取第一个可以当参考的温度：偏置扫描连续（没有电热双稳的折返点）、扫描从超导一侧开始、
+    回路增益的最大值在扫描范围内部。返回 (参考温度或 None, 该温度的扫描结果, [(温度, 是否可用), …])。"""
+    tried, r = [], None
+    for T in T_CANDIDATES:
+        r = bias_sweep((kw, T, FR_RUN))
+        k = int(np.nanargmax(r[:, 3])) if np.isfinite(r[:, 3]).any() else 0
+        ok = bool(not np.isnan(r[:, 1]).any() and 0 < k < len(FR_RUN) - 1 and r[0, 1] < 0.5 * r[-1, 1])
+        tried.append([T, ok])
+        if ok:
+            return T, r, tried
+    return None, r, tried
+
+
 def demod_task(a):
     """一个偏置点上，针尖在轴线各位置的一次、二次谐波。返回 (强功率 X, 线性响应度)。"""
     f, T, xs, p0 = a
@@ -119,28 +136,36 @@ def main():
     fracs = np.linspace(0.7, 1.15, 31)
     temps = _ic[:, 0][::-1]                                   # 8.03 … 8.39 K
     base_kw = {}
-    variants = {"baseline": {}, "sheet resistance x5.4 (bridge value)": {"rho_scale": 1.0},
+    rs0 = device()[1].rho_n / D0                              # 基准薄膜的方块电阻（M2 桥区台阶的校准值）
+    variants = {"baseline": {}, "sheet resistance 2.0 ohm (literature upper bound)": {"rho_scale": float(DEV["rho_scale"]) * 2.0 / rs0},
                 "transition width x2": {"w": 2 * float(DEV["transition_width"])},
-                "h_sub x2": {"hsub_scale": 2.0}, "kappa x5.4 (Wiedemann-Franz)": {"kappa_scale": 1 / float(DEV["rho_scale"])}}
-    T_ref = {name: (8.39 if name.startswith("sheet") else 8.27) for name in variants}
+                "h_sub x2 (2e5, value used before 2026-11-21)": {"hsub_scale": 2.0},
+                "h_sub x0.1 (1e4, literature lower bound)": {"hsub_scale": 0.1}, "h_sub x10 (1e6)": {"hsub_scale": 10.0},
+                "kappa x2": {"kappa_scale": 2.0}}
     xs = np.array([0.0, 0.2, 0.4, 0.6, 0.9, 1.3, 1.8]) * 1e-6
-    fr_demod = np.linspace(0.72, 1.2, 25)
-    T_demod, p_strong = 8.27, float(DM["strong_power"])
-    widths, thicks, dT0 = [250e-9, 200e-9, 150e-9, 100e-9, 50e-9], [50e-9, 35e-9, 20e-9], 0.18
+    fr_demod = np.linspace(0.6, 1.2, 25)
+    T_demod, p_strong = T_CHECK, float(DM["strong_power"])
+    widths, thicks, dT0 = [250e-9, 200e-9, 150e-9, 100e-9, 50e-9], [50e-9, 35e-9, 20e-9], round(TC - T_CHECK, 3)
+    T_next = T_CANDIDATES[T_CANDIDATES.index(T_CHECK) + 1]   # 核对 L_max ∝ (Tc* − T)² 用的第二个温度
+    geo_fr = np.linspace(0.6, 1.1, 21)
     geo_kw = [{"width": w_, "thickness": d_, "h": 25e-9 if w_ >= 200e-9 else 12.5e-9} for d_ in thicks for w_ in widths]
 
     with Pool(4) as pool:
         # 1. 模型的 dV/dT_bath–偏置曲线（对应 Fig. 4(a) 的 FFPC）
         ffpc = pool.map(bias_sweep, [(base_kw, T, fracs) for T in temps])
         # 2. 回路增益与失控起始温度：L_max ∝ (Tc* − T)²，由一个稳定温度点外推到 L_max = 1
-        var = pool.map(bias_sweep, [(kw, T_ref[n], fracs) for n, kw in variants.items()] + [(base_kw, 8.33, fracs)])
+        var = pool.map(runaway_task, list(variants.values()))
+        if var[0][0] != T_CHECK:
+            raise SystemExit(f"基准器件恒流偏置扫描连续的最低候选温度是 {var[0][0]} K，与 params/default.yaml 的 "
+                             f"fig4_device.check_temperature = {T_CHECK} K 不一致：改参数文件（thz.operating_temperature 也要跟着改）再运行")
+        nxt = pool.map(bias_sweep, [(base_kw, T_next, FR_RUN)])[0]
         # 3. 解调与符号翻转
         dem = pool.map(demod_task, [(f, T_demod, xs, p_strong) for f in fr_demod])
         # 4. 几何扫参：同一约化温度 Tc* − T = dT0
-        geo = pool.map(bias_sweep, [(kw, TC - dT0, np.linspace(0.8, 1.1, 13)) for kw in geo_kw])
+        geo = pool.map(bias_sweep, [(kw, TC - dT0, geo_fr) for kw in geo_kw])
         # 核对"等稳定裕度"换算：最宽最厚的器件直接算到 L = 0.5 附近
         chk_dT = dT0 * np.sqrt(0.5 / np.nanmax(geo[0][:, 3]))
-        chk = pool.map(bias_sweep, [(geo_kw[0], TC - chk_dT, np.linspace(0.8, 1.1, 13))])[0]
+        chk = pool.map(bias_sweep, [(geo_kw[0], TC - chk_dT, geo_fr)])[0]
 
     # ---- 整理 1、2 ----
     cc = out["critical_current"]
@@ -149,14 +174,22 @@ def main():
     cc["model_peak_dVdT_mV_per_K"] = {f"{T:g}": float(np.nanmax(r[:, 2]) * 1e3) for T, r in zip(temps, ffpc)}
     cc["model_has_jump"] = {f"{T:g}": bool(np.isnan(r[:, 1]).any()) for T, r in zip(temps, ffpc)}
     runaway = {}
-    for (name, kw), r in zip(variants.items(), var):
-        Lmax = float(np.nanmax(r[:, 3]))
-        runaway[name] = {"T_ref_K": T_ref[name], "L_max_at_T_ref": Lmax, "continuous": not bool(np.isnan(r[:, 1]).any()),
-                         "T_runaway_K": float(TC - (TC - T_ref[name]) / np.sqrt(Lmax))}
-    L833 = float(np.nanmax(var[-1][:, 3]))
+    for name, (T_ref, r, tried) in zip(variants, var):
+        if T_ref is None:                                     # 候选温度里没有一个可用
+            runaway[name] = {"T_ref_K": None, "L_max_at_T_ref": None, "bias_over_Ic_at_L_max": None, "continuous": False,
+                             "T_runaway_K": None, "bracket_K": [T_CANDIDATES[-1], TC], "candidates": tried}
+            continue
+        Lmax, below = float(np.nanmax(r[:, 3])), [T for T, ok in tried if not ok]
+        runaway[name] = {"T_ref_K": T_ref, "L_max_at_T_ref": Lmax, "bias_over_Ic_at_L_max": float(FR_RUN[int(np.nanargmax(r[:, 3]))]),
+                         "continuous": True, "T_runaway_K": float(TC - (TC - T_ref) / np.sqrt(Lmax)),
+                         # 失控起始温度落在"最高的不连续候选温度"和参考温度之间；外推值只是这个区间里的估计
+                         "bracket_K": [below[-1] if below else None, T_ref], "candidates": tried}
+    L_next = float(np.nanmax(nxt[:, 3]))
     cc["runaway"] = runaway
-    cc["scaling_check"] = {"L_max_8.33K_direct": L833,
-                           "L_max_8.33K_scaled_from_8.27K": runaway["baseline"]["L_max_at_T_ref"] * ((TC - 8.33) / (TC - 8.27)) ** 2}
+    cc["check_temperature_K"] = T_CHECK
+    cc["baseline_sheet_resistance_ohm"] = float(rs0)
+    cc["scaling_check"] = {"T_K": T_next, "L_max_direct": L_next,
+                           "L_max_scaled_from_check_temperature": runaway["baseline"]["L_max_at_T_ref"] * ((TC - T_next) / (TC - T_CHECK)) ** 2}
 
     # ---- 整理 3 ----
     A, lam, form = float(DM["amplitude"]), float(DM["decay"]), DM["form"]
@@ -219,14 +252,16 @@ def main():
     Tr = np.linspace(8.0, 8.44, 100)
     for k, name in enumerate(variants):
         rr = runaway[name]
+        if rr["T_ref_K"] is None:
+            continue
         ax[2].semilogy(Tr, rr["L_max_at_T_ref"] * ((TC - Tr) / (TC - rr["T_ref_K"])) ** 2, f"C{k}-",
                        label=f"{name}: onset {rr['T_runaway_K']:.2f} K")
         ax[2].plot(rr["T_ref_K"], rr["L_max_at_T_ref"], f"C{k}o")
-    ax[2].plot(8.33, L833, "C0x", label="baseline, direct check")
+    ax[2].plot(T_next, L_next, "C0x", label="baseline, direct check")
     ax[2].axhline(1.0, color="k", lw=0.8)
     ax[2].axvline(8.09, color="0.5", ls=":")
     ax[2].text(8.095, 14, "paper: 8.09 K", fontsize=8, color="0.4")
-    ax[2].set(xlabel="T (K)", ylabel="maximum loop gain along the bias sweep", ylim=(0.01, 30),
+    ax[2].set(xlabel="T (K)", ylabel="maximum loop gain along the bias sweep", ylim=(0.01, 100),
               title="(c) Thermal runaway onset (loop gain = 1)")
     ax[2].legend(fontsize=7, loc="lower left")
     fig.savefig(figdir / "m3_critical_current.png", dpi=200)
@@ -289,7 +324,7 @@ def main():
     print("模型峰值 dV/dT (mV/K)：", {k: round(v, 2) for k, v in cc["model_peak_dVdT_mV_per_K"].items()})
     print("是否跳变：", cc["model_has_jump"])
     for n, r in runaway.items():
-        print(f"  {n:38s} L_max({r['T_ref_K']}) = {r['L_max_at_T_ref']:.2f}，连续 {r['continuous']}，失控起始 {r['T_runaway_K']:.2f} K")
+        print(f"  {n:52s} 参考 {r['T_ref_K']} K，L_max = {r['L_max_at_T_ref']}，I/I_c = {r['bias_over_Ic_at_L_max']}，失控起始 {r['T_runaway_K']}，区间 {r['bracket_K']}")
     print("L ∝ ΔT² 核对：", {k: round(float(v), 3) for k, v in cc["scaling_check"].items()})
     d = out["demodulation"]
     print(f"解调：c1 = {c1:.4f}，c2 = {c2:.4f}；X2 变号处 I/I_c = {np.round(sign_change, 3).tolist()}；X1 恒正 {d['X1_strong_always_positive']}")
