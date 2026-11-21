@@ -550,9 +550,12 @@ class Prepared:
     notes: list
 
 
-def prepare(scan: Scan, binning=None) -> Prepared:
+def prepare(scan: Scan, binning=None, shifts=None) -> Prepared:
     """读进来的数据 → 可以分析的形式。步骤见模块开头的说明。binning = (by, bx)；不给时只在像素不是正方形、
     而且长宽比是整数的时候自动合并成正方形。
+
+    shifts：(N, 2)，各幅图里的图样相对 device.centre 所指位置的位移（合并以后的数据像素，行、列）。只在没有形貌通道时用：
+    位移是用别的办法定的（比如信号的边缘，scripts/run_m9.py）。整数部分照样用平移数组去掉，亚像素部分交给模型。
 
     器件的位置：setup.yaml 里给的 device.centre 指的是参考图（温度最低的那幅）里窄桥中心的位置；写 auto 或不写时，
     在对齐以后各幅图平均的形貌上定位，再减去各幅图位移的平均，换算到参考图上。
@@ -607,6 +610,20 @@ def prepare(scan: Scan, binning=None) -> Prepared:
         reg = {"method": "phase correlation and least-squares refinement on the topography; whole-pixel part removed by shifting the arrays",
                "shifts_px": shifts.tolist(), "applied_px": whole.tolist(), "rest_px": rest.tolist(),
                "rest_spread_px": float(np.abs(rest - rest.mean(axis=0)).max())}
+    elif shifts is not None:
+        shifts = np.asarray(shifts, float)
+        if shifts.shape != (n, 2) or not np.all(np.isfinite(shifts)):
+            raise ValueError(f"shifts 要给每幅图一对有限的数（行, 列），形状 ({n}, 2)；给的是 {shifts.shape}")
+        if transposed:
+            shifts = shifts[:, ::-1]
+        whole, _, _ = integer_alignment(shifts)
+        rest = shifts - whole
+        stack = np.array([shift_frame(np.where(valid[k], stack[k], np.nan), whole[k], np.nan) for k in range(n)])
+        valid = np.isfinite(stack)
+        reg = {"method": "shifts given by the caller (not measured on a topography channel); whole-pixel part removed by shifting the arrays",
+               "shifts_px": shifts.tolist(), "applied_px": whole.tolist(), "rest_px": rest.tolist(),
+               "rest_spread_px": float(np.abs(rest - rest.mean(axis=0)).max())}
+        notes.append("没有形貌通道：各幅图之间的位移是调用者给的，不是在形貌上量出来的")
     else:
         notes.append("没有形貌通道：各幅图之间的漂移没有校正")
     common = valid.all(axis=0)
@@ -811,7 +828,7 @@ P_FLOOR = 1e-4                           # 先验权重 p = |j|²（窄桥里是
 FLAG_LIMITS = {"centroid_over_width": 0.08, "tilt_deg": 0.8, "quiet_excess": 1.3, "healing_ratio": 1.3, "misfit_over_signal": 0.10}
 
 
-def analyze(scan: Scan, healing=None, cutoff=None, mode="auto", whiten=True, settings=None, binning=None, refine=None):
+def analyze(scan: Scan, healing=None, cutoff=None, mode="auto", whiten=True, settings=None, binning=None, refine=None, shifts=None, keep=False):
     """对一组扫描图做自校准的反卷积。返回结果的字典：Tc 图等在模型网格上（间距 res["grid"]["h"]，覆盖扫描窗口），
     取向与输入的图相同。
 
@@ -820,12 +837,15 @@ def analyze(scan: Scan, healing=None, cutoff=None, mode="auto", whiten=True, set
     用 "tc"，否则用 "frames"。whiten：按逐行偏移白化（要知道快轴）。
     refine（参数，不在 settings 里）：模型网格比数据细几倍；默认取使模型间距不超过 settings["model_pixel"] 的最小整数。
     refine=1 再加 settings={"quantum": 很大的数}（各幅图的亚像素位移当成零）就退回"只按整数像素对齐"的做法。
+    shifts：没有形貌通道时由调用者给的各幅图的位移，见 prepare。
+    keep：True 时结果里多一项 "internal"（反卷积算符、模型网格上的器件坐标、数据、噪声等），给事后的检查用（scripts/run_m9.py）；
+    这些都在"窄桥沿 x"的取向下，占内存，summary 不读它。
     """
     cfg = {**DEFAULTS, **(settings or {})}
     tip_given = bool(scan.meta.get("tip_radius"))
     if tip_given:
         cfg["tip_radius"] = float(scan.meta["tip_radius"])
-    p = prepare(scan, binning=binning)
+    p = prepare(scan, binning=binning, shifts=shifts)
     flags, notes = [], list(p.notes)
     if not tip_given:
         notes.append(f"setup.yaml 里没有 tip_radius：用了 {cfg['tip_radius'] * 1e9:.0f} nm（ASSUMED）")
@@ -937,6 +957,9 @@ def analyze(scan: Scan, healing=None, cutoff=None, mode="auto", whiten=True, set
                      f"{fs['peak_in_first_frame']} 个在最冷的一幅图上最大（转变温度可能低于它，区间的下端空着），"
                      f"{fs['peak_in_last_frame']} 个在最热的一幅图上最大（上端空着）")
     out["w"] = back(np.where(geom.mask, w, np.nan))
+    if keep:
+        out["internal"] = {"dec": dec, "w": w, "data": data, "weights": weights, "rho": rho, "fast_axis": fa_fit, "cutoff": cut, "Uc": Uc, "Vc": Vc,
+                           "bridge": bridge, "lengths": lengths, "origin": origin, "margin": margin, "noise_for_fit": noise if use_whitening else None}
     out["diagnostics"] = diagnostics(p, dec, data, w, noise, fa_fit, est, L, healing is not None, device, margin, rq, centre)
     flags += out["diagnostics"].pop("flags")
     out["flags"], out["notes"], out["settings"] = flags, notes, {k: (list(v) if isinstance(v, tuple) else v) for k, v in cfg.items()}

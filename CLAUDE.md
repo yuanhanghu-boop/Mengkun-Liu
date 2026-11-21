@@ -73,3 +73,9 @@ WP1 电–热正向模型（地基）→ WP2 读出前端稳定性与噪声、WP
 - Fig. 2(a) 是七幅图（6.70、7.35、7.79、8.01、8.25、8.33、8.48 K）斜着叠在一起，色标 0–50 nA 两端截断；数字化脚本 `scripts/digitize_fig2a.py`，输出在被忽略的 `data/fig2a/`，图和二维数组都不入库。
 - 核实方式：arXiv:2504.14547 的 PDF 文本层和内嵌图片（`pdfimages`）。
 
+## 已核实的论文原文和图（2026-11-21，M9）
+
+- 器件的结构：Fig. 1(c) 图注和 SI 第 3 节都说，窄桥和引线是用刻出来的沟槽从整片 Nb 膜里隔出来的（"trench that separate the active region and inactive region of the Nb film"；"both isolated from the rest of the Nb film"），SI Fig. S2 的 SEM 图上看得到沟槽。**论文的虚线轮廓以外不是裸衬底，是沟槽，再往外是不通电的 Nb 膜。** 本项目 M1–M8 的模型假设轮廓以外没有吸收体，与此不符；改模型属于改物理假设，要 Henry 定。
+- 论文没有说 Fig. 2(a) 的各幅图之间是否对齐、平滑或插值过；两个缺陷只说"exhibiting lower NFPC responses"，没有说转变温度低。
+- 核实方式：arXiv:2504.14547 的 PDF 文本层（pdftotext）和 SI 第 16 页的内嵌图片（pdfimages）；原句记在 `docs/references.md` 末尾。
+

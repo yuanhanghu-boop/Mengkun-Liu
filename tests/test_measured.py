@@ -333,6 +333,32 @@ def test_wrong_mask_position_and_wrong_healing_length_are_flagged(small, tmp_pat
     assert any("热化长度" in f for f in res["flags"])
 
 
+def test_shifts_given_by_the_caller_stand_in_for_the_topography(small, tmp_path):
+    """没有形貌通道而各幅图有漂移：把各幅图的位移交给 analyze，窄桥里的误差明显小于不校正时的，也没有报警；位移的形状不对就报错。"""
+    cfg, g = small["cfg"], small["g"]
+    info = ms.demo_scan(tmp_path, small["sample"], cfg, snr=100.0, drop=(), crop_half=1.05e-6, missing_rows=0, seed=5, topography=False, give_centre=True)
+    scan = ms.load_scan(tmp_path)
+    true = np.array(info["true_shifts_px"], float)                      # 各幅图的图样相对 device.centre 所指位置的位移（数据像素）
+    assert scan.topo is None and np.abs(true).max() >= 1.0
+    err = {}
+    for name, shifts in (("given", true), ("ignored", None)):
+        res = ms.analyze(scan, healing=small["L"], cutoff=85e-9, shifts=shifts)
+        truth = ms.demo_truth(small["tc"], g.mask, info, res)
+        u = res["grid"]["U"]
+        core = np.isfinite(truth) & np.isfinite(res["tc"]) & (np.abs(u) < 0.4e-6) & (np.abs(u - 0.2e-6) > 0.25e-6)
+        err[name] = np.sqrt(np.mean((res["tc"] - truth)[core] ** 2))
+        reg = res["prepared"].registration
+        if name == "given":
+            assert "given by the caller" in reg["method"] and np.allclose(reg["shifts_px"], true) and res["flags"] == []
+            assert np.abs(np.array(reg["rest_px"]) - (true - np.array(reg["applied_px"]))).max() < 1e-12
+            assert any("调用者给的" in note for note in res["notes"])
+        else:
+            assert reg["method"] == "none" and res["flags"]             # 不校正：诊断量报警
+    assert err["given"] < 0.02 and err["ignored"] > 1.5 * err["given"]
+    with pytest.raises(ValueError, match="shifts"):
+        ms.analyze(scan, healing=small["L"], cutoff=85e-9, shifts=true[:-1])
+
+
 def test_sparse_temperatures_fall_back_to_frame_by_frame_deconvolution(small, tmp_path):
     """温度间隔超过 4 个转变宽度时不出 Tc 图，只给每幅图的灵敏度图和每个像素转变温度所在的区间。"""
     cfg = small["cfg"]

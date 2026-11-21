@@ -221,3 +221,17 @@ arXiv 论文读的是全文；条目里注明 not opened、search snippet 或 bi
 - SI 第 4 节（Temperature calibration）：样品温度与温度计读数的关系取 T_sample = (T_raw^α + ΔT^α)^(1/α)，"With two anchor points, we have α = 1.398 and ΔT ~ 5.224 K"。两个锚点是 50 nm 厚的 Nb 的 8.5 K 和 20 nm 厚样品的 6.7 K。文本层里这个式子的上下标是乱的，式子的形式按简介第 4 节和上下文（高温极限 T_sample = T_raw，低温趋于 ΔT）确定。
 - Fig. 2(a)、2(b) 上画的器件轮廓（digitized）：窄桥宽 0.195 μm、长 1.30 μm，展宽段每侧的斜率 0.30（一条边 0.31）。由两个代理分别从图上读出，两幅图一致。读法和数字见 `scripts/digitize_fig2a.py` 和 `data/digitized/README.md`。
 
+### M9 用到的论文原文和图（2026-11-21）
+
+出处同上（arXiv:2504.14547 v1 的 PDF 文本层和内嵌图片；SEM 图是 SI 第 16 页的内嵌图片，用 `pdfimages` 取出，不入库）。
+
+- Fig. 1(c) 的图注："The double dashed line in the middle panel indicates the location for the lithographically defined trench that separate the active region and inactive region of the Nb film. The inset shows the AFM image of the Nb nanobridge structure."
+- SI 第 3 节（Fabrication）："The sub-micron bridge structures are then defined using electron-beam lithography (EBL) followed by reactive ion etching (RIE) to create narrow constrictions connected to wiring pads, both isolated from the rest of the Nb film (See Fig. S2)."衬底是 Si/SiO₂。
+- SI Fig. S2（"SEM image of Nb nanobridge"）：器件由两条刻出来的窄沟槽围成，沟槽以外仍是 Nb 膜；下半幅（比例尺 1 μm）里两条沟槽在中间靠拢，夹出窄桥。沟槽的宽度从图上目测约 0.15–0.25 μm（图很噪，没有数字化）。
+- 所以：论文的虚线轮廓以外不是裸露的衬底，而是一条沟槽，再往外是不通电的 Nb 膜（论文叫 inactive region）。本项目 M1–M8 的模型假设轮廓以外没有吸收体，与样品的结构不符；M9 记下这一点，没有改模型。
+- 正文："The width of the bridge, 200 nm, is intentionally comparable to the coherence length of the Cooper pairs in Nb (50 ~ 100 nm)"。
+- Fig. 2 的图注："(a) NFPC response of the Nb nanobridge structure same as in Fig. 1(c) at various temperatures. The structure is outlined by black dashed lines. The incident light is at 880 cm-1 with 10 µW power, and the bias current is ~10 µA. (b) Transition edge temperature map of the Nb nanobridge, extracted from the data in (a)."图注和正文都没有说各幅图之间是否做过对齐、平滑或插值（全文检索 drift、align、smooth、filter、interpolat 都没有用在图像上）。
+- 正文，Fig. 2(b) 的做法："we map the spatially resolved transition edge temperature by locating the temperature where the NFPC signal is maximized"。
+- 正文，两个缺陷："two defects (labeled in Fig. 2(a)) appear in NFPC mapping at the top and bottom sections of the weak-link nanobridge, exhibiting lower NFPC responses [27]"。论文只说它们的光电流响应低，没有说是转变温度低。
+- SI 第 1 节：光电流在针尖振动频率的一次或二次谐波上解调（"the 1st or 2nd order photocurrent signal (NFPC at Ω or 2Ω)"）；针尖是镀金的 Akiyama 探针，针尖半径约 20 nm。
+
