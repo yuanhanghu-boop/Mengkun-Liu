@@ -10,6 +10,7 @@
                                      针尖核、热化长度、背景、截止长度）；随热化长度变的那些量；尾巴对"源区多长、热化长度多长"
                                      的分辨能力。要先跑 simple
   python scripts/run_m9.py emulate   已知答案的仿真数据（只有数字化的毛病，或再加一种不符）照 M8 的原样分析（约 6 分钟）。要先跑 model
+  python scripts/run_m9.py defects   三种缺陷（转变温度低、没有灵敏度、吸收少）在沿轴线的剖面上各是什么样子（仿真，约 2 分钟）
   python scripts/run_m9.py tables    把结果排成表格（Markdown，打印到屏幕）
   python scripts/run_m9.py figure    画 figures/m9_fig2a_check.png（只有一维的剖面和汇总量，没有论文的图）
 
@@ -17,9 +18,10 @@
 （本项目的假设；另算论文 SI 假设的 0.5 μm）。别的配置都只是"改一样看变多少"，不从里面挑最好的。
 """
 import argparse
+import contextlib
 import dataclasses
-import gc
 import json
+import multiprocessing
 import sys
 import time
 from pathlib import Path
@@ -51,7 +53,7 @@ REGIONS = {"bridge": (-0.5e-6, 0.5e-6), "left end": (-0.9e-6, -0.5e-6), "right e
            "right neck": (0.9e-6, 1.5e-6), "left far taper": (-2.3e-6, -1.5e-6), "right far taper": (1.5e-6, 2.3e-6)}
 BASE_BAND = (0.2e-6, 0.35e-6)  # 边缘以外这个范围里的中位数当作那一侧的本底
 FAR_OUTSIDE = 0.45e-6          # 离虚线轮廓这么远以外的像素算"轮廓以外的远处"
-AXIAL_HALF_WIDTH = 0.12e-6     # 沿轴线的剖面：离轮廓中线这么远以内的像素取平均（比轮廓半宽加最大的横向位移宽）
+AXIAL_HALF_WIDTH = 0.12e-6     # 沿轴线的剖面：离信号中线（轮廓中线加这幅图的横向偏移）这么远以内的像素取平均
 DIP_HALF_WINDOW = 0.2e-6       # 在论文箭头所指位置两侧这么远以内找凹陷
 DIP_SHOULDER = 0.3e-6          # 凹陷两侧这么远以内的最大值算"肩"
 DIP_SMOOTH = 3                 # 找凹陷前沿桥做 3 个像素（60 nm）的滑动平均
@@ -64,7 +66,10 @@ PRIMARY = {"healing": 0.86e-6, "tip_radius": 20e-9, "cutoff": 155e-9}
 HEALINGS = (0.5e-6, 0.86e-6, 1.27e-6, 2.0e-6)
 ZONE_HALF = 1.25e-6            # 仿真真值里"低转变温度区"的半长（论文 Fig. 2(b) 的数字化读数）
 ZONE_HIGH_FROM = 3             # 仿真真值里，别处（展宽段）从第几幅图起才有灵敏度：8.01 K 起。6.70–7.79 K 只有低转变温度区在响应
-MULT_NOISE = 0.13              # 仿真里的乘性噪声（主配置的残差随信号大小的变化大致是这个比例；见报告）
+MULT_NOISE = 0.13              # 仿真里的乘性噪声，ASSUMED：大小是按真的图主配置下窄桥内部的残差选的（所以它"对得上"不是独立的证据）
+DEFECT_HALVES = (0.1e-6, 0.2e-6)  # 三种缺陷的仿真：缺陷沿桥的半长（横向占满桥宽），两种大小；位置取真的图上两个凹陷的最小值处
+DEFECT_TC_SHIFT = 0.3          # K：转变温度型缺陷里，局部的灵敏度–温度曲线往低温挪这么多（M6 的缺陷深度是 0.15–0.4 K）
+DEFECT_ABSORPTION = 0.5        # 吸收型缺陷：针尖在缺陷上方时信号乘这个数
 TAIL_SOURCES = (0.65e-6, 0.8e-6, 0.95e-6, 1.1e-6, 1.25e-6, 1.4e-6)
 TAIL_LENGTHS = np.geomspace(0.3e-6, 2.5e-6, 10)
 TAIL_FRAMES = (0, 1, 2)        # 6.70、7.35、7.79 K：整片膜的转变还没开始
@@ -196,9 +201,9 @@ def edge_regions(frame, f: Frames, bins=None):
     return t, regions
 
 
-def axial_profile(frame, f: Frames, half_width=AXIAL_HALF_WIDTH):
-    """沿桥的剖面：离轮廓中线 half_width 以内的像素取平均（宽到盖住各幅图的横向位移，所以不用先对齐）。"""
-    block = np.where(np.abs(f.V - 0.5 * (f.e_lo + f.e_hi)[None, :]) < half_width, frame, np.nan)
+def axial_profile(frame, f: Frames, offset=0.0, half_width=AXIAL_HALF_WIDTH):
+    """沿桥的剖面：离信号中线 half_width 以内的像素取平均。信号中线 = 轮廓中线 + 这幅图的横向偏移 offset。"""
+    block = np.where(np.abs(f.V - 0.5 * (f.e_lo + f.e_hi)[None, :] - offset) < half_width, frame, np.nan)
     n = np.isfinite(block).sum(axis=0)
     return np.where(n >= 2, np.nansum(block, axis=0) / np.maximum(n, 1), np.nan)
 
@@ -239,7 +244,8 @@ def arrow_targets(f: Frames, k):
     """论文在第 k 幅图（7.79 K）上用箭头标出的两个缺陷的大致位置（沿桥的坐标）。
 
     箭头和 'defects' 字样在数字化时记成了无效像素，而且只在这一幅图里无效。靠近窄桥的两团无效像素就是两个箭头；
-    从一团的重心指向它离轴线最近的点（箭头尖），延长到轴线上，就是箭头所指的位置。这个读法不看信号。
+    过一团的重心、沿它的主轴（箭杆的方向）延长到轴线上，就是箭头所指的位置。这个读法不看信号，准到约 ±0.05 μm
+    （直接在论文图上拟合箭杆得到 −0.56 和 +0.53–0.55 μm）。
     """
     others = [j for j in range(len(f.temps)) if j != k and j != len(f.temps) - 1]
     only = (~f.valid[k]) & f.valid[others].all(axis=0)
@@ -250,9 +256,8 @@ def arrow_targets(f: Frames, k):
         if not 60 <= sel.sum() <= 400 or np.abs(f.V[sel]).min() > 0.3e-6:
             continue
         uu, vv = f.U[sel], f.V[sel]
-        j = int(np.argmin(np.abs(vv)))
-        du, dv = uu[j] - uu.mean(), vv[j] - vv.mean()
-        out.append(float(uu[j] - du / dv * vv[j]) if abs(dv) > 1e-9 else float(uu[j]))
+        du, dv = np.linalg.eigh(np.cov(np.vstack([uu - uu.mean(), vv - vv.mean()])))[1][:, -1]      # 像素团的主轴（箭杆的方向）
+        out.append(float(uu.mean() - du / dv * vv.mean()) if abs(dv) > 1e-9 else float(uu.mean()))
     return sorted(out)
 
 
@@ -292,6 +297,19 @@ def correlated_noise(shape, rho_x, rho_y, rng):
     pad = 12
     z = gaussian_filter(rng.standard_normal((shape[0] + 2 * pad, shape[1] + 2 * pad)), (width(rho_y), width(rho_x)), mode="wrap")[pad:-pad, pad:-pad]
     return z / z.std()
+
+
+def calibrate_latent_correlation(shape, select, target, mu, sigma, rng, rounds=4):
+    """截断以前的相关系数取多少，才能让"截在 0、量化以后"在 select 的像素上量到的相邻像素相关系数等于 target = (ρx, ρy)。
+
+    截断会把相关系数压低，所以直接把量到的值当作截断以前的值会偏小。每一轮：造一幅场，截断、量化，量相关系数，把差补到输入上。
+    """
+    latent = np.array(target, float)
+    for _ in range(rounds):
+        z = np.round(np.clip(mu + sigma * correlated_noise(shape, latent[0], latent[1], rng), 0.0, 50.0) / LEVEL) * LEVEL
+        got = np.array([lag_correlation(z, select, 1, 1), lag_correlation(z, select, 1, 0)])
+        latent = np.clip(latent + (np.array(target) - got), 0.01, 0.98)
+    return latent
 
 
 def digitize_like(signal, noise, valid):
@@ -371,8 +389,13 @@ def stage_simple(f: Frames, seed=0):
             fits[k, s] = mu, sg
             row[name] = {"pixels": int(len(vals)), "mean_nA": r4(vals.mean()), "zero_fraction": r4(zero), "fit_mean_nA": r4(mu), "fit_sigma_nA": r4(sg)}
         outside.append(row)
+    sens = []
+    for k in range(n):
+        vals = f.data[k][sides["plus_v"] & f.valid[k]]
+        sens.append([r4(censored_normal_fit(vals, c)[1]) for c in (0.1, 0.3, 0.5)])
     out["outside"] = {"what": f"离虚线轮廓 {FAR_OUTSIDE * 1e6:.2f} μm 以外的像素，按在轮廓的哪一侧分开。fit_*：把数值看成截在 0 处的正态分布（色标把不高于 0 的值都画成白色）"
-                              "做最大似然拟合，得到截断之前的平均值和标准差", "frames": outside}
+                              "做最大似然拟合，得到截断之前的平均值和标准差。sigma_vs_censoring_point：+v 一侧，截断点取 0.1 / 0.3 / 0.5 nA 时拟合的标准差"
+                              "（数字化时插值过，0.1–0.4 nA 的值一部分其实是白色）", "frames": outside, "sigma_vs_censoring_point_nA": sens}
     # 3 各幅图信号的边缘相对虚线轮廓的位置
     geo, offsets = {}, np.zeros(n)
     for k in range(n):
@@ -405,10 +428,10 @@ def stage_simple(f: Frames, seed=0):
     out["transverse_bridge"] = {"what": "窄桥中段（|u| < 0.5 μm）平均的横向剖面，nA；v 是离轮廓中线的距离", "v_nm": r4s(f.v[keep_v] * 1e9),
                                 "outline_edges_nm": [r4(np.mean(f.e_lo[cols]) * 1e9), r4(np.mean(f.e_hi[cols]) * 1e9)],
                                 "profile_nA": [r4s(column_profile(f.data[k], cols)[keep_v]) for k in range(n)]}
-    out["beside_bridge"] = {"what": "窄桥中段的横向剖面在轮廓以外：离信号边缘 0.1–0.45 μm 之间的最小值和它的位置，以及 0.45–0.9 μm 处的平均水平"
-                                    "（边缘的位置已按这幅图的横向偏移修正）", "frames": trench}
+    out["beside_bridge"] = {"what": "窄桥中段的横向剖面在轮廓以外：离按这幅图的横向偏移挪过的虚线轮廓边缘 0.1–0.45 μm 之间的最小值和它的位置，"
+                                    "以及 0.45–0.9 μm 处的平均水平。信号的边缘比这条线还往外 0–34 nm（每侧多出的宽度），没有算进去", "frames": trench}
     # 5 沿轴线的剖面、两个凹陷、归一化的尾巴
-    prof = np.array([axial_profile(f.data[k], f) for k in range(n)])
+    prof = np.array([axial_profile(f.data[k], f, offsets[k]) for k in range(n)])
     sm = np.array([smooth(q, DIP_SMOOTH) for q in prof])
     k_arrow = int(np.argmin(np.abs(f.temps - 7.79)))
     targets = arrow_targets(f, k_arrow)
@@ -470,21 +493,26 @@ def stage_simple(f: Frames, seed=0):
         one, s2 = m8_quiet_excess(stack0[k:k + 1], f.mask, f.valid[k], margin)
         frames.append({"T_K": r4(f.temps[k]), "lag1_along_x": r4(r1x), "lag1_along_y": r4(r1y), "lag2_along_x": r4(r2x), "zero_fraction": r4(np.mean(f.data[k][q] < CENSOR_AT)),
                        "sigma_second_difference_nA": r4(s2), "ratio_this_frame": r4(one), "ratio_expected_from_correlation": r4(np.sqrt(6.0 / max(6.0 - 8.0 * r1x + 2.0 * r2x, 1e-6)))})
-    # 零假设：薄膜上的信号照旧（不动），轮廓以外的像素换成"相关的正态噪声，截在 0，量化"；平均值和标准差取两侧拟合值里标准差较小的一侧
+    # 零假设：薄膜上的信号照旧（不动），轮廓以外的像素换成"相关的正态噪声，截在 0，量化"；平均值和标准差取两侧拟合值里标准差较小的一侧。
+    # 截断以前的相关系数调到"截断、量化以后量到的与图上的相同"
     quiet_side = np.argmin(np.where(np.isfinite(fits[:, :, 1]), fits[:, :, 1], np.inf), axis=1)
     mu, sg = fits[np.arange(n), quiet_side, 0], fits[np.arange(n), quiet_side, 1]
-    null_values, null_frames = [], []
+    latent = np.array([calibrate_latent_correlation(f.mask.shape, quiet & f.valid[k], rho[k], mu[k], sg[k], rng) for k in range(n)])
+    null_values, null_frames, null_rho = [], [], []
     for _ in range(20):
         sim = stack0.copy()
         for k in range(n):
-            z = correlated_noise(f.mask.shape, rho[k, 0], rho[k, 1], rng)
+            z = correlated_noise(f.mask.shape, latent[k, 0], latent[k, 1], rng)
             field = np.round(np.clip(mu[k] + sg[k] * z, 0.0, 50.0) / LEVEL) * LEVEL
             sim[k] = np.where(~f.mask & f.valid[k], field, sim[k])
+        null_rho.append([lag_correlation(np.where(f.valid[k], sim[k], np.nan), quiet & f.valid[k], 1, 1) for k in range(n)])
         null_values.append(m8_quiet_excess(sim, f.mask, common, margin)[0])
         null_frames.append([m8_quiet_excess(sim[k:k + 1], f.mask, f.valid[k], margin)[0] for k in range(n)])
     null_frames = np.array(null_frames)
     out["noise"] = {"what": "M8 的诊断量 quiet_excess = 离薄膜远的像素上（扣掉每行的平均）的方均根 / 二阶差分给的 σ；白噪声下是 1，界限 1.3。"
-                            "null：轮廓以外的像素换成相邻像素相关的正态噪声（相关系数、平均值、标准差取这幅图量出来的），截在 0 并量化，其余不动，重复 20 次",
+                            "null：轮廓以外的像素换成相邻像素相关的正态噪声，截在 0 并量化，其余不动，重复 20 次。噪声的平均值、标准差取这幅图上截断正态拟合的值；"
+                            "截断以前的相关系数（latent_correlation）调到截断、量化以后量到的与图上的相同",
+                    "latent_correlation_x": r4s(latent[:, 0]), "latent_correlation_y": r4s(latent[:, 1]), "null_lag1_along_x": r4s(np.mean(null_rho, axis=0)),
                     "margin_px": margin, "observed_pooled": r4(observed), "sigma_second_difference_pooled_nA": r4(sigma_d2),
                     "null_pooled_mean": r4(np.mean(null_values)), "null_pooled_min_max": [r4(np.min(null_values)), r4(np.max(null_values))],
                     "null_per_frame_mean": r4s(null_frames.mean(axis=0)), "noise_mean_used_nA": r4s(mu), "noise_sigma_used_nA": r4s(sg), "frames": frames}
@@ -532,28 +560,33 @@ def regions_for_residual(f: Frames, dips_um):
                "taper interior": interior & ~bridge}
 
 
-def residual_summary(res, f: Frames, E, regions):
-    """一次分析的残差，在固定的像素集 E 上（模型够不着的像素，预测算 0）。各幅图按分析时挪动的整数像素把 E 跟着挪过去。"""
+def residual_summary(res, f: Frames, E, regions, reference=None):
+    """一次分析的残差，在固定的像素集 E 上（模型够不着的像素，预测算 0）。各幅图按分析时挪动的整数像素把 E 跟着挪过去。
+
+    reference：分母用的信号（原始取向、没有挪动的整叠图）。分析的是改过的数据时（比如扣了本底）给原来的数据，
+    这样"没解释掉 / 信号"的分母与别的配置相同；不给就用分析的数据本身。
+    """
     I, p = res["internal"], res["prepared"]
     data, pred = I["data"], I["dec"].blur(I["w"])
     whole = np.asarray(p.registration["applied_px"], int)
     move = lambda a, k: ms.shift_frame(a, whole[k], False)
     n = len(f.temps)
     resid = data - np.where(np.isfinite(pred), pred, 0.0)
+    signal = data if reference is None else np.array([ms.shift_frame(reference[k], whole[k], np.nan) for k in range(n)])
     sse = {name: 0.0 for name in regions}
     ss_signal = {name: 0.0 for name in regions}
     count = {name: 0 for name in regions}
     per_frame = []
     for k in range(n):
-        ok = np.isfinite(data[k])
+        ok = np.isfinite(data[k]) & np.isfinite(signal[k])
         a = b = 0.0
         for name, sel in regions.items():
             s = move(sel, k) & ok
             sse[name] += float((resid[k][s] ** 2).sum())
-            ss_signal[name] += float((data[k][s] ** 2).sum())
+            ss_signal[name] += float((signal[k][s] ** 2).sum())
             count[name] += int(s.sum())
             a += float((resid[k][s] ** 2).sum())
-            b += float((data[k][s] ** 2).sum())
+            b += float((signal[k][s] ** 2).sum())
         per_frame.append(np.sqrt(a / b) if b > 0 else np.nan)
     total, total_signal = sum(sse.values()), sum(ss_signal.values())
     return {"unexplained_over_signal": r4(np.sqrt(total / total_signal)), "unexplained_per_frame": r4s(per_frame),
@@ -598,12 +631,14 @@ def model_summaries(res, f: Frames):
             "axial_sensitivity": {"u_um": r4s(0.5 * (tb[1:] + tb[:-1]) * 1e6), "over_max": [r4s(row / scale) for row in coarse]}}
 
 
-def zone_truth(dec, Uc, data, valid, zone_half=ZONE_HALF, high_from=ZONE_HIGH_FROM):
+def zone_truth(dec, Uc, data, valid, bridge_pixels, zone_half=ZONE_HALF, high_from=ZONE_HIGH_FROM):
     """已知答案的仿真真值：单元灵敏度 = 电流密度平方的权重 × 每幅图两个系数（|u| < zone_half 的"低转变温度区"一个，别处一个）。
 
     两个系数用非负最小二乘对着数据定，只是为了让仿真数据的大小像真的；真值本身只有每幅图两个数，没有缺陷、没有横向结构。
-    前 high_from 幅图（6.70–7.79 K）里"别处"的系数定为零：这些温度上只有低转变温度区有灵敏度，区外的信号全是热扩散的尾巴。
-    返回 (预测的信号 (N, ny, nx)，模型够不着的像素是 0；每幅图的两个系数)。
+    前 high_from 幅图（6.70–7.79 K）里"别处"的系数定为零：这些温度上只有低转变温度区有灵敏度，区外的信号全是热扩散的尾巴；
+    这几幅的系数只对着窄桥上的像素（bridge_pixels，数据网格）定，使窄桥上的信号与真的图一样大（对着整幅图定的话，
+    为了凑真的图上那条长尾巴，窄桥会被抬高到色标的上限以外）。
+    返回 (预测的信号 (N, ny, nx)，模型够不着的像素是 0；每幅图的两个系数；真值的灵敏度图 (N, my, mx))。
     """
     mask = dec.mask
     p_map = np.zeros(mask.shape)
@@ -611,16 +646,51 @@ def zone_truth(dec, Uc, data, valid, zone_half=ZONE_HALF, high_from=ZONE_HIGH_FR
     low = np.abs(Uc) < zone_half
     n = len(data)
     basis = [dec.blur(np.repeat(np.where(sel, p_map, 0.0)[None], n, axis=0)) for sel in (mask & low, mask & ~low)]
-    out, amps = np.zeros(data.shape), []
+    out, amps, w = np.zeros(data.shape), [], np.zeros((n, *mask.shape))
     for k in range(n):
         ok = valid[k] & np.isfinite(basis[0][k]) & np.isfinite(data[k])
         if k < high_from:
+            ok &= bridge_pixels
             a = np.array([nnls(basis[0][k][ok][:, None], data[k][ok])[0][0], 0.0])
         else:
             a, _ = nnls(np.c_[basis[0][k][ok], basis[1][k][ok]], data[k][ok])
         amps.append(a.tolist())
         out[k] = np.where(np.isfinite(basis[0][k]), a[0] * basis[0][k] + a[1] * basis[1][k], 0.0)
-    return out, amps
+        w[k] = p_map * (a[0] * (mask & low) + a[1] * (mask & ~low))
+    return out, amps, w
+
+
+def defect_truths(dec, Uc, w, amps, temps, positions, f: Frames, half):
+    """同一个两区真值上加三种缺陷，看沿轴线的凹陷各是什么样子（真值已知，SYNTHETIC）。
+
+    缺陷是沿桥 ±half 的一段，横向占满，位置 positions（m）。三种：
+      tc          这一段的转变温度低 DEFECT_TC_SHIFT：它的灵敏度–温度曲线往低温挪（区内系数在温度上线性插值）；
+      dead        这一段没有灵敏度（"电流密度低 / 不参与"的极端情形）；
+      absorption  灵敏度不变，针尖在这一段上方时沉积的功率乘 DEFECT_ABSORPTION（信号在数据网格上乘这个数）。
+    返回 {名称: 信号 (N, ny, nx)}，模型够不着的像素是 0。
+    """
+    mask = dec.mask
+    section = mask & np.any([np.abs(Uc - u0) < half for u0 in positions], axis=0)
+    low = np.array([a[0] for a in amps])
+    shifted = np.interp(np.asarray(temps) + DEFECT_TC_SHIFT, temps, low, right=0.0)
+    p_map = np.zeros(mask.shape)
+    p_map[mask] = dec.p
+    blur = lambda maps: np.where(np.isfinite(b := dec.blur(maps)), b, 0.0)
+    w_tc = np.array([np.where(section, p_map * shifted[k], w[k]) for k in range(len(w))])
+    w_dead = np.where(section[None], 0.0, w)
+    over = np.any([np.abs(f.U - u0) < half for u0 in positions], axis=0)
+    return {"tc": blur(w_tc), "dead": blur(w_dead), "absorption": blur(w) * np.where(over, DEFECT_ABSORPTION, 1.0)[None]}
+
+
+@contextlib.contextmanager
+def flat_prior():
+    """临时把正则化的权重 p 换成处处是 1（不按电流密度的平方加权），只为检验"宽处拟合不上是不是权重造成的"。"""
+    original = ms.current_prior
+    ms.current_prior = lambda geom, Uc, bridge, angle, notes: (np.ones(geom.n), "flat (M9 test only)")
+    try:
+        yield
+    finally:
+        ms.current_prior = original
 
 
 def tail_profile(dec, geom, Uc, data, valid, f: Frames, whole):
@@ -666,85 +736,120 @@ def analyse(scan, **kw):
     return ms.analyze(scan, keep=True, settings={"tip_radius": kw.pop("tip_radius", PRIMARY["tip_radius"])}, **kw)
 
 
+def in_child(fn, *args):
+    """在分出去的子进程里跑 fn(*args)，返回它的结果。每次分析的矩阵分解占几个 GB，放在子进程里，跑完内存全部还给系统
+    （在同一个进程里连着跑十几次，即使主动回收，占用也越涨越高，会被系统杀掉）。"""
+    ctx = multiprocessing.get_context("fork")
+    recv, send = ctx.Pipe(duplex=False)
+
+    def target():
+        send.send(fn(*args))
+        send.close()
+
+    proc = ctx.Process(target=target)
+    proc.start()
+    send.close()
+    try:
+        result = recv.recv()
+    except EOFError:
+        proc.join()
+        raise RuntimeError(f"子进程没有返回结果（退出码 {proc.exitcode}）：多半是内存不够被系统杀掉了，不要同时跑别的分析") from None
+    proc.join()
+    return result
+
+
 def stage_model(f: Frames, simple, seed=1, log=print, quick=False):
-    rng = np.random.default_rng(seed)
     n = len(f.temps)
     dips_um = simple["dips"].get("arrow_targets_um")
     E, regions = regions_for_residual(f, dips_um)
     offsets_px = np.c_[np.array(simple["frame_offset_nm"]["values"]) * 1e-9 / f.h, np.zeros(n)]
     planes = np.array([background_plane(f, k) for k in range(n)])
     out = {"what": "用模型的检查。主配置：不平移、虚线轮廓、针尖核 20 nm、截止长度 155 nm、热化长度 0.86 μm。unexplained_over_signal 是在同一批像素上"
-                   "（虚线轮廓向外 100 nm 以内，模型够不着的像素预测算 0）残差的方均根 / 信号的方均根，各配置可以直接比",
+                   "（虚线轮廓向外 100 nm 以内，模型够不着的像素预测算 0）残差的方均根 / 原始信号的方均根，各配置可以直接比",
            "tail_lengths_um": r4s(TAIL_LENGTHS * 1e6), "evaluation_pixels": int(E.sum()), "frame_offsets_used_px": r4s(offsets_px[:, 0]),
            "background_plane_nA": [[r4(planes[k][0, 0]), r4(planes[k][-1, 0])] for k in range(n)]}
     P = PRIMARY
     configs = [  # 名称, 轮廓加宽, 传给 analyze 的参数, 数据
-        ("widen 80 nm", 80e-9, dict(healing=P["healing"], cutoff=P["cutoff"]), None),
-        ("L 2.0 um", 0.0, dict(healing=2.0e-6, cutoff=P["cutoff"]), None),
+        ("primary", 0.0, dict(healing=P["healing"], cutoff=P["cutoff"]), None),
         ("M8 default (L estimated)", 0.0, dict(), None),
         ("L 0.5 um", 0.0, dict(healing=0.5e-6, cutoff=P["cutoff"]), None),
         ("L 1.27 um", 0.0, dict(healing=1.27e-6, cutoff=P["cutoff"]), None),
+        ("L 2.0 um", 0.0, dict(healing=2.0e-6, cutoff=P["cutoff"]), None),
         ("frame offsets", 0.0, dict(healing=P["healing"], cutoff=P["cutoff"], shifts=offsets_px), None),
         ("widen 40 nm", 40e-9, dict(healing=P["healing"], cutoff=P["cutoff"]), None),
+        ("widen 80 nm", 80e-9, dict(healing=P["healing"], cutoff=P["cutoff"]), None),
         ("tip 60 nm", 0.0, dict(healing=P["healing"], cutoff=P["cutoff"], tip_radius=60e-9), None),
         ("background removed", 0.0, dict(healing=P["healing"], cutoff=P["cutoff"]), f.data - planes),
         ("cut-off 85 nm", 0.0, dict(healing=P["healing"], cutoff=85e-9), None),
-        ("primary", 0.0, dict(healing=P["healing"], cutoff=P["cutoff"]), None),          # 放在最后：算完留着给仿真用
+        ("flat prior", 0.0, dict(healing=P["healing"], cutoff=P["cutoff"]), None),         # 正则化不按电流密度的平方加权（只为检验）
     ]
-    if quick:                                                           # 只为走通流程：三个配置、两组仿真
-        configs = [c for c in configs if c[0] in ("widen 80 nm", "L 2.0 um", "primary")]
-    runs, truths, keep = {}, {}, None
-    for name, widen, kw, stack in configs:
+    if quick:                                                           # 只为走通流程：四个配置
+        configs = [c for c in configs if c[0] in ("widen 80 nm", "L 2.0 um", "L 0.5 um", "primary")]
+    bridge_pixels = f.mask & (np.abs(f.U) < 0.5e-6)
+    noise_fit = simple["noise"]
+    sigma, rho = np.array(noise_fit["noise_sigma_used_nA"]), np.c_[noise_fit["latent_correlation_x"], noise_fit["latent_correlation_y"]]
+
+    def one(name, widen, kw, stack):
+        """一个配置：分析、残差、随模型变的量；要给仿真当真值的配置另算真值的信号；主配置另算噪声的份额和尾巴。"""
         t0 = time.time()
         scan = with_outline(f.scan, widen)
         if stack is not None:
             scan = with_stack(scan, stack)
-        res = analyse(scan, **kw)
-        entry = {"m8": m8_numbers(res), **residual_summary(res, f, E, regions)[0]}
-        if name in ("primary", "L 0.5 um", "L 1.27 um", "L 2.0 um", "background removed", "frame offsets"):
+        if name == "flat prior":
+            with flat_prior():
+                res = analyse(scan, **kw)
+        else:
+            res = analyse(scan, **kw)
+        summary, resid = residual_summary(res, f, E, regions, reference=None if stack is None else f.data)
+        entry = {"m8": m8_numbers(res), **summary}
+        if name in ("primary", "L 0.5 um", "L 1.27 um", "L 2.0 um", "background removed", "frame offsets", "flat prior"):
             entry["model"] = model_summaries(res, f)
         I = res["internal"]
-        if name in ("primary", "widen 80 nm", "L 2.0 um"):
-            truths[name] = zone_truth(I["dec"], I["Uc"], I["data"], f.valid)
+        truths, extra = {}, {}
+        if name in ("primary", "widen 80 nm", "L 2.0 um", "L 0.5 um"):
+            signal, amps, w_true = zone_truth(I["dec"], I["Uc"], I["data"], f.valid, bridge_pixels)
+            truths[name] = signal
+            if name == "primary":
+                extra["zone_amplitudes_primary"] = [r4s(a) for a in amps]
         if name == "primary":
-            keep = res
-        entry["seconds"] = round(time.time() - t0)
+            # 噪声本身经过同样的拟合剩多少（线性的本底），和残差随信号大小的变化
+            rng = np.random.default_rng(seed)
+            dec, cut = I["dec"], I["cutoff"]
+            fit = lambda z: z - np.where(np.isfinite(b := dec.blur(dec.deconvolve(z, cut, row_fraction=I["rho"], fast_axis=I["fast_axis"], weights=I["weights"]))), b, 0.0)
+            floor = {reg: 0.0 for reg in regions}
+            draws = 6
+            for _ in range(draws):
+                z = np.array([sigma[k] * correlated_noise(f.mask.shape, rho[k, 0], rho[k, 1], rng) for k in range(n)])
+                rz = fit(np.where(f.valid, z, np.nan))
+                for reg, sel in regions.items():
+                    floor[reg] += float(sum((rz[k][sel & f.valid[k]] ** 2).sum() for k in range(n))) / draws
+            sse = {reg: float(sum((resid[k][sel & f.valid[k]] ** 2).sum() for k in range(n))) for reg, sel in regions.items()}
+            pred = np.where(np.isfinite(b := dec.blur(I["w"])), b, 0.0)
+            levels = [0, 2, 5, 10, 15, 20, 30, 50]
+            inside = np.array([E & f.valid[k] for k in range(n)])
+            by_level = [{"signal_nA": [a, b0], "residual_rms_nA": r4(np.sqrt(np.mean(resid[inside & (pred >= a) & (pred < b0)] ** 2))), "pixels": int((inside & (pred >= a) & (pred < b0)).sum())}
+                        for a, b0 in zip(levels[:-1], levels[1:])]
+            extra["primary_residual"] = {"what": "noise_share：只有噪声（相邻像素相关，标准差取轮廓以外截断正态拟合的值）经过同样的拟合以后剩下的残差平方和，"
+                                                 "占实际残差平方和的比例；by_signal_level：残差的方均根随模型给的信号大小的变化（模型够不着的像素算在 0–2 nA 一档）",
+                                         "noise_sigma_nA": r4s(sigma), "noise_share_total": r4(sum(floor.values()) / sum(sse.values())),
+                                         "noise_share_by_region": {reg: r4(floor[reg] / sse[reg]) for reg in regions}, "by_signal_level": by_level}
+            extra["tails_digitized"] = tail_profile(dec, res["geom"], I["Uc"], I["data"], f.valid, f, np.zeros((n, 2), int))
+        return entry, truths, extra, round(time.time() - t0)
+
+    runs, truths = {}, {}
+    for name, widen, kw, stack in configs:
+        entry, new, extra, seconds = in_child(one, name, widen, kw, stack)
         runs[name] = entry
-        log(f"  {name}: 没解释掉 {entry['unexplained_over_signal']}，M8 的量 {entry['m8']['misfit_over_signal']}，{entry['seconds']} s")
-        del res, I
-        gc.collect()                                                    # 分解占几个 GB，而且带循环引用：不主动回收会把内存撑爆
+        truths.update(new)
+        if "zone_amplitudes_primary" in extra:
+            out["zone_amplitudes_primary"] = extra["zone_amplitudes_primary"]
+            out["primary_residual"] = extra["primary_residual"]
+            out["tails"] = {"what": "只有 |u| < a 的格点有灵敏度、再加一个常数本底时，拟合解释掉的比例随热化长度的变化；左右两侧分开。"
+                                    "emulated：真值是 a = 1.25 μm、L = 0.86 μm 的仿真数据（只有数字化的毛病；这三幅图里区外没有灵敏度）",
+                            "digitized": extra["tails_digitized"]}
+        log(f"  {name}: 没解释掉 {entry['unexplained_over_signal']}，M8 的量 {entry['m8']['misfit_over_signal']}，{seconds} s")
     out["runs"] = runs
-    # ---- 主配置：噪声本身经过同样的拟合剩多少（线性的本底），和残差随信号大小的变化
-    I = keep["internal"]
-    dec, cut = I["dec"], I["cutoff"]
-    noise_fit = simple["noise"]
-    sigma, rho = np.array(noise_fit["noise_sigma_used_nA"]), np.array([[fr["lag1_along_x"], fr["lag1_along_y"]] for fr in noise_fit["frames"]])
-    fit = lambda stack: stack - np.where(np.isfinite(b := dec.blur(dec.deconvolve(stack, cut, row_fraction=I["rho"], fast_axis=I["fast_axis"], weights=I["weights"]))), b, 0.0)
-    resid = residual_summary(keep, f, E, regions)[1]
-    floor = {name: 0.0 for name in regions}
-    draws = 6
-    for _ in range(draws):
-        z = np.array([sigma[k] * correlated_noise(f.mask.shape, rho[k, 0], rho[k, 1], rng) for k in range(n)])
-        rz = fit(np.where(f.valid, z, np.nan))
-        for name, sel in regions.items():
-            floor[name] += float(sum((rz[k][sel & f.valid[k]] ** 2).sum() for k in range(n))) / draws
-    sse = {name: float(sum((resid[k][sel & f.valid[k]] ** 2).sum() for k in range(n))) for name, sel in regions.items()}
-    pred = np.where(np.isfinite(b := dec.blur(I["w"])), b, 0.0)
-    levels = [0, 2, 5, 10, 15, 20, 30, 50]
-    inside = np.array([E & f.valid[k] for k in range(n)])
-    by_level = [{"signal_nA": [a, b0], "residual_rms_nA": r4(np.sqrt(np.mean(resid[inside & (pred >= a) & (pred < b0)] ** 2))), "pixels": int((inside & (pred >= a) & (pred < b0)).sum())}
-                for a, b0 in zip(levels[:-1], levels[1:])]
-    out["primary_residual"] = {"what": "noise_share：只有噪声（相邻像素相关，标准差取轮廓以外截断正态拟合的值）经过同样的拟合以后剩下的残差平方和，"
-                                       "占实际残差平方和的比例；by_signal_level：残差的方均根随模型给的信号大小的变化",
-                               "noise_sigma_nA": r4s(sigma), "noise_share_total": r4(sum(floor.values()) / sum(sse.values())),
-                               "noise_share_by_region": {name: r4(floor[name] / sse[name]) for name in regions}, "by_signal_level": by_level}
-    # ---- 尾巴：源区多长和热化长度多长分不分得开（真的数据，和一组真值已知的仿真）
-    whole0 = np.zeros((n, 2), int)
-    out["tails"] = {"what": "只有 |u| < a 的格点有灵敏度、再加一个常数本底时，拟合解释掉的比例随热化长度的变化；左右两侧分开。"
-                            "emulated：真值是 a = 1.25 μm、L = 0.86 μm 的仿真数据（只有数字化的毛病；这三幅图里区外没有灵敏度）",
-                    "digitized": tail_profile(dec, keep["geom"], I["Uc"], I["data"], f.valid, f, whole0)}
-    np.savez_compressed(TRUTHS, **{name.replace(" ", "_"): t[0] for name, t in truths.items()})
-    out["zone_amplitudes_primary"] = [r4s(a) for a in truths["primary"][1]]
+    np.savez_compressed(TRUTHS, **{name.replace(" ", "_"): t for name, t in truths.items()})
     return out
 
 
@@ -755,7 +860,7 @@ def stage_emulate(f: Frames, simple, model, seed=2, log=print, quick=False):
     E, regions = regions_for_residual(f, simple["dips"].get("arrow_targets_um"))
     offsets_px = np.c_[np.array(simple["frame_offset_nm"]["values"]) * 1e-9 / f.h, np.zeros(n)]
     noise_fit = simple["noise"]
-    sigma, rho = np.array(noise_fit["noise_sigma_used_nA"]), np.array([[fr["lag1_along_x"], fr["lag1_along_y"]] for fr in noise_fit["frames"]])
+    sigma, rho = np.array(noise_fit["noise_sigma_used_nA"]), np.c_[noise_fit["latent_correlation_x"], noise_fit["latent_correlation_y"]]
     truths = np.load(TRUTHS)
     targets = simple["dips"].get("arrow_targets_um") or []
     k_lo, k_hi = int(np.argmin(np.abs(f.temps - 7.79))), int(np.argmin(np.abs(f.temps - 8.25)))
@@ -764,9 +869,10 @@ def stage_emulate(f: Frames, simple, model, seed=2, log=print, quick=False):
     mu = np.array(noise_fit["noise_mean_used_nA"])
     noise = lambda: np.array([sigma[k] * correlated_noise(f.mask.shape, rho[k, 0], rho[k, 1], rng) for k in range(n)])
     mult = lambda s: s * (1.0 + MULT_NOISE * np.array([correlated_noise(f.mask.shape, rho[k, 0], rho[k, 1], rng) for k in range(n)]))
-    moved = lambda s: np.array([ms.shift_frame(s[k], (-int(round(offsets_px[k, 0])), 0), 0.0) for k in range(n)])
+    applied_px = np.round(offsets_px[:, 0]).astype(int)                 # 仿真里各幅图挪的是整数个像素
+    moved = lambda s: np.array([ms.shift_frame(s[k], (-int(applied_px[k]), 0), 0.0) for k in range(n)])
     S0, S_wide, S_long = truths["primary"], truths["widen_80_nm"], truths["L_2.0_um"]
-    emulations = [
+    emulations = [  # 名称, 真值的信号, 怎么分析（None：照 M8 的原样；"primary"、"flat"：同一份"只有数字化的毛病"的数据换一种分析）
         ("digitization only", S0, None),
         ("digitization only, measured offset level added", S0 + mu[:, None, None], None),
         ("frame offsets as measured", moved(S0), None),
@@ -774,37 +880,100 @@ def stage_emulate(f: Frames, simple, model, seed=2, log=print, quick=False):
         ("true healing length 2.0 um", S_long, None),
         ("multiplicative noise 13%", mult(S0), None),
         ("offsets + wider support + multiplicative noise", mult(moved(S_wide)), None),
+        ("digitization only, analysed with the primary configuration", S0, "primary"),
+        ("digitization only, analysed with a flat prior", S0, "flat"),
     ]
-    emu = {}
-    for name, signal, _ in emulations[:2] if quick else emulations:
+
+    def one(name, stack, how):
         t0 = time.time()
-        stack = digitize_like(signal, noise(), f.valid)
-        res = ms.analyze(with_stack(f.scan, stack), keep=True)
+        scan = with_stack(f.scan, stack)
+        if how is None:
+            res = ms.analyze(scan, keep=True)
+        elif how == "flat":
+            with flat_prior():
+                res = analyse(scan, healing=PRIMARY["healing"], cutoff=PRIMARY["cutoff"])
+        else:
+            res = analyse(scan, healing=PRIMARY["healing"], cutoff=PRIMARY["cutoff"])
         fe = dataclasses.replace(f, data=stack)
         entry = {"m8": m8_numbers(res), **residual_summary(res, fe, E, regions)[0], "flag_texts": [t.split("：")[0][:40] for t in res["flags"]]}
         # 同样的不用模型的量：边缘的偏移和加宽（看估计方法本身给多少），箭头所指位置上的"凹陷"（真值里没有缺陷）
         edges = [edge_regions(stack[k], fe)[1] for k in range(n - 1)]
         entry["edges"] = {reg: {"offset_nm": [e[reg]["offset_nm"] for e in edges], "widening_per_side_nm": [e[reg]["widening_per_side_nm"] for e in edges]} for reg in REGIONS}
-        prof = [smooth(axial_profile(stack[k], fe), DIP_SMOOTH) for k in range(n - 1)]
-        entry["dip_ratio_at_arrows"] = [[r4(find_dip(q, f.u, (t0 * 1e-6 - DIP_HALF_WINDOW, t0 * 1e-6 + DIP_HALF_WINDOW))[4]) for q in prof] for t0 in targets]
+        own = [(edges[k]["bridge"]["offset_nm"] or 0.0) * 1e-9 for k in range(n - 1)]                     # 这组仿真自己量出的横向偏移
+        prof = [smooth(axial_profile(stack[k], fe, own[k]), DIP_SMOOTH) for k in range(n - 1)]
+        entry["dip_ratio_at_arrows"] = [[r4(find_dip(q, f.u, (t0_ * 1e-6 - DIP_HALF_WINDOW, t0_ * 1e-6 + DIP_HALF_WINDOW))[4]) for q in prof] for t0_ in targets]
         # 低转变温度区：真值是 ±1.25 μm。原始信号上（论文的做法）和反卷积以后各是多少
-        raw = crossing_zone(axial_profile(stack[k_lo], fe), axial_profile(stack[k_hi], fe), f.u, 0.1e-6)
+        raw = crossing_zone(axial_profile(stack[k_lo], fe, own[k_lo]), axial_profile(stack[k_hi], fe, own[k_hi]), f.u, 0.1e-6)
         summary = model_summaries(res, fe)
         entry["low_tc_zone_um"] = {"truth": [-ZONE_HALF * 1e6, ZONE_HALF * 1e6], "raw_signal": [None if z is None else r4(z * 1e6) for z in raw], "deconvolved": summary["low_tc_zone_um"]}
         entry["bridge_signal_from_bridge_cells"], entry["negative_fraction"] = summary["bridge_signal_from_bridge_cells"], summary["negative_fraction"]
+        tails = None
         if name == "digitization only":
             Ie = res["internal"]
-            out["tails_emulated"] = tail_profile(Ie["dec"], res["geom"], Ie["Uc"], Ie["data"], f.valid, f, whole0)
-            del Ie
-        entry["seconds"] = round(time.time() - t0)
+            tails = tail_profile(Ie["dec"], res["geom"], Ie["Uc"], Ie["data"], f.valid, f, whole0)
+        return entry, tails, round(time.time() - t0)
+
+    emu, null_stack = {}, None
+    for name, signal, how in emulations[:2] if quick else emulations:
+        stack = digitize_like(signal, noise(), f.valid) if how is None else null_stack
+        if name == "digitization only":
+            null_stack = stack
+        entry, tails, seconds = in_child(one, name, stack, how)
+        if tails is not None:
+            out["tails_emulated"] = tails
         emu[name] = entry
-        log(f"  仿真 {name}: 没解释掉 {entry['unexplained_over_signal']}，M8 的量 {entry['m8']['misfit_over_signal']} / {entry['m8']['quiet_excess']}，{entry['seconds']} s")
-        del res
-        gc.collect()
+        log(f"  仿真 {name}: 没解释掉 {entry['unexplained_over_signal']}，M8 的量 {entry['m8']['misfit_over_signal']} / {entry['m8']['quiet_excess']}，{seconds} s")
+    out["applied_offsets_nm"] = r4s(applied_px * f.h * 1e9)
     out["emulations"] = {"what": "真值：每幅图两个系数的分区模型（|u| < 1.25 μm 一个，别处一个；6.70–7.79 K 三幅别处的系数是零），热化长度 0.86 μm，虚线轮廓，没有位移。"
-                                 "加上相邻像素相关的噪声，截在 0 和 50 nA，量化，套上真实的无效像素，然后照 M8 的原样分析。别的几行在真值里各加一种不符",
+                                 "加上相邻像素相关的噪声，截在 0 和 50 nA，量化，套上真实的无效像素，然后照 M8 的原样分析。别的几行在真值里各加一种不符；"
+                                 "最后两行是第一行的同一份数据换一种分析",
                          "zone_amplitudes_primary": model.get("zone_amplitudes_primary"), "runs": emu}
     return out
+
+
+def stage_defects(f: Frames, simple, seed=3, log=print):
+    """三种缺陷在沿轴线的剖面上各是什么样子（真值已知，SYNTHETIC；只量剖面，不反卷积）。
+
+    两个热化长度（0.86、0.5 μm）、两种缺陷长度各做一遍：两区真值上在真的图的两个凹陷处加缺陷，做成同样的图，
+    在论文箭头的位置上量深度比。每种做 6 份噪声，取中位数。
+    """
+    rng = np.random.default_rng(seed)
+    n = len(f.temps)
+    noise_fit = simple["noise"]
+    sigma, rho = np.array(noise_fit["noise_sigma_used_nA"]), np.c_[noise_fit["latent_correlation_x"], noise_fit["latent_correlation_y"]]
+    targets = simple["dips"]["arrow_targets_um"]
+    positions = [float(np.median([r["position_nm"] for r in simple["dips"][side]])) * 1e-9 for side in ("left", "right")]
+    bridge_pixels = f.mask & (np.abs(f.U) < 0.5e-6)
+
+    def one(healing):
+        res = analyse(f.scan, healing=healing, cutoff=PRIMARY["cutoff"])
+        I = res["internal"]
+        signal, amps, w_true = zone_truth(I["dec"], I["Uc"], I["data"], f.valid, bridge_pixels)
+        out = {"none": signal}
+        for half in DEFECT_HALVES:
+            for kind, sig in defect_truths(I["dec"], I["Uc"], w_true, amps, f.temps, positions, f, half).items():
+                out[f"{kind}, {2e6 * half:.1f} um long"] = sig
+        return out
+
+    result = {}
+    for healing in (PRIMARY["healing"], 0.5e-6):
+        t0 = time.time()
+        truths = in_child(one, healing)
+        rows = {}
+        for name, sig in truths.items():
+            ratios = []
+            for _ in range(6):
+                stack = digitize_like(sig, np.array([sigma[k] * correlated_noise(f.mask.shape, rho[k, 0], rho[k, 1], rng) for k in range(n)]), f.valid)
+                fe = dataclasses.replace(f, data=stack)
+                prof = [smooth(axial_profile(stack[k], fe), DIP_SMOOTH) for k in range(n - 1)]
+                ratios.append([[find_dip(q, f.u, (t0_ * 1e-6 - DIP_HALF_WINDOW, t0_ * 1e-6 + DIP_HALF_WINDOW))[4] for q in prof] for t0_ in targets])
+            rows[name] = [r4s(row) for row in np.nanmedian(np.array(ratios, float), axis=0)]
+        result[f"{healing * 1e6:.2f}"] = rows
+        log(f"  热化长度 {healing * 1e6:.2f} μm：{time.time() - t0:.0f} s")
+    return {"what": "两区真值上在真的图的两个凹陷处各加一段横向占满的缺陷（两种长度），三种：tc（局部转变温度低 "
+                    f"{DEFECT_TC_SHIFT} K）、dead（这一段没有灵敏度）、absorption（针尖在它上方时信号乘 {DEFECT_ABSORPTION}）；none 是没有缺陷。"
+                    "做成同样的图以后，在论文箭头位置上量深度比（左、右两行，各 6.70–8.33 K；6 份噪声的中位数）。按热化长度（μm）分组。SYNTHETIC",
+            "positions_um": r4s(np.array(positions) * 1e6), "ratios": result}
 
 
 # ---------------------------------------------------------------- 表格和图
@@ -827,6 +996,7 @@ def stage_tables(out):
     print(head)
     for side in ("minus_v", "plus_v"):
         print(f"| {side} | " + " | ".join(f"{fmt(r[side]['mean_nA'])} / {fmt(r[side]['zero_fraction'], 2)} / {fmt(r[side]['fit_mean_nA'], 2)} / {fmt(r[side]['fit_sigma_nA'])}" for r in S["outside"]["frames"]) + " |")
+    print("| +v 一侧的标准差，截断点取 0.1 / 0.3 / 0.5 nA | " + " | ".join(" / ".join(fmt(x) for x in row) for row in S["outside"]["sigma_vs_censoring_point_nA"]) + " |")
     print("\n### 表 3 信号的边缘相对虚线轮廓：整体往 +v 的偏移 / 每侧多出的宽度 (nm)，中位数 ± 1.4826·MAD/√n；空着的是峰值不到 3 nA、没有量\n")
     print(head)
     for name in REGIONS:
@@ -848,6 +1018,13 @@ def stage_tables(out):
             print(f"| {side} | " + " | ".join(f"{r['position_nm']:+.0f} / {fmt(r['depth_ratio'], 2)}" for r in D[side]) + " |")
     if "null" in D:
         print("| 别处：最小 / 中位数 | " + " | ".join(f"{fmt(r['minimum'], 2)} / {fmt(r['median'], 2)}" for r in D["null"]) + " |")
+    C = S["coldest_frame_wins"]
+    half = len(C["v_nm"]) // 2
+    side = lambda xs, plus: sum(xs[half + 3:]) if plus else sum(xs[:half - 3])
+    print("\n### 表 5b 窄桥中段逐像素\"信号最大的是 6.70 K 那幅\"的像素数 / 够条件的像素数（离轮廓中线 120 nm 以外，两侧分开）\n")
+    print("| | −v 一侧 | +v 一侧 |\n|---|---|---|")
+    print(f"| 原样 | {side(C['raw'], False)} / {side(C['raw_pixels'], False)} | {side(C['raw'], True)} / {side(C['raw_pixels'], True)} |")
+    print(f"| 各幅图按量出的偏移平移 {C['applied_shift_px']} 个像素以后 | {side(C['aligned'], False)} / {side(C['aligned_pixels'], False)} | {side(C['aligned'], True)} / {side(C['aligned_pixels'], True)} |")
     N = S["noise"]
     print(f"\n### 表 6 M8 的\"衬底起伏\"那条报警（界限 1.3）：七幅图合在一起实际是 {fmt(N['observed_pooled'])}；轮廓以外只有相关噪声和截断时是 {fmt(N['null_pooled_mean'])}"
           f"（20 次：{fmt(N['null_pooled_min_max'][0])}–{fmt(N['null_pooled_min_max'][1])}）\n")
@@ -856,6 +1033,8 @@ def stage_tables(out):
                         ("ratio_this_frame", "这一幅单独算的比值"), ("ratio_expected_from_correlation", "按相关系数应有的比值")):
         print(f"| {label_} | " + " | ".join(fmt(r[key], 2 if "lag" in key or "zero" in key else 3) for r in N["frames"]) + " |")
     print("| 只有相关噪声和截断时这一幅的比值 | " + " | ".join(fmt(x) for x in N["null_per_frame_mean"]) + " |")
+    print("| 仿真用的截断以前的相关系数，沿 x / 沿 y | " + " | ".join(f"{fmt(a, 2)} / {fmt(b, 2)}" for a, b in zip(N["latent_correlation_x"], N["latent_correlation_y"])) + " |")
+    print("| 这样造的噪声截断以后量到的相关系数，沿 x | " + " | ".join(fmt(x, 2) for x in N["null_lag1_along_x"]) + " |")
     print("| 截断正态拟合的噪声标准差 (nA) | " + " | ".join(fmt(x) for x in N["noise_sigma_used_nA"]) + " |")
     if not M:
         return
@@ -863,7 +1042,7 @@ def stage_tables(out):
     print("\n## 用模型的检查\n")
     print(f"### 表 7 没解释掉的信号：同一批像素上（虚线轮廓向外 100 nm 以内，{M['evaluation_pixels']} 个像素 × 7 幅）残差的方均根 / 信号的方均根；后面是残差平方和在各块里的份额\n")
     print("| 配置 | 没解释掉 / 信号 | " + " | ".join(regions) + " | M8 的 misfit | M8 的衬底起伏 | 报警数 | 用的热化长度 (μm) |\n|---|---|" + "---|" * (len(regions) + 4))
-    order = ["primary", "M8 default (L estimated)", "L 0.5 um", "L 1.27 um", "L 2.0 um", "frame offsets", "widen 40 nm", "widen 80 nm", "tip 60 nm", "background removed", "cut-off 85 nm"]
+    order = ["primary", "M8 default (L estimated)", "L 0.5 um", "L 1.27 um", "L 2.0 um", "frame offsets", "widen 40 nm", "widen 80 nm", "tip 60 nm", "background removed", "cut-off 85 nm", "flat prior"]
     for name in [k for k in order if k in M["runs"]]:
         r = M["runs"][name]
         print(f"| {name} | {fmt(r['unexplained_over_signal'])} | " + " | ".join(fmt(r["share_of_residual"][k], 2) for k in regions) +
@@ -901,10 +1080,20 @@ def stage_tables(out):
             z = r.get("low_tc_zone_um", {})
             print(f"| 仿真：{name} | {' / '.join(fmt(x, 2) for x in e['bridge']['offset_nm'])} | {rng_(e['bridge']['widening_per_side_nm'][2:5])} / {rng_(e['right neck']['widening_per_side_nm'][2:5])} / "
                   f"{rng_(e['right far taper']['widening_per_side_nm'][2:5])} | {rng_(d[0][:5])} / {rng_(d[1][:5])} | {rr(r)} | {z.get('raw_signal')} / {z.get('deconvolved')} |")
-        print("\n仿真的真值里没有缺陷，低转变温度区是 ±1.25 μm；薄膜掩模按像素取整，所以仿真里窄桥处的偏移有约 −7 nm 的本底。")
+        print("\n仿真的真值里没有缺陷，低转变温度区是 ±1.25 μm；薄膜掩模按像素取整，所以仿真里窄桥处的偏移有约 −7 nm 的本底。"
+              f"\"frame offsets\"的仿真里各幅图挪的是整数个像素：{M['emulations'].get('applied_offsets_nm')} nm。")
+    DT = M.get("defect_types")
+    if DT:
+        print(f"\n### 表 9c 三种缺陷的仿真（真值已知，SYNTHETIC）：论文箭头位置上的深度比，6.70–8.33 K；缺陷放在 {DT['positions_um']} μm\n")
+        print("| 热化长度 (μm) | 缺陷 | 左 | 右 |\n|---|---|---|---|")
+        for healing, kinds in DT["ratios"].items():
+            for kind, rows in kinds.items():
+                print(f"| {healing} | {kind} | " + " | ".join(" / ".join(fmt(x, 2) for x in row) for row in rows) + " |")
+        D = S["dips"]
+        print("| — | digitized Fig. 2(a) | " + " | ".join(" / ".join(fmt(r["depth_ratio"], 2) for r in D[side]) for side in ("left", "right")) + " |")
     print("\n### 表 10 随热化长度变的量（模型给的，不是测量）\n")
     print("| 配置 | 7.79 K 的灵敏度大于 8.25 K 的范围 (μm) | 窄桥上的信号里来自窄桥自己格点的份额，各幅图 6.70–8.33 K | 灵敏度里负值的份额，各幅图 |\n|---|---|---|---|")
-    for name in ("L 0.5 um", "primary", "L 1.27 um", "L 2.0 um", "background removed", "frame offsets"):
+    for name in ("L 0.5 um", "primary", "L 1.27 um", "L 2.0 um", "background removed", "frame offsets", "flat prior"):
         if name in M["runs"] and "model" in M["runs"][name]:
             m = M["runs"][name]["model"]
             print(f"| {name} | {m['low_tc_zone_um']} | " + " / ".join(fmt(x, 2) for x in m["bridge_signal_from_bridge_cells"]) + " | " + " / ".join(fmt(x, 2) for x in m["negative_fraction"]) + " |")
@@ -972,13 +1161,18 @@ def stage_figure(out):
     if emu0:
         both = np.array(emu0["dip_ratio_at_arrows"], float)
         ax.plot(T[:both.shape[1]], both.min(axis=0), "k:", lw=1, label="same positions, emulation without defects (lower of the two)")
+    DT = (M or {}).get("defect_types", {}).get("ratios", {}).get("0.86", {})
+    for kind, style, text in (("absorption, 0.2 um long", "C2--", "emulated: half the power absorbed over 0.2 μm"), ("dead, 0.4 um long", "C3--", "emulated: no sensitivity over 0.4 μm"),
+                              ("tc, 0.4 um long", "C4--", "emulated: local Tc lower by 0.3 K over 0.4 μm")):
+        if kind in DT:
+            ax.plot(T[:len(DT[kind][0])], np.nanmean(np.array(DT[kind], float), axis=0), style, lw=1, label=text + " (mean of the two)")
     ax.set_ylim(0.3, 1.05); ax.set_xlabel("T (K)"); ax.set_ylabel("dip depth ratio (1 = no dip)")
     ax.set_title("(c) The two dips marked as defects in the paper", fontsize=10)
     ax.legend(ncol=1, **below)
     if M:
         # (d) 没解释掉的信号
         ax = axes[1, 0]
-        order = ["primary", "L 0.5 um", "L 1.27 um", "L 2.0 um", "frame offsets", "widen 40 nm", "widen 80 nm", "tip 60 nm", "background removed", "cut-off 85 nm"]
+        order = ["primary", "L 0.5 um", "L 1.27 um", "L 2.0 um", "frame offsets", "widen 40 nm", "widen 80 nm", "tip 60 nm", "background removed", "cut-off 85 nm", "flat prior"]
         names = [k for k in order if k in M["runs"]]
         regions = list(M["runs"]["primary"]["share_of_residual"])
         bottom = np.zeros(len(names))
@@ -998,7 +1192,7 @@ def stage_figure(out):
         ax.barh(y - 0.2, [r["m8"]["misfit_over_signal"] / ms.FLAG_LIMITS["misfit_over_signal"] for _, r in rows], height=0.38, color="C0", label="unexplained signal / signal (limit 0.10)")
         ax.barh(y + 0.2, [val(r["m8"]["quiet_excess"]) / ms.FLAG_LIMITS["quiet_excess"] for _, r in rows], height=0.38, color="C1", label="fluctuation outside the film / noise (limit 1.3)")
         ax.axvline(1.0, color="k", ls="--", lw=1)
-        ax.set_yticks(y); ax.set_yticklabels([k if len(k) < 40 else k[:38] + "…" for k, _ in rows], fontsize=7); ax.invert_yaxis()
+        ax.set_yticks(y); ax.set_yticklabels([k if len(k) < 44 else k[:42] + "…" for k, _ in rows], fontsize=6.5); ax.invert_yaxis()
         ax.set_xlabel("M8 diagnostic divided by its alarm limit (alarm fires above 1)")
         ax.set_title("(e) The two M8 alarms: digitized figure vs emulations\nwith a known truth (SYNTHETIC); 'digitization only' = model exactly right", fontsize=10)
         ax.legend(ncol=1, loc="upper center", bbox_to_anchor=(0.5, -0.17), fontsize=7.5, frameon=False)
@@ -1041,7 +1235,7 @@ def write_results(out):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("stage", choices=["simple", "model", "emulate", "tables", "figure"])
+    ap.add_argument("stage", choices=["simple", "model", "emulate", "defects", "tables", "figure"])
     ap.add_argument("--folder", default=None, help="数字化的 Fig. 2(a) 的文件夹（默认 data/fig2a）")
     ap.add_argument("--quick", action="store_true", help="model 阶段只跑三个配置、两组仿真（走通流程用，结果写到草稿文件 data/fig2a/m9_quick.json）")
     a = ap.parse_args(argv)
@@ -1069,9 +1263,17 @@ def main(argv=None):
         emu = stage_emulate(load(a.folder), out["simple"], out["model"], log=lambda s: print(s, flush=True), quick=a.quick)
         if not a.quick:
             out["model"]["emulations"] = emu["emulations"]
+            out["model"]["emulations"]["applied_offsets_nm"] = emu["applied_offsets_nm"]
             out["model"]["tails"]["emulated"] = emu["tails_emulated"]
             write_results(out)
         print(f"emulate：{time.time() - t0:.0f} s")
+    elif a.stage == "defects":
+        out = read_results()
+        if "simple" not in out or "model" not in out:
+            raise SystemExit("先跑 python scripts/run_m9.py simple 和 model")
+        out["model"]["defect_types"] = stage_defects(load(a.folder), out["simple"], log=lambda s: print(s, flush=True))
+        write_results(out)
+        print(f"defects：{time.time() - t0:.0f} s")
     elif a.stage == "tables":
         stage_tables(read_results())
     else:

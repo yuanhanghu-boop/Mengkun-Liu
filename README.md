@@ -165,12 +165,13 @@ pdfimages -png -f 3 -l 4 2504.14547.pdf fig        # 得到 fig-001.png (Fig. 2)
 python scripts/digitize_fig2a.py 图片所在目录
 ```
 
-M9：数字化的 Fig. 2(a) 的定性检验（要先有上一步生成的 `data/fig2a/`）。`simple` 是不用模型的量（约 1 秒）；`model` 是主配置加 10 个"只改一样"的配置，残差在同一批像素上比（4 核约 11 分钟）；`emulate` 是 7 组答案已知的仿真数据照 M8 的原样分析（约 5 分钟，要先跑 `model`）。后两步各占约 5 GB 内存，不要同时跑别的分析。结果写 `reports/m9_results.json`（只有汇总的数和一维的剖面）：
+M9：数字化的 Fig. 2(a) 的定性检验（要先有上一步生成的 `data/fig2a/`）。`simple` 是不用模型的量（约 2 秒）；`model` 是主配置加 11 个"只改一样"的配置，残差在同一批像素上比；`emulate` 是 7 组答案已知的仿真数据照 M8 的原样分析（要先跑 `model`）；`defects` 是三种缺陷的仿真。每个分析放在单独的子进程里，占约 5 GB 内存，不要同时跑别的分析（运行时间见 `reports/wp4_fig2a_check.md` 的"复现"）。结果写 `reports/m9_results.json`（只有汇总的数和一维的剖面）：
 
 ```bash
 python scripts/run_m9.py simple
 python scripts/run_m9.py model
 python scripts/run_m9.py emulate
+python scripts/run_m9.py defects
 python scripts/run_m9.py tables > reports/m9_tables.md
 python scripts/run_m9.py figure
 ```
