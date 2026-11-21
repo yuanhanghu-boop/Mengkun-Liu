@@ -240,6 +240,18 @@ def find_dip(profile, u, window, shoulder=DIP_SHOULDER):
     return float(u[i]), float(profile[i]), float(profile[jl]), float(profile[jr]), float(profile[i] / line) if line > 0 else np.nan
 
 
+def local_depth(low, left, right):
+    """最小值除以两个肩里较低的一个：只有两边都比它高才小于 1。
+
+    find_dip 的深度比拿两个肩的连线作参照；凹陷一侧的信号本来就高得多时（窄桥两端比中央亮），连线被抬高，
+    那一侧越亮深度比越小，与凹陷本身无关。这个量不看较高的那个肩有多高，是偏保守的读法。
+    """
+    if not (np.isfinite(low) and np.isfinite(left) and np.isfinite(right)):
+        return np.nan
+    lower = min(left, right)
+    return float(low / lower) if lower > 0 else np.nan
+
+
 def arrow_targets(f: Frames, k):
     """论文在第 k 幅图（7.79 K）上用箭头标出的两个缺陷的大致位置（沿桥的坐标）。
 
@@ -436,18 +448,22 @@ def stage_simple(f: Frames, seed=0):
     k_arrow = int(np.argmin(np.abs(f.temps - 7.79)))
     targets = arrow_targets(f, k_arrow)
     dips = {"arrow_targets_um": r4s(np.array(targets) * 1e6), "what": "凹陷的位置取自论文在 7.79 K 那幅图上画的两个箭头（不看信号）；在箭头所指位置两侧 0.2 μm 内找最小值，"
-            "深度比 = 最小值 / 两侧 0.3 μm 内两个最大值（肩）的连线在该处的高度（没有凹陷时是 1）。null：同样的量在没有标缺陷的地方（|u| = 0.9–2.1 μm，每 0.2 μm 一个窗口）的最小值和中位数"}
+            "深度比 = 最小值 / 两侧 0.3 μm 内两个最大值（肩）的连线在该处的高度（没有凹陷时是 1）。null：同样的量在没有标缺陷的地方（|u| = 0.9–2.1 μm，每 0.2 μm 一个窗口）的最小值和中位数。"
+            "local_ratio = 最小值 / 两个肩里较低的一个：凹陷一侧的信号本来就高得多时深度比会偏小，这个量不会（偏保守）"}
     if len(targets) == 2:
         for name, t0 in zip(("left", "right"), targets):
             rows = []
             for k in range(n - 1):
                 pos, low, left, right, ratio = find_dip(sm[k], f.u, (t0 - DIP_HALF_WINDOW, t0 + DIP_HALF_WINDOW))
-                rows.append({"T_K": r4(f.temps[k]), "position_nm": r4(pos * 1e9), "minimum_nA": r4(low), "shoulders_nA": [r4(left), r4(right)], "depth_ratio": r4(ratio)})
+                rows.append({"T_K": r4(f.temps[k]), "position_nm": r4(pos * 1e9), "minimum_nA": r4(low), "shoulders_nA": [r4(left), r4(right)], "depth_ratio": r4(ratio),
+                             "local_ratio": r4(local_depth(low, left, right))})
             dips[name] = rows
         null = []
         for k in range(n - 1):
-            vals = [find_dip(sm[k], f.u, (s * c0 - DIP_HALF_WINDOW, s * c0 + DIP_HALF_WINDOW))[4] for s in (-1, 1) for c0 in np.arange(0.9e-6, 2.11e-6, 0.2e-6)]
-            null.append({"T_K": r4(f.temps[k]), "minimum": r4(np.nanmin(vals)), "median": r4(np.nanmedian(vals))})
+            found = [find_dip(sm[k], f.u, (s * c0 - DIP_HALF_WINDOW, s * c0 + DIP_HALF_WINDOW)) for s in (-1, 1) for c0 in np.arange(0.9e-6, 2.11e-6, 0.2e-6)]
+            vals, loc = [x[4] for x in found], [local_depth(*x[1:4]) for x in found]
+            null.append({"T_K": r4(f.temps[k]), "minimum": r4(np.nanmin(vals)), "median": r4(np.nanmedian(vals)),
+                         "local_minimum": r4(np.nanmin(loc)), "local_median": r4(np.nanmedian(loc))})
         dips["null"] = null
     out["dips"] = dips
     tb = np.arange(-3.0e-6, 3.0e-6 + 1e-12, 0.25e-6)
@@ -901,7 +917,9 @@ def stage_emulate(f: Frames, simple, model, seed=2, log=print, quick=False):
         entry["edges"] = {reg: {"offset_nm": [e[reg]["offset_nm"] for e in edges], "widening_per_side_nm": [e[reg]["widening_per_side_nm"] for e in edges]} for reg in REGIONS}
         own = [(edges[k]["bridge"]["offset_nm"] or 0.0) * 1e-9 for k in range(n - 1)]                     # 这组仿真自己量出的横向偏移
         prof = [smooth(axial_profile(stack[k], fe, own[k]), DIP_SMOOTH) for k in range(n - 1)]
-        entry["dip_ratio_at_arrows"] = [[r4(find_dip(q, f.u, (t0_ * 1e-6 - DIP_HALF_WINDOW, t0_ * 1e-6 + DIP_HALF_WINDOW))[4]) for q in prof] for t0_ in targets]
+        found = [[find_dip(q, f.u, (t0_ * 1e-6 - DIP_HALF_WINDOW, t0_ * 1e-6 + DIP_HALF_WINDOW)) for q in prof] for t0_ in targets]
+        entry["dip_ratio_at_arrows"] = [[r4(x[4]) for x in row] for row in found]
+        entry["dip_local_ratio_at_arrows"] = [[r4(local_depth(*x[1:4])) for x in row] for row in found]
         # 低转变温度区：真值是 ±1.25 μm。原始信号上（论文的做法）和反卷积以后各是多少
         raw = crossing_zone(axial_profile(stack[k_lo], fe, own[k_lo]), axial_profile(stack[k_hi], fe, own[k_hi]), f.u, 0.1e-6)
         summary = model_summaries(res, fe)
@@ -955,25 +973,29 @@ def stage_defects(f: Frames, simple, seed=3, log=print):
                 out[f"{kind}, {2e6 * half:.1f} um long"] = sig
         return out
 
-    result = {}
+    result, result_local = {}, {}
     for healing in (PRIMARY["healing"], 0.5e-6):
         t0 = time.time()
         truths = in_child(one, healing)
-        rows = {}
+        rows, rows_local = {}, {}
         for name, sig in truths.items():
-            ratios = []
+            ratios, local = [], []
             for _ in range(6):
                 stack = digitize_like(sig, np.array([sigma[k] * correlated_noise(f.mask.shape, rho[k, 0], rho[k, 1], rng) for k in range(n)]), f.valid)
                 fe = dataclasses.replace(f, data=stack)
                 prof = [smooth(axial_profile(stack[k], fe), DIP_SMOOTH) for k in range(n - 1)]
-                ratios.append([[find_dip(q, f.u, (t0_ * 1e-6 - DIP_HALF_WINDOW, t0_ * 1e-6 + DIP_HALF_WINDOW))[4] for q in prof] for t0_ in targets])
+                found = [[find_dip(q, f.u, (t0_ * 1e-6 - DIP_HALF_WINDOW, t0_ * 1e-6 + DIP_HALF_WINDOW)) for q in prof] for t0_ in targets]
+                ratios.append([[x[4] for x in row] for row in found])
+                local.append([[local_depth(*x[1:4]) for x in row] for row in found])
             rows[name] = [r4s(row) for row in np.nanmedian(np.array(ratios, float), axis=0)]
-        result[f"{healing * 1e6:.2f}"] = rows
+            rows_local[name] = [r4s(row) for row in np.nanmedian(np.array(local, float), axis=0)]
+        result[f"{healing * 1e6:.2f}"], result_local[f"{healing * 1e6:.2f}"] = rows, rows_local
         log(f"  热化长度 {healing * 1e6:.2f} μm：{time.time() - t0:.0f} s")
     return {"what": "两区真值上在真的图的两个凹陷处各加一段横向占满的缺陷（两种长度），三种：tc（局部转变温度低 "
                     f"{DEFECT_TC_SHIFT} K）、dead（这一段没有灵敏度）、absorption（针尖在它上方时信号乘 {DEFECT_ABSORPTION}）；none 是没有缺陷。"
-                    "做成同样的图以后，在论文箭头位置上量深度比（左、右两行，各 6.70–8.33 K；6 份噪声的中位数）。按热化长度（μm）分组。SYNTHETIC",
-            "positions_um": r4s(np.array(positions) * 1e6), "ratios": result}
+                    "做成同样的图以后，在论文箭头位置上量深度比（左、右两行，各 6.70–8.33 K；6 份噪声的中位数）。按热化长度（μm）分组。"
+                    "local_ratios 是同样位置上最小值除以两个肩里较低的一个。SYNTHETIC",
+            "positions_um": r4s(np.array(positions) * 1e6), "ratios": result, "local_ratios": result_local}
 
 
 # ---------------------------------------------------------------- 表格和图
@@ -1011,13 +1033,14 @@ def stage_tables(out):
         print(f"| {side} | " + " | ".join("—" if side not in r else f"{fmt(r[side]['minimum_nA'], 2)} @ {fmt(r[side]['minimum_at_nm_from_edge'])} → {fmt(r[side]['level_beyond_nA'], 2)}" for r in S["beside_bridge"]["frames"]) + " |")
     print("| 窄桥上的峰值 | " + " | ".join(fmt(r["bridge_peak_nA"]) for r in S["beside_bridge"]["frames"]) + " |")
     D = S["dips"]
-    print(f"\n### 表 5 两个凹陷（位置取自论文的箭头：{D['arrow_targets_um']} μm）：最小值的位置 (nm) / 深度比；最后两行是没有标缺陷的地方同样的量\n")
+    print(f"\n### 表 5 两个凹陷（位置取自论文的箭头：{D['arrow_targets_um']} μm）：最小值的位置 (nm) / 深度比 / 最小值除以较低的肩；最后一行是没有标缺陷的地方同样的两个量\n")
     print("| | " + " | ".join(f"{t:.2f} K" for t in T[:-1]) + " |\n|---|" + "---|" * (len(T) - 1))
     for side in ("left", "right"):
         if side in D:
-            print(f"| {side} | " + " | ".join(f"{r['position_nm']:+.0f} / {fmt(r['depth_ratio'], 2)}" for r in D[side]) + " |")
+            print(f"| {side} | " + " | ".join(f"{r['position_nm']:+.0f} / {fmt(r['depth_ratio'], 2)} / {fmt(r.get('local_ratio'), 2)}" for r in D[side]) + " |")
     if "null" in D:
-        print("| 别处：最小 / 中位数 | " + " | ".join(f"{fmt(r['minimum'], 2)} / {fmt(r['median'], 2)}" for r in D["null"]) + " |")
+        print("| 别处：深度比的最小 / 中位数；除以较低的肩的最小 / 中位数 | "
+              + " | ".join(f"{fmt(r['minimum'], 2)} / {fmt(r['median'], 2)}；{fmt(r.get('local_minimum'), 2)} / {fmt(r.get('local_median'), 2)}" for r in D["null"]) + " |")
     C = S["coldest_frame_wins"]
     half = len(C["v_nm"]) // 2
     side = lambda xs, plus: sum(xs[half + 3:]) if plus else sum(xs[:half - 3])
@@ -1091,6 +1114,17 @@ def stage_tables(out):
                 print(f"| {healing} | {kind} | " + " | ".join(" / ".join(fmt(x, 2) for x in row) for row in rows) + " |")
         D = S["dips"]
         print("| — | digitized Fig. 2(a) | " + " | ".join(" / ".join(fmt(r["depth_ratio"], 2) for r in D[side]) for side in ("left", "right")) + " |")
+        if "local_ratios" in DT:
+            print("\n### 表 9d 同样的仿真和位置：最小值除以两个肩里较低的一个（不受凹陷一侧信号本来就高的影响），6.70–8.33 K\n")
+            print("| 热化长度 (μm) | 缺陷 | 左 | 右 |\n|---|---|---|---|")
+            for healing, kinds in DT["local_ratios"].items():
+                for kind, rows in kinds.items():
+                    print(f"| {healing} | {kind} | " + " | ".join(" / ".join(fmt(x, 2) for x in row) for row in rows) + " |")
+            print("| — | digitized Fig. 2(a) | " + " | ".join(" / ".join(fmt(r.get("local_ratio"), 2) for r in D[side]) for side in ("left", "right")) + " |")
+            emu_runs = M.get("emulations", {}).get("runs", {})
+            for name, r in emu_runs.items():
+                if "dip_local_ratio_at_arrows" in r and "analysed with" not in name:
+                    print(f"| 0.86（2.0 的一组除外） | 没有缺陷的仿真：{name} | " + " | ".join(" / ".join(fmt(x, 2) for x in row) for row in r["dip_local_ratio_at_arrows"]) + " |")
     print("\n### 表 10 随热化长度变的量（模型给的，不是测量）\n")
     print("| 配置 | 7.79 K 的灵敏度大于 8.25 K 的范围 (μm) | 窄桥上的信号里来自窄桥自己格点的份额，各幅图 6.70–8.33 K | 灵敏度里负值的份额，各幅图 |\n|---|---|---|---|")
     for name in ("L 0.5 um", "primary", "L 1.27 um", "L 2.0 um", "background removed", "frame offsets", "flat prior"):
@@ -1153,20 +1187,20 @@ def stage_figure(out):
     D = S["dips"]
     for side, style in (("left", "o-"), ("right", "s-")):
         if side in D:
-            ax.plot([r["T_K"] for r in D[side]], [val(r["depth_ratio"]) for r in D[side]], style, label=f"{side} defect (arrow at {D['arrow_targets_um'][0 if side == 'left' else 1]:+.2f} μm)")
+            ax.plot([r["T_K"] for r in D[side]], [val(r.get("local_ratio")) for r in D[side]], style, label=f"{side} defect (arrow at {D['arrow_targets_um'][0 if side == 'left' else 1]:+.2f} μm)")
     if "null" in D:
         tn = [r["T_K"] for r in D["null"]]
-        ax.fill_between(tn, [val(r["minimum"]) for r in D["null"]], [val(r["median"]) for r in D["null"]], color="0.8", label="elsewhere along the device: minimum to median")
+        ax.fill_between(tn, [val(r.get("local_minimum")) for r in D["null"]], [val(r.get("local_median")) for r in D["null"]], color="0.8", label="elsewhere along the device: minimum to median")
     emu0 = (M or {}).get("emulations", {}).get("runs", {}).get("digitization only")
     if emu0:
-        both = np.array(emu0["dip_ratio_at_arrows"], float)
+        both = np.array(emu0.get("dip_local_ratio_at_arrows", emu0["dip_ratio_at_arrows"]), float)
         ax.plot(T[:both.shape[1]], both.min(axis=0), "k:", lw=1, label="same positions, emulation without defects (lower of the two)")
-    DT = (M or {}).get("defect_types", {}).get("ratios", {}).get("0.86", {})
+    DT = (M or {}).get("defect_types", {}).get("local_ratios", {}).get("0.86", {})
     for kind, style, text in (("absorption, 0.2 um long", "C2--", "emulated: half the power absorbed over 0.2 μm"), ("dead, 0.4 um long", "C3--", "emulated: no sensitivity over 0.4 μm"),
                               ("tc, 0.4 um long", "C4--", "emulated: local Tc lower by 0.3 K over 0.4 μm")):
         if kind in DT:
             ax.plot(T[:len(DT[kind][0])], np.nanmean(np.array(DT[kind], float), axis=0), style, lw=1, label=text + " (mean of the two)")
-    ax.set_ylim(0.3, 1.05); ax.set_xlabel("T (K)"); ax.set_ylabel("dip depth ratio (1 = no dip)")
+    ax.set_ylim(0.3, 1.05); ax.set_xlabel("T (K)"); ax.set_ylabel("dip minimum / lower shoulder (1 = no dip)")
     ax.set_title("(c) The two dips marked as defects in the paper", fontsize=10)
     ax.legend(ncol=1, **below)
     if M:

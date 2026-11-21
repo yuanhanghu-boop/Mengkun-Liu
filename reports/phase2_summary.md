@@ -2,7 +2,7 @@
 
 2026-11-21 · 设计见 `docs/phase2_plan.md`（Henry 2026-11-17 批准）。各里程碑的报告：`reports/wp4_selfcal.md`（M7）、`reports/wp4_measured.md`（M8）、`reports/wp4_fig2a_check.md`（M9）。
 
-**没有用到实测数据。** M7、M8 的数字全部来自合成数据（SYNTHETIC）；M9 用的是从论文 Fig. 2(a) 上数字化的图（digitized），只作定性判断。
+**没有用到实测数据。** M7 的数字全部来自合成数据（SYNTHETIC）；M8 的数字除 Fig. 2(a) 上的几个（digitized）以外也都来自合成数据；M9 用的是从论文 Fig. 2(a) 上数字化的图（digitized），只作定性判断。
 
 ## 做成了什么
 

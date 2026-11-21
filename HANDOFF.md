@@ -155,7 +155,7 @@ M1–M6（简介列出的里程碑）和第二阶段的 M7、M8、M9 已完成�
 | `python scripts/run_m7.py val` / `test` / `tables` / `diag` | 约 17 / 80 分钟（2026-11-21 实测），后两个各 1–2 分钟 | 不需要 PyTorch；读 M6 的 `data/wp4/*.npz`，`test` 第一次运行另生成确认集（`m7_confirm.npz`，100 个样本）；`test` 要在 `val` 之后；每个条件算完存在 `data/wp4/m7_cache/`，断了加 `--resume` 接着跑（改过逐样本的计算就先删掉这个目录）；`diag` 读这个缓存；`--quick` 约 6 分钟 |
 | `python scripts/analyze_scan.py --demo` | 约 30 秒 | 现生成一个合成样本、做成演示数据再分析；`--keep 目录` 留下示例文件夹（目录要是新的或空的） |
 | `python scripts/run_m8.py demo` / `diag -n 30` / `reg` / `tables` / `figure` | 约 37 / 37 分钟（2026-11-21 实测；`diag --set val -n 20` 约 25 分钟），后三个各不到 1 分钟 | 用 M7 的确认集 `data/wp4/m7_confirm.npz`（没有就自动生成）；`--set val` 用验证集，写 `reports/m8_dev.json`；每个进程占 1–3 GB 内存 |
-| `python scripts/run_m9.py simple` / `model` / `emulate` / `defects` / `tables` / `figure` | 约 2 秒 / 15 分钟 / 6 分钟 / 1.5 分钟，后两个各几秒（修订后的时间还在重测） | 要先有 `data/fig2a/`；每个分析占约 5 GB 内存，不要同时跑别的分析；`model --quick` 只跑四个配置，结果写到 `data/fig2a/m9_quick.json` |
+| `python scripts/run_m9.py simple` / `model` / `emulate` / `defects` / `tables` / `figure` | 约 2 秒 / 12 分钟 / 6 分钟 / 1.5 分钟，后两个各几秒 | 要先有 `data/fig2a/`；每个分析占约 5 GB 内存，不要同时跑别的分析；`model --quick` 只跑四个配置，结果写到 `data/fig2a/m9_quick.json` |
 | `python scripts/analyze_bench.py --demo` | 约 3 秒 | 模型数据演示，不留文件；加 `--keep 目录` 留下示例文件、图和结果；实测数据给目录名 |
 
 M1–M5 五个脚本的输出都是确定性的：在同样的软件版本下重跑后 `git status` 应该没有变化，可以当回归检查用。入库的结果是用 Python 3.13.18、numpy 2.5.3、scipy 1.18.1、matplotlib 3.11.2、pyyaml 6.0.3、schemdraw 0.23、torch 2.15.0、ngspice 42 算的；`pyproject.toml` 没有锁版本，新容器里装到的可能不同。matplotlib 的版本号写在 PNG 里，版本一变所有图都会变；这时比较 `reports/*.json`，不要看图。M6 的数据生成和评估在种子固定的前提下是确定的（同一台机器上重跑主结果完全相同）；U-Net 的训练换机器或换线程数后数值可能有小的差别。

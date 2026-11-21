@@ -48,6 +48,22 @@ def test_find_dip_is_one_without_a_dip(m9):
     assert np.isnan(m9.find_dip(np.full(len(u), np.nan), u, (-0.2e-6, 0.2e-6))[4])
 
 
+def test_local_depth_ignores_a_brighter_side(m9):
+    """同一个凹陷，一侧的信号本来就高得多时深度比（对两肩的连线）变小；除以较低的肩不变。"""
+    u = np.arange(-1.0e-6, 1.0e-6, 20e-9)
+    bump = 9.0 * np.exp(-(u + 0.02e-6) ** 2 / (2 * (40e-9) ** 2))
+    flat = np.full(len(u), 30.0)
+    step = 30.0 + 16.0 * np.clip((u - 0.1e-6) / 0.25e-6, 0.0, 1.0)          # 右边升到高得多的台阶
+    for base in (flat, step):                                                # 没有凹陷：两种量法都是 1
+        pos, low, left, right, ratio = m9.find_dip(base, u, (-0.2e-6, 0.2e-6))
+        assert ratio == pytest.approx(1.0, abs=1e-9) and m9.local_depth(low, left, right) == pytest.approx(1.0, abs=1e-9)
+    pos, low, left, right, ratio = m9.find_dip(flat - bump, u, (-0.2e-6, 0.2e-6))
+    assert ratio == pytest.approx(0.7, abs=0.01) and m9.local_depth(low, left, right) == pytest.approx(0.7, abs=0.01)
+    pos, low, left, right, ratio = m9.find_dip(step - bump, u, (-0.2e-6, 0.2e-6))
+    assert ratio == pytest.approx(0.6, abs=0.01) and m9.local_depth(low, left, right) == pytest.approx(0.7, abs=0.01)
+    assert np.isnan(m9.local_depth(np.nan, 1.0, 1.0)) and np.isnan(m9.local_depth(1.0, np.nan, 1.0))
+
+
 def test_censored_normal_fit(m9):
     """截在 0 处的正态分布：平均值在 0 上下（被截掉三成到七成）时都能还原出截断之前的平均值和标准差。"""
     rng = np.random.default_rng(0)
