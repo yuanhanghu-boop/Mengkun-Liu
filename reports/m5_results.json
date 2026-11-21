@@ -29,12 +29,12 @@
     "power_step_W": 1e-12,
     "current": {
       "stable": false,
-      "dT_end_uK": -139700.0,
-      "late_swing_uK": 0.0,
+      "dT_end_uK": 138000.0,
+      "late_swing_uK": 0.045,
       "oscillation_period_ns": null,
-      "dI_end_nA": 249.5,
-      "python_dT_end_uK": -139700.0,
-      "python_dI_end_nA": 249.5
+      "dI_end_nA": -248.0,
+      "python_dT_end_uK": 138000.0,
+      "python_dI_end_nA": -248.1
     },
     "shunt": {
       "stable": true,

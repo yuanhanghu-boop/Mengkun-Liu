@@ -113,8 +113,11 @@ def main():
             RL_max[i, j] = R * (1 + b_ + l_) / (l_ - 1) if l_ > 1 else np.inf      # 稳定要求 R_L 小于它
     summ, summ_hi = stability_summary(lump, paper), stability_summary(lump_hi, paper)
     # 时域演示：失控区内的中点工作点，加一个小的光功率台阶
-    T_demo, t_step = float(RD["demo_bath_temperature"]), 5 * lump.tau
+    T_demo = float(RD["demo_bath_temperature"])
     T0, I0 = lump.operating_point(T_demo, 0.5)
+    # 恒流下这个工作点不稳定，偏离按 exp[(ℒ − 1)·t/τ] 增长。台阶要赶在数值误差长大之前加上（不超过 6 个增长时间），
+    # 否则桥往哪边跳由舍入误差决定，不由光功率决定
+    t_step = min(5 * lump.tau, 6 * lump.tau / max(lump.loop_gain(T0, I0) - 1, 1e-9))
     step = lambda t: float(RD["demo_power_step"]) if t > t_step else 0.0
     demo = {}
     for name, R_L in (("current bias", R_cur), ("voltage bias", R_volt)):

@@ -145,7 +145,9 @@ def transients(lump, T_bath):
     """1 pW 光功率台阶的瞬态：五种接法。前两种同时与 Python 集总模型比较。"""
     T0, I0 = lump.operating_point(T_bath, FRAC)
     fe, out = frontends(), {}
-    windows = {"current": {}, "shunt": {}, "tia": dict(t_step=2e-6, t_stop=12e-6, t_print=4e-9),
+    # 恒流下工作点不稳定，偏离按 exp[(ℒ − 1)·t/τ] 增长：台阶要赶在数值误差长大之前加上（不超过 6 个增长时间）
+    t_cur = min(5 * lump.tau, 6 * lump.tau / max(lump.loop_gain(T0, I0) - 1, 1e-9))
+    windows = {"current": dict(t_step=t_cur), "shunt": {}, "tia": dict(t_step=2e-6, t_stop=12e-6, t_print=4e-9),
                "shunt_remote": dict(t_step=0.2e-6, t_stop=4e-6, t_print=1e-9),
                "tia_no_bypass": dict(t_step=0.2e-6, t_stop=4e-6, t_print=1e-9)}
     for name, (kind, amp, w) in fe.items():
@@ -161,7 +163,7 @@ def transients(lump, T_bath):
         kind, amp, w = fe[name]
         # ns 时间尺度上隔直电容相当于短路，前放的输入支路（电压引线 + 输入电阻）与偏置电路并联
         R_L = 1 / (1 / load_resistance(kind, w) + 1 / (w.r_sense + amp.r_in))
-        t_step = 5 * lump.tau
+        t_step = windows[name].get("t_step", 5 * lump.tau)
         _, T, I = lump.simulate(T0, 60 * lump.tau, T_bath, I0 * (R_L + lump.R(T0, I0)), R_L,
                                 lambda tt: 1e-12 if tt > t_step else 0.0, t_breaks=[t_step])
         out[name]["python_dT_end"], out[name]["python_dI_end"] = T[-1] - T0, I[-1] - I0

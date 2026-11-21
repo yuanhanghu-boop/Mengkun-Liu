@@ -109,20 +109,20 @@
       "T_bath_K": 8.15,
       "power_step_W": 1e-12,
       "final_dT_mK": {
-        "current bias": -139.66192542369527,
-        "voltage bias": 0.005766156622399876
+        "current bias": 139.13560668388314,
+        "voltage bias": 0.005766156609965378
       },
       "final_dV_uV": {
-        "current bias": -168.5527888596587,
-        "voltage bias": 4.803564989351583e-05
+        "current bias": 168.23965731983674,
+        "voltage bias": 4.8035661684214456e-05
       },
       "final_dI_nA": {
-        "current bias": 84.27654199262828,
-        "voltage bias": -2.5799368903170126
+        "current bias": -84.11983377242969,
+        "voltage bias": -2.579936884597846
       },
       "time_to_90pct_ns": {
-        "current bias": -2.4677903701300816,
-        "voltage bias": 3.0515065935097967
+        "current bias": 4.074910722227693,
+        "voltage bias": 3.0561830416707694
       },
       "operating_current_uA": 81.76878250878079,
       "operating_voltage_uV": 168.5868361039051

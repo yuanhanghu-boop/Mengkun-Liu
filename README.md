@@ -15,7 +15,7 @@
 | M7 自校准的反卷积（第二阶段，设计见 `docs/phase2_plan.md`） | 见 `reports/wp4_selfcal.md`（只有合成数据） |
 | M8 真实数据接口（第二阶段） | 见 `reports/wp4_measured.md`、数据交付说明 `reports/wp4_data_delivery.md`（只有合成数据和数字化的论文图，没有实测数据） |
 
-M1 的材料参数和 R(T) 都是 `ASSUMED`。M2 改用论文图数字化的 R(T) 和器件轮廓（`data/digitized/`，不是原始数据），热学参数仍是 `ASSUMED`。结果只能看趋势，不能当作定量预测。出处见 `docs/assumptions.md`，文献清单见 `docs/references.md`。WP3 的数字用的是占位的针尖模型，并以论文的红外实验为锚点，不确定度是量级的。M4 的文献核对发现 M3 基准用的薄膜方块电阻（0.26 Ω）低于文献范围，见 `reports/wp1_report.md` 末尾的更正。M5 的电路寄生参数（回路电感、引线电感和电阻）都是 `ASSUMED` 的量级；台架分析脚本附带的演示用的是模型生成的数据，不是测量结果。M6 的反演全部在 WP1 模型生成的合成数据上评估，随机 Tc 图和噪声的分布都是 `ASSUMED`，指标不能当作真实数据上的预期。
+M1 的材料参数和 R(T) 都是 `ASSUMED`。M2 改用论文图数字化的 R(T) 和器件轮廓（`data/digitized/`，不是原始数据），热学参数仍是 `ASSUMED`。结果只能看趋势，不能当作定量预测。出处见 `docs/assumptions.md`，文献清单见 `docs/references.md`。WP3 的数字用的是占位的针尖模型，并以论文的红外实验为锚点，不确定度是量级的。2026-11-21 按 Henry 的决定改了三处参数并重跑（`docs/decisions.md` D82）：Fig. 2 器件的窄桥长 1.2 → 1.30 μm（M2–M8）；整片膜用桥区台阶校准的方块电阻 1.29 Ω，不再用拟合出的 0.26 Ω（它在文献范围之外）；M2–M5 的薄膜到衬底传热系数取文献经验值的上限 1×10⁵ W/(m²·K)。改动前的版本在提交 `2290549`。M5 的电路寄生参数（回路电感、引线电感和电阻）都是 `ASSUMED` 的量级；台架分析脚本附带的演示用的是模型生成的数据，不是测量结果。M6 的反演全部在 WP1 模型生成的合成数据上评估，随机 Tc 图和噪声的分布都是 `ASSUMED`，指标不能当作真实数据上的预期。
 
 ## 安装与运行
 
@@ -47,13 +47,13 @@ pytest
 python scripts/run_m1.py
 ```
 
-运行 M2（4 核约 2 分钟），生成 `params/rt_fit.yaml`、`figures/m2_*.png` 和 `reports/m2_results.json`：
+运行 M2（4 核约 4 分钟），生成 `params/rt_fit.yaml`、`figures/m2_*.png` 和 `reports/m2_results.json`：
 
 ```bash
 python scripts/run_m2.py
 ```
 
-运行 M3（4 核约 6 分钟），生成 `figures/m3_*.png` 和 `reports/m3_results.json`：
+运行 M3（4 核约 10 分钟；参考温度从几个候选温度里自动选，`params/default.yaml` 的 `fig4_device.check_temperature` 要与它一致，不一致时脚本报错说明），生成 `figures/m3_*.png` 和 `reports/m3_results.json`：
 
 ```bash
 python scripts/run_m3.py
