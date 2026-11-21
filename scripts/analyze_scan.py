@@ -159,7 +159,7 @@ def demo(keep=None):
     truth = ms.demo_truth(sample["tc"].astype(float), cfg.geometry().mask, info, res)
     ok, u = np.isfinite(truth) & np.isfinite(res["tc"]), np.abs(res["grid"]["U"])
     rms = lambda sel: 1e3 * np.sqrt(np.mean((res["tc"] - truth)[ok & sel] ** 2))
-    print(f"  与真值比较（含缺陷处）：离窄桥中心 1.6 μm 以内 {rms(u < 1.6e-6):.1f} mK，窄桥内部 {rms(u < 0.4e-6):.1f} mK")
+    print(f"  与真值比较（含缺陷处）：离窄桥中心 1.6 μm 以内 {rms(u < 1.6e-6):.1f} mK，窄桥内部 {rms(u < cfg.bridge_length / 2 - 0.2e-6):.1f} mK")
     if keep:
         print(f"示例数据文件夹和结果留在 {folder}（setup.yaml、各温度的 .npy、analysis/）。")
     else:

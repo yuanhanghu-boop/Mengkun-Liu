@@ -15,7 +15,7 @@ CUTS = np.array([40e-9, 80e-9, 160e-9, 320e-9])
 
 @pytest.fixture(scope="module")
 def dev():
-    """缩短的器件（96 × 24 像素）、它的反卷积算符，和一叠由 blur 生成的无噪声的图（窄桥 8.15 K，展宽段 8.35 K）。"""
+    """缩短的器件（100 × 24 像素）、它的反卷积算符，和一叠由 blur 生成的无噪声的图（窄桥 8.15 K，展宽段 8.35 K）。"""
     cfg = synth.SynthConfig(taper_length=0.6e-6, temperatures=TEMPS)
     film = synth.wp4_film(load_config())
     g = cfg.geometry()

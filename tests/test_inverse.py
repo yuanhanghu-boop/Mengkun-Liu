@@ -28,7 +28,7 @@ def m6():
 
 @pytest.fixture(scope="module")
 def small():
-    """缩短的器件（展宽段 0.6 μm，96 × 24 像素），算得快。"""
+    """缩短的器件（展宽段 0.6 μm，100 × 24 像素），算得快。"""
     cfg = synth.SynthConfig(taper_length=0.6e-6, temperatures=TEMPS)
     return cfg, synth.wp4_film(load_config())
 

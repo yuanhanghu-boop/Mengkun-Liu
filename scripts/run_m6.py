@@ -531,7 +531,7 @@ def mtf_curves(bench, chosen, model, n_noise=2):
     还原比例：带调制与不带调制两个器件的 Tc 估计之差，对调制图样做回归的斜率（两者都先减去各自的平均，
     所以整体的偏移不算还原出来的调制）。两个器件加的是同一份噪声：随机数相同，绝对大小也相同，都按
     不带调制的器件的最大信号定标（调制把转变摊开，带调制的器件最大信号更小；按各自的最大值定标的话，
-    调制越大噪声越小，会把还原比例抬高）。用差值是为了去掉桥两端 Tc 过渡的贡献；回归只用窄桥的内部（|x| < 0.4 μm）。
+    调制越大噪声越小，会把还原比例抬高）。用差值是为了去掉桥两端 Tc 过渡的贡献；回归只用窄桥的内部（离桥端 0.2 μm 以上，现在是 |x| < 0.45 μm）。
     每个幅度、周期下对相位和噪声取平均，并记下各相位之间的最小值和最大值。
     有效分辨率：还原比例第一次达到一半时的半周期。stays_above_half 记录达到以后是否一直不低于一半；
     resolution_is_upper_bound 为真表示最短的周期就已经达到一半，给出的只是上限。
@@ -694,7 +694,7 @@ def fig_metrics(results, mtf, ablation, limit, cases):
     fig, axes = plt.subplots(2, 3, figsize=(17.5, 10))
     snr = np.array(SNRS)
     get = lambda m, k: np.array([results[f"{x:g}"][m].get(k, np.nan) for x in SNRS], float)
-    panels = ((axes[0, 0], "bridge_core", "(a) $T_c$ error inside the bridge (|x| < 0.4 μm)"),
+    panels = ((axes[0, 0], "bridge_core", f"(a) $T_c$ error inside the bridge (|x| < {1e6 * (synth_config().bridge_length / 2 - 0.2e-6):.2f} μm)"),
               (axes[0, 1], "taper", "(b) $T_c$ error in the tapers"))
     for ax, region, title in panels:
         for m in METHODS:

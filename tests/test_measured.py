@@ -386,7 +386,7 @@ def test_model_lines_up_with_every_frame_of_drifting_data(small, tmp_path):
         truth = ms.demo_truth(small["tc"], g.mask, info, res)
         u = res["grid"]["U"]
         # 避开凹陷（65 nm 的截止长度分辨不了它）和窄桥两端（夹具里那里是 0.2 K 的突变，50 nm 的像素定它的位置只能准到一个模型格点）
-        film = np.isfinite(truth) & np.isfinite(res["tc"]) & (np.abs(u) < 0.9e-6) & (np.abs(u - 0.2e-6) > 0.25e-6) & (np.abs(np.abs(u) - 0.6e-6) > 0.06e-6)
+        film = np.isfinite(truth) & np.isfinite(res["tc"]) & (np.abs(u) < 0.9e-6) & (np.abs(u - 0.2e-6) > 0.25e-6) & (np.abs(np.abs(u) - small["cfg"].bridge_length / 2) > 0.06e-6)
         assert np.sqrt(np.mean((res["tc"] - truth)[film] ** 2)) < 0.006, seed
         assert res["diagnostics"]["misfit_over_signal"] < 0.04 and abs(res["diagnostics"]["centroid_offset_px"]) < 0.15, seed
         assert len({tuple(s) for s in res["model_shift_px"]}) > 1
@@ -411,7 +411,7 @@ def test_centre_given_in_setup_refers_to_the_coldest_frame(small, tmp_path):
         else:
             truth = ms.demo_truth(small["tc"], g.mask, info, res)
             u = res["grid"]["U"]
-            film = np.isfinite(truth) & np.isfinite(res["tc"]) & (np.abs(u) < 0.9e-6) & (np.abs(u - 0.2e-6) > 0.25e-6) & (np.abs(np.abs(u) - 0.6e-6) > 0.06e-6)
+            film = np.isfinite(truth) & np.isfinite(res["tc"]) & (np.abs(u) < 0.9e-6) & (np.abs(u - 0.2e-6) > 0.25e-6) & (np.abs(np.abs(u) - small["cfg"].bridge_length / 2) > 0.06e-6)
             rms = np.sqrt(np.mean((res["tc"] - truth)[film] ** 2))
             assert res["flags"] == [] and rms < 0.01 and np.abs(np.array(res["grid"]["centre_m"]) - np.array(auto["grid"]["centre_m"])).max() < 0.2 * 50e-9
 
