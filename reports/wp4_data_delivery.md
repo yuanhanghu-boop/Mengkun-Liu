@@ -43,7 +43,7 @@ images:                         # 每个温度一项，顺序随意
   - {temperature: 7.84, file: nfpc_7.84K.npy, topography: topo_7.84K.npy}
 device:
   design:                       # 领结形器件的设计尺寸
-    bridge_length: 1.2e-6       #   窄桥的长度
+    bridge_length: 1.3e-6       #   窄桥的长度
     bridge_width: 2.0e-7        #   窄桥的宽度
     taper_slope: 0.6            #   展宽段：宽度每沿桥方向走 1 增加多少（无量纲）
     taper_length: 2.0e-6        #   展宽段的长度；不写表示展宽段一直伸出扫描窗口
