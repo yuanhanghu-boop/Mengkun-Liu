@@ -47,13 +47,13 @@ pytest
 python scripts/run_m1.py
 ```
 
-运行 M2（4 核约 4 分钟），生成 `params/rt_fit.yaml`、`figures/m2_*.png` 和 `reports/m2_results.json`：
+运行 M2（4 核约 2.5 分钟），生成 `params/rt_fit.yaml`、`figures/m2_*.png` 和 `reports/m2_results.json`：
 
 ```bash
 python scripts/run_m2.py
 ```
 
-运行 M3（4 核约 10 分钟；参考温度从几个候选温度里自动选，`params/default.yaml` 的 `fig4_device.check_temperature` 要与它一致，不一致时脚本报错说明），生成 `figures/m3_*.png` 和 `reports/m3_results.json`：
+运行 M3（4 核约 17 分钟；参考温度从几个候选温度里自动选，`params/default.yaml` 的 `fig4_device.check_temperature` 要与它一致，不一致时脚本报错说明），生成 `figures/m3_*.png` 和 `reports/m3_results.json`：
 
 ```bash
 python scripts/run_m3.py
