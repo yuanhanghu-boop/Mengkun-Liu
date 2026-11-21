@@ -56,6 +56,7 @@ SIGMAS = (0.0, 1.0, 2.0, 3.0)               # 论文做法的平滑宽度（像�
 CUTOFFS = (40e-9, 50e-9, 65e-9, 85e-9, 115e-9, 155e-9, 210e-9, 290e-9, 400e-9)   # 反卷积的截止长度 l_c (m) 候选
 DETECT = [(win, th, n) for win in (21, 31, 41) for th in (0.01, 0.015, 0.02, 0.03, 0.04, 0.06, 0.08, 0.1) for n in (2, 3, 5, 8)]   # 剖面检测器：窗口（列）、阈值 (K)、最少列数
 PROBS = (0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 0.95, 0.98)   # U-Net 缺陷概率的阈值候选
+FIG2B_ZONE_HALF_UM = 1.25                   # μm，论文 Fig. 2(b) 低 Tc 区的半长（digitized，见 reports/m2_results.json）
 D_SPAN = 0.07                               # K，缺陷把所在截面的转变压低超过它（约等于局部转变的半高全宽），记作"强"缺陷
 D_BINS = (0.0, 0.05, 0.07, 0.10, 0.13, 0.17, np.inf)
 MTF_PERIODS = (0.15e-6, 0.2e-6, 0.3e-6, 0.4e-6, 0.6e-6, 0.8e-6)
@@ -883,7 +884,7 @@ def stage_eval():
             "what": "逐点找峰的图上，桥区偏低的 Tc 伸进展宽段的长度（信噪比 30，测试集，沿轴线越过两个水平中点的位置）",
             "n_ends": int(len(smear)), "median": r4(float(np.median(smear)) * 1e6) if len(smear) else None,
             "quartiles": [r4(float(q) * 1e6) for q in np.percentile(smear, [25, 75])] if len(smear) else None,
-            "paper_fig2b_digitized": 0.65},
+            "paper_fig2b_digitized": r4(FIG2B_ZONE_HALF_UM - bench.cfg.bridge_length / 2 * 1e6)},
         "defect_contrast_in_raw_maps": defect_contrast(bench, test),
         "ablation": ablation, "ablation_settings": extra, "example_samples": pick,
     }

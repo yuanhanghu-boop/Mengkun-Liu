@@ -58,7 +58,7 @@ thz:
   gap_ratio: 3.9                # 2Δ(0)/(k_B·Tc)；Nb 文献范围 3.5–4.1（体材强耦合约 3.9）
   numerical_aperture: 0.4       # 聚焦光学的数值孔径；ASSUMED（扫描 0.2–0.6）
   current_cutoff: 1.0e-6        # m，面电流耗散的截断半径（薄膜横向尺度）；ASSUMED
-  reference_thickness: 50.0e-9  # m，针尖表对应的参考薄膜厚度（电阻率取 M2 的桥区校准值，方块电阻 1.40 Ω）
+  reference_thickness: 50.0e-9  # m，针尖表对应的参考薄膜厚度（电阻率取 M2 的桥区校准值，方块电阻 1.29 Ω）
   ir_frequency: 26.4e+12        # Hz，880 cm^-1（论文 Fig. 2 的波长）
   ir_enhancement: 45.0          # 中红外的场增强倍数；文献模型值（25 nm 针尖，10.6 μm）；ASSUMED，锚定因子按 10–100 给范围
   tips:                         # 占位的针尖模型；ASSUMED，待换成 Henry 的仿真结果
