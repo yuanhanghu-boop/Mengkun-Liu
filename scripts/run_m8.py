@@ -11,6 +11,7 @@
   python scripts/run_m8.py tables                                 把结果排成表格（Markdown，打印到屏幕）
   python scripts/run_m8.py figure                                 画一个样本的例子 figures/m8_demo.png
 除 fig2a 以外全部是合成数据（SYNTHETIC）。--set val 是调诊断界限时用的验证集；写进报告的数用 confirm（M7 的确认集，没有用来调过任何东西）。
+诊断界限是在窄桥 1.2 μm 的验证集上定的；窄桥改成 1.30 μm 后（D82）两个数据集都按原样重跑，界限没有重调。
 结果写 reports/m8_results.json（confirm）或 reports/m8_dev.json（val）。只用本机 CPU；不需要 PyTorch。
 """
 import os
@@ -289,7 +290,7 @@ def stage_fig2a(folder=None):
 
 # ---------------------------------------------------------------- 表格和图
 def stage_tables():
-    for fname, title in (("m8_results.json", "确认集（写进报告的数）"), ("m8_dev.json", "验证集（调诊断界限时用；这里是界限定下来以后用最终的界限重跑的，报警比例不算证据）")):
+    for fname, title in (("m8_results.json", "确认集（写进报告的数）"), ("m8_dev.json", "验证集（诊断界限是在改动前、窄桥 1.2 μm 的验证集上定的；这里是窄桥改成 1.30 μm 后用同样的界限重跑的结果，界限没有重调）")):
         path = OUT_REP / fname
         if not path.exists():
             continue
@@ -407,7 +408,7 @@ if __name__ == "__main__":
     if a.stage in ("demo", "diag", "reg", "fig2a"):
         path = OUT_REP / ("m8_results.json" if a.set == "confirm" else "m8_dev.json")
         out = json.loads(path.read_text()) if path.exists() else {"note": "合成数据（SYNTHETIC）。" + ("确认集：M7 的 100 个新种子样本的前 n 个，没有用来调过任何东西" if a.set == "confirm"
-                                                                                               else "验证集的前 n 个样本：调诊断界限时用，不写进报告的结论")}
+                                                                                               else "验证集的前 n 个样本：诊断界限是在改动前（窄桥 1.2 μm）的这批种子上定的，窄桥改成 1.30 μm 后按原样重跑，界限没有重调；不写进报告的结论")}
         if a.stage == "fig2a" and a.set != "confirm":
             raise SystemExit("fig2a 只写 reports/m8_results.json，不要加 --set val")
         out[a.stage] = (stage_demo(a.set, a.n) if a.stage == "demo" else stage_diag(a.set, a.n) if a.stage == "diag" else stage_reg() if a.stage == "reg"
