@@ -209,7 +209,7 @@ def test_profile_detector_on_exact_maps(small, m6):
                 n_strong, hit_all = n_strong + 1, hit_all + o
                 n_alone, hit = n_alone + alone, hit + (o and alone)
     assert false_alarms == 0 and n_alone > 20 and hit / n_alone > 0.95
-    assert 0.7 < hit_all / n_strong < 0.9                         # 算上挨得近的，约五分之一找不到：检测器的局限
+    assert 0.7 < hit_all / n_strong < 0.9                         # 算上挨得近的，约六分之一找不到（69 个里 57 个）：检测器的局限
 
 
 def test_regions_truth_and_tally(m6):
