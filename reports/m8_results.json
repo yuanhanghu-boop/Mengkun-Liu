@@ -7,20 +7,20 @@
         "10": {
           "error_mK": {
             "roi": [
-              25.95,
-              1.713
+              25.7,
+              1.463
             ],
             "bridge_core": [
-              11.17,
-              0.7524
+              12.43,
+              0.8013
             ],
             "bridge_ends": [
-              30.93,
-              2.572
+              28.59,
+              2.405
             ],
             "taper": [
-              26.88,
-              1.927
+              26.93,
+              1.59
             ]
           },
           "minus_original_mK": {
@@ -42,39 +42,40 @@
             ]
           },
           "cutoff_nm_counts": {
-            "85": 1,
-            "115": 34,
+            "115": 35,
             "155": 4,
             "210": 1
           },
           "healing_um_median": 0.7443,
-          "healing_estimated_fraction": 0.95,
+          "healing_estimated_fraction": 0.9,
           "sigma_ratio_mean": 0.9997,
-          "registration_error_px_max": 0.07036,
-          "residual_px_max": 0.05444,
-          "within_line_median": 0.9953,
+          "registration_error_px_max": 0.06166,
+          "residual_px_max": 0.06004,
+          "within_line_median": 0.9961,
           "misfit_over_signal_median": 0.0,
           "refine": 1,
           "flagged_fraction": 0.0,
-          "flag_kinds": {}
+          "flag_kinds": {
+            "stability": 1
+          }
         },
         "30": {
           "error_mK": {
             "roi": [
-              20.68,
-              1.112
+              21.82,
+              1.435
             ],
             "bridge_core": [
-              9.997,
-              0.6371
+              10.79,
+              0.7305
             ],
             "bridge_ends": [
-              19.8,
-              1.786
+              18.35,
+              1.673
             ],
             "taper": [
-              21.7,
-              1.189
+              23.22,
+              1.591
             ]
           },
           "minus_original_mK": {
@@ -96,15 +97,15 @@
             ]
           },
           "cutoff_nm_counts": {
-            "65": 5,
-            "85": 35
+            "65": 2,
+            "85": 38
           },
           "healing_um_median": 0.7443,
-          "healing_estimated_fraction": 0.95,
+          "healing_estimated_fraction": 0.975,
           "sigma_ratio_mean": 0.9997,
-          "registration_error_px_max": 0.07036,
-          "residual_px_max": 0.05444,
-          "within_line_median": 0.9961,
+          "registration_error_px_max": 0.06166,
+          "residual_px_max": 0.06004,
+          "within_line_median": 0.9971,
           "misfit_over_signal_median": 0.0,
           "refine": 1,
           "flagged_fraction": 0.0,
@@ -113,20 +114,20 @@
         "100": {
           "error_mK": {
             "roi": [
-              18.32,
-              1.151
+              19.25,
+              1.358
             ],
             "bridge_core": [
-              9.344,
-              0.6548
+              10.11,
+              0.6174
             ],
             "bridge_ends": [
-              12.94,
-              0.9103
+              12.41,
+              1.05
             ],
             "taper": [
-              19.45,
-              1.264
+              20.63,
+              1.525
             ]
           },
           "minus_original_mK": {
@@ -148,16 +149,17 @@
             ]
           },
           "cutoff_nm_counts": {
-            "50": 21,
-            "65": 19
+            "40": 1,
+            "50": 16,
+            "65": 23
           },
           "healing_um_median": 0.7443,
-          "healing_estimated_fraction": 0.95,
+          "healing_estimated_fraction": 0.975,
           "sigma_ratio_mean": 0.9997,
-          "registration_error_px_max": 0.07036,
-          "residual_px_max": 0.05444,
-          "within_line_median": 1.0,
-          "misfit_over_signal_median": 0.001999,
+          "registration_error_px_max": 0.06166,
+          "residual_px_max": 0.06004,
+          "within_line_median": 1.002,
+          "misfit_over_signal_median": 0.006504,
           "refine": 1,
           "flagged_fraction": 0.0,
           "flag_kinds": {}
@@ -167,50 +169,51 @@
         "30": {
           "error_mK": {
             "roi": [
-              20.75,
-              1.074
+              22.3,
+              1.483
             ],
             "bridge_core": [
-              9.441,
-              0.666
+              11.05,
+              0.8097
             ],
             "bridge_ends": [
-              18.53,
-              1.401
+              17.09,
+              1.343
             ],
             "taper": [
-              21.9,
-              1.173
+              23.82,
+              1.672
             ]
           },
           "minus_original_mK": {
             "roi": [
-              0.07328,
-              0.2243
+              0.4797,
+              0.3241
             ],
             "bridge_core": [
-              -0.5562,
-              0.3158
+              0.2629,
+              0.2629
             ],
             "bridge_ends": [
-              -1.277,
-              1.134
+              -1.264,
+              0.6715
             ],
             "taper": [
-              0.1905,
-              0.2243
+              0.5956,
+              0.3753
             ]
           },
           "cutoff_nm_counts": {
-            "65": 9,
-            "85": 31
+            "65": 8,
+            "85": 31,
+            "115": 1
           },
           "healing_um_median": 0.7443,
-          "healing_estimated_fraction": 0.95,
-          "sigma_ratio_mean": 0.9994,
-          "registration_error_px_max": 0.08535,
-          "residual_px_max": 0.05061,
-          "within_line_median": 0.9948,
+          "healing_estimated_fraction": 1.0,
+          "sigma_ratio_mean": 0.9995,
+          "registration_error_px_max": 0.08726,
+          "residual_px_max": 0.05252,
+          "within_line_median": 0.9947,
           "misfit_over_signal_median": 0.0,
           "refine": 1,
           "flagged_fraction": 0.0,
@@ -221,51 +224,51 @@
         "30": {
           "error_mK": {
             "roi": [
-              21.19,
-              1.154
+              22.37,
+              1.442
             ],
             "bridge_core": [
-              10.44,
-              0.6992
+              10.89,
+              0.6706
             ],
             "bridge_ends": [
-              19.75,
-              1.484
+              19.29,
+              1.819
             ],
             "taper": [
-              22.26,
-              1.262
+              23.8,
+              1.605
             ]
           },
           "minus_original_mK": {
             "roi": [
-              0.5052,
-              0.2515
+              0.553,
+              0.2539
             ],
             "bridge_core": [
-              0.4398,
-              0.2769
+              0.1014,
+              0.2823
             ],
             "bridge_ends": [
-              -0.0564,
-              0.9263
+              0.9314,
+              0.9167
             ],
             "taper": [
-              0.5519,
-              0.266
+              0.5747,
+              0.2733
             ]
           },
           "cutoff_nm_counts": {
-            "65": 13,
-            "85": 26,
+            "65": 9,
+            "85": 30,
             "115": 1
           },
           "healing_um_median": 0.7443,
-          "healing_estimated_fraction": 0.95,
+          "healing_estimated_fraction": 0.975,
           "sigma_ratio_mean": 0.9995,
-          "registration_error_px_max": 0.07818,
-          "residual_px_max": 0.04938,
-          "within_line_median": 0.9937,
+          "registration_error_px_max": 0.0811,
+          "residual_px_max": 0.05091,
+          "within_line_median": 0.9947,
           "misfit_over_signal_median": 0.0,
           "refine": 1,
           "flagged_fraction": 0.0,
@@ -276,50 +279,51 @@
         "30": {
           "error_mK": {
             "roi": [
-              20.75,
-              1.073
+              22.34,
+              1.48
             ],
             "bridge_core": [
-              9.441,
-              0.6661
+              11.05,
+              0.8095
             ],
             "bridge_ends": [
-              18.55,
-              1.404
+              17.08,
+              1.345
             ],
             "taper": [
-              21.89,
-              1.172
+              23.87,
+              1.668
             ]
           },
           "minus_original_mK": {
             "roi": [
-              0.07318,
-              0.2236
+              0.5249,
+              0.3254
             ],
             "bridge_core": [
-              -0.5559,
-              0.3159
+              0.2652,
+              0.2627
             ],
             "bridge_ends": [
-              -1.257,
-              1.125
+              -1.271,
+              0.6699
             ],
             "taper": [
-              0.1892,
-              0.2239
+              0.6473,
+              0.3764
             ]
           },
           "cutoff_nm_counts": {
-            "65": 9,
-            "85": 31
+            "65": 8,
+            "85": 31,
+            "115": 1
           },
           "healing_um_median": 0.7443,
-          "healing_estimated_fraction": 0.95,
+          "healing_estimated_fraction": 1.0,
           "sigma_ratio_mean": 0.9994,
-          "registration_error_px_max": 0.08535,
-          "residual_px_max": 0.05061,
-          "within_line_median": 0.9948,
+          "registration_error_px_max": 0.08726,
+          "residual_px_max": 0.05252,
+          "within_line_median": 0.9949,
           "misfit_over_signal_median": 0.0,
           "refine": 1,
           "flagged_fraction": 0.0,
@@ -330,50 +334,51 @@
         "30": {
           "error_mK": {
             "roi": [
-              20.66,
-              1.043
+              22.26,
+              1.36
             ],
             "bridge_core": [
-              10.07,
-              0.6397
+              11.3,
+              0.6801
             ],
             "bridge_ends": [
-              19.24,
-              1.535
+              17.01,
+              1.542
             ],
             "taper": [
-              21.72,
-              1.135
+              23.76,
+              1.516
             ]
           },
           "minus_original_mK": {
             "roi": [
-              -0.01761,
-              0.1919
+              0.4403,
+              0.2331
             ],
             "bridge_core": [
-              0.06877,
-              0.3452
+              0.5068,
+              0.225
             ],
             "bridge_ends": [
-              -0.5648,
-              1.284
+              -1.343,
+              0.6154
             ],
             "taper": [
-              0.01059,
-              0.1773
+              0.5375,
+              0.2603
             ]
           },
           "cutoff_nm_counts": {
-            "65": 10,
-            "85": 30
+            "65": 5,
+            "85": 34,
+            "115": 1
           },
           "healing_um_median": 0.7443,
           "healing_estimated_fraction": 0.95,
-          "sigma_ratio_mean": 0.9996,
-          "registration_error_px_max": 0.09881,
-          "residual_px_max": 0.0541,
-          "within_line_median": 0.9945,
+          "sigma_ratio_mean": 0.9995,
+          "registration_error_px_max": 0.1026,
+          "residual_px_max": 0.05716,
+          "within_line_median": 0.995,
           "misfit_over_signal_median": 0.0,
           "refine": 1,
           "flagged_fraction": 0.0,
@@ -384,50 +389,50 @@
         "30": {
           "error_mK": {
             "roi": [
-              20.75,
-              1.11
+              22.0,
+              1.541
             ],
             "bridge_core": [
-              9.687,
-              0.6521
+              11.07,
+              0.7328
             ],
             "bridge_ends": [
-              19.98,
-              1.629
+              17.95,
+              1.549
             ],
             "taper": [
-              21.79,
-              1.211
+              23.44,
+              1.732
             ]
           },
           "minus_original_mK": {
             "roi": [
-              0.07222,
-              0.1805
+              0.1856,
+              0.4165
             ],
             "bridge_core": [
-              -0.3098,
-              0.3443
+              0.2865,
+              0.2911
             ],
             "bridge_ends": [
-              0.1761,
-              1.564
+              -0.4083,
+              0.6916
             ],
             "taper": [
-              0.08862,
-              0.1674
+              0.2142,
+              0.4764
             ]
           },
           "cutoff_nm_counts": {
-            "50": 27,
-            "65": 13
+            "50": 29,
+            "65": 11
           },
           "healing_um_median": 0.7443,
-          "healing_estimated_fraction": 0.95,
+          "healing_estimated_fraction": 1.0,
           "sigma_ratio_mean": 0.9992,
-          "registration_error_px_max": 0.06084,
-          "residual_px_max": 0.03664,
-          "within_line_median": 0.9925,
+          "registration_error_px_max": 0.06203,
+          "residual_px_max": 0.03728,
+          "within_line_median": 0.9936,
           "misfit_over_signal_median": 0.0,
           "refine": 2,
           "flagged_fraction": 0.0,
@@ -438,50 +443,50 @@
         "30": {
           "error_mK": {
             "roi": [
-              20.69,
-              1.04
+              22.35,
+              1.466
             ],
             "bridge_core": [
-              10.19,
-              0.6295
+              11.54,
+              0.6957
             ],
             "bridge_ends": [
-              19.16,
-              1.469
+              18.53,
+              1.798
             ],
             "taper": [
-              21.74,
-              1.123
+              23.78,
+              1.63
             ]
           },
           "minus_original_mK": {
             "roi": [
-              0.007932,
-              0.3047
+              0.5362,
+              0.2526
             ],
             "bridge_core": [
-              0.1894,
-              0.3379
+              0.749,
+              0.2662
             ],
             "bridge_ends": [
-              -0.6416,
-              1.037
+              0.1799,
+              0.8633
             ],
             "taper": [
-              0.03732,
-              0.3066
+              0.5518,
+              0.2764
             ]
           },
           "cutoff_nm_counts": {
-            "50": 25,
-            "65": 15
+            "50": 26,
+            "65": 14
           },
           "healing_um_median": 0.7443,
-          "healing_estimated_fraction": 0.95,
+          "healing_estimated_fraction": 0.975,
           "sigma_ratio_mean": 0.9995,
-          "registration_error_px_max": 0.07378,
-          "residual_px_max": 0.3959,
-          "within_line_median": 0.9979,
+          "registration_error_px_max": 0.07627,
+          "residual_px_max": 0.3958,
+          "within_line_median": 0.9984,
           "misfit_over_signal_median": 0.0,
           "refine": 2,
           "flagged_fraction": 0.0,
@@ -492,109 +497,105 @@
         "10": {
           "error_mK": {
             "roi": [
-              27.08,
-              1.935
+              27.41,
+              1.713
             ],
             "bridge_core": [
-              11.45,
-              0.9121
+              12.89,
+              0.9141
             ],
             "bridge_ends": [
-              32.69,
-              3.293
+              29.91,
+              2.833
             ],
             "taper": [
-              28.03,
-              2.174
+              28.79,
+              1.853
             ]
           },
           "minus_original_mK": {
             "roi": [
-              1.13,
-              1.128
+              1.71,
+              0.6049
             ],
             "bridge_core": [
-              0.2814,
-              0.4699
+              0.4563,
+              0.3082
             ],
             "bridge_ends": [
-              1.755,
-              1.994
+              1.317,
+              1.372
             ],
             "taper": [
-              1.149,
-              1.272
+              1.86,
+              0.6414
             ]
           },
           "cutoff_nm_counts": {
-            "85": 1,
-            "115": 31,
-            "155": 5,
-            "210": 1,
-            "400": 2
+            "115": 32,
+            "155": 6,
+            "210": 2
           },
           "healing_um_median": 0.7443,
-          "healing_estimated_fraction": 0.9,
-          "sigma_ratio_mean": 0.9997,
-          "registration_error_px_max": 0.09881,
-          "residual_px_max": 0.05605,
-          "within_line_median": 0.9945,
+          "healing_estimated_fraction": 0.825,
+          "sigma_ratio_mean": 0.9996,
+          "registration_error_px_max": 0.1026,
+          "residual_px_max": 0.05919,
+          "within_line_median": 0.9942,
           "misfit_over_signal_median": 0.0,
           "refine": 1,
-          "flagged_fraction": 0.05,
+          "flagged_fraction": 0.0,
           "flag_kinds": {
-            "misfit": 2,
             "stability": 1
           }
         },
         "30": {
           "error_mK": {
             "roi": [
-              21.21,
-              1.178
+              22.59,
+              1.477
             ],
             "bridge_core": [
-              10.36,
-              0.6708
+              11.17,
+              0.7204
             ],
             "bridge_ends": [
-              20.76,
-              1.752
+              19.7,
+              1.807
             ],
             "taper": [
-              22.23,
-              1.28
+              24.01,
+              1.642
             ]
           },
           "minus_original_mK": {
             "roi": [
-              0.5313,
-              0.3206
+              0.774,
+              0.2828
             ],
             "bridge_core": [
-              0.3651,
-              0.3113
+              0.3813,
+              0.2689
             ],
             "bridge_ends": [
-              0.96,
-              0.7705
+              1.347,
+              0.6392
             ],
             "taper": [
-              0.5229,
-              0.3531
+              0.7853,
+              0.3163
             ]
           },
           "cutoff_nm_counts": {
-            "65": 16,
-            "85": 23,
-            "115": 1
+            "65": 8,
+            "85": 32
           },
           "healing_um_median": 0.7443,
-          "healing_estimated_fraction": 0.95,
-          "sigma_ratio_mean": 0.9997,
-          "registration_error_px_max": 0.09881,
-          "residual_px_max": 0.05605,
-          "within_line_median": 0.9947,
+          "healing_estimated_fraction": 0.975,
+          "sigma_ratio_mean": 0.9996,
+          "registration_error_px_max": 0.1026,
+          "residual_px_max": 0.05919,
+          "within_line_median": 0.9946,
           "misfit_over_signal_median": 0.0,
           "refine": 1,
           "flagged_fraction": 0.0,
@@ -603,51 +604,52 @@
         "100": {
           "error_mK": {
             "roi": [
-              18.69,
-              1.163
+              19.98,
+              1.464
             ],
             "bridge_core": [
-              9.878,
-              0.951
+              10.87,
+              0.873
             ],
             "bridge_ends": [
-              13.06,
-              0.9141
+              12.71,
+              0.8956
             ],
             "taper": [
-              19.82,
-              1.274
+              21.39,
+              1.642
             ]
           },
           "minus_original_mK": {
             "roi": [
-              0.3669,
-              0.167
+              0.7264,
+              0.2662
             ],
             "bridge_core": [
-              0.5332,
-              0.6814
+              0.7623,
+              0.6423
             ],
             "bridge_ends": [
-              0.115,
-              0.5643
+              0.2994,
+              0.4078
             ],
             "taper": [
-              0.3748,
-              0.1817
+              0.757,
+              0.3142
             ]
           },
           "cutoff_nm_counts": {
-            "50": 28,
-            "65": 12
+            "40": 1,
+            "50": 25,
+            "65": 14
           },
           "healing_um_median": 0.7443,
-          "healing_estimated_fraction": 0.95,
-          "sigma_ratio_mean": 0.9997,
-          "registration_error_px_max": 0.09881,
-          "residual_px_max": 0.05605,
-          "within_line_median": 0.9989,
-          "misfit_over_signal_median": 0.0,
+          "healing_estimated_fraction": 1.0,
+          "sigma_ratio_mean": 0.9996,
+          "registration_error_px_max": 0.1026,
+          "residual_px_max": 0.05919,
+          "within_line_median": 1.001,
+          "misfit_over_signal_median": 0.00303,
           "refine": 1,
           "flagged_fraction": 0.0,
           "flag_kinds": {}
@@ -657,107 +659,109 @@
         "10": {
           "error_mK": {
             "roi": [
-              25.54,
-              1.902
+              26.28,
+              1.632
             ],
             "bridge_core": [
-              11.38,
-              0.8056
+              13.62,
+              1.04
             ],
             "bridge_ends": [
-              32.19,
-              3.112
+              30.37,
+              2.948
             ],
             "taper": [
-              26.3,
-              2.112
+              27.39,
+              1.76
             ]
           },
           "minus_original_mK": {
             "roi": [
-              -0.4041,
-              0.4009
+              0.5826,
+              0.7156
             ],
             "bridge_core": [
-              0.2134,
-              0.2881
+              1.188,
+              0.7631
             ],
             "bridge_ends": [
-              1.259,
-              1.213
+              1.775,
+              1.73
             ],
             "taper": [
-              -0.5799,
-              0.467
+              0.4614,
+              0.7463
             ]
           },
           "cutoff_nm_counts": {
-            "65": 9,
+            "65": 8,
             "85": 28,
-            "115": 2,
+            "115": 3,
             "210": 1
           },
           "healing_um_median": 0.7443,
-          "healing_estimated_fraction": 0.925,
-          "sigma_ratio_mean": 0.9988,
-          "registration_error_px_max": 0.07378,
-          "residual_px_max": 0.4336,
-          "within_line_median": 0.9944,
+          "healing_estimated_fraction": 0.875,
+          "sigma_ratio_mean": 0.9985,
+          "registration_error_px_max": 0.07627,
+          "residual_px_max": 0.433,
+          "within_line_median": 0.9918,
           "misfit_over_signal_median": 0.0,
           "refine": 2,
           "flagged_fraction": 0.025,
           "flag_kinds": {
+            "stability": 1,
             "misfit": 1
           }
         },
         "30": {
           "error_mK": {
             "roi": [
-              20.76,
-              1.111
+              22.62,
+              1.464
             ],
             "bridge_core": [
-              10.19,
-              0.6607
+              11.7,
+              0.7561
             ],
             "bridge_ends": [
-              20.77,
-              1.717
+              21.11,
+              2.554
             ],
             "taper": [
-              21.72,
-              1.209
+              23.92,
+              1.591
             ]
           },
           "minus_original_mK": {
             "roi": [
-              0.07477,
-              0.2475
+              0.8019,
+              0.3294
             ],
             "bridge_core": [
-              0.1918,
-              0.3441
+              0.9166,
+              0.4769
             ],
             "bridge_ends": [
-              0.966,
-              0.763
+              2.758,
+              1.546
             ],
             "taper": [
-              0.01255,
-              0.2754
+              0.6966,
+              0.3589
             ]
           },
           "cutoff_nm_counts": {
-            "50": 31,
-            "65": 9
+            "40": 1,
+            "50": 25,
+            "65": 14
           },
           "healing_um_median": 0.7443,
-          "healing_estimated_fraction": 0.95,
-          "sigma_ratio_mean": 0.9988,
-          "registration_error_px_max": 0.07378,
-          "residual_px_max": 0.4336,
-          "within_line_median": 1.001,
-          "misfit_over_signal_median": 0.004371,
+          "healing_estimated_fraction": 1.0,
+          "sigma_ratio_mean": 0.9985,
+          "registration_error_px_max": 0.07627,
+          "residual_px_max": 0.433,
+          "within_line_median": 1.003,
+          "misfit_over_signal_median": 0.009243,
           "refine": 2,
           "flagged_fraction": 0.0,
           "flag_kinds": {}
@@ -765,38 +769,38 @@
         "100": {
           "error_mK": {
             "roi": [
-              18.86,
-              1.132
+              20.37,
+              1.386
             ],
             "bridge_core": [
-              9.121,
-              0.6254
+              10.49,
+              0.8286
             ],
             "bridge_ends": [
-              12.9,
-              0.9229
+              13.08,
+              0.9991
             ],
             "taper": [
-              20.07,
-              1.241
+              21.85,
+              1.575
             ]
           },
           "minus_original_mK": {
             "roi": [
-              0.5405,
-              0.1749
+              1.119,
+              0.3051
             ],
             "bridge_core": [
-              -0.2239,
-              0.4274
+              0.3836,
+              0.5699
             ],
             "bridge_ends": [
-              -0.04487,
-              0.7588
+              0.6662,
+              0.7959
             ],
             "taper": [
-              0.6219,
-              0.1965
+              1.216,
+              0.3334
             ]
           },
           "cutoff_nm_counts": {
@@ -804,12 +808,12 @@
             "50": 1
           },
           "healing_um_median": 0.7443,
-          "healing_estimated_fraction": 0.95,
-          "sigma_ratio_mean": 0.9988,
-          "registration_error_px_max": 0.07378,
-          "residual_px_max": 0.4336,
-          "within_line_median": 1.061,
-          "misfit_over_signal_median": 0.01271,
+          "healing_estimated_fraction": 1.0,
+          "sigma_ratio_mean": 0.9985,
+          "registration_error_px_max": 0.07627,
+          "residual_px_max": 0.433,
+          "within_line_median": 1.07,
+          "misfit_over_signal_median": 0.01258,
           "refine": 2,
           "flagged_fraction": 0.0,
           "flag_kinds": {}
@@ -819,174 +823,174 @@
         "10": {
           "error_mK": {
             "roi": [
-              28.6,
-              1.728
+              28.62,
+              1.857
             ],
             "bridge_core": [
-              14.54,
-              1.373
+              15.2,
+              1.132
             ],
             "bridge_ends": [
-              37.9,
-              3.636
+              31.12,
+              3.23
             ],
             "taper": [
-              29.15,
-              1.945
+              29.92,
+              2.033
             ]
           },
           "minus_original_mK": {
             "roi": [
-              2.649,
-              1.077
+              2.923,
+              0.9861
             ],
             "bridge_core": [
-              3.371,
-              1.137
+              2.761,
+              0.7737
             ],
             "bridge_ends": [
-              6.966,
-              1.853
+              2.53,
+              1.778
             ],
             "taper": [
-              2.276,
-              1.212
+              2.987,
+              1.094
             ]
           },
           "cutoff_nm_counts": {
-            "115": 16,
-            "155": 18,
-            "210": 1,
-            "290": 4,
-            "400": 1
+            "115": 10,
+            "155": 28,
+            "210": 2
           },
           "healing_um_median": 0.86,
-          "healing_estimated_fraction": 0.9,
-          "sigma_ratio_mean": 0.9988,
-          "registration_error_px_max": 0.07378,
-          "residual_px_max": 0.4336,
-          "within_line_median": 1.052,
-          "misfit_over_signal_median": 0.104,
+          "healing_estimated_fraction": 0.85,
+          "sigma_ratio_mean": 0.9985,
+          "registration_error_px_max": 0.07627,
+          "residual_px_max": 0.433,
+          "within_line_median": 1.057,
+          "misfit_over_signal_median": 0.1011,
           "refine": 1,
           "flagged_fraction": 1.0,
           "flag_kinds": {
+            "stability": 2,
             "unmodelled shift": 40,
-            "misfit": 21
+            "misfit": 20,
+            "centroid": 2
           }
         },
         "30": {
           "error_mK": {
             "roi": [
-              26.24,
-              1.517
+              26.97,
+              1.475
             ],
             "bridge_core": [
-              20.0,
-              1.38
+              22.33,
+              1.735
             ],
             "bridge_ends": [
-              34.7,
-              2.959
+              31.18,
+              2.509
             ],
             "taper": [
-              26.24,
-              1.817
+              27.28,
+              1.69
             ]
           },
           "minus_original_mK": {
             "roi": [
-              5.556,
-              1.198
+              5.151,
+              0.7013
             ],
             "bridge_core": [
-              10.0,
-              1.407
+              11.55,
+              1.892
             ],
             "bridge_ends": [
-              14.9,
-              2.542
+              12.83,
+              1.824
             ],
             "taper": [
-              4.537,
-              1.407
+              4.053,
+              0.746
             ]
           },
           "cutoff_nm_counts": {
-            "85": 18,
+            "85": 15,
             "115": 17,
-            "155": 4,
-            "210": 1
+            "155": 8
           },
           "healing_um_median": 0.866,
           "healing_estimated_fraction": 0.95,
-          "sigma_ratio_mean": 0.9988,
-          "registration_error_px_max": 0.07378,
-          "residual_px_max": 0.4336,
-          "within_line_median": 1.431,
-          "misfit_over_signal_median": 0.1148,
+          "sigma_ratio_mean": 0.9985,
+          "registration_error_px_max": 0.07627,
+          "residual_px_max": 0.433,
+          "within_line_median": 1.499,
+          "misfit_over_signal_median": 0.1129,
           "refine": 1,
           "flagged_fraction": 1.0,
           "flag_kinds": {
             "unmodelled shift": 40,
-            "misfit": 27,
+            "misfit": 30,
             "centroid": 1
           }
         },
         "100": {
           "error_mK": {
             "roi": [
-              28.73,
-              1.245
+              30.4,
+              1.438
             ],
             "bridge_core": [
-              31.83,
-              2.487
+              30.74,
+              2.264
             ],
             "bridge_ends": [
-              38.71,
-              2.432
+              36.02,
+              2.456
             ],
             "taper": [
-              27.51,
-              1.523
+              29.92,
+              1.662
             ]
           },
           "minus_original_mK": {
             "roi": [
-              10.41,
-              0.992
+              11.15,
+              1.028
             ],
             "bridge_core": [
-              22.48,
-              2.5
+              20.63,
+              2.222
             ],
             "bridge_ends": [
-              25.77,
-              2.581
+              23.61,
+              2.045
             ],
             "taper": [
-              8.063,
-              1.196
+              9.292,
+              1.116
             ]
           },
           "cutoff_nm_counts": {
             "65": 16,
-            "85": 19,
-            "115": 5
+            "85": 15,
+            "115": 8,
+            "155": 1
           },
           "healing_um_median": 0.866,
           "healing_estimated_fraction": 0.95,
-          "sigma_ratio_mean": 0.9988,
-          "registration_error_px_max": 0.07378,
-          "residual_px_max": 0.4336,
-          "within_line_median": 3.341,
-          "misfit_over_signal_median": 0.1075,
+          "sigma_ratio_mean": 0.9985,
+          "registration_error_px_max": 0.07627,
+          "residual_px_max": 0.433,
+          "within_line_median": 3.534,
+          "misfit_over_signal_median": 0.1043,
           "refine": 1,
           "flagged_fraction": 1.0,
           "flag_kinds": {
             "unmodelled shift": 40,
             "misfit": 25,
-            "centroid": 1
+            "centroid": 2
           }
         }
       }
@@ -1058,144 +1062,144 @@
     "n_seeds": 12,
     "what": "演示数据的形貌通道（50 nm 高的台阶，白噪声 0.5 nm，逐行偏移 1 nm；ASSUMED）。每幅图有 ±3 个细像素以内的随机漂移。shift：各幅图相对第一幅的位移的误差（不算第一幅自己）；centre：窄桥中心的误差。方均根是对零算的，单位是数据像素",
     "cases": {
-      "0.9um_bin1": {
+      "0.95um_bin1": {
         "taper_in_window_um": 0.3,
         "pixel_nm": 25.0,
         "shift_error_px": {
-          "across_rms": 0.03163,
-          "along_rms": 2.061,
-          "max": 13.46
+          "across_rms": 0.03799,
+          "along_rms": 2.575,
+          "max": 13.64
         },
         "centre_error_px": {
-          "across_rms": 0.02097,
-          "along_rms": 0.06608,
-          "max": 0.1728
+          "across_rms": 0.03454,
+          "along_rms": 0.09288,
+          "max": 0.2011
         }
       },
-      "0.9um_bin2": {
+      "0.95um_bin2": {
         "taper_in_window_um": 0.3,
         "pixel_nm": 50.0,
         "shift_error_px": {
-          "across_rms": 0.02026,
-          "along_rms": 0.3202,
-          "max": 4.166
+          "across_rms": 0.02108,
+          "along_rms": 0.6957,
+          "max": 7.026
         },
         "centre_error_px": {
-          "across_rms": 0.03819,
-          "along_rms": 0.05514,
-          "max": 0.104
+          "across_rms": 0.03746,
+          "along_rms": 0.08783,
+          "max": 0.2439
         }
       },
-      "1um_bin1": {
+      "1.05um_bin1": {
         "taper_in_window_um": 0.4,
         "pixel_nm": 25.0,
         "shift_error_px": {
-          "across_rms": 0.04238,
-          "along_rms": 0.03192,
-          "max": 0.1268
+          "across_rms": 0.04172,
+          "along_rms": 0.03314,
+          "max": 0.1231
         },
         "centre_error_px": {
-          "across_rms": 0.03036,
-          "along_rms": 0.02934,
-          "max": 0.0677
+          "across_rms": 0.03225,
+          "along_rms": 0.03135,
+          "max": 0.07027
         }
       },
-      "1um_bin2": {
+      "1.05um_bin2": {
         "taper_in_window_um": 0.4,
         "pixel_nm": 50.0,
         "shift_error_px": {
-          "across_rms": 0.02807,
-          "along_rms": 0.03283,
-          "max": 0.1278
+          "across_rms": 0.02557,
+          "along_rms": 0.02876,
+          "max": 0.09934
         },
         "centre_error_px": {
-          "across_rms": 0.03924,
-          "along_rms": 0.02702,
-          "max": 0.08069
+          "across_rms": 0.03711,
+          "along_rms": 0.02835,
+          "max": 0.07479
         }
       },
-      "1.2um_bin1": {
+      "1.25um_bin1": {
         "taper_in_window_um": 0.6,
         "pixel_nm": 25.0,
         "shift_error_px": {
-          "across_rms": 0.03523,
-          "along_rms": 0.022,
-          "max": 0.1042
+          "across_rms": 0.02974,
+          "along_rms": 0.02022,
+          "max": 0.09774
         },
         "centre_error_px": {
-          "across_rms": 0.02307,
-          "along_rms": 0.01357,
-          "max": 0.05652
-        }
-      },
-      "1.2um_bin2": {
-        "taper_in_window_um": 0.6,
-        "pixel_nm": 50.0,
-        "shift_error_px": {
-          "across_rms": 0.02328,
-          "along_rms": 0.01777,
-          "max": 0.07033
-        },
-        "centre_error_px": {
-          "across_rms": 0.02992,
-          "along_rms": 0.01766,
-          "max": 0.06106
-        }
-      },
-      "1.6um_bin1": {
-        "taper_in_window_um": 1.0,
-        "pixel_nm": 25.0,
-        "shift_error_px": {
-          "across_rms": 0.02945,
-          "along_rms": 0.01074,
-          "max": 0.07284
-        },
-        "centre_error_px": {
-          "across_rms": 0.02268,
-          "along_rms": 0.01666,
-          "max": 0.05069
-        }
-      },
-      "1.6um_bin2": {
-        "taper_in_window_um": 1.0,
-        "pixel_nm": 50.0,
-        "shift_error_px": {
-          "across_rms": 0.02043,
-          "along_rms": 0.007231,
-          "max": 0.05464
-        },
-        "centre_error_px": {
-          "across_rms": 0.02345,
-          "along_rms": 0.008815,
-          "max": 0.0523
-        }
-      },
-      "2um_bin1": {
-        "taper_in_window_um": 1.4,
-        "pixel_nm": 25.0,
-        "shift_error_px": {
-          "across_rms": 0.02608,
-          "along_rms": 0.009365,
-          "max": 0.07185
-        },
-        "centre_error_px": {
-          "across_rms": 0.01862,
-          "along_rms": 0.01145,
+          "across_rms": 0.01669,
+          "along_rms": 0.0195,
           "max": 0.03411
         }
       },
-      "2um_bin2": {
-        "taper_in_window_um": 1.4,
+      "1.25um_bin2": {
+        "taper_in_window_um": 0.6,
         "pixel_nm": 50.0,
         "shift_error_px": {
-          "across_rms": 0.02009,
-          "along_rms": 0.006514,
-          "max": 0.05381
+          "across_rms": 0.02006,
+          "along_rms": 0.01553,
+          "max": 0.06276
         },
         "centre_error_px": {
-          "across_rms": 0.02156,
-          "along_rms": 0.009417,
-          "max": 0.04467
+          "across_rms": 0.02938,
+          "along_rms": 0.01796,
+          "max": 0.04616
+        }
+      },
+      "1.65um_bin1": {
+        "taper_in_window_um": 1.0,
+        "pixel_nm": 25.0,
+        "shift_error_px": {
+          "across_rms": 0.02965,
+          "along_rms": 0.01372,
+          "max": 0.07333
+        },
+        "centre_error_px": {
+          "across_rms": 0.02267,
+          "along_rms": 0.01862,
+          "max": 0.04968
+        }
+      },
+      "1.65um_bin2": {
+        "taper_in_window_um": 1.0,
+        "pixel_nm": 50.0,
+        "shift_error_px": {
+          "across_rms": 0.02175,
+          "along_rms": 0.008736,
+          "max": 0.05991
+        },
+        "centre_error_px": {
+          "across_rms": 0.02781,
+          "along_rms": 0.00854,
+          "max": 0.05576
+        }
+      },
+      "2um_bin1": {
+        "taper_in_window_um": 1.35,
+        "pixel_nm": 25.0,
+        "shift_error_px": {
+          "across_rms": 0.02708,
+          "along_rms": 0.009692,
+          "max": 0.07601
+        },
+        "centre_error_px": {
+          "across_rms": 0.01976,
+          "along_rms": 0.01067,
+          "max": 0.03538
+        }
+      },
+      "2um_bin2": {
+        "taper_in_window_um": 1.35,
+        "pixel_nm": 50.0,
+        "shift_error_px": {
+          "across_rms": 0.02063,
+          "along_rms": 0.006606,
+          "max": 0.05601
+        },
+        "centre_error_px": {
+          "across_rms": 0.02319,
+          "along_rms": 0.008927,
+          "max": 0.04828
         }
       }
     }
@@ -1215,37 +1219,38 @@
           "should_be_flagged": false,
           "flagged_fraction": 0.03333,
           "flag_kinds": {
+            "stability": 1,
             "misfit": 1
           },
           "error_mK": {
-            "roi": 25.91,
-            "bridge_core": 11.93
+            "roi": 24.06,
+            "bridge_core": 13.15
           },
           "values_5_50_95": {
             "misfit_over_signal": [
               0.0,
               0.0,
-              0.05907
+              0.04997
             ],
             "centroid_offset_over_width": [
-              -0.0276,
-              0.0002703,
-              0.02578
+              -0.02317,
+              -0.003144,
+              0.02503
             ],
             "centroid_tilt_deg": [
-              -0.2092,
-              -0.005705,
-              0.2863
+              -0.2544,
+              -0.009844,
+              0.3215
             ],
             "quiet_excess": [
-              0.9848,
+              0.9833,
               0.9964,
-              1.01
+              1.009
             ],
             "healing_estimate_over_used": [
-              0.9853,
-              1.073,
-              1.142
+              0.8387,
+              1.077,
+              1.137
             ]
           }
         },
@@ -1254,34 +1259,34 @@
           "flagged_fraction": 0.0,
           "flag_kinds": {},
           "error_mK": {
-            "roi": 20.81,
-            "bridge_core": 10.62
+            "roi": 20.29,
+            "bridge_core": 10.96
           },
           "values_5_50_95": {
             "misfit_over_signal": [
               0.0,
-              0.001894,
-              0.02767
+              0.01296,
+              0.03184
             ],
             "centroid_offset_over_width": [
-              -0.02023,
-              -0.0002797,
-              0.01026
+              -0.01018,
+              -0.001819,
+              0.007998
             ],
             "centroid_tilt_deg": [
-              -0.07166,
-              -0.009488,
-              0.1197
+              -0.1135,
+              0.0001216,
+              0.1295
             ],
             "quiet_excess": [
-              0.9792,
-              0.9929,
-              1.006
+              0.9799,
+              0.9914,
+              1.005
             ],
             "healing_estimate_over_used": [
-              1.021,
+              1.013,
               1.11,
-              1.157
+              1.137
             ]
           }
         }
@@ -1289,40 +1294,39 @@
       "correct, no topography": {
         "10": {
           "should_be_flagged": false,
-          "flagged_fraction": 0.03333,
+          "flagged_fraction": 0.0,
           "flag_kinds": {
-            "stability": 1,
-            "misfit": 1
+            "stability": 1
           },
           "error_mK": {
-            "roi": 25.92,
-            "bridge_core": 12.51
+            "roi": 24.33,
+            "bridge_core": 12.08
           },
           "values_5_50_95": {
             "misfit_over_signal": [
               0.0,
               0.0,
-              0.05596
+              0.05992
             ],
             "centroid_offset_over_width": [
-              -0.02521,
-              0.002919,
-              0.02912
+              -0.02612,
+              -0.002079,
+              0.02784
             ],
             "centroid_tilt_deg": [
-              -0.287,
-              0.09314,
-              0.2889
+              -0.2124,
+              -0.02059,
+              0.2148
             ],
             "quiet_excess": [
-              0.9851,
-              0.9972,
+              0.9866,
+              0.9975,
               1.008
             ],
             "healing_estimate_over_used": [
-              0.9973,
-              1.088,
-              1.146
+              0.6449,
+              1.073,
+              1.148
             ]
           }
         },
@@ -1331,34 +1335,34 @@
           "flagged_fraction": 0.0,
           "flag_kinds": {},
           "error_mK": {
-            "roi": 20.99,
-            "bridge_core": 10.79
+            "roi": 20.26,
+            "bridge_core": 10.43
           },
           "values_5_50_95": {
             "misfit_over_signal": [
               0.0,
               0.0,
-              0.02504
+              0.03146
             ],
             "centroid_offset_over_width": [
-              -0.01208,
-              0.002262,
-              0.01119
+              -0.01443,
+              -0.00111,
+              0.01493
             ],
             "centroid_tilt_deg": [
-              -0.1144,
-              0.03379,
-              0.1312
+              -0.08433,
+              -0.006981,
+              0.08476
             ],
             "quiet_excess": [
-              0.9792,
-              0.9921,
-              1.003
+              0.98,
+              0.9919,
+              1.002
             ],
             "healing_estimate_over_used": [
-              1.02,
-              1.119,
-              1.154
+              1.001,
+              1.111,
+              1.153
             ]
           }
         }
@@ -1370,37 +1374,37 @@
           "flag_kinds": {
             "misfit": 30,
             "centroid": 30,
-            "stability": 1
+            "stability": 2
           },
           "error_mK": {
-            "roi": 28.3,
-            "bridge_core": 14.07
+            "roi": 26.94,
+            "bridge_core": 12.68
           },
           "values_5_50_95": {
             "misfit_over_signal": [
-              0.2554,
-              0.269,
-              0.2781
+              0.255,
+              0.2705,
+              0.2827
             ],
             "centroid_offset_over_width": [
-              -0.2459,
-              -0.2208,
-              -0.1952
+              -0.2462,
+              -0.2217,
+              -0.1966
             ],
             "centroid_tilt_deg": [
-              -0.3002,
-              0.03388,
-              0.3191
+              -0.2097,
+              0.02907,
+              0.3296
             ],
             "quiet_excess": [
-              0.984,
-              0.9973,
-              1.009
+              0.9847,
+              0.9981,
+              1.007
             ],
             "healing_estimate_over_used": [
-              0.8232,
-              1.095,
-              1.143
+              0.7975,
+              1.097,
+              1.148
             ]
           }
         },
@@ -1408,38 +1412,38 @@
           "should_be_flagged": true,
           "flagged_fraction": 1.0,
           "flag_kinds": {
-            "misfit": 30,
-            "centroid": 30
+            "centroid": 30,
+            "misfit": 30
           },
           "error_mK": {
-            "roi": 27.05,
-            "bridge_core": 12.79
+            "roi": 25.88,
+            "bridge_core": 11.67
           },
           "values_5_50_95": {
             "misfit_over_signal": [
-              0.2874,
-              0.2963,
-              0.303
+              0.2889,
+              0.2951,
+              0.3032
             ],
             "centroid_offset_over_width": [
-              -0.2508,
-              -0.2394,
-              -0.2304
+              -0.2566,
+              -0.2417,
+              -0.23
             ],
             "centroid_tilt_deg": [
-              -0.1101,
-              0.03356,
-              0.1312
+              -0.06708,
+              0.005404,
+              0.1028
             ],
             "quiet_excess": [
-              0.9802,
-              0.9931,
-              1.004
+              0.9782,
+              0.9936,
+              1.002
             ],
             "healing_estimate_over_used": [
-              1.049,
-              1.103,
-              1.149
+              1.015,
+              1.097,
+              1.142
             ]
           }
         }
@@ -1451,37 +1455,37 @@
           "flag_kinds": {
             "misfit": 30,
             "centroid": 30,
-            "stability": 4
+            "stability": 5
           },
           "error_mK": {
-            "roi": 47.44,
-            "bridge_core": 18.99
+            "roi": 34.27,
+            "bridge_core": 13.65
           },
           "values_5_50_95": {
             "misfit_over_signal": [
-              0.3569,
-              0.3784,
-              0.4167
+              0.3615,
+              0.3802,
+              0.399
             ],
             "centroid_offset_over_width": [
-              -0.4757,
-              -0.4473,
-              -0.4145
+              -0.4797,
+              -0.4459,
+              -0.4185
             ],
             "centroid_tilt_deg": [
-              -0.2836,
-              0.06996,
-              0.3616
+              -0.4069,
+              0.09363,
+              0.3691
             ],
             "quiet_excess": [
-              0.9834,
-              0.9969,
-              1.009
+              0.9839,
+              0.9976,
+              1.008
             ],
             "healing_estimate_over_used": [
-              1.007,
-              1.088,
-              1.157
+              0.9288,
+              1.042,
+              1.196
             ]
           }
         },
@@ -1490,37 +1494,38 @@
           "flagged_fraction": 1.0,
           "flag_kinds": {
             "misfit": 30,
-            "centroid": 30
+            "centroid": 30,
+            "stability": 1
           },
           "error_mK": {
-            "roi": 39.78,
-            "bridge_core": 17.52
+            "roi": 30.77,
+            "bridge_core": 12.9
           },
           "values_5_50_95": {
             "misfit_over_signal": [
-              0.4069,
-              0.4231,
-              0.4344
+              0.4062,
+              0.4232,
+              0.4345
             ],
             "centroid_offset_over_width": [
-              -0.4949,
-              -0.4809,
-              -0.4715
+              -0.4963,
+              -0.4821,
+              -0.4709
             ],
             "centroid_tilt_deg": [
-              -0.1005,
-              0.05584,
-              0.1531
+              -0.08281,
+              0.02669,
+              0.1406
             ],
             "quiet_excess": [
-              0.9795,
-              0.9914,
-              1.004
+              0.9781,
+              0.9921,
+              1.001
             ],
             "healing_estimate_over_used": [
-              1.008,
-              1.048,
-              1.16
+              1.009,
+              1.063,
+              1.166
             ]
           }
         }
@@ -1531,38 +1536,38 @@
           "flagged_fraction": 1.0,
           "flag_kinds": {
             "misfit": 30,
-            "stability": 3,
-            "tilt": 12
+            "tilt": 23,
+            "stability": 2
           },
           "error_mK": {
-            "roi": 34.37,
-            "bridge_core": 14.27
+            "roi": 28.83,
+            "bridge_core": 12.7
           },
           "values_5_50_95": {
             "misfit_over_signal": [
-              0.2011,
-              0.2144,
-              0.2351
+              0.199,
+              0.2124,
+              0.2422
             ],
             "centroid_offset_over_width": [
-              -0.0235,
-              0.00289,
-              0.03268
+              -0.02439,
+              0.0007021,
+              0.02764
             ],
             "centroid_tilt_deg": [
-              -1.092,
-              -0.7255,
-              -0.3285
+              -1.216,
+              -0.9329,
+              -0.437
             ],
             "quiet_excess": [
-              0.9835,
-              0.9958,
+              0.9851,
+              0.9961,
               1.004
             ],
             "healing_estimate_over_used": [
-              0.5627,
-              1.056,
-              1.144
+              0.5747,
+              1.075,
+              1.16
             ]
           }
         },
@@ -1570,38 +1575,38 @@
           "should_be_flagged": true,
           "flagged_fraction": 1.0,
           "flag_kinds": {
-            "misfit": 30,
-            "tilt": 29
+            "tilt": 30,
+            "misfit": 30
           },
           "error_mK": {
-            "roi": 26.14,
-            "bridge_core": 12.62
+            "roi": 25.05,
+            "bridge_core": 11.74
           },
           "values_5_50_95": {
             "misfit_over_signal": [
-              0.2273,
-              0.2323,
-              0.2434
+              0.2248,
+              0.2324,
+              0.244
             ],
             "centroid_offset_over_width": [
-              -0.01297,
-              0.003579,
-              0.01089
+              -0.01557,
+              -0.0003753,
+              0.01197
             ],
             "centroid_tilt_deg": [
-              -1.232,
-              -1.067,
-              -0.8877
+              -1.447,
+              -1.3,
+              -1.146
             ],
             "quiet_excess": [
-              0.9777,
-              0.9909,
-              0.9994
+              0.9795,
+              0.9924,
+              0.9985
             ],
             "healing_estimate_over_used": [
-              1.001,
-              1.085,
-              1.145
+              0.8171,
+              1.086,
+              1.15
             ]
           }
         }
@@ -1613,37 +1618,37 @@
           "flag_kinds": {
             "misfit": 30,
             "tilt": 30,
-            "stability": 7
+            "stability": 12
           },
           "error_mK": {
-            "roi": 51.78,
-            "bridge_core": 17.52
+            "roi": 55.12,
+            "bridge_core": 16.48
           },
           "values_5_50_95": {
             "misfit_over_signal": [
-              0.2635,
-              0.2829,
-              0.4238
+              0.2787,
+              0.2962,
+              0.4178
             ],
             "centroid_offset_over_width": [
-              -0.02726,
-              0.00654,
-              0.03497
+              -0.03323,
+              -0.0009533,
+              0.02649
             ],
             "centroid_tilt_deg": [
-              -3.918,
-              -3.584,
-              -3.174
+              -3.547,
+              -3.085,
+              -2.602
             ],
             "quiet_excess": [
-              0.9851,
-              0.9957,
-              1.004
+              0.9854,
+              0.997,
+              1.003
             ],
             "healing_estimate_over_used": [
-              0.363,
-              1.086,
-              1.15
+              0.3488,
+              1.036,
+              1.147
             ]
           }
         },
@@ -1652,37 +1657,38 @@
           "flagged_fraction": 1.0,
           "flag_kinds": {
             "misfit": 30,
-            "tilt": 30
+            "tilt": 30,
+            "stability": 2
           },
           "error_mK": {
-            "roi": 45.14,
-            "bridge_core": 14.97
+            "roi": 43.18,
+            "bridge_core": 12.99
           },
           "values_5_50_95": {
             "misfit_over_signal": [
-              0.2985,
-              0.3089,
-              0.3206
+              0.3041,
+              0.3134,
+              0.4022
             ],
             "centroid_offset_over_width": [
-              -0.01027,
-              0.001684,
-              0.01523
+              -0.01556,
+              -0.002437,
+              0.01027
             ],
             "centroid_tilt_deg": [
-              -4.152,
-              -4.001,
-              -3.806
+              -3.7,
+              -3.525,
+              -3.306
             ],
             "quiet_excess": [
-              0.9808,
-              0.9915,
-              1.0
+              0.9774,
+              0.992,
+              0.9978
             ],
             "healing_estimate_over_used": [
-              0.7288,
-              1.075,
-              1.14
+              0.4778,
+              1.034,
+              1.144
             ]
           }
         }
@@ -1692,37 +1698,38 @@
           "should_be_flagged": true,
           "flagged_fraction": 1.0,
           "flag_kinds": {
-            "misfit": 30
+            "misfit": 30,
+            "stability": 1
           },
           "error_mK": {
-            "roi": 24.23,
-            "bridge_core": 13.07
+            "roi": 23.22,
+            "bridge_core": 13.35
           },
           "values_5_50_95": {
             "misfit_over_signal": [
-              0.2393,
-              0.2824,
-              0.2996
+              0.2564,
+              0.2848,
+              0.3109
             ],
             "centroid_offset_over_width": [
-              -0.01868,
-              -0.002769,
-              0.02465
+              -0.02169,
+              -0.0003448,
+              0.01595
             ],
             "centroid_tilt_deg": [
-              -0.1957,
-              0.04751,
-              0.2871
+              -0.1892,
+              0.0003498,
+              0.2711
             ],
             "quiet_excess": [
-              0.9845,
-              0.9976,
+              0.9839,
+              0.9972,
               1.012
             ],
             "healing_estimate_over_used": [
-              1.008,
-              1.089,
-              1.16
+              1.024,
+              1.109,
+              1.201
             ]
           }
         },
@@ -1733,34 +1740,34 @@
             "misfit": 30
           },
           "error_mK": {
-            "roi": 23.07,
-            "bridge_core": 12.42
+            "roi": 22.12,
+            "bridge_core": 12.19
           },
           "values_5_50_95": {
             "misfit_over_signal": [
-              0.2781,
-              0.308,
-              0.3289
+              0.2851,
+              0.306,
+              0.3281
             ],
             "centroid_offset_over_width": [
-              -0.01253,
-              -0.0009117,
-              0.008797
+              -0.007986,
+              -0.001046,
+              0.006655
             ],
             "centroid_tilt_deg": [
-              -0.09721,
-              0.01881,
-              0.1053
+              -0.09321,
+              -0.002292,
+              0.122
             ],
             "quiet_excess": [
-              0.978,
-              0.9942,
-              1.007
+              0.979,
+              0.9922,
+              1.008
             ],
             "healing_estimate_over_used": [
-              1.009,
-              1.059,
-              1.162
+              1.014,
+              1.082,
+              1.251
             ]
           }
         }
@@ -1768,40 +1775,41 @@
       "bridge width given as 0.1 um": {
         "10": {
           "should_be_flagged": true,
-          "flagged_fraction": 0.9,
+          "flagged_fraction": 0.9333,
           "flag_kinds": {
-            "misfit": 27,
-            "stability": 6
+            "misfit": 28,
+            "stability": 2,
+            "centroid": 1
           },
           "error_mK": {
-            "roi": 41.96,
-            "bridge_core": 13.64
+            "roi": 35.8,
+            "bridge_core": 14.22
           },
           "values_5_50_95": {
             "misfit_over_signal": [
-              0.0945,
-              0.1525,
-              0.3093
+              0.0965,
+              0.1509,
+              0.1931
             ],
             "centroid_offset_over_width": [
-              -0.05226,
-              -0.0006878,
-              0.04883
+              -0.03369,
+              -0.000948,
+              0.03832
             ],
             "centroid_tilt_deg": [
-              -0.1254,
-              -0.002842,
-              0.1875
+              -0.2949,
+              -0.02591,
+              0.1682
             ],
             "quiet_excess": [
-              0.9842,
-              0.9968,
-              1.009
+              0.9837,
+              0.9979,
+              1.008
             ],
             "healing_estimate_over_used": [
-              0.4254,
-              1.075,
-              1.155
+              0.4061,
+              1.035,
+              1.162
             ]
           }
         },
@@ -1809,38 +1817,37 @@
           "should_be_flagged": true,
           "flagged_fraction": 1.0,
           "flag_kinds": {
-            "misfit": 30,
-            "centroid": 1
+            "misfit": 30
           },
           "error_mK": {
-            "roi": 31.04,
-            "bridge_core": 12.34
+            "roi": 27.92,
+            "bridge_core": 12.42
           },
           "values_5_50_95": {
             "misfit_over_signal": [
-              0.1205,
-              0.1628,
-              0.1844
+              0.1114,
+              0.1597,
+              0.1942
             ],
             "centroid_offset_over_width": [
-              -0.04565,
-              -0.001819,
-              0.02094
+              -0.01815,
+              -0.000446,
+              0.01526
             ],
             "centroid_tilt_deg": [
-              -0.0669,
-              -0.002908,
-              0.07206
+              -0.1401,
+              -0.006168,
+              0.06393
             ],
             "quiet_excess": [
-              0.9783,
-              0.9931,
-              1.006
+              0.9801,
+              0.9918,
+              1.005
             ],
             "healing_estimate_over_used": [
-              0.4471,
-              1.046,
-              1.146
+              0.4642,
+              0.5551,
+              1.139
             ]
           }
         }
@@ -1850,40 +1857,40 @@
           "should_be_flagged": true,
           "flagged_fraction": 1.0,
           "flag_kinds": {
-            "centre vs topography": 30,
             "misfit": 30,
             "centroid": 30,
-            "stability": 4
+            "centre vs topography": 30,
+            "stability": 5
           },
           "error_mK": {
-            "roi": 47.33,
-            "bridge_core": 18.99
+            "roi": 34.57,
+            "bridge_core": 13.64
           },
           "values_5_50_95": {
             "misfit_over_signal": [
-              0.3562,
-              0.3787,
-              0.4168
+              0.3616,
+              0.3808,
+              0.399
             ],
             "centroid_offset_over_width": [
-              -0.475,
-              -0.4485,
-              -0.413
+              -0.4775,
+              -0.4458,
+              -0.4144
             ],
             "centroid_tilt_deg": [
-              -0.2836,
-              0.06996,
-              0.3616
+              -0.4069,
+              0.09363,
+              0.3691
             ],
             "quiet_excess": [
-              0.9834,
-              0.9969,
-              1.009
+              0.9839,
+              0.9976,
+              1.008
             ],
             "healing_estimate_over_used": [
-              1.007,
-              1.088,
-              1.157
+              0.9288,
+              1.046,
+              1.196
             ]
           }
         },
@@ -1891,39 +1898,40 @@
           "should_be_flagged": true,
           "flagged_fraction": 1.0,
           "flag_kinds": {
-            "centre vs topography": 30,
             "misfit": 30,
-            "centroid": 30
+            "centroid": 30,
+            "centre vs topography": 30,
+            "stability": 1
           },
           "error_mK": {
-            "roi": 39.89,
-            "bridge_core": 17.52
+            "roi": 30.81,
+            "bridge_core": 12.9
           },
           "values_5_50_95": {
             "misfit_over_signal": [
-              0.4069,
-              0.4236,
-              0.4348
+              0.4062,
+              0.4232,
+              0.4345
             ],
             "centroid_offset_over_width": [
-              -0.4943,
-              -0.4822,
-              -0.4674
+              -0.496,
+              -0.4819,
+              -0.4668
             ],
             "centroid_tilt_deg": [
-              -0.1005,
-              0.05584,
-              0.1531
+              -0.08281,
+              0.02669,
+              0.1406
             ],
             "quiet_excess": [
-              0.9795,
-              0.9914,
-              1.004
+              0.9781,
+              0.9921,
+              1.001
             ],
             "healing_estimate_over_used": [
-              1.011,
-              1.064,
-              1.16
+              1.007,
+              1.063,
+              1.168
             ]
           }
         }
@@ -1931,79 +1939,80 @@
       "healing length given as 0.5 um": {
         "10": {
           "should_be_flagged": true,
-          "flagged_fraction": 0.9333,
+          "flagged_fraction": 0.8333,
           "flag_kinds": {
-            "healing": 27,
-            "misfit": 3,
-            "stability": 1
+            "healing": 25,
+            "stability": 3,
+            "misfit": 3
           },
           "error_mK": {
-            "roi": 39.34,
-            "bridge_core": 15.7
+            "roi": 33.46,
+            "bridge_core": 12.77
           },
           "values_5_50_95": {
             "misfit_over_signal": [
               0.0,
-              0.02706,
-              0.1628
+              0.03391,
+              0.1363
             ],
             "centroid_offset_over_width": [
-              -0.0276,
-              0.0002703,
-              0.02578
+              -0.02317,
+              -0.003144,
+              0.02503
             ],
             "centroid_tilt_deg": [
-              -0.2092,
-              -0.005705,
-              0.2863
+              -0.2544,
+              -0.009844,
+              0.3215
             ],
             "quiet_excess": [
-              0.9848,
+              0.9833,
               0.9964,
-              1.01
+              1.009
             ],
             "healing_estimate_over_used": [
-              1.296,
-              1.63,
-              1.825
+              1.383,
+              1.611,
+              1.788
             ]
           }
         },
         "30": {
           "should_be_flagged": true,
-          "flagged_fraction": 0.9667,
+          "flagged_fraction": 1.0,
           "flag_kinds": {
-            "healing": 29
+            "healing": 30,
+            "stability": 1
           },
           "error_mK": {
-            "roi": 25.2,
-            "bridge_core": 11.49
+            "roi": 23.29,
+            "bridge_core": 11.14
           },
           "values_5_50_95": {
             "misfit_over_signal": [
-              0.02403,
-              0.0374,
-              0.06182
+              0.02232,
+              0.03898,
+              0.05935
             ],
             "centroid_offset_over_width": [
-              -0.02023,
-              -0.0002797,
-              0.01026
+              -0.01018,
+              -0.001819,
+              0.007998
             ],
             "centroid_tilt_deg": [
-              -0.07166,
-              -0.009488,
-              0.1197
+              -0.1135,
+              0.0001216,
+              0.1295
             ],
             "quiet_excess": [
-              0.9792,
-              0.9929,
-              1.006
+              0.9799,
+              0.9914,
+              1.005
             ],
             "healing_estimate_over_used": [
-              1.478,
-              1.661,
-              1.806
+              1.584,
+              1.664,
+              1.76
             ]
           }
         }
@@ -2011,79 +2020,80 @@
       "healing length given as 1.5 um": {
         "10": {
           "should_be_flagged": true,
-          "flagged_fraction": 0.9667,
+          "flagged_fraction": 0.8667,
           "flag_kinds": {
-            "healing": 28,
-            "misfit": 2
+            "healing": 25,
+            "stability": 1,
+            "misfit": 1
           },
           "error_mK": {
-            "roi": 34.28,
-            "bridge_core": 14.3
+            "roi": 29.42,
+            "bridge_core": 12.24
           },
           "values_5_50_95": {
             "misfit_over_signal": [
               0.0,
-              0.01494,
-              0.09574
+              0.0,
+              0.07667
             ],
             "centroid_offset_over_width": [
-              -0.0276,
-              0.0002703,
-              0.02578
+              -0.02317,
+              -0.003144,
+              0.02503
             ],
             "centroid_tilt_deg": [
-              -0.2092,
-              -0.005705,
-              0.2863
+              -0.2544,
+              -0.009844,
+              0.3215
             ],
             "quiet_excess": [
-              0.9848,
+              0.9833,
               0.9964,
-              1.01
+              1.009
             ],
             "healing_estimate_over_used": [
-              0.432,
-              0.5434,
-              0.6085
+              0.461,
+              0.537,
+              0.5958
             ]
           }
         },
         "30": {
           "should_be_flagged": true,
-          "flagged_fraction": 0.9667,
+          "flagged_fraction": 1.0,
           "flag_kinds": {
-            "healing": 29,
+            "healing": 30,
             "misfit": 1
           },
           "error_mK": {
-            "roi": 34.62,
-            "bridge_core": 12.06
+            "roi": 28.16,
+            "bridge_core": 10.93
           },
           "values_5_50_95": {
             "misfit_over_signal": [
               0.0,
-              0.01999,
-              0.07375
+              0.01959,
+              0.06032
             ],
             "centroid_offset_over_width": [
-              -0.02023,
-              -0.0002797,
-              0.01026
+              -0.01018,
+              -0.001819,
+              0.007998
             ],
             "centroid_tilt_deg": [
-              -0.07166,
-              -0.009488,
-              0.1197
+              -0.1135,
+              0.0001216,
+              0.1295
             ],
             "quiet_excess": [
-              0.9792,
-              0.9929,
-              1.006
+              0.9799,
+              0.9914,
+              1.005
             ],
             "healing_estimate_over_used": [
-              0.4926,
-              0.5537,
-              0.602
+              0.5281,
+              0.5546,
+              0.5865
             ]
           }
         }
@@ -2091,40 +2101,39 @@
       "healing length given as 0.86 um (true)": {
         "10": {
           "should_be_flagged": false,
-          "flagged_fraction": 0.06667,
+          "flagged_fraction": 0.0,
           "flag_kinds": {
-            "misfit": 1,
-            "healing": 1
+            "stability": 1
           },
           "error_mK": {
-            "roi": 25.77,
-            "bridge_core": 11.77
+            "roi": 23.5,
+            "bridge_core": 11.88
           },
           "values_5_50_95": {
             "misfit_over_signal": [
               0.0,
               0.0,
-              0.04947
+              0.03741
             ],
             "centroid_offset_over_width": [
-              -0.0276,
-              0.0002703,
-              0.02578
+              -0.02317,
+              -0.003144,
+              0.02503
             ],
             "centroid_tilt_deg": [
-              -0.2092,
-              -0.005705,
-              0.2863
+              -0.2544,
+              -0.009844,
+              0.3215
             ],
             "quiet_excess": [
-              0.9848,
+              0.9833,
               0.9964,
-              1.01
+              1.009
             ],
             "healing_estimate_over_used": [
-              0.7535,
-              0.9478,
-              1.061
+              0.8041,
+              0.9366,
+              1.039
             ]
           }
         },
@@ -2133,34 +2142,34 @@
           "flagged_fraction": 0.0,
           "flag_kinds": {},
           "error_mK": {
-            "roi": 21.08,
-            "bridge_core": 10.53
+            "roi": 20.43,
+            "bridge_core": 11.0
           },
           "values_5_50_95": {
             "misfit_over_signal": [
               0.0,
               0.0,
-              0.02227
+              0.02828
             ],
             "centroid_offset_over_width": [
-              -0.02023,
-              -0.0002797,
-              0.01026
+              -0.01018,
+              -0.001819,
+              0.007998
             ],
             "centroid_tilt_deg": [
-              -0.07166,
-              -0.009488,
-              0.1197
+              -0.1135,
+              0.0001216,
+              0.1295
             ],
             "quiet_excess": [
-              0.9792,
-              0.9929,
-              1.006
+              0.9799,
+              0.9914,
+              1.005
             ],
             "healing_estimate_over_used": [
-              0.8592,
-              0.9658,
-              1.05
+              0.921,
+              0.9674,
+              1.023
             ]
           }
         }
