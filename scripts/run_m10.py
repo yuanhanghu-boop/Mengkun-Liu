@@ -10,7 +10,8 @@
 数据是数字化的论文图（digitized），只作定性判断；沟槽和衬底的参数全部 ASSUMED。
 
 用法：
-    python scripts/run_m10.py gate      # 约 3 分钟；要先有 data/fig2a/ 和 reports/m9_results.json
+    python scripts/run_m10.py gate      # 约 2 分钟；要先有 data/fig2a/ 和 reports/m9_results.json
+    python scripts/run_m10.py layer     # 第二步（闸门过了才做）：二维的预测；每个子进程约 5 GB 内存，不要同时跑别的分析
     python scripts/run_m10.py tables > reports/m10_tables.md
     python scripts/run_m10.py figure
 """
@@ -60,6 +61,11 @@ BEYOND = (0.45e-6, 0.90e-6)                 # 离（按各幅图的偏移挪过�
 IN_TRENCH = (0.10e-6, 0.30e-6)              # 同上：沟槽所在的地方
 FAR_OUTSIDE = 0.45e-6                       # 离轮廓这么远以外算远处（M9 的定义）
 TAPER_U = (1.5e-6, 2.3e-6)                  # 展宽段：|u| 在这个范围、轮廓以内
+# ---- 第二步：在 Fig. 2(a) 的几何上做二维的预测。每种薄膜一次 M9 主配置的分析（只改热化长度），再套上几组沟槽参数
+LAYER_CASES = (
+    ("paper_film (M2-M5)", (("baseline", 0.2e-6, 300e-9, 1.0), ("upper end of the plausible range", 0.1e-6, 500e-9, 0.3))),
+    ("M6-M8 film", (("baseline trench and oxide", 0.2e-6, 300e-9, 1.0), ("upper end for this film", 0.1e-6, 300e-9, 0.3))),
+)
 N_SIM = 100                                 # 估计不确定度用的噪声仿真次数
 TESTABLE_SE = 2.0                           # 图上的值离零不到这么多个标准误差就算检验不了
 GATE_FRACTION = 0.5                         # 闸门：预测（说得通的范围的上端）达到图上的值的这个比例
@@ -110,6 +116,7 @@ def bridge_profile(trench, t_ox, outer, film, outline, residual=0.0, kappa_ox=KA
 def profile_numbers(d, s):
     """剖面上与图比较的几个数：再往外的水平、沟槽处的最小值和位置、信号的边缘比轮廓多出的宽度。"""
     beyond = (d >= BEYOND[0]) & (d <= BEYOND[1])
+    in_trench = (d >= IN_TRENCH[0]) & (d <= IN_TRENCH[1])
     gap = (d >= 0.1e-6) & (d <= 0.45e-6)
     i = int(np.argmin(np.where(gap, s, np.inf)))
     base = float(np.median(s[(d >= 0.2e-6) & (d <= 0.35e-6)]))          # M9 的边缘定义：峰值与那一侧本底（0.2–0.35 μm）的中点
@@ -117,7 +124,7 @@ def profile_numbers(d, s):
     inner = d < 0.2e-6
     j = int(np.nonzero(inner & (s >= half))[0].max())
     edge = d[j] + (s[j] - half) / (s[j] - s[j + 1]) * (d[j + 1] - d[j])
-    return {"level_beyond": float(s[beyond].mean()), "minimum": float(s[i]), "minimum_at_nm": float(d[i] * 1e9), "edge_beyond_outline_nm": float(edge * 1e9)}
+    return {"level_beyond": float(s[beyond].mean()), "level_in_trench": float(s[in_trench].mean()), "minimum": float(s[i]), "minimum_at_nm": float(d[i] * 1e9), "edge_beyond_outline_nm": float(edge * 1e9)}
 
 
 def lead_numbers(trench, t_ox, outer, film, residual=0.0, kappa_ox=KAPPA_OX, tip=TIP_RADIUS, dx=5e-9):
@@ -232,6 +239,14 @@ def stage_model(log=print):
 
 
 # ---------------------------------------------------------------- 2 图上的三样东西
+def beside_bridge_window(f, offsets, k, sign, lo, hi):
+    """第 k 幅图里窄桥中段旁边的像素：离按这幅图的偏移挪过的虚线轮廓边缘 lo–hi，sign 是哪一侧。"""
+    cols = np.abs(f.u) < BRIDGE_COLUMNS
+    edge = float(np.mean(f.e_hi[cols] if sign > 0 else f.e_lo[cols])) + offsets[k]
+    dist = sign * (f.v - edge)
+    return ((dist >= lo) & (dist <= hi))[:, None] & cols[None, :] & f.valid[k]
+
+
 def stage_data(model, seed=10, log=print):
     import run_m9 as m9
     from scipy.ndimage import distance_transform_edt
@@ -245,10 +260,7 @@ def stage_data(model, seed=10, log=print):
     cols = np.abs(f.u) < BRIDGE_COLUMNS
     far = f.outside > FAR_OUTSIDE
 
-    def window(k, sign, lo, hi):
-        edge = float(np.mean(f.e_hi[cols] if sign > 0 else f.e_lo[cols])) + offsets[k]
-        dist = sign * (f.v - edge)
-        return ((dist >= lo) & (dist <= hi))[:, None] & cols[None, :] & f.valid[k]
+    window = lambda k, sign, lo, hi: beside_bridge_window(f, offsets, k, sign, lo, hi)
 
     def fit_with_error(k, select, fields):
         """截断正态拟合的平均值，和它在"同样大小的相关噪声、同样的截断和量化"下的标准差。fields：这幅图的若干份单位方差的相关噪声。"""
@@ -335,13 +347,26 @@ def stage_verdict(model, data):
                 row["minimum_then_rise_seen"] = bool(rise)
                 row["passes_gate"] = bool(row["predicted_maximum_nA"] >= GATE_FRACTION * obs["fit_mean_nA"])
                 lo, hi = obs["fit_mean_nA"] / EXPLAIN_FACTOR, obs["fit_mean_nA"] * EXPLAIN_FACTOR
-                row["explained"] = bool(rise and rng["level_beyond"]["minimum"] * fr["bridge_peak_nA"] <= hi and row["predicted_maximum_nA"] >= lo)
+                # 同一组参数既要大小对（两倍以内），又要形状对（沟槽所在的窗口里比再往外低一半以上）
+                sets = [r for r in model["sweep"] if lo <= r["level_beyond"] * fr["bridge_peak_nA"] <= hi and r["level_in_trench"] < 0.5 * r["level_beyond"]]
+                row["parameter_sets_right_size"] = int(sum(lo <= r["level_beyond"] * fr["bridge_peak_nA"] <= hi for r in model["sweep"]))
+                row["parameter_sets_right_size_and_shape"] = len(sets)
+                row["explained"] = bool(rise and sets)
                 row["ratio_needed"] = r4(obs["fit_mean_nA"] / fr["bridge_peak_nA"])
+                if sets:
+                    keys = ("trench_um", "t_ox_nm", "outer_factor", "film", "outline")
+                    row["explaining_sets"] = [{k: r[k] for k in keys} for r in sets]
             rows.append(row)
     a = {"what": "(a) 窄桥旁边、轮廓以外再往外的水平。预测 = 模型的比例 × 同一幅图的窄桥峰值",
          "model_ratio": {k: rng["level_beyond"][k] for k in ("baseline", "minimum", "maximum")}, "rows": rows,
          "testable": int(sum(r["testable"] for r in rows)), "pass_gate": int(sum(r.get("passes_gate", False) for r in rows)),
-         "explained": int(sum(r.get("explained", False) for r in rows))}
+         "explained": int(sum(r.get("explained", False) for r in rows)), "sweep_size": len(model["sweep"])}
+    common = None
+    for r in rows:
+        if r.get("explained"):
+            here = {json.dumps(x, sort_keys=True) for x in r["explaining_sets"]}
+            common = here if common is None else common & here
+    a["sets_explaining_every_explained_cell"] = [json.loads(x) for x in sorted(common)] if common else []
     wid = data["edge_widening_nm"]
     obs_all = [x for k, v in wid.items() if k != "bridge" for x in v[:5] if x is not None]      # 6.70–8.25 K；8.33 K 信号太弱，M9 也标为量不准
     edge = rng["edge_beyond_outline_nm"]
@@ -364,6 +389,116 @@ def stage_verdict(model, data):
     gate = bool(a["pass_gate"] > 0 or b["passes_gate"])
     return {"a": a, "b": b, "c": c, "gate_passed": gate,
             "gate_rule": f"至少一个检验得了的量（离零 {TESTABLE_SE} 个标准误差以上），在说得通的范围的上端，预测达到图上的值的 {GATE_FRACTION} 倍。(c) 不参加（对称的模型原则上给不出）"}
+
+
+# ---------------------------------------------------------------- 3 第二步：二维的预测
+def layer_child(film, sets):
+    """子进程里：M9 的主配置分析（热化长度取这种薄膜的），拿反卷积出来的器件灵敏度，套上轮廓外的沟槽和膜，算整幅图的预测。"""
+    import resource
+
+    import scipy.sparse as sp
+
+    import run_m9 as m9
+    from boson.inverse import measured as ms, outer as ou
+
+    f = m9.load()
+    h_sub, healing = FILMS[film]
+    sheet = h_sub * healing**2
+    res = m9.analyse(f.scan, healing=healing, cutoff=m9.PRIMARY["cutoff"])
+    dec, w = res["internal"]["dec"], res["internal"]["w"]
+    (ny, nx), (my, mx), r = dec.data_shape, dec.mask.shape, dec.r
+    sample = sp.kron(ms.overlap_matrix(ny, my, dec.origin[0], r), ms.overlap_matrix(nx, mx, dec.origin[1], r), format="csr")
+    old = dec.blur(w)
+    out = {"old": np.where(np.isfinite(old), old, 0.0).astype(np.float32), "reach": np.isfinite(old), "sets": {}, "cells": {"device": int(dec.mask.sum()), "rectangle": int(my * mx)}}
+    for name, trench, t_ox, outer in sets:
+        s_t, h_t, g_x, extra = ou.trench_equivalent(trench, t_ox, sheet, h_sub, KAPPA_OX, outer_factor=outer)
+        t0 = time.time()
+        dom = ou.OuterDomain(dec.mask, f.h / r, healing, trench, s_t, h_t, outer_factor=outer, tip_radius=TIP_RADIUS)
+        pred = np.array([(sample @ dom.response(w[k]).ravel()).reshape(ny, nx) for k in range(len(w))])
+        out["sets"][name] = {"prediction": pred.astype(np.float32), "trench_sheet_ratio": s_t, "trench_loss_ratio": h_t, "cross_conductance": g_x, "seconds": time.time() - t0}
+    out["peak_memory_GB"] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6
+    return out
+
+
+def factor_memory_child(healing, trench, s_t, h_t, outer):
+    """子进程里：把整个矩形都当未知数的反卷积矩阵（KᵀK + λ·M̃ᵀM̃）分解一次，量时间和内存。M12 要不要带上轮廓外的格点，看这个数。"""
+    import resource
+
+    import scipy.sparse as sp
+    from scipy.sparse.linalg import splu
+
+    import run_m9 as m9
+    from boson.inverse import outer as ou
+    from boson.thermal import tip_kernel
+
+    f = m9.load()
+    pad = int(round(1.5e-6 / f.h))                                    # 模型网格比数据网格沿桥每端多 1.5 μm（与 measured.analyze 一样）
+    device = np.pad(f.mask, ((0, 0), (pad, pad)), mode="edge")
+    my, mx = device.shape
+    dom = ou.OuterDomain(device, f.h, healing, trench, s_t, h_t, outer_factor=outer)
+    k1 = tip_kernel(f.h, TIP_RADIUS)
+    band = lambda n: sp.diags([np.full(n - abs(o), k1[o + len(k1) // 2]) for o in range(-(len(k1) // 2), len(k1) // 2 + 1)], range(-(len(k1) // 2), len(k1) // 2 + 1), format="csr")
+    K = sp.kron(band(my), band(mx), format="csr")
+    before = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6
+    t0 = time.time()
+    normal = (K.T @ K + 1e-3 * (dom.matrix.T @ dom.matrix)).tocsc()
+    lu = splu(normal)
+    return {"unknowns": int(my * mx), "device_cells": int(device.sum()), "factor_seconds": time.time() - t0, "factor_nonzeros_million": (lu.L.nnz + lu.U.nnz) / 1e6,
+            "peak_memory_GB": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6, "memory_before_GB": before}
+
+
+def stage_layer(out, log=print):
+    import run_m9 as m9
+
+    f = m9.load()
+    offsets = np.array([fr["frame_offset_nm"] for fr in out["data"]["frames"]]) * 1e-9
+    far = f.outside > FAR_OUTSIDE
+    n = len(f.temps)
+    cases, eq = [], None
+    for film, sets in LAYER_CASES:
+        t0 = time.time()
+        got = m9.in_child(layer_child, film, sets)
+        inside = got["reach"] & f.mask[None]
+        for name, trench, t_ox, outer in sets:
+            pred = got["sets"][name]["prediction"].astype(float)
+            rows = []
+            for k in range(n):
+                row = {"T_K": r4(f.temps[k])}
+                for side, sign in (("minus_v", -1), ("plus_v", +1)):
+                    half = (f.V < 0) if sign < 0 else (f.V > 0)
+                    mean = lambda sel: r4(pred[k][sel].mean()) if sel.any() else None
+                    row[side] = {"beside_bridge_beyond_nA": mean(beside_bridge_window(f, offsets, k, sign, *BEYOND)),
+                                 "beside_bridge_in_trench_nA": mean(beside_bridge_window(f, offsets, k, sign, *IN_TRENCH)), "far_nA": mean(far & half & f.valid[k])}
+                rows.append(row)
+            diff = pred - got["old"]
+            cases.append({"film": film, "healing_um": FILMS[film][1] * 1e6, "set": name, "trench_um": trench * 1e6, "t_ox_nm": t_ox * 1e9, "outer_factor": outer,
+                          "trench_sheet_ratio": r4(got["sets"][name]["trench_sheet_ratio"]), "trench_loss_ratio": r4(got["sets"][name]["trench_loss_ratio"]),
+                          "inside_change_over_signal": r4(np.sqrt((diff[inside] ** 2).mean() / (got["old"][inside] ** 2).mean())), "frames": rows})
+            if eq is None:
+                eq = (FILMS[film][1], trench, got["sets"][name]["trench_sheet_ratio"], got["sets"][name]["trench_loss_ratio"], outer)
+        log(f"  {film}：分析加 {len(sets)} 组沟槽参数 {time.time() - t0:.0f} s，子进程内存峰值 {got['peak_memory_GB']:.1f} GB，器件格点 {got['cells']['device']}，整个矩形 {got['cells']['rectangle']}")
+    memory = m9.in_child(factor_memory_child, *eq)
+    log(f"  整个矩形都当未知数的分解：{memory['unknowns']} 个未知数，{memory['factor_seconds']:.0f} s，内存峰值 {memory['peak_memory_GB']:.1f} GB")
+    layer = {"what": "第二步：在 Fig. 2(a) 的几何上，用 M9 主配置（只改热化长度）反卷积出来的器件灵敏度，套上轮廓外的沟槽和膜（boson.inverse.outer，"
+                     "沟槽格点的系数取自截面解），算针尖在轮廓以外时的信号。预测没有噪声，直接在与数据相同的像素上取平均 (nA)",
+             "cases": cases, "factorisation_with_all_cells": {k: r4(v) for k, v in memory.items()}}
+    # 判据 (a)：二维的预测与图上的值
+    rows = []
+    for fr_i, fr in enumerate(out["data"]["frames"][:-1]):
+        for side in ("minus_v", "plus_v"):
+            obs = fr[side]["beside_bridge_beyond"]
+            preds = {f"{c['film']} / {c['set']}": c["frames"][fr_i][side] for c in cases}
+            best = max(v["beside_bridge_beyond_nA"] for v in preds.values())
+            row = {"T_K": fr["T_K"], "side": side, "observed_nA": obs["fit_mean_nA"], "standard_error_nA": obs["standard_error_nA"],
+                   "testable": bool(obs["z"] is not None and obs["z"] >= TESTABLE_SE), "predicted_nA": {k: v["beside_bridge_beyond_nA"] for k, v in preds.items()},
+                   "predicted_in_trench_nA": {k: v["beside_bridge_in_trench_nA"] for k, v in preds.items()}, "predicted_maximum_nA": best}
+            if row["testable"]:
+                row["within_factor_two"] = bool(obs["fit_mean_nA"] / EXPLAIN_FACTOR <= best)
+                row["passes_gate"] = bool(best >= GATE_FRACTION * obs["fit_mean_nA"])
+            rows.append(row)
+    layer["a"] = {"rows": rows, "testable": int(sum(r["testable"] for r in rows)), "within_factor_two": int(sum(r.get("within_factor_two", False) for r in rows)),
+                  "pass_gate": int(sum(r.get("passes_gate", False) for r in rows))}
+    return layer
 
 
 # ---------------------------------------------------------------- 表格和图
@@ -419,12 +554,16 @@ def stage_tables(out):
         print(f"| {side} | " + " | ".join(cells) + " |")
     print("| 窄桥峰值 | " + " | ".join(fmt(fr["bridge_peak_nA"]) for fr in D["frames"]) + " |")
     print("\n### 表 6 判据 (a)：窄桥旁边再往外的水平，预测与图上的值 (nA)\n")
-    print("| 温度 | 侧 | 图上 ± 标准误差 | 检验得了 | 有最小值再回升 | 预测：基准 / 最大 | 图上的值 / 窄桥峰值 | 过闸门 | 能解释 |\n|---|---|---|---|---|---|---|---|---|")
+    print("| 温度 | 侧 | 图上 ± 标准误差 | 检验得了 | 有最小值再回升 | 预测：基准 / 最大 | 图上的值 / 窄桥峰值 | 过闸门 | 大小对的参数组 / 大小和形状都对的 | 能解释 |\n|---|---|---|---|---|---|---|---|---|---|")
     yes = lambda x: "—" if x is None else ("是" if x else "否")
     for r in V["a"]["rows"]:
         print(f"| {r['T_K']:.2f} | {r['side']} | {fmt(r['observed_nA'], 2)} ± {fmt(r['standard_error_nA'], 2)} | {yes(r['testable'])} | {yes(r.get('minimum_then_rise_seen'))} | "
-              f"{fmt(r['predicted_baseline_nA'], 2)} / {fmt(r['predicted_maximum_nA'], 2)} | {fmt(r.get('ratio_needed'), 2)} | {yes(r.get('passes_gate'))} | {yes(r.get('explained'))} |")
-    print(f"\n检验得了的 {V['a']['testable']} 格，过闸门的 {V['a']['pass_gate']} 格，算能解释的 {V['a']['explained']} 格。")
+              f"{fmt(r['predicted_baseline_nA'], 2)} / {fmt(r['predicted_maximum_nA'], 2)} | {fmt(r.get('ratio_needed'), 2)} | {yes(r.get('passes_gate'))} | "
+              f"{r.get('parameter_sets_right_size', '—')} / {r.get('parameter_sets_right_size_and_shape', '—')} | {yes(r.get('explained'))} |")
+    print(f"\n检验得了的 {V['a']['testable']} 格，过闸门的 {V['a']['pass_gate']} 格，算能解释的 {V['a']['explained']} 格（扫描共 {V['a']['sweep_size']} 组参数）。")
+    both = V["a"]["sets_explaining_every_explained_cell"]
+    if both:
+        print("\n每一个算能解释的格子都对得上的参数组：" + "；".join(f"沟槽 {x['trench_um']:g} μm、氧化层 {x['t_ox_nm']:g} nm、外侧导热 ×{x['outer_factor']:g}、{x['film']}、{x['outline']}" for x in both) + "。")
     b = V["b"]
     print("\n### 表 7 判据 (b)：信号的边缘比轮廓每侧多出 (nm)\n")
     print(f"- 图上（M9 量的，离散超过 25 nm 的格子去掉）：窄桥中段 {[fmt(x, 2) for x in b['observed_bridge_nm']]}；两端、颈部、展宽段（6.70–8.25 K）{fmt(b['observed_range_nm'][0], 2)}–{fmt(b['observed_range_nm'][1], 2)}。")
@@ -450,6 +589,25 @@ def stage_tables(out):
             a_, b_ = fr[side]["far_near_hidden_pixels"], fr[side]["far_away_from_hidden_pixels"]
             cells.append(f"{fmt(a_['fit_mean_nA'], 2)} ± {fmt(a_['standard_error_nA'], 2)} / {fmt(b_['fit_mean_nA'], 2)} ± {fmt(b_['standard_error_nA'], 2)}")
         print(f"| {side} | " + " | ".join(cells) + " |")
+    if "layer" in out:
+        Lr = out["layer"]
+        print("\n### 表 11 第二步：二维的预测。窄桥旁边离轮廓 0.45–0.9 μm 的信号 (nA)，+v 一侧 / −v 一侧；括号里是沟槽所在的窗口（0.10–0.30 μm）\n")
+        print("| 薄膜 / 沟槽参数 | " + " | ".join(f"{fr['T_K']:.2f} K" for fr in D["frames"][:-1]) + " |\n|---|" + "---|" * (len(D["frames"]) - 1))
+        for c in Lr["cases"]:
+            cells = [f"{fmt(fr['plus_v']['beside_bridge_beyond_nA'], 2)} / {fmt(fr['minus_v']['beside_bridge_beyond_nA'], 2)}（{fmt(fr['plus_v']['beside_bridge_in_trench_nA'], 2)} / {fmt(fr['minus_v']['beside_bridge_in_trench_nA'], 2)}）" for fr in c["frames"][:-1]]
+            print(f"| {c['film']}，沟槽 {c['trench_um']:g} μm、氧化层 {c['t_ox_nm']:g} nm、外侧导热 ×{c['outer_factor']:g} | " + " | ".join(cells) + " |")
+        print("| 图上（截断拟合 ± 标准误差） | " + " | ".join(f"{fmt(fr['plus_v']['beside_bridge_beyond']['fit_mean_nA'], 2)} ± {fmt(fr['plus_v']['beside_bridge_beyond']['standard_error_nA'], 2)} / "
+                                                              f"{fmt(fr['minus_v']['beside_bridge_beyond']['fit_mean_nA'], 2)} ± {fmt(fr['minus_v']['beside_bridge_beyond']['standard_error_nA'], 2)}" for fr in D["frames"][:-1]) + " |")
+        print("\n远处（离轮廓 0.45 μm 以外）的预测 (nA)，+v / −v：\n")
+        print("| 薄膜 / 沟槽参数 | " + " | ".join(f"{fr['T_K']:.2f} K" for fr in D["frames"][:-1]) + " |\n|---|" + "---|" * (len(D["frames"]) - 1))
+        for c in Lr["cases"]:
+            print(f"| {c['film']}，沟槽 {c['trench_um']:g} μm、氧化层 {c['t_ox_nm']:g} nm、外侧导热 ×{c['outer_factor']:g} | " + " | ".join(f"{fmt(fr['plus_v']['far_nA'], 2)} / {fmt(fr['minus_v']['far_nA'], 2)}" for fr in c["frames"][:-1]) + " |")
+        print("| 图上 | " + " | ".join(f"{fmt(fr['plus_v']['far']['fit_mean_nA'], 2)} / {fmt(fr['minus_v']['far']['fit_mean_nA'], 2)}" for fr in D["frames"][:-1]) + " |")
+        print("\n加上轮廓外的格点以后，器件内部的预测变了多少（方均根 / 信号的方均根）：" + "；".join(f"{c['film']} {c['set']} {fmt(c['inside_change_over_signal'], 2)}" for c in Lr["cases"]) + "。")
+        m = Lr["factorisation_with_all_cells"]
+        print(f"\n把整个矩形都当未知数的反卷积矩阵分解一次：{m['unknowns']:.0f} 个未知数（器件格点 {m['device_cells']:.0f}），{m['factor_seconds']:.0f} s，"
+              f"内存峰值 {m['peak_memory_GB']:.1f} GB，分解后的非零元 {m['factor_nonzeros_million']:.0f} 百万。")
+        print(f"\n二维的预测与图上的值：检验得了的 {Lr['a']['testable']} 格里，四组参数中最大的预测达到图上的值一半的 {Lr['a']['pass_gate']} 格。")
     z = D["zero_level_from_8p48K_nA"]["values"]
     print(f"\n零点的参考：没有信号的 8.48 K 那幅图上，同样的拟合给出 {', '.join(fmt(x, 2) for x in z)} nA（窄桥旁边 −v、远处 −v、窄桥旁边 +v、远处 +v）。")
     print("\n截断点改取 0.3 / 0.5 nA 时，窄桥旁边再往外的水平 (nA)：")
@@ -495,6 +653,9 @@ def stage_figure(out):
     sel = [r for r in rows if r["side"] == "plus_v"]
     ax.plot([r["T_K"] for r in sel], [r["predicted_maximum_nA"] for r in sel], "C1-", label="model, upper end of the plausible range")
     ax.plot([r["T_K"] for r in sel], [r["predicted_baseline_nA"] for r in sel], "C0-", label="model, baseline")
+    if "layer" in out:
+        top = out["layer"]["cases"][1]
+        ax.plot([fr["T_K"] for fr in top["frames"][:-1]], [fr["plus_v"]["beside_bridge_beyond_nA"] for fr in top["frames"][:-1]], "C1x", ms=7, label="2-D model on the device outline, upper end (+v side)")
     ax.axhline(0, color="0.6", lw=0.6)
     ax.set_xlabel("T (K)"); ax.set_ylabel("level 0.45–0.9 μm beyond the outline, beside the bridge (nA)")
     ax.set_title("(b) Observable (a): digitized vs predicted", fontsize=10); ax.legend(fontsize=7.5)
@@ -522,7 +683,7 @@ def stage_figure(out):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("stage", choices=["gate", "tables", "figure"])
+    ap.add_argument("stage", choices=["gate", "layer", "tables", "figure"])
     a = ap.parse_args(argv)
     if a.stage == "gate":
         t0 = time.time()
@@ -532,10 +693,18 @@ def main(argv=None):
         data = stage_data(model, log=log)
         out = {"label": "M10：沟槽和轮廓外的膜能解释多少（推导和闸门）", "note": "模型参数全部 ASSUMED；图上的量来自数字化的 Fig. 2(a)（digitized），只作定性判断",
                "model": model, "data": data, "verdict": stage_verdict(model, data)}
+        if RESULTS.exists() and "layer" in json.loads(RESULTS.read_text()):
+            out["layer"] = json.loads(RESULTS.read_text())["layer"]              # 第二步的结果不依赖截面的扫描，留着
         RESULTS.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
         log(f"gate：{time.time() - t0:.0f} s，闸门{'过' if out['verdict']['gate_passed'] else '不过'}，写入 {RESULTS.relative_to(ROOT)}")
         return
     out = json.loads(RESULTS.read_text())
+    if a.stage == "layer":
+        t0 = time.time()
+        out["layer"] = stage_layer(out, log=lambda s: print(s, flush=True))
+        RESULTS.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        print(f"layer：{time.time() - t0:.0f} s，写入 {RESULTS.relative_to(ROOT)}")
+        return
     if a.stage == "tables":
         stage_tables(out)
     else:

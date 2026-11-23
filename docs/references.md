@@ -236,3 +236,12 @@ arXiv 论文读的是全文；条目里注明 not opened、search snippet 或 bi
 - 正文，Fig. 2(a) 各幅图的趋势："At the lowest achievable temperature, the NFPC signal is predominately observed when the tip is located near or directly above the bridge, as seen in the 6.70 K panel in Fig. 2(a). As the temperature increases, the signal at the bridge peaks at approximately 7.79 K and decreases beyond 8.01 K. Around 8.25 K, the NFPC signal extends across the entire SC sample, while the bridge region no longer yields the strongest signal. At 8.33 K, the NFPC signal over most of the scanning window begins to diminish and vanishes entirely at 8.48 K."
 - SI 第 1 节：光电流在针尖振动频率的一次或二次谐波上解调（"the 1st or 2nd order photocurrent signal (NFPC at Ω or 2Ω)"）；针尖是镀金的 Akiyama 探针，针尖半径约 20 nm。
 
+### M10 用到的文献（2026-11-23）
+
+- E. M. Baeva、G. N. Goltsman、A. I. Kardakova、N. A. Titova 等，"Thermal relaxation in metal films limited by diffuson lattice excitations of amorphous substrates"，arXiv:2101.07071v3（2021）。从 arxiv.org 取 PDF，用 pdftotext 提取文本后查到的原句：
+  - "G = κ_AIL/l_AIL ≈ 3 × 10⁵ W K⁻¹ m⁻² for l_AIL = 300 nm and κ_AIL ≈ 0.09 W/Km for amorphous silica [24]"；
+  - "Taking the thermal conductivities κ_SiO2 ≃ 0.1 W K⁻¹ m⁻¹ [24] and κ_Si ≃ 10⁴ W K⁻¹ m⁻¹ at 10 K [52]"（文本层里上标丢了，10⁴ 是按上下文读的）；
+  - "Σ_K covers the range from 230 to 300 W K⁻⁴ m⁻² for the thermal contacts of NbN-SiO₂, Ni-SiO₂, and In₂O₃-SiO₂"，"the effective thermal conductance G = 4Σ_K T³"。
+  - 这些数是这篇文章转引或估算的，它引的原始文献（[24]、[52]）没有打开；Kapitza 的数不是 Nb 的。
+- 论文（arXiv:2504.14547）关于衬底和沟槽的原句："deposition of a high-quality Nb thin film onto a Si/SiO₂ substrate using DC magnetron sputtering"；"The room-temperature RIE process for Nb uses a 25W SF6 plasma at a pressure of 15 mTorr, which yields an etching rate of ~1nm/sec."。论文没有给氧化层的厚度、沟槽的宽度和过刻的深度。
+
