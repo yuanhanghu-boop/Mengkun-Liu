@@ -22,30 +22,31 @@ from .. import trench as tr
 from ..thermal import tip_kernel
 
 
-def edge_admittance(sheet: float, t_ox: float, h_total: float, kappa_ox: float, dx: float = 5e-9, x_max: float = 9e-6) -> float:
+def edge_admittance(sheet: float, t_ox: float, h_total: float, kappa_ox: float, dx: float = 5e-9, x_max: float = 9e-6, h_bottom: float = np.inf) -> float:
     """半无限长的膜在绝热的边缘处的输入导纳 (W/(m·K))：计算域就在膜的边缘处截断（边缘以外没有氧化层）。"""
     right = tr.graded_grid(x_max, 1.6e-6, dx)
     edges = right[right >= -1e-15]
     edges[0] = 0.0
-    sec = tr.CrossSection([tr.Segment(-1.0, x_max + 1.0, sheet)], t_ox, kappa_ox, h_total, edges, dx)
+    sec = tr.CrossSection([tr.Segment(-1.0, x_max + 1.0, sheet)], t_ox, kappa_ox, h_total, edges, dx, h_bottom)
     q = np.zeros(len(sec.x)); q[0] = 1.0
     film, _ = sec.solve(q)
     return float(1.0 / film[0])
 
 
-def trench_equivalent(width: float, t_ox: float, sheet: float, h_total: float, kappa_ox: float, outer_factor: float = 1.0, dx: float = 5e-9):
+def trench_equivalent(width: float, t_ox: float, sheet: float, h_total: float, kappa_ox: float, outer_factor: float = 1.0, dx: float = 5e-9,
+                      h_bottom: float = np.inf):
     """沟槽格点的等效系数，相对器件的薄膜：返回 (面内热导之比 s_t/κd，漏热系数之比 h_t/h_sub，跨沟槽热导 g_x，边缘的附加导纳 ΔY)。
 
     截面解给出两个膜边缘之间的两端口导纳 Y。面内热导 s_t、衰减长度 λ 的一维通道（宽 w）的两端口是
     Y12 = (s_t/λ)/sinh(w/λ)，每一端的附加导纳 (s_t/λ)·tanh(w/2λ)；两式相除得 cosh(w/λ) = 1 + ΔY/g_x。
     ΔY 取器件一侧的边缘导纳减去同样的膜在绝热边缘处的导纳。
     """
-    sec = tr.lead_section(width, t_ox, sheet, h_total, kappa_ox, outer_factor=outer_factor, dx=dx, dz=dx)
+    sec = tr.lead_section(width, t_ox, sheet, h_total, kappa_ox, outer_factor=outer_factor, h_bottom=h_bottom, dx=dx, dz=dx)
     a = int(np.argmin(np.abs(sec.x - (-width - 0.5 * sec.dx.min()))))
     b = int(np.argmin(np.abs(sec.x - 0.5 * sec.dx.min())))
     y = sec.two_port(a, b)
     g_x = -y[0, 1]
-    extra = max(y[1, 1] + y[0, 1] - edge_admittance(sheet, t_ox, h_total, kappa_ox, dx), 1e-12)
+    extra = max(y[1, 1] + y[0, 1] - edge_admittance(sheet, t_ox, h_total, kappa_ox, dx, h_bottom=h_bottom), 1e-12)
     decay = width / np.arccosh(1.0 + extra / g_x)
     s_t = g_x * decay * np.sinh(width / decay)
     return float(s_t / sheet), float(s_t / decay**2 / h_total), float(g_x), float(extra)
