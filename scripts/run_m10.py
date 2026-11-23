@@ -574,9 +574,13 @@ def stage_layer(out, log=print):
                 row["cases_right_size"] = [k for k, v in preds.items() if value / EXPLAIN_FACTOR <= v["beside_bridge_beyond_nA"] <= value * EXPLAIN_FACTOR]
                 row["cases_right_size_and_shape"] = fits(value)
                 row["cases_right_size_and_shape_zero_corrected"] = fits(corrected)
+                rise = fr[side]["beyond_minus_in_trench"]["z"]
+                row["minimum_then_rise_seen"] = bool(rise is not None and rise >= TESTABLE_SE)        # 图上有没有"先暗再回升"
+                row["explained"] = bool(row["minimum_then_rise_seen"] and row["cases_right_size_and_shape"])
+                row["explained_zero_corrected"] = bool(row["minimum_then_rise_seen"] and row["cases_right_size_and_shape_zero_corrected"])
             rows.append(row)
     layer["a"] = {"rows": rows, "testable": int(sum(r["testable"] for r in rows)), "pass_gate": int(sum(r.get("passes_gate", False) for r in rows)),
-                  "cells_with_a_case_right_in_size_and_shape": int(sum(bool(r.get("cases_right_size_and_shape")) for r in rows))}
+                  "explained": int(sum(r.get("explained", False) for r in rows)), "explained_zero_corrected": int(sum(r.get("explained_zero_corrected", False) for r in rows))}
     return layer
 
 
@@ -695,13 +699,14 @@ def stage_tables(out):
             print(f"| {name(c)} | " + " | ".join(f"{fmt(fr['plus_v']['far_nA'], 2)} / {fmt(fr['minus_v']['far_nA'], 2)}" for fr in c["frames"][:-1]) + " |")
         print("| 图上 | " + " | ".join(f"{fmt(fr['plus_v']['far']['fit_mean_nA'], 2)} / {fmt(fr['minus_v']['far']['fit_mean_nA'], 2)}" for fr in D["frames"][:-1]) + " |")
         print("\n二维的预测里，大小（两倍以内）和暗带（沟槽处比再往外低一半以上）都对的参数组；分号后是按 8.48 K 的零点修正图上的值以后：\n")
-        print("| 温度 | 侧 | 图上 | 大小对的 | 大小和暗带都对的 | 修正零点以后大小和暗带都对的 |\n|---|---|---|---|---|---|")
+        print("| 温度 | 侧 | 图上 | 图上先暗再回升 | 大小对的 | 大小和暗带都对的 | 修正零点以后大小和暗带都对的 |\n|---|---|---|---|---|---|---|")
         short = lambda k: k.split(" / ", 1)[1] + ("（M6–M8 薄膜）" if k.startswith("M6") else "")
         for r in Lr["a"]["rows"]:
             if r["testable"]:
-                print(f"| {r['T_K']:.2f} | {r['side']} | {fmt(r['observed_nA'], 2)} | {len(r['cases_right_size'])} 组 | {'；'.join(short(k) for k in r['cases_right_size_and_shape']) or '没有'} | "
+                print(f"| {r['T_K']:.2f} | {r['side']} | {fmt(r['observed_nA'], 2)} | {'是' if r['minimum_then_rise_seen'] else '否'} | {len(r['cases_right_size'])} 组 | {'；'.join(short(k) for k in r['cases_right_size_and_shape']) or '没有'} | "
                       f"{'；'.join(short(k) for k in r['cases_right_size_and_shape_zero_corrected']) or '没有'} |")
-        print(f"\n共算了 {len(Lr['cases'])} 组。检验得了的 {Lr['a']['testable']} 格里，最大的预测达到图上的值一半的 {Lr['a']['pass_gate']} 格；有参数组大小和暗带都对的 {Lr['a']['cells_with_a_case_right_in_size_and_shape']} 格。")
+        print(f"\n共算了 {len(Lr['cases'])} 组。检验得了的 {Lr['a']['testable']} 格里，最大的预测达到图上的值一半的 {Lr['a']['pass_gate']} 格；"
+              f"图上先暗再回升、又有参数组大小和暗带都对的 {Lr['a']['explained']} 格（修正零点以后 {Lr['a']['explained_zero_corrected']} 格）。")
         print("\n加上轮廓外的格点以后，器件内部的预测变了多少（方均根 / 信号的方均根）：" + "；".join(f"{c['set']}{'（M6–M8 薄膜）' if c['film'].startswith('M6') else ''} {fmt(c['inside_change_over_signal'], 2)}" for c in Lr["cases"]) + "。")
         m = Lr["factorisation"]
         print("\n反卷积那样的矩阵分解一次的代价（同一种量法；不是 measured.py 里带权重的那个矩阵）：" +

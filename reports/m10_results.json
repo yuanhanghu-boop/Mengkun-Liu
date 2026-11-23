@@ -2328,6 +2328,1270 @@
     "edge_beyond_outline_nm": -0.03666,
     "lead_fraction_next_to_trench": 0.002974,
     "lead_fraction_far": 0.002133
+   },
+   {
+    "case": "oxide-silicon interface 1e+06 W/(m2K)",
+    "level_beyond": 0.007947,
+    "level_in_trench": 0.004807,
+    "minimum": 1.482e-13,
+    "minimum_at_nm": 105.0,
+    "edge_beyond_outline_nm": -0.1768,
+    "lead_fraction_next_to_trench": 0.01486,
+    "lead_fraction_far": 0.01083
+   },
+   {
+    "case": "oxide-silicon interface 5e+05 W/(m2K)",
+    "level_beyond": 0.01405,
+    "level_in_trench": 0.0084,
+    "minimum": 2.167e-13,
+    "minimum_at_nm": 105.0,
+    "edge_beyond_outline_nm": -0.3089,
+    "lead_fraction_next_to_trench": 0.02706,
+    "lead_fraction_far": 0.02
+   },
+   {
+    "case": "oxide-silicon interface 3e+05 W/(m2K)",
+    "level_beyond": 0.02627,
+    "level_in_trench": 0.01563,
+    "minimum": 3.544e-13,
+    "minimum_at_nm": 105.0,
+    "edge_beyond_outline_nm": -0.5746,
+    "lead_fraction_next_to_trench": 0.04984,
+    "lead_fraction_far": 0.03711
+   }
+  ],
+  "sweep_with_bottom_interface": [
+   {
+    "h_bottom": 1000000.0,
+    "trench_um": 0.1,
+    "t_ox_nm": 100.0,
+    "outer_factor": 1.0,
+    "film": "paper_film (M2-M5)",
+    "outline": "film edge",
+    "interface_conductance": 125000.0,
+    "level_beyond": 0.002006,
+    "level_in_trench": 0.002687,
+    "minimum": 0.001437,
+    "minimum_at_nm": 100.0,
+    "edge_beyond_outline_nm": -0.04903
+   },
+   {
+    "h_bottom": 1000000.0,
+    "trench_um": 0.1,
+    "t_ox_nm": 100.0,
+    "outer_factor": 1.0,
+    "film": "M6-M8 film",
+    "outline": "film edge",
+    "interface_conductance": 333300.0,
+    "level_beyond": 0.005561,
+    "level_in_trench": 0.008732,
+    "minimum": 0.004756,
+    "minimum_at_nm": 100.0,
+    "edge_beyond_outline_nm": -0.1573
+   },
+   {
+    "h_bottom": 1000000.0,
+    "trench_um": 0.1,
+    "t_ox_nm": 100.0,
+    "outer_factor": 0.3,
+    "film": "paper_film (M2-M5)",
+    "outline": "film edge",
+    "interface_conductance": 125000.0,
+    "level_beyond": 0.002578,
+    "level_in_trench": 0.00447,
+    "minimum": 0.002451,
+    "minimum_at_nm": 100.0,
+    "edge_beyond_outline_nm": -0.07898
+   },
+   {
+    "h_bottom": 1000000.0,
+    "trench_um": 0.1,
+    "t_ox_nm": 100.0,
+    "outer_factor": 0.3,
+    "film": "M6-M8 film",
+    "outline": "film edge",
+    "interface_conductance": 333300.0,
+    "level_beyond": 0.006106,
+    "level_in_trench": 0.01393,
+    "minimum": 0.007881,
+    "minimum_at_nm": 100.0,
+    "edge_beyond_outline_nm": -0.2386
+   },
+   {
+    "h_bottom": 1000000.0,
+    "trench_um": 0.1,
+    "t_ox_nm": 300.0,
+    "outer_factor": 1.0,
+    "film": "paper_film (M2-M5)",
+    "outline": "film edge",
+    "interface_conductance": 166700.0,
+    "level_beyond": 0.01117,
+    "level_in_trench": 0.01415,
+    "minimum": 0.007485,
+    "minimum_at_nm": 100.0,
+    "edge_beyond_outline_nm": -0.2597
+   },
+   {
+    "h_bottom": 1000000.0,
+    "trench_um": 0.1,
+    "t_ox_nm": 300.0,
+    "outer_factor": 0.3,
+    "film": "paper_film (M2-M5)",
+    "outline": "film edge",
+    "interface_conductance": 166700.0,
+    "level_beyond": 0.01442,
+    "level_in_trench": 0.02237,
+    "minimum": 0.01203,
+    "minimum_at_nm": 100.0,
+    "edge_beyond_outline_nm": -0.4023
+   },
+   {
+    "h_bottom": 1000000.0,
+    "trench_um": 0.1,
+    "t_ox_nm": 500.0,
+    "outer_factor": 1.0,
+    "film": "paper_film (M2-M5)",
+    "outline": "film edge",
+    "interface_conductance": 250000.0,
+    "level_beyond": 0.02886,
+    "level_in_trench": 0.03564,
+    "minimum": 0.0188,
+    "minimum_at_nm": 100.0,
+    "edge_beyond_outline_nm": -0.6556
+   },
+   {
+    "h_bottom": 1000000.0,
+    "trench_um": 0.1,
+    "t_ox_nm": 500.0,
+    "outer_factor": 0.3,
+    "film": "paper_film (M2-M5)",
+    "outline": "film edge",
+    "interface_conductance": 250000.0,
+    "level_beyond": 0.03663,
+    "level_in_trench": 0.05391,
+    "minimum": 0.02885,
+    "minimum_at_nm": 100.0,
+    "edge_beyond_outline_nm": -0.9746
+   },
+   {
+    "h_bottom": 1000000.0,
+    "trench_um": 0.2,
+    "t_ox_nm": 100.0,
+    "outer_factor": 1.0,
+    "film": "paper_film (M2-M5)",
+    "outline": "film edge",
+    "interface_conductance": 125000.0,
+    "level_beyond": 0.0009156,
+    "level_in_trench": 0.0005865,
+    "minimum": 6.779e-14,
+    "minimum_at_nm": 105.0,
+    "edge_beyond_outline_nm": -0.02177
+   },
+   {
+    "h_bottom": 1000000.0,
+    "trench_um": 0.2,
+    "t_ox_nm": 100.0,
+    "outer_factor": 1.0,
+    "film": "M6-M8 film",
+    "outline": "film edge",
+    "interface_conductance": 333300.0,
+    "level_beyond": 0.002631,
+    "level_in_trench": 0.001929,
+    "minimum": 9.371e-14,
+    "minimum_at_nm": 105.0,
+    "edge_beyond_outline_nm": -0.07205
+   },
+   {
+    "h_bottom": 1000000.0,
+    "trench_um": 0.2,
+    "t_ox_nm": 100.0,
+    "outer_factor": 0.3,
+    "film": "paper_film (M2-M5)",
+    "outline": "film edge",
+    "interface_conductance": 125000.0,
+    "level_beyond": 0.001253,
+    "level_in_trench": 0.0009929,
+    "minimum": 7.573e-14,
+    "minimum_at_nm": 105.0,
+    "edge_beyond_outline_nm": -0.03616
+   },
+   {
+    "h_bottom": 1000000.0,
+    "trench_um": 0.2,
+    "t_ox_nm": 100.0,
+    "outer_factor": 0.3,
+    "film": "M6-M8 film",
+    "outline": "film edge",
+    "interface_conductance": 333300.0,
+    "level_beyond": 0.003166,
+    "level_in_trench": 0.003158,
+    "minimum": 1.182e-13,
+    "minimum_at_nm": 105.0,
+    "edge_beyond_outline_nm": -0.1142
+   },
+   {
+    "h_bottom": 1000000.0,
+    "trench_um": 0.2,
+    "t_ox_nm": 300.0,
+    "outer_factor": 1.0,
+    "film": "paper_film (M2-M5)",
+    "outline": "film edge",
+    "interface_conductance": 166700.0,
+    "level_beyond": 0.007947,
+    "level_in_trench": 0.004807,
+    "minimum": 1.482e-13,
+    "minimum_at_nm": 105.0,
+    "edge_beyond_outline_nm": -0.1768
+   },
+   {
+    "h_bottom": 1000000.0,
+    "trench_um": 0.2,
+    "t_ox_nm": 300.0,
+    "outer_factor": 0.3,
+    "film": "paper_film (M2-M5)",
+    "outline": "film edge",
+    "interface_conductance": 166700.0,
+    "level_beyond": 0.0108,
+    "level_in_trench": 0.007667,
+    "minimum": 2.035e-13,
+    "minimum_at_nm": 105.0,
+    "edge_beyond_outline_nm": -0.2792
+   },
+   {
+    "h_bottom": 1000000.0,
+    "trench_um": 0.2,
+    "t_ox_nm": 500.0,
+    "outer_factor": 1.0,
+    "film": "paper_film (M2-M5)",
+    "outline": "film edge",
+    "interface_conductance": 250000.0,
+    "level_beyond": 0.02322,
+    "level_in_trench": 0.01371,
+    "minimum": 3.178e-13,
+    "minimum_at_nm": 105.0,
+    "edge_beyond_outline_nm": -0.5045
+   },
+   {
+    "h_bottom": 1000000.0,
+    "trench_um": 0.2,
+    "t_ox_nm": 500.0,
+    "outer_factor": 0.3,
+    "film": "paper_film (M2-M5)",
+    "outline": "film edge",
+    "interface_conductance": 250000.0,
+    "level_beyond": 0.03079,
+    "level_in_trench": 0.02085,
+    "minimum": 4.554e-13,
+    "minimum_at_nm": 105.0,
+    "edge_beyond_outline_nm": -0.7612
+   },
+   {
+    "h_bottom": 1000000.0,
+    "trench_um": 0.3,
+    "t_ox_nm": 100.0,
+    "outer_factor": 1.0,
+    "film": "paper_film (M2-M5)",
+    "outline": "film edge",
+    "interface_conductance": 125000.0,
+    "level_beyond": 0.0004176,
+    "level_in_trench": 1.144e-05,
+    "minimum": 0.0,
+    "minimum_at_nm": 120.0,
+    "edge_beyond_outline_nm": -0.000666
+   },
+   {
+    "h_bottom": 1000000.0,
+    "trench_um": 0.3,
+    "t_ox_nm": 100.0,
+    "outer_factor": 1.0,
+    "film": "M6-M8 film",
+    "outline": "film edge",
+    "interface_conductance": 333300.0,
+    "level_beyond": 0.001244,
+    "level_in_trench": 3.782e-05,
+    "minimum": 0.0,
+    "minimum_at_nm": 120.0,
+    "edge_beyond_outline_nm": -0.003308
+   },
+   {
+    "h_bottom": 1000000.0,
+    "trench_um": 0.3,
+    "t_ox_nm": 100.0,
+    "outer_factor": 0.3,
+    "film": "paper_film (M2-M5)",
+    "outline": "film edge",
+    "interface_conductance": 125000.0,
+    "level_beyond": 0.0006069,
+    "level_in_trench": 1.95e-05,
+    "minimum": 0.0,
+    "minimum_at_nm": 120.0,
+    "edge_beyond_outline_nm": -0.0008482
+   },
+   {
+    "h_bottom": 1000000.0,
+    "trench_um": 0.3,
+    "t_ox_nm": 100.0,
+    "outer_factor": 0.3,
+    "film": "M6-M8 film",
+    "outline": "film edge",
+    "interface_conductance": 333300.0,
+    "level_beyond": 0.001635,
+    "level_in_trench": 6.268e-05,
+    "minimum": 0.0,
+    "minimum_at_nm": 120.0,
+    "edge_beyond_outline_nm": -0.003869
+   },
+   {
+    "h_bottom": 1000000.0,
+    "trench_um": 0.3,
+    "t_ox_nm": 300.0,
+    "outer_factor": 1.0,
+    "film": "paper_film (M2-M5)",
+    "outline": "film edge",
+    "interface_conductance": 166700.0,
+    "level_beyond": 0.005668,
+    "level_in_trench": 0.0001475,
+    "minimum": 0.0,
+    "minimum_at_nm": 120.0,
+    "edge_beyond_outline_nm": -0.004001
+   },
+   {
+    "h_bottom": 1000000.0,
+    "trench_um": 0.3,
+    "t_ox_nm": 300.0,
+    "outer_factor": 0.3,
+    "film": "paper_film (M2-M5)",
+    "outline": "film edge",
+    "interface_conductance": 166700.0,
+    "level_beyond": 0.008081,
+    "level_in_trench": 0.0002361,
+    "minimum": 0.0,
+    "minimum_at_nm": 120.0,
+    "edge_beyond_outline_nm": -0.006
+   },
+   {
+    "h_bottom": 1000000.0,
+    "trench_um": 0.3,
+    "t_ox_nm": 500.0,
+    "outer_factor": 1.0,
+    "film": "paper_film (M2-M5)",
+    "outline": "film edge",
+    "interface_conductance": 250000.0,
+    "level_beyond": 0.01875,
+    "level_in_trench": 0.0004783,
+    "minimum": 0.0,
+    "minimum_at_nm": 120.0,
+    "edge_beyond_outline_nm": -0.0121
+   },
+   {
+    "h_bottom": 1000000.0,
+    "trench_um": 0.3,
+    "t_ox_nm": 500.0,
+    "outer_factor": 0.3,
+    "film": "paper_film (M2-M5)",
+    "outline": "film edge",
+    "interface_conductance": 250000.0,
+    "level_beyond": 0.02586,
+    "level_in_trench": 0.0007278,
+    "minimum": 0.0,
+    "minimum_at_nm": 120.0,
+    "edge_beyond_outline_nm": -0.01773
+   },
+   {
+    "h_bottom": 1000000.0,
+    "trench_um": 0.4,
+    "t_ox_nm": 100.0,
+    "outer_factor": 1.0,
+    "film": "paper_film (M2-M5)",
+    "outline": "film edge",
+    "interface_conductance": 125000.0,
+    "level_beyond": 0.0001894,
+    "level_in_trench": 2.073e-14,
+    "minimum": 0.0,
+    "minimum_at_nm": 120.0,
+    "edge_beyond_outline_nm": -0.0004078
+   },
+   {
+    "h_bottom": 1000000.0,
+    "trench_um": 0.4,
+    "t_ox_nm": 100.0,
+    "outer_factor": 1.0,
+    "film": "M6-M8 film",
+    "outline": "film edge",
+    "interface_conductance": 333300.0,
+    "level_beyond": 0.0005842,
+    "level_in_trench": 2.073e-14,
+    "minimum": 0.0,
+    "minimum_at_nm": 120.0,
+    "edge_beyond_outline_nm": -0.002453
+   },
+   {
+    "h_bottom": 1000000.0,
+    "trench_um": 0.4,
+    "t_ox_nm": 100.0,
+    "outer_factor": 0.3,
+    "film": "paper_film (M2-M5)",
+    "outline": "film edge",
+    "interface_conductance": 125000.0,
+    "level_beyond": 0.000291,
+    "level_in_trench": 2.073e-14,
+    "minimum": 0.0,
+    "minimum_at_nm": 120.0,
+    "edge_beyond_outline_nm": -0.0004078
+   },
+   {
+    "h_bottom": 1000000.0,
+    "trench_um": 0.4,
+    "t_ox_nm": 100.0,
+    "outer_factor": 0.3,
+    "film": "M6-M8 film",
+    "outline": "film edge",
+    "interface_conductance": 333300.0,
+    "level_beyond": 0.0008322,
+    "level_in_trench": 2.073e-14,
+    "minimum": 0.0,
+    "minimum_at_nm": 120.0,
+    "edge_beyond_outline_nm": -0.002453
+   },
+   {
+    "h_bottom": 1000000.0,
+    "trench_um": 0.4,
+    "t_ox_nm": 300.0,
+    "outer_factor": 1.0,
+    "film": "paper_film (M2-M5)",
+    "outline": "film edge",
+    "interface_conductance": 166700.0,
+    "level_beyond": 0.004022,
+    "level_in_trench": 2.074e-14,
+    "minimum": 0.0,
+    "minimum_at_nm": 120.0,
+    "edge_beyond_outline_nm": -0.0006713
+   },
+   {
+    "h_bottom": 1000000.0,
+    "trench_um": 0.4,
+    "t_ox_nm": 300.0,
+    "outer_factor": 0.3,
+    "film": "paper_film (M2-M5)",
+    "outline": "film edge",
+    "interface_conductance": 166700.0,
+    "level_beyond": 0.005977,
+    "level_in_trench": 2.074e-14,
+    "minimum": 0.0,
+    "minimum_at_nm": 120.0,
+    "edge_beyond_outline_nm": -0.0006711
+   },
+   {
+    "h_bottom": 1000000.0,
+    "trench_um": 0.4,
+    "t_ox_nm": 500.0,
+    "outer_factor": 1.0,
+    "film": "paper_film (M2-M5)",
+    "outline": "film edge",
+    "interface_conductance": 250000.0,
+    "level_beyond": 0.01507,
+    "level_in_trench": 2.075e-14,
+    "minimum": 0.0,
+    "minimum_at_nm": 120.0,
+    "edge_beyond_outline_nm": -0.0013
+   },
+   {
+    "h_bottom": 1000000.0,
+    "trench_um": 0.4,
+    "t_ox_nm": 500.0,
+    "outer_factor": 0.3,
+    "film": "paper_film (M2-M5)",
+    "outline": "film edge",
+    "interface_conductance": 250000.0,
+    "level_beyond": 0.02152,
+    "level_in_trench": 2.077e-14,
+    "minimum": 0.0,
+    "minimum_at_nm": 120.0,
+    "edge_beyond_outline_nm": -0.001298
+   },
+   {
+    "h_bottom": 500000.0,
+    "trench_um": 0.1,
+    "t_ox_nm": 100.0,
+    "outer_factor": 1.0,
+    "film": "paper_film (M2-M5)",
+    "outline": "film edge",
+    "interface_conductance": 142900.0,
+    "level_beyond": 0.005001,
+    "level_in_trench": 0.006596,
+    "minimum": 0.003513,
+    "minimum_at_nm": 100.0,
+    "edge_beyond_outline_nm": -0.1204
+   },
+   {
+    "h_bottom": 500000.0,
+    "trench_um": 0.1,
+    "t_ox_nm": 100.0,
+    "outer_factor": 1.0,
+    "film": "M6-M8 film",
+    "outline": "film edge",
+    "interface_conductance": 500000.0,
+    "level_beyond": 0.01589,
+    "level_in_trench": 0.02469,
+    "minimum": 0.01341,
+    "minimum_at_nm": 100.0,
+    "edge_beyond_outline_nm": -0.4439
+   },
+   {
+    "h_bottom": 500000.0,
+    "trench_um": 0.1,
+    "t_ox_nm": 100.0,
+    "outer_factor": 0.3,
+    "film": "paper_film (M2-M5)",
+    "outline": "film edge",
+    "interface_conductance": 142900.0,
+    "level_beyond": 0.006431,
+    "level_in_trench": 0.01081,
+    "minimum": 0.00588,
+    "minimum_at_nm": 100.0,
+    "edge_beyond_outline_nm": -0.192
+   },
+   {
+    "h_bottom": 500000.0,
+    "trench_um": 0.1,
+    "t_ox_nm": 100.0,
+    "outer_factor": 0.3,
+    "film": "M6-M8 film",
+    "outline": "film edge",
+    "interface_conductance": 500000.0,
+    "level_beyond": 0.0173,
+    "level_in_trench": 0.03837,
+    "minimum": 0.0216,
+    "minimum_at_nm": 100.0,
+    "edge_beyond_outline_nm": -0.6593
+   },
+   {
+    "h_bottom": 500000.0,
+    "trench_um": 0.1,
+    "t_ox_nm": 300.0,
+    "outer_factor": 1.0,
+    "film": "paper_film (M2-M5)",
+    "outline": "film edge",
+    "interface_conductance": 200000.0,
+    "level_beyond": 0.01845,
+    "level_in_trench": 0.02308,
+    "minimum": 0.01219,
+    "minimum_at_nm": 100.0,
+    "edge_beyond_outline_nm": -0.4241
+   },
+   {
+    "h_bottom": 500000.0,
+    "trench_um": 0.1,
+    "t_ox_nm": 300.0,
+    "outer_factor": 0.3,
+    "film": "paper_film (M2-M5)",
+    "outline": "film edge",
+    "interface_conductance": 200000.0,
+    "level_beyond": 0.02367,
+    "level_in_trench": 0.03578,
+    "minimum": 0.01918,
+    "minimum_at_nm": 100.0,
+    "edge_beyond_outline_nm": -0.6454
+   },
+   {
+    "h_bottom": 500000.0,
+    "trench_um": 0.1,
+    "t_ox_nm": 500.0,
+    "outer_factor": 1.0,
+    "film": "paper_film (M2-M5)",
+    "outline": "film edge",
+    "interface_conductance": 333300.0,
+    "level_beyond": 0.04358,
+    "level_in_trench": 0.05368,
+    "minimum": 0.02832,
+    "minimum_at_nm": 100.0,
+    "edge_beyond_outline_nm": -0.9874
+   },
+   {
+    "h_bottom": 500000.0,
+    "trench_um": 0.1,
+    "t_ox_nm": 500.0,
+    "outer_factor": 0.3,
+    "film": "paper_film (M2-M5)",
+    "outline": "film edge",
+    "interface_conductance": 333300.0,
+    "level_beyond": 0.05446,
+    "level_in_trench": 0.07952,
+    "minimum": 0.04256,
+    "minimum_at_nm": 100.0,
+    "edge_beyond_outline_nm": -1.438
+   },
+   {
+    "h_bottom": 500000.0,
+    "trench_um": 0.2,
+    "t_ox_nm": 100.0,
+    "outer_factor": 1.0,
+    "film": "paper_film (M2-M5)",
+    "outline": "film edge",
+    "interface_conductance": 142900.0,
+    "level_beyond": 0.002808,
+    "level_in_trench": 0.001769,
+    "minimum": 9.039e-14,
+    "minimum_at_nm": 105.0,
+    "edge_beyond_outline_nm": -0.06515
+   },
+   {
+    "h_bottom": 500000.0,
+    "trench_um": 0.2,
+    "t_ox_nm": 100.0,
+    "outer_factor": 1.0,
+    "film": "M6-M8 film",
+    "outline": "film edge",
+    "interface_conductance": 500000.0,
+    "level_beyond": 0.009227,
+    "level_in_trench": 0.006689,
+    "minimum": 1.853e-13,
+    "minimum_at_nm": 105.0,
+    "edge_beyond_outline_nm": -0.2462
+   },
+   {
+    "h_bottom": 500000.0,
+    "trench_um": 0.2,
+    "t_ox_nm": 100.0,
+    "outer_factor": 0.3,
+    "film": "paper_film (M2-M5)",
+    "outline": "film edge",
+    "interface_conductance": 142900.0,
+    "level_beyond": 0.003835,
+    "level_in_trench": 0.002942,
+    "minimum": 1.132e-13,
+    "minimum_at_nm": 105.0,
+    "edge_beyond_outline_nm": -0.1067
+   },
+   {
+    "h_bottom": 500000.0,
+    "trench_um": 0.2,
+    "t_ox_nm": 100.0,
+    "outer_factor": 0.3,
+    "film": "M6-M8 film",
+    "outline": "film edge",
+    "interface_conductance": 500000.0,
+    "level_beyond": 0.01097,
+    "level_in_trench": 0.01066,
+    "minimum": 2.641e-13,
+    "minimum_at_nm": 105.0,
+    "edge_beyond_outline_nm": -0.3831
+   },
+   {
+    "h_bottom": 500000.0,
+    "trench_um": 0.2,
+    "t_ox_nm": 300.0,
+    "outer_factor": 1.0,
+    "film": "paper_film (M2-M5)",
+    "outline": "film edge",
+    "interface_conductance": 200000.0,
+    "level_beyond": 0.01405,
+    "level_in_trench": 0.0084,
+    "minimum": 2.167e-13,
+    "minimum_at_nm": 105.0,
+    "edge_beyond_outline_nm": -0.3089
+   },
+   {
+    "h_bottom": 500000.0,
+    "trench_um": 0.2,
+    "t_ox_nm": 300.0,
+    "outer_factor": 0.3,
+    "film": "paper_film (M2-M5)",
+    "outline": "film edge",
+    "interface_conductance": 200000.0,
+    "level_beyond": 0.0189,
+    "level_in_trench": 0.01312,
+    "minimum": 3.077e-13,
+    "minimum_at_nm": 105.0,
+    "edge_beyond_outline_nm": -0.4783
+   },
+   {
+    "h_bottom": 500000.0,
+    "trench_um": 0.2,
+    "t_ox_nm": 500.0,
+    "outer_factor": 1.0,
+    "film": "paper_film (M2-M5)",
+    "outline": "film edge",
+    "interface_conductance": 333300.0,
+    "level_beyond": 0.0362,
+    "level_in_trench": 0.02132,
+    "minimum": 4.629e-13,
+    "minimum_at_nm": 105.0,
+    "edge_beyond_outline_nm": -0.7845
+   },
+   {
+    "h_bottom": 500000.0,
+    "trench_um": 0.2,
+    "t_ox_nm": 500.0,
+    "outer_factor": 0.3,
+    "film": "paper_film (M2-M5)",
+    "outline": "film edge",
+    "interface_conductance": 333300.0,
+    "level_beyond": 0.04718,
+    "level_in_trench": 0.03173,
+    "minimum": 6.637e-13,
+    "minimum_at_nm": 105.0,
+    "edge_beyond_outline_nm": -1.159
+   },
+   {
+    "h_bottom": 500000.0,
+    "trench_um": 0.3,
+    "t_ox_nm": 100.0,
+    "outer_factor": 1.0,
+    "film": "paper_film (M2-M5)",
+    "outline": "film edge",
+    "interface_conductance": 142900.0,
+    "level_beyond": 0.001572,
+    "level_in_trench": 4.238e-05,
+    "minimum": 0.0,
+    "minimum_at_nm": 120.0,
+    "edge_beyond_outline_nm": -0.001505
+   },
+   {
+    "h_bottom": 500000.0,
+    "trench_um": 0.3,
+    "t_ox_nm": 100.0,
+    "outer_factor": 1.0,
+    "film": "M6-M8 film",
+    "outline": "film edge",
+    "interface_conductance": 500000.0,
+    "level_beyond": 0.005354,
+    "level_in_trench": 0.0001611,
+    "minimum": 0.0,
+    "minimum_at_nm": 120.0,
+    "edge_beyond_outline_nm": -0.008267
+   },
+   {
+    "h_bottom": 500000.0,
+    "trench_um": 0.3,
+    "t_ox_nm": 100.0,
+    "outer_factor": 0.3,
+    "film": "paper_film (M2-M5)",
+    "outline": "film edge",
+    "interface_conductance": 142900.0,
+    "level_beyond": 0.002273,
+    "level_in_trench": 7.092e-05,
+    "minimum": 0.0,
+    "minimum_at_nm": 120.0,
+    "edge_beyond_outline_nm": -0.002149
+   },
+   {
+    "h_bottom": 500000.0,
+    "trench_um": 0.3,
+    "t_ox_nm": 100.0,
+    "outer_factor": 0.3,
+    "film": "M6-M8 film",
+    "outline": "film edge",
+    "interface_conductance": 500000.0,
+    "level_beyond": 0.006927,
+    "level_in_trench": 0.0002597,
+    "minimum": 0.0,
+    "minimum_at_nm": 120.0,
+    "edge_beyond_outline_nm": -0.01049
+   },
+   {
+    "h_bottom": 500000.0,
+    "trench_um": 0.3,
+    "t_ox_nm": 300.0,
+    "outer_factor": 1.0,
+    "film": "paper_film (M2-M5)",
+    "outline": "film edge",
+    "interface_conductance": 200000.0,
+    "level_beyond": 0.01071,
+    "level_in_trench": 0.0002761,
+    "minimum": 0.0,
+    "minimum_at_nm": 120.0,
+    "edge_beyond_outline_nm": -0.007143
+   },
+   {
+    "h_bottom": 500000.0,
+    "trench_um": 0.3,
+    "t_ox_nm": 300.0,
+    "outer_factor": 0.3,
+    "film": "paper_film (M2-M5)",
+    "outline": "film edge",
+    "interface_conductance": 200000.0,
+    "level_beyond": 0.01506,
+    "level_in_trench": 0.0004322,
+    "minimum": 0.0,
+    "minimum_at_nm": 120.0,
+    "edge_beyond_outline_nm": -0.01066
+   },
+   {
+    "h_bottom": 500000.0,
+    "trench_um": 0.3,
+    "t_ox_nm": 500.0,
+    "outer_factor": 1.0,
+    "film": "paper_film (M2-M5)",
+    "outline": "film edge",
+    "interface_conductance": 333300.0,
+    "level_beyond": 0.03019,
+    "level_in_trench": 0.0007689,
+    "minimum": 0.0,
+    "minimum_at_nm": 120.0,
+    "edge_beyond_outline_nm": -0.01938
+   },
+   {
+    "h_bottom": 500000.0,
+    "trench_um": 0.3,
+    "t_ox_nm": 500.0,
+    "outer_factor": 0.3,
+    "film": "paper_film (M2-M5)",
+    "outline": "film edge",
+    "interface_conductance": 333300.0,
+    "level_beyond": 0.04086,
+    "level_in_trench": 0.001145,
+    "minimum": 0.0,
+    "minimum_at_nm": 120.0,
+    "edge_beyond_outline_nm": -0.02786
+   },
+   {
+    "h_bottom": 500000.0,
+    "trench_um": 0.4,
+    "t_ox_nm": 100.0,
+    "outer_factor": 1.0,
+    "film": "paper_film (M2-M5)",
+    "outline": "film edge",
+    "interface_conductance": 142900.0,
+    "level_beyond": 0.0008739,
+    "level_in_trench": 2.073e-14,
+    "minimum": 0.0,
+    "minimum_at_nm": 120.0,
+    "edge_beyond_outline_nm": -0.000548
+   },
+   {
+    "h_bottom": 500000.0,
+    "trench_um": 0.4,
+    "t_ox_nm": 100.0,
+    "outer_factor": 1.0,
+    "film": "M6-M8 film",
+    "outline": "film edge",
+    "interface_conductance": 500000.0,
+    "level_beyond": 0.003084,
+    "level_in_trench": 2.073e-14,
+    "minimum": 0.0,
+    "minimum_at_nm": 120.0,
+    "edge_beyond_outline_nm": -0.004622
+   },
+   {
+    "h_bottom": 500000.0,
+    "trench_um": 0.4,
+    "t_ox_nm": 100.0,
+    "outer_factor": 0.3,
+    "film": "paper_film (M2-M5)",
+    "outline": "film edge",
+    "interface_conductance": 142900.0,
+    "level_beyond": 0.00133,
+    "level_in_trench": 2.073e-14,
+    "minimum": 0.0,
+    "minimum_at_nm": 120.0,
+    "edge_beyond_outline_nm": -0.000548
+   },
+   {
+    "h_bottom": 500000.0,
+    "trench_um": 0.4,
+    "t_ox_nm": 100.0,
+    "outer_factor": 0.3,
+    "film": "M6-M8 film",
+    "outline": "film edge",
+    "interface_conductance": 500000.0,
+    "level_beyond": 0.004308,
+    "level_in_trench": 2.073e-14,
+    "minimum": 0.0,
+    "minimum_at_nm": 120.0,
+    "edge_beyond_outline_nm": -0.004621
+   },
+   {
+    "h_bottom": 500000.0,
+    "trench_um": 0.4,
+    "t_ox_nm": 300.0,
+    "outer_factor": 1.0,
+    "film": "paper_film (M2-M5)",
+    "outline": "film edge",
+    "interface_conductance": 200000.0,
+    "level_beyond": 0.008116,
+    "level_in_trench": 2.074e-14,
+    "minimum": 0.0,
+    "minimum_at_nm": 120.0,
+    "edge_beyond_outline_nm": -0.0009096
+   },
+   {
+    "h_bottom": 500000.0,
+    "trench_um": 0.4,
+    "t_ox_nm": 300.0,
+    "outer_factor": 0.3,
+    "film": "paper_film (M2-M5)",
+    "outline": "film edge",
+    "interface_conductance": 200000.0,
+    "level_beyond": 0.01186,
+    "level_in_trench": 2.075e-14,
+    "minimum": 0.0,
+    "minimum_at_nm": 120.0,
+    "edge_beyond_outline_nm": -0.0009089
+   },
+   {
+    "h_bottom": 500000.0,
+    "trench_um": 0.4,
+    "t_ox_nm": 500.0,
+    "outer_factor": 1.0,
+    "film": "paper_film (M2-M5)",
+    "outline": "film edge",
+    "interface_conductance": 333300.0,
+    "level_beyond": 0.02509,
+    "level_in_trench": 2.077e-14,
+    "minimum": 0.0,
+    "minimum_at_nm": 120.0,
+    "edge_beyond_outline_nm": -0.00202
+   },
+   {
+    "h_bottom": 500000.0,
+    "trench_um": 0.4,
+    "t_ox_nm": 500.0,
+    "outer_factor": 0.3,
+    "film": "paper_film (M2-M5)",
+    "outline": "film edge",
+    "interface_conductance": 333300.0,
+    "level_beyond": 0.03509,
+    "level_in_trench": 2.079e-14,
+    "minimum": 0.0,
+    "minimum_at_nm": 120.0,
+    "edge_beyond_outline_nm": -0.002014
+   },
+   {
+    "h_bottom": 300000.0,
+    "trench_um": 0.1,
+    "t_ox_nm": 100.0,
+    "outer_factor": 1.0,
+    "film": "paper_film (M2-M5)",
+    "outline": "film edge",
+    "interface_conductance": 176500.0,
+    "level_beyond": 0.01102,
+    "level_in_trench": 0.01437,
+    "minimum": 0.007634,
+    "minimum_at_nm": 100.0,
+    "edge_beyond_outline_nm": -0.2625
+   },
+   {
+    "h_bottom": 300000.0,
+    "trench_um": 0.1,
+    "t_ox_nm": 100.0,
+    "outer_factor": 0.3,
+    "film": "paper_film (M2-M5)",
+    "outline": "film edge",
+    "interface_conductance": 176500.0,
+    "level_beyond": 0.0141,
+    "level_in_trench": 0.02314,
+    "minimum": 0.01254,
+    "minimum_at_nm": 100.0,
+    "edge_beyond_outline_nm": -0.4126
+   },
+   {
+    "h_bottom": 300000.0,
+    "trench_um": 0.1,
+    "t_ox_nm": 300.0,
+    "outer_factor": 1.0,
+    "film": "paper_film (M2-M5)",
+    "outline": "film edge",
+    "interface_conductance": 272700.0,
+    "level_beyond": 0.03269,
+    "level_in_trench": 0.04064,
+    "minimum": 0.02145,
+    "minimum_at_nm": 100.0,
+    "edge_beyond_outline_nm": -0.747
+   },
+   {
+    "h_bottom": 300000.0,
+    "trench_um": 0.1,
+    "t_ox_nm": 300.0,
+    "outer_factor": 0.3,
+    "film": "paper_film (M2-M5)",
+    "outline": "film edge",
+    "interface_conductance": 272700.0,
+    "level_beyond": 0.04131,
+    "level_in_trench": 0.0615,
+    "minimum": 0.03294,
+    "minimum_at_nm": 100.0,
+    "edge_beyond_outline_nm": -1.111
+   },
+   {
+    "h_bottom": 300000.0,
+    "trench_um": 0.1,
+    "t_ox_nm": 500.0,
+    "outer_factor": 1.0,
+    "film": "paper_film (M2-M5)",
+    "outline": "film edge",
+    "interface_conductance": 600000.0,
+    "level_beyond": 0.07704,
+    "level_in_trench": 0.09564,
+    "minimum": 0.05056,
+    "minimum_at_nm": 100.0,
+    "edge_beyond_outline_nm": -1.757
+   },
+   {
+    "h_bottom": 300000.0,
+    "trench_um": 0.1,
+    "t_ox_nm": 500.0,
+    "outer_factor": 0.3,
+    "film": "paper_film (M2-M5)",
+    "outline": "film edge",
+    "interface_conductance": 600000.0,
+    "level_beyond": 0.09331,
+    "level_in_trench": 0.1372,
+    "minimum": 0.07371,
+    "minimum_at_nm": 100.0,
+    "edge_beyond_outline_nm": -2.474
+   },
+   {
+    "h_bottom": 300000.0,
+    "trench_um": 0.2,
+    "t_ox_nm": 100.0,
+    "outer_factor": 1.0,
+    "film": "paper_film (M2-M5)",
+    "outline": "film edge",
+    "interface_conductance": 176500.0,
+    "level_beyond": 0.007056,
+    "level_in_trench": 0.004396,
+    "minimum": 1.405e-13,
+    "minimum_at_nm": 105.0,
+    "edge_beyond_outline_nm": -0.1616
+   },
+   {
+    "h_bottom": 300000.0,
+    "trench_um": 0.2,
+    "t_ox_nm": 100.0,
+    "outer_factor": 0.3,
+    "film": "paper_film (M2-M5)",
+    "outline": "film edge",
+    "interface_conductance": 176500.0,
+    "level_beyond": 0.009563,
+    "level_in_trench": 0.007174,
+    "minimum": 1.944e-13,
+    "minimum_at_nm": 105.0,
+    "edge_beyond_outline_nm": -0.26
+   },
+   {
+    "h_bottom": 300000.0,
+    "trench_um": 0.2,
+    "t_ox_nm": 300.0,
+    "outer_factor": 1.0,
+    "film": "paper_film (M2-M5)",
+    "outline": "film edge",
+    "interface_conductance": 272700.0,
+    "level_beyond": 0.02627,
+    "level_in_trench": 0.01563,
+    "minimum": 3.544e-13,
+    "minimum_at_nm": 105.0,
+    "edge_beyond_outline_nm": -0.5746
+   },
+   {
+    "h_bottom": 300000.0,
+    "trench_um": 0.2,
+    "t_ox_nm": 300.0,
+    "outer_factor": 0.3,
+    "film": "paper_film (M2-M5)",
+    "outline": "film edge",
+    "interface_conductance": 272700.0,
+    "level_beyond": 0.03473,
+    "level_in_trench": 0.0238,
+    "minimum": 5.121e-13,
+    "minimum_at_nm": 105.0,
+    "edge_beyond_outline_nm": -0.8684
+   },
+   {
+    "h_bottom": 300000.0,
+    "trench_um": 0.2,
+    "t_ox_nm": 500.0,
+    "outer_factor": 1.0,
+    "film": "paper_film (M2-M5)",
+    "outline": "film edge",
+    "interface_conductance": 600000.0,
+    "level_beyond": 0.06564,
+    "level_in_trench": 0.03895,
+    "minimum": 7.991e-13,
+    "minimum_at_nm": 105.0,
+    "edge_beyond_outline_nm": -1.432
+   },
+   {
+    "h_bottom": 300000.0,
+    "trench_um": 0.2,
+    "t_ox_nm": 500.0,
+    "outer_factor": 0.3,
+    "film": "paper_film (M2-M5)",
+    "outline": "film edge",
+    "interface_conductance": 600000.0,
+    "level_beyond": 0.08298,
+    "level_in_trench": 0.05626,
+    "minimum": 8.581e-13,
+    "minimum_at_nm": 100.0,
+    "edge_beyond_outline_nm": -2.052
+   },
+   {
+    "h_bottom": 300000.0,
+    "trench_um": 0.3,
+    "t_ox_nm": 100.0,
+    "outer_factor": 1.0,
+    "film": "paper_film (M2-M5)",
+    "outline": "film edge",
+    "interface_conductance": 176500.0,
+    "level_beyond": 0.004497,
+    "level_in_trench": 0.0001201,
+    "minimum": 0.0,
+    "minimum_at_nm": 120.0,
+    "edge_beyond_outline_nm": -0.003522
+   },
+   {
+    "h_bottom": 300000.0,
+    "trench_um": 0.3,
+    "t_ox_nm": 100.0,
+    "outer_factor": 0.3,
+    "film": "paper_film (M2-M5)",
+    "outline": "film edge",
+    "interface_conductance": 176500.0,
+    "level_beyond": 0.006436,
+    "level_in_trench": 0.000197,
+    "minimum": 0.0,
+    "minimum_at_nm": 120.0,
+    "edge_beyond_outline_nm": -0.005259
+   },
+   {
+    "h_bottom": 300000.0,
+    "trench_um": 0.3,
+    "t_ox_nm": 300.0,
+    "outer_factor": 1.0,
+    "film": "paper_film (M2-M5)",
+    "outline": "film edge",
+    "interface_conductance": 272700.0,
+    "level_beyond": 0.02113,
+    "level_in_trench": 0.0005426,
+    "minimum": 0.0,
+    "minimum_at_nm": 120.0,
+    "edge_beyond_outline_nm": -0.01374
+   },
+   {
+    "h_bottom": 300000.0,
+    "trench_um": 0.3,
+    "t_ox_nm": 300.0,
+    "outer_factor": 0.3,
+    "film": "paper_film (M2-M5)",
+    "outline": "film edge",
+    "interface_conductance": 272700.0,
+    "level_beyond": 0.02911,
+    "level_in_trench": 0.0008281,
+    "minimum": 0.0,
+    "minimum_at_nm": 120.0,
+    "edge_beyond_outline_nm": -0.02018
+   },
+   {
+    "h_bottom": 300000.0,
+    "trench_um": 0.3,
+    "t_ox_nm": 500.0,
+    "outer_factor": 1.0,
+    "film": "paper_film (M2-M5)",
+    "outline": "film edge",
+    "interface_conductance": 600000.0,
+    "level_beyond": 0.05636,
+    "level_in_trench": 0.001444,
+    "minimum": 0.0,
+    "minimum_at_nm": 120.0,
+    "edge_beyond_outline_nm": -0.03723
+   },
+   {
+    "h_bottom": 300000.0,
+    "trench_um": 0.3,
+    "t_ox_nm": 500.0,
+    "outer_factor": 0.3,
+    "film": "paper_film (M2-M5)",
+    "outline": "film edge",
+    "interface_conductance": 600000.0,
+    "level_beyond": 0.07399,
+    "level_in_trench": 0.002088,
+    "minimum": 0.0,
+    "minimum_at_nm": 120.0,
+    "edge_beyond_outline_nm": -0.05172
+   },
+   {
+    "h_bottom": 300000.0,
+    "trench_um": 0.4,
+    "t_ox_nm": 100.0,
+    "outer_factor": 1.0,
+    "film": "paper_film (M2-M5)",
+    "outline": "film edge",
+    "interface_conductance": 176500.0,
+    "level_beyond": 0.002845,
+    "level_in_trench": 2.073e-14,
+    "minimum": 0.0,
+    "minimum_at_nm": 120.0,
+    "edge_beyond_outline_nm": -0.0008111
+   },
+   {
+    "h_bottom": 300000.0,
+    "trench_um": 0.4,
+    "t_ox_nm": 100.0,
+    "outer_factor": 0.3,
+    "film": "paper_film (M2-M5)",
+    "outline": "film edge",
+    "interface_conductance": 176500.0,
+    "level_beyond": 0.004274,
+    "level_in_trench": 2.074e-14,
+    "minimum": 0.0,
+    "minimum_at_nm": 120.0,
+    "edge_beyond_outline_nm": -0.0008109
+   },
+   {
+    "h_bottom": 300000.0,
+    "trench_um": 0.4,
+    "t_ox_nm": 300.0,
+    "outer_factor": 1.0,
+    "film": "paper_film (M2-M5)",
+    "outline": "film edge",
+    "interface_conductance": 272700.0,
+    "level_beyond": 0.01689,
+    "level_in_trench": 2.076e-14,
+    "minimum": 0.0,
+    "minimum_at_nm": 120.0,
+    "edge_beyond_outline_nm": -0.001489
+   },
+   {
+    "h_bottom": 300000.0,
+    "trench_um": 0.4,
+    "t_ox_nm": 300.0,
+    "outer_factor": 0.3,
+    "film": "paper_film (M2-M5)",
+    "outline": "film edge",
+    "interface_conductance": 272700.0,
+    "level_beyond": 0.02412,
+    "level_in_trench": 2.077e-14,
+    "minimum": 0.0,
+    "minimum_at_nm": 120.0,
+    "edge_beyond_outline_nm": -0.001486
+   },
+   {
+    "h_bottom": 300000.0,
+    "trench_um": 0.4,
+    "t_ox_nm": 500.0,
+    "outer_factor": 1.0,
+    "film": "paper_film (M2-M5)",
+    "outline": "film edge",
+    "interface_conductance": 600000.0,
+    "level_beyond": 0.0483,
+    "level_in_trench": 2.08e-14,
+    "minimum": 0.0,
+    "minimum_at_nm": 120.0,
+    "edge_beyond_outline_nm": -0.004582
+   },
+   {
+    "h_bottom": 300000.0,
+    "trench_um": 0.4,
+    "t_ox_nm": 500.0,
+    "outer_factor": 0.3,
+    "film": "paper_film (M2-M5)",
+    "outline": "film edge",
+    "interface_conductance": 600000.0,
+    "level_beyond": 0.06553,
+    "level_in_trench": 2.084e-14,
+    "minimum": 0.0,
+    "minimum_at_nm": 120.0,
+    "edge_beyond_outline_nm": -0.004547
    }
   ],
   "edge_position_vs_tip": [
@@ -2459,7 +3723,7 @@
   }
  },
  "data": {
-  "what": "数字化的 Fig. 2(a)（digitized）上的量：截断正态拟合的平均值（截断以前的值），不确定度是同样的拟合在相关、被截断、量化的噪声仿真上的标准差（100 次）。窗口：窄桥中段 |u| < 0.5 μm，离按各幅图的偏移挪过的虚线轮廓边缘 0.44999999999999996–0.8999999999999999 μm（再往外）和 0.09999999999999999–0.3 μm（沟槽处）；far：离轮廓 0.44999999999999996 μm 以外",
+  "what": "数字化的 Fig. 2(a)（digitized）上的量：截断正态拟合的平均值（截断以前的值），不确定度是同样的拟合在相关、被截断、量化的噪声仿真上的标准差（400 次）。窗口：窄桥中段 |u| < 0.5 μm，离按各幅图的偏移挪过的虚线轮廓边缘 0.44999999999999996–0.8999999999999999 μm（再往外）和 0.09999999999999999–0.3 μm（沟槽处）；far：离轮廓 0.44999999999999996 μm 以外",
   "frames": [
    {
     "T_K": 6.7,
@@ -2474,8 +3738,8 @@
       "raw_mean_nA": 0.6851,
       "fit_mean_nA": 0.2682,
       "fit_sigma_nA": 1.414,
-      "standard_error_nA": 0.1697,
-      "z": 1.58,
+      "standard_error_nA": 0.1728,
+      "z": 1.552,
       "fit_mean_censored_at_0p3_0p5_nA": [
        0.09882,
        0.02392
@@ -2487,12 +3751,17 @@
       "raw_mean_nA": 1.347,
       "fit_mean_nA": 1.116,
       "fit_sigma_nA": 1.723,
-      "standard_error_nA": 0.2376,
-      "z": 4.698,
+      "standard_error_nA": 0.2403,
+      "z": 4.646,
       "fit_mean_censored_at_0p3_0p5_nA": [
        1.038,
        0.9957
       ]
+     },
+     "beyond_minus_in_trench": {
+      "difference_nA": -0.8478,
+      "standard_error_nA": 0.3061,
+      "z": -2.769
      },
      "far": {
       "pixels": 1653,
@@ -2500,8 +3769,8 @@
       "raw_mean_nA": 0.8089,
       "fit_mean_nA": 0.4282,
       "fit_sigma_nA": 1.512,
-      "standard_error_nA": 0.1112,
-      "z": 3.851,
+      "standard_error_nA": 0.1129,
+      "z": 3.794,
       "fit_mean_censored_at_0p3_0p5_nA": [
        0.2659,
        0.1712
@@ -2513,8 +3782,8 @@
       "raw_mean_nA": 0.8688,
       "fit_mean_nA": 0.5043,
       "fit_sigma_nA": 1.557,
-      "standard_error_nA": 0.1429,
-      "z": 3.528,
+      "standard_error_nA": 0.1484,
+      "z": 3.398,
       "fit_mean_censored_at_0p3_0p5_nA": [
        0.3284,
        0.239
@@ -2526,8 +3795,8 @@
       "raw_mean_nA": 0.9926,
       "fit_mean_nA": 0.5713,
       "fit_sigma_nA": 1.691,
-      "standard_error_nA": 0.3825,
-      "z": 1.493,
+      "standard_error_nA": 0.3806,
+      "z": 1.501,
       "fit_mean_censored_at_0p3_0p5_nA": [
        0.4949,
        0.5068
@@ -2541,8 +3810,8 @@
       "raw_mean_nA": 0.63,
       "fit_mean_nA": 0.1373,
       "fit_sigma_nA": 1.458,
-      "standard_error_nA": 0.1551,
-      "z": 0.8851,
+      "standard_error_nA": 0.1545,
+      "z": 0.8882,
       "fit_mean_censored_at_0p3_0p5_nA": [
        -0.0492,
        -0.09806
@@ -2554,12 +3823,17 @@
       "raw_mean_nA": 0.7017,
       "fit_mean_nA": -0.1371,
       "fit_sigma_nA": 2.048,
-      "standard_error_nA": 0.2985,
-      "z": -0.4592,
+      "standard_error_nA": 0.322,
+      "z": -0.4257,
       "fit_mean_censored_at_0p3_0p5_nA": [
        -0.4608,
        -0.7134
       ]
+     },
+     "beyond_minus_in_trench": {
+      "difference_nA": 0.2744,
+      "standard_error_nA": 0.3559,
+      "z": 0.771
      },
      "far": {
       "pixels": 6476,
@@ -2567,8 +3841,8 @@
       "raw_mean_nA": 0.6732,
       "fit_mean_nA": 0.1888,
       "fit_sigma_nA": 1.505,
-      "standard_error_nA": 0.06531,
-      "z": 2.891,
+      "standard_error_nA": 0.06279,
+      "z": 3.007,
       "fit_mean_censored_at_0p3_0p5_nA": [
        0.009585,
        -0.07231
@@ -2580,8 +3854,8 @@
       "raw_mean_nA": 0.7115,
       "fit_mean_nA": 0.1835,
       "fit_sigma_nA": 1.612,
-      "standard_error_nA": 0.1251,
-      "z": 1.467,
+      "standard_error_nA": 0.1324,
+      "z": 1.386,
       "fit_mean_censored_at_0p3_0p5_nA": [
        -0.003905,
        -0.09112
@@ -2593,8 +3867,8 @@
       "raw_mean_nA": 0.6167,
       "fit_mean_nA": 0.154,
       "fit_sigma_nA": 1.4,
-      "standard_error_nA": 0.07586,
-      "z": 2.03,
+      "standard_error_nA": 0.0763,
+      "z": 2.018,
       "fit_mean_censored_at_0p3_0p5_nA": [
        -0.02013,
        -0.08292
@@ -2615,8 +3889,8 @@
       "raw_mean_nA": 1.22,
       "fit_mean_nA": 0.8642,
       "fit_sigma_nA": 1.934,
-      "standard_error_nA": 0.2277,
-      "z": 3.796,
+      "standard_error_nA": 0.2357,
+      "z": 3.666,
       "fit_mean_censored_at_0p3_0p5_nA": [
        0.7117,
        0.6035
@@ -2628,12 +3902,17 @@
       "raw_mean_nA": 1.645,
       "fit_mean_nA": 1.264,
       "fit_sigma_nA": 2.289,
-      "standard_error_nA": 0.2693,
-      "z": 4.694,
+      "standard_error_nA": 0.2707,
+      "z": 4.669,
       "fit_mean_censored_at_0p3_0p5_nA": [
        1.108,
        1.018
       ]
+     },
+     "beyond_minus_in_trench": {
+      "difference_nA": -0.3998,
+      "standard_error_nA": 0.3635,
+      "z": -1.1
      },
      "far": {
       "pixels": 1659,
@@ -2641,8 +3920,8 @@
       "raw_mean_nA": 1.48,
       "fit_mean_nA": 1.183,
       "fit_sigma_nA": 2.041,
-      "standard_error_nA": 0.1303,
-      "z": 9.084,
+      "standard_error_nA": 0.1411,
+      "z": 8.386,
       "fit_mean_censored_at_0p3_0p5_nA": [
        1.041,
        0.9742
@@ -2654,8 +3933,8 @@
       "raw_mean_nA": 1.442,
       "fit_mean_nA": 1.169,
       "fit_sigma_nA": 1.934,
-      "standard_error_nA": 0.1681,
-      "z": 6.955,
+      "standard_error_nA": 0.1694,
+      "z": 6.903,
       "fit_mean_censored_at_0p3_0p5_nA": [
        1.041,
        0.9727
@@ -2667,8 +3946,8 @@
       "raw_mean_nA": 2.069,
       "fit_mean_nA": 1.793,
       "fit_sigma_nA": 2.484,
-      "standard_error_nA": 0.4541,
-      "z": 3.949,
+      "standard_error_nA": 0.5125,
+      "z": 3.499,
       "fit_mean_censored_at_0p3_0p5_nA": [
        1.661,
        1.523
@@ -2682,8 +3961,8 @@
       "raw_mean_nA": 1.255,
       "fit_mean_nA": 0.7061,
       "fit_sigma_nA": 2.283,
-      "standard_error_nA": 0.2067,
-      "z": 3.415,
+      "standard_error_nA": 0.208,
+      "z": 3.394,
       "fit_mean_censored_at_0p3_0p5_nA": [
        0.4956,
        0.4124
@@ -2695,12 +3974,17 @@
       "raw_mean_nA": 0.8854,
       "fit_mean_nA": 0.0237,
       "fit_sigma_nA": 2.34,
-      "standard_error_nA": 0.2847,
-      "z": 0.08325,
+      "standard_error_nA": 0.3004,
+      "z": 0.07892,
       "fit_mean_censored_at_0p3_0p5_nA": [
        -0.3453,
        -0.4001
       ]
+     },
+     "beyond_minus_in_trench": {
+      "difference_nA": 0.6824,
+      "standard_error_nA": 0.362,
+      "z": 1.885
      },
      "far": {
       "pixels": 6474,
@@ -2708,8 +3992,8 @@
       "raw_mean_nA": 1.067,
       "fit_mean_nA": 0.5451,
       "fit_sigma_nA": 2.04,
-      "standard_error_nA": 0.07199,
-      "z": 7.571,
+      "standard_error_nA": 0.07613,
+      "z": 7.159,
       "fit_mean_censored_at_0p3_0p5_nA": [
        0.3616,
        0.2251
@@ -2721,8 +4005,8 @@
       "raw_mean_nA": 1.004,
       "fit_mean_nA": 0.5106,
       "fit_sigma_nA": 1.904,
-      "standard_error_nA": 0.1451,
-      "z": 3.518,
+      "standard_error_nA": 0.1374,
+      "z": 3.716,
       "fit_mean_censored_at_0p3_0p5_nA": [
        0.364,
        0.2425
@@ -2734,8 +4018,8 @@
       "raw_mean_nA": 1.152,
       "fit_mean_nA": 0.6422,
       "fit_sigma_nA": 2.115,
-      "standard_error_nA": 0.09748,
-      "z": 6.589,
+      "standard_error_nA": 0.106,
+      "z": 6.058,
       "fit_mean_censored_at_0p3_0p5_nA": [
        0.4679,
        0.3341
@@ -2756,8 +4040,8 @@
       "raw_mean_nA": 2.006,
       "fit_mean_nA": 1.928,
       "fit_sigma_nA": 1.71,
-      "standard_error_nA": 0.1945,
-      "z": 9.909,
+      "standard_error_nA": 0.2063,
+      "z": 9.344,
       "fit_mean_censored_at_0p3_0p5_nA": [
        1.867,
        1.835
@@ -2769,12 +4053,17 @@
       "raw_mean_nA": 2.941,
       "fit_mean_nA": 2.847,
       "fit_sigma_nA": 2.455,
-      "standard_error_nA": 0.2613,
-      "z": 10.89,
+      "standard_error_nA": 0.2901,
+      "z": 9.813,
       "fit_mean_censored_at_0p3_0p5_nA": [
        2.786,
        2.75
       ]
+     },
+     "beyond_minus_in_trench": {
+      "difference_nA": -0.919,
+      "standard_error_nA": 0.3652,
+      "z": -2.516
      },
      "far": {
       "pixels": 1655,
@@ -2782,8 +4071,8 @@
       "raw_mean_nA": 1.834,
       "fit_mean_nA": 1.697,
       "fit_sigma_nA": 1.827,
-      "standard_error_nA": 0.1133,
-      "z": 14.97,
+      "standard_error_nA": 0.1216,
+      "z": 13.96,
       "fit_mean_censored_at_0p3_0p5_nA": [
        1.625,
        1.589
@@ -2795,8 +4084,8 @@
       "raw_mean_nA": 1.88,
       "fit_mean_nA": 1.712,
       "fit_sigma_nA": 1.92,
-      "standard_error_nA": 0.1493,
-      "z": 11.47,
+      "standard_error_nA": 0.1634,
+      "z": 10.48,
       "fit_mean_censored_at_0p3_0p5_nA": [
        1.635,
        1.62
@@ -2808,8 +4097,8 @@
       "raw_mean_nA": 2.232,
       "fit_mean_nA": 2.185,
       "fit_sigma_nA": 1.763,
-      "standard_error_nA": 0.3626,
-      "z": 6.026,
+      "standard_error_nA": 0.302,
+      "z": 7.235,
       "fit_mean_censored_at_0p3_0p5_nA": [
        2.133,
        2.098
@@ -2823,8 +4112,8 @@
       "raw_mean_nA": 1.056,
       "fit_mean_nA": 0.5992,
       "fit_sigma_nA": 1.883,
-      "standard_error_nA": 0.2129,
-      "z": 2.815,
+      "standard_error_nA": 0.2033,
+      "z": 2.947,
       "fit_mean_censored_at_0p3_0p5_nA": [
        0.4059,
        0.4071
@@ -2836,12 +4125,17 @@
       "raw_mean_nA": 0.6304,
       "fit_mean_nA": -0.7452,
       "fit_sigma_nA": 2.536,
-      "standard_error_nA": 0.4114,
-      "z": -1.811,
+      "standard_error_nA": 0.3712,
+      "z": -2.008,
       "fit_mean_censored_at_0p3_0p5_nA": [
        -1.224,
        -1.425
       ]
+     },
+     "beyond_minus_in_trench": {
+      "difference_nA": 1.344,
+      "standard_error_nA": 0.4366,
+      "z": 3.079
      },
      "far": {
       "pixels": 4975,
@@ -2849,8 +4143,8 @@
       "raw_mean_nA": 1.016,
       "fit_mean_nA": 0.5615,
       "fit_sigma_nA": 1.86,
-      "standard_error_nA": 0.07314,
-      "z": 7.678,
+      "standard_error_nA": 0.07641,
+      "z": 7.349,
       "fit_mean_censored_at_0p3_0p5_nA": [
        0.3869,
        0.2887
@@ -2862,8 +4156,8 @@
       "raw_mean_nA": 1.074,
       "fit_mean_nA": 0.63,
       "fit_sigma_nA": 1.908,
-      "standard_error_nA": 0.09905,
-      "z": 6.361,
+      "standard_error_nA": 0.1076,
+      "z": 5.854,
       "fit_mean_censored_at_0p3_0p5_nA": [
        0.4637,
        0.361
@@ -2875,8 +4169,8 @@
       "raw_mean_nA": 0.8166,
       "fit_mean_nA": 0.2842,
       "fit_sigma_nA": 1.754,
-      "standard_error_nA": 0.1378,
-      "z": 2.062,
+      "standard_error_nA": 0.1278,
+      "z": 2.224,
       "fit_mean_censored_at_0p3_0p5_nA": [
        0.08469,
        -0.01694
@@ -2897,8 +4191,8 @@
       "raw_mean_nA": 0.8762,
       "fit_mean_nA": 0.6729,
       "fit_sigma_nA": 1.195,
-      "standard_error_nA": 0.1552,
-      "z": 4.337,
+      "standard_error_nA": 0.1524,
+      "z": 4.417,
       "fit_mean_censored_at_0p3_0p5_nA": [
        0.5839,
        0.5728
@@ -2910,12 +4204,17 @@
       "raw_mean_nA": 1.412,
       "fit_mean_nA": 1.31,
       "fit_sigma_nA": 1.393,
-      "standard_error_nA": 0.1758,
-      "z": 7.447,
+      "standard_error_nA": 0.1825,
+      "z": 7.174,
       "fit_mean_censored_at_0p3_0p5_nA": [
        1.256,
        1.225
       ]
+     },
+     "beyond_minus_in_trench": {
+      "difference_nA": -0.6371,
+      "standard_error_nA": 0.2411,
+      "z": -2.642
      },
      "far": {
       "pixels": 1664,
@@ -2923,8 +4222,8 @@
       "raw_mean_nA": 0.8061,
       "fit_mean_nA": 0.5959,
       "fit_sigma_nA": 1.143,
-      "standard_error_nA": 0.08207,
-      "z": 7.26,
+      "standard_error_nA": 0.08062,
+      "z": 7.391,
       "fit_mean_censored_at_0p3_0p5_nA": [
        0.5279,
        0.4951
@@ -2936,8 +4235,8 @@
       "raw_mean_nA": 0.8509,
       "fit_mean_nA": 0.6648,
       "fit_sigma_nA": 1.132,
-      "standard_error_nA": 0.1013,
-      "z": 6.561,
+      "standard_error_nA": 0.1035,
+      "z": 6.426,
       "fit_mean_censored_at_0p3_0p5_nA": [
        0.5974,
        0.5746
@@ -2949,8 +4248,8 @@
       "raw_mean_nA": 0.8833,
       "fit_mean_nA": 0.6717,
       "fit_sigma_nA": 1.23,
-      "standard_error_nA": 0.23,
-      "z": 2.92,
+      "standard_error_nA": 0.2453,
+      "z": 2.738,
       "fit_mean_censored_at_0p3_0p5_nA": [
        0.5651,
        0.5115
@@ -2964,8 +4263,8 @@
       "raw_mean_nA": 0.4735,
       "fit_mean_nA": 0.09287,
       "fit_sigma_nA": 1.108,
-      "standard_error_nA": 0.1107,
-      "z": 0.839,
+      "standard_error_nA": 0.113,
+      "z": 0.8221,
       "fit_mean_censored_at_0p3_0p5_nA": [
        -0.06873,
        -0.201
@@ -2977,12 +4276,17 @@
       "raw_mean_nA": 0.2312,
       "fit_mean_nA": -0.3061,
       "fit_sigma_nA": 0.9239,
-      "standard_error_nA": 0.1398,
-      "z": -2.189,
+      "standard_error_nA": 0.1442,
+      "z": -2.122,
       "fit_mean_censored_at_0p3_0p5_nA": [
        -0.5206,
        -0.5649
       ]
+     },
+     "beyond_minus_in_trench": {
+      "difference_nA": 0.399,
+      "standard_error_nA": 0.1864,
+      "z": 2.141
      },
      "far": {
       "pixels": 6477,
@@ -2990,8 +4294,8 @@
       "raw_mean_nA": 0.4485,
       "fit_mean_nA": 0.06322,
       "fit_sigma_nA": 1.08,
-      "standard_error_nA": 0.0464,
-      "z": 1.363,
+      "standard_error_nA": 0.04302,
+      "z": 1.469,
       "fit_mean_censored_at_0p3_0p5_nA": [
        -0.09257,
        -0.1716
@@ -3003,8 +4307,8 @@
       "raw_mean_nA": 0.3689,
       "fit_mean_nA": -0.01768,
       "fit_sigma_nA": 0.9716,
-      "standard_error_nA": 0.07622,
-      "z": -0.232,
+      "standard_error_nA": 0.08077,
+      "z": -0.219,
       "fit_mean_censored_at_0p3_0p5_nA": [
        -0.1697,
        -0.2173
@@ -3016,8 +4320,8 @@
       "raw_mean_nA": 0.4644,
       "fit_mean_nA": 0.08573,
       "fit_sigma_nA": 1.091,
-      "standard_error_nA": 0.0636,
-      "z": 1.348,
+      "standard_error_nA": 0.05768,
+      "z": 1.486,
       "fit_mean_censored_at_0p3_0p5_nA": [
        -0.07083,
        -0.162
@@ -3038,8 +4342,8 @@
       "raw_mean_nA": 3.647,
       "fit_mean_nA": 3.647,
       "fit_sigma_nA": 1.497,
-      "standard_error_nA": 0.2131,
-      "z": 17.12,
+      "standard_error_nA": 0.197,
+      "z": 18.51,
       "fit_mean_censored_at_0p3_0p5_nA": [
        3.642,
        3.642
@@ -3051,12 +4355,17 @@
       "raw_mean_nA": 3.212,
       "fit_mean_nA": 3.205,
       "fit_sigma_nA": 1.698,
-      "standard_error_nA": 0.235,
-      "z": 13.63,
+      "standard_error_nA": 0.219,
+      "z": 14.63,
       "fit_mean_censored_at_0p3_0p5_nA": [
        3.199,
        3.192
       ]
+     },
+     "beyond_minus_in_trench": {
+      "difference_nA": 0.442,
+      "standard_error_nA": 0.3012,
+      "z": 1.468
      },
      "far": {
       "pixels": 1658,
@@ -3064,8 +4373,8 @@
       "raw_mean_nA": 3.131,
       "fit_mean_nA": 3.121,
       "fit_sigma_nA": 1.695,
-      "standard_error_nA": 0.127,
-      "z": 24.57,
+      "standard_error_nA": 0.1266,
+      "z": 24.65,
       "fit_mean_censored_at_0p3_0p5_nA": [
        3.111,
        3.105
@@ -3077,8 +4386,8 @@
       "raw_mean_nA": 3.022,
       "fit_mean_nA": 3.007,
       "fit_sigma_nA": 1.71,
-      "standard_error_nA": 0.1542,
-      "z": 19.51,
+      "standard_error_nA": 0.1647,
+      "z": 18.26,
       "fit_mean_censored_at_0p3_0p5_nA": [
        2.994,
        2.989
@@ -3090,8 +4399,8 @@
       "raw_mean_nA": 3.462,
       "fit_mean_nA": 3.453,
       "fit_sigma_nA": 1.665,
-      "standard_error_nA": 0.3557,
-      "z": 9.709,
+      "standard_error_nA": 0.3426,
+      "z": 10.08,
       "fit_mean_censored_at_0p3_0p5_nA": [
        3.447,
        3.448
@@ -3105,8 +4414,8 @@
       "raw_mean_nA": 0.667,
       "fit_mean_nA": 0.3635,
       "fit_sigma_nA": 1.19,
-      "standard_error_nA": 0.1226,
-      "z": 2.964,
+      "standard_error_nA": 0.1046,
+      "z": 3.475,
       "fit_mean_censored_at_0p3_0p5_nA": [
        0.2632,
        0.2236
@@ -3118,12 +4427,17 @@
       "raw_mean_nA": 0.303,
       "fit_mean_nA": -0.7055,
       "fit_sigma_nA": 1.498,
-      "standard_error_nA": 0.2373,
-      "z": -2.973,
+      "standard_error_nA": 0.2509,
+      "z": -2.812,
       "fit_mean_censored_at_0p3_0p5_nA": [
        -0.9133,
        -1.047
       ]
+     },
+     "beyond_minus_in_trench": {
+      "difference_nA": 1.069,
+      "standard_error_nA": 0.2725,
+      "z": 3.922
      },
      "far": {
       "pixels": 6476,
@@ -3131,8 +4445,8 @@
       "raw_mean_nA": 0.6852,
       "fit_mean_nA": 0.3276,
       "fit_sigma_nA": 1.319,
-      "standard_error_nA": 0.05669,
-      "z": 5.778,
+      "standard_error_nA": 0.05664,
+      "z": 5.783,
       "fit_mean_censored_at_0p3_0p5_nA": [
        0.1911,
        0.1204
@@ -3144,8 +4458,8 @@
       "raw_mean_nA": 0.5571,
       "fit_mean_nA": 0.1684,
       "fit_sigma_nA": 1.214,
-      "standard_error_nA": 0.1034,
-      "z": 1.629,
+      "standard_error_nA": 0.0984,
+      "z": 1.711,
       "fit_mean_censored_at_0p3_0p5_nA": [
        0.02327,
        -0.07346
@@ -3157,8 +4471,8 @@
       "raw_mean_nA": 0.7564,
       "fit_mean_nA": 0.4242,
       "fit_sigma_nA": 1.354,
-      "standard_error_nA": 0.0762,
-      "z": 5.567,
+      "standard_error_nA": 0.07228,
+      "z": 5.869,
       "fit_mean_censored_at_0p3_0p5_nA": [
        0.2975,
        0.2416
@@ -3179,8 +4493,8 @@
       "raw_mean_nA": 3.505,
       "fit_mean_nA": 3.503,
       "fit_sigma_nA": 1.415,
-      "standard_error_nA": 0.2042,
-      "z": 17.15,
+      "standard_error_nA": 0.2223,
+      "z": 15.76,
       "fit_mean_censored_at_0p3_0p5_nA": [
        3.501,
        3.502
@@ -3192,12 +4506,17 @@
       "raw_mean_nA": 1.694,
       "fit_mean_nA": 1.589,
       "fit_sigma_nA": 1.547,
-      "standard_error_nA": 0.206,
-      "z": 7.71,
+      "standard_error_nA": 0.242,
+      "z": 6.564,
       "fit_mean_censored_at_0p3_0p5_nA": [
        1.551,
        1.537
       ]
+     },
+     "beyond_minus_in_trench": {
+      "difference_nA": 1.914,
+      "standard_error_nA": 0.3267,
+      "z": 5.859
      },
      "far": {
       "pixels": 1660,
@@ -3205,8 +4524,8 @@
       "raw_mean_nA": 3.698,
       "fit_mean_nA": 3.698,
       "fit_sigma_nA": 1.549,
-      "standard_error_nA": 0.129,
-      "z": 28.65,
+      "standard_error_nA": 0.138,
+      "z": 26.8,
       "fit_mean_censored_at_0p3_0p5_nA": [
        3.695,
        3.694
@@ -3218,8 +4537,8 @@
       "raw_mean_nA": 3.751,
       "fit_mean_nA": 3.75,
       "fit_sigma_nA": 1.584,
-      "standard_error_nA": 0.1736,
-      "z": 21.6,
+      "standard_error_nA": 0.1778,
+      "z": 21.09,
       "fit_mean_censored_at_0p3_0p5_nA": [
        3.748,
        3.747
@@ -3231,8 +4550,8 @@
       "raw_mean_nA": 3.997,
       "fit_mean_nA": 3.997,
       "fit_sigma_nA": 1.687,
-      "standard_error_nA": 0.373,
-      "z": 10.72,
+      "standard_error_nA": 0.3933,
+      "z": 10.16,
       "fit_mean_censored_at_0p3_0p5_nA": [
        3.992,
        3.99
@@ -3246,8 +4565,8 @@
       "raw_mean_nA": 0.4488,
       "fit_mean_nA": -0.1318,
       "fit_sigma_nA": 1.317,
-      "standard_error_nA": 0.1609,
-      "z": -0.8195,
+      "standard_error_nA": 0.1641,
+      "z": -0.8035,
       "fit_mean_censored_at_0p3_0p5_nA": [
        -0.2881,
        -0.3962
@@ -3259,12 +4578,17 @@
       "raw_mean_nA": 0.4557,
       "fit_mean_nA": -0.1072,
       "fit_sigma_nA": 1.299,
-      "standard_error_nA": 0.2125,
-      "z": -0.5044,
+      "standard_error_nA": 0.2098,
+      "z": -0.5107,
       "fit_mean_censored_at_0p3_0p5_nA": [
        -0.2459,
        -0.3456
       ]
+     },
+     "beyond_minus_in_trench": {
+      "difference_nA": -0.0246,
+      "standard_error_nA": 0.2661,
+      "z": -0.09245
      },
      "far": {
       "pixels": 6478,
@@ -3272,8 +4596,8 @@
       "raw_mean_nA": 0.3247,
       "fit_mean_nA": -0.4405,
       "fit_sigma_nA": 1.324,
-      "standard_error_nA": 0.06406,
-      "z": -6.876,
+      "standard_error_nA": 0.0731,
+      "z": -6.026,
       "fit_mean_censored_at_0p3_0p5_nA": [
        -0.6954,
        -0.7936
@@ -3285,8 +4609,8 @@
       "raw_mean_nA": 0.1576,
       "fit_mean_nA": -0.9859,
       "fit_sigma_nA": 1.288,
-      "standard_error_nA": 0.1661,
-      "z": -5.935,
+      "standard_error_nA": 0.1658,
+      "z": -5.947,
       "fit_mean_censored_at_0p3_0p5_nA": [
        -1.413,
        -1.739
@@ -3298,8 +4622,8 @@
       "raw_mean_nA": 0.4226,
       "fit_mean_nA": -0.176,
       "fit_sigma_nA": 1.307,
-      "standard_error_nA": 0.08423,
-      "z": -2.09,
+      "standard_error_nA": 0.09136,
+      "z": -1.927,
       "fit_mean_censored_at_0p3_0p5_nA": [
        -0.3803,
        -0.4743
@@ -3320,8 +4644,8 @@
       "raw_mean_nA": 0.2008,
       "fit_mean_nA": -0.2672,
       "fit_sigma_nA": 0.799,
-      "standard_error_nA": 0.08383,
-      "z": -3.188,
+      "standard_error_nA": 0.08354,
+      "z": -3.199,
       "fit_mean_censored_at_0p3_0p5_nA": [
        -0.4256,
        -0.4284
@@ -3333,12 +4657,17 @@
       "raw_mean_nA": 0.1311,
       "fit_mean_nA": -0.2561,
       "fit_sigma_nA": 0.6063,
-      "standard_error_nA": 0.08887,
-      "z": -2.881,
+      "standard_error_nA": 0.1001,
+      "z": -2.558,
       "fit_mean_censored_at_0p3_0p5_nA": [
        -0.5267,
        -0.6201
       ]
+     },
+     "beyond_minus_in_trench": {
+      "difference_nA": -0.0111,
+      "standard_error_nA": 0.1354,
+      "z": -0.082
      },
      "far": {
       "pixels": 5591,
@@ -3346,8 +4675,8 @@
       "raw_mean_nA": 0.1548,
       "fit_mean_nA": -0.367,
       "fit_sigma_nA": 0.7676,
-      "standard_error_nA": 0.03082,
-      "z": -11.91,
+      "standard_error_nA": 0.03817,
+      "z": -9.614,
       "fit_mean_censored_at_0p3_0p5_nA": [
        -0.5337,
        -0.6414
@@ -3359,8 +4688,8 @@
       "raw_mean_nA": 0.1224,
       "fit_mean_nA": -0.519,
       "fit_sigma_nA": 0.8025,
-      "standard_error_nA": 0.07856,
-      "z": -6.607,
+      "standard_error_nA": 0.0878,
+      "z": -5.912,
       "fit_mean_censored_at_0p3_0p5_nA": [
        -0.7691,
        -1.108
@@ -3372,8 +4701,8 @@
       "raw_mean_nA": 0.1763,
       "fit_mean_nA": -0.2812,
       "fit_sigma_nA": 0.7461,
-      "standard_error_nA": 0.04263,
-      "z": -6.595,
+      "standard_error_nA": 0.04851,
+      "z": -5.796,
       "fit_mean_censored_at_0p3_0p5_nA": [
        -0.4078,
        -0.4337
@@ -3387,8 +4716,8 @@
       "raw_mean_nA": 0.12,
       "fit_mean_nA": -0.3698,
       "fit_sigma_nA": 0.6609,
-      "standard_error_nA": 0.08329,
-      "z": -4.44,
+      "standard_error_nA": 0.07128,
+      "z": -5.188,
       "fit_mean_censored_at_0p3_0p5_nA": [
        -0.4697,
        -0.6753
@@ -3400,12 +4729,17 @@
       "raw_mean_nA": 0.2289,
       "fit_mean_nA": -0.1747,
       "fit_sigma_nA": 0.7866,
-      "standard_error_nA": 0.1091,
-      "z": -1.601,
+      "standard_error_nA": 0.1229,
+      "z": -1.422,
       "fit_mean_censored_at_0p3_0p5_nA": [
        -0.2928,
        -0.4763
       ]
+     },
+     "beyond_minus_in_trench": {
+      "difference_nA": -0.1951,
+      "standard_error_nA": 0.143,
+      "z": -1.365
      },
      "far": {
       "pixels": 6480,
@@ -3413,8 +4747,8 @@
       "raw_mean_nA": 0.1229,
       "fit_mean_nA": -0.368,
       "fit_sigma_nA": 0.6727,
-      "standard_error_nA": 0.02987,
-      "z": -12.32,
+      "standard_error_nA": 0.03272,
+      "z": -11.25,
       "fit_mean_censored_at_0p3_0p5_nA": [
        -0.5154,
        -0.6041
@@ -3426,8 +4760,8 @@
       "raw_mean_nA": 0.1167,
       "fit_mean_nA": -0.4487,
       "fit_sigma_nA": 0.724,
-      "standard_error_nA": 0.06923,
-      "z": -6.481,
+      "standard_error_nA": 0.07507,
+      "z": -5.976,
       "fit_mean_censored_at_0p3_0p5_nA": [
        -0.6869,
        -0.8091
@@ -3439,8 +4773,8 @@
       "raw_mean_nA": 0.1218,
       "fit_mean_nA": -0.3442,
       "fit_sigma_nA": 0.6486,
-      "standard_error_nA": 0.0395,
-      "z": -8.713,
+      "standard_error_nA": 0.04077,
+      "z": -8.442,
       "fit_mean_censored_at_0p3_0p5_nA": [
        -0.4886,
        -0.592
@@ -3584,90 +4918,393 @@
      "T_K": 6.7,
      "side": "minus_v",
      "observed_nA": 0.2682,
-     "standard_error_nA": 0.1697,
-     "z": 1.58,
+     "standard_error_nA": 0.1728,
+     "z": 1.552,
      "in_trench_nA": 1.116,
-     "in_trench_standard_error_nA": 0.2376,
+     "in_trench_standard_error_nA": 0.2403,
+     "beyond_minus_in_trench_nA": -0.8478,
+     "beyond_minus_in_trench_z": -2.769,
      "predicted_baseline_nA": 0.05735,
      "predicted_maximum_nA": 0.3728,
+     "predicted_maximum_with_dark_gap_nA": 0.2409,
      "testable": false
     },
     {
      "T_K": 6.7,
      "side": "plus_v",
      "observed_nA": 0.1373,
-     "standard_error_nA": 0.1551,
-     "z": 0.8851,
+     "standard_error_nA": 0.1545,
+     "z": 0.8882,
      "in_trench_nA": -0.1371,
-     "in_trench_standard_error_nA": 0.2985,
+     "in_trench_standard_error_nA": 0.322,
+     "beyond_minus_in_trench_nA": 0.2744,
+     "beyond_minus_in_trench_z": 0.771,
      "predicted_baseline_nA": 0.05735,
      "predicted_maximum_nA": 0.3728,
+     "predicted_maximum_with_dark_gap_nA": 0.2409,
      "testable": false
     },
     {
      "T_K": 7.35,
      "side": "minus_v",
      "observed_nA": 0.8642,
-     "standard_error_nA": 0.2277,
-     "z": 3.796,
+     "standard_error_nA": 0.2357,
+     "z": 3.666,
      "in_trench_nA": 1.264,
-     "in_trench_standard_error_nA": 0.2693,
+     "in_trench_standard_error_nA": 0.2707,
+     "beyond_minus_in_trench_nA": -0.3998,
+     "beyond_minus_in_trench_z": -1.1,
      "predicted_baseline_nA": 0.08244,
      "predicted_maximum_nA": 0.5359,
+     "predicted_maximum_with_dark_gap_nA": 0.3462,
      "testable": true,
      "minimum_then_rise_seen": false,
      "passes_gate": true,
      "parameter_sets_right_size": 2,
      "parameter_sets_right_size_and_shape": 0,
      "explained": false,
-     "ratio_needed": 0.03851
+     "ratio_needed": 0.03851,
+     "observed_zero_corrected_nA": 1.131,
+     "zero_corrected_sets_right_size_and_shape": 0,
+     "explained_zero_corrected": false,
+     "bottom_interface_sets_right_size_and_shape": 13,
+     "bottom_interface_zero_corrected_sets_right_size_and_shape": 9,
+     "bottom_interface_explaining_sets": [
+      {
+       "trench_um": 0.3,
+       "t_ox_nm": 500.0,
+       "outer_factor": 0.3,
+       "film": "paper_film (M2-M5)",
+       "outline": "film edge",
+       "h_bottom": 1000000.0
+      },
+      {
+       "trench_um": 0.4,
+       "t_ox_nm": 500.0,
+       "outer_factor": 0.3,
+       "film": "paper_film (M2-M5)",
+       "outline": "film edge",
+       "h_bottom": 1000000.0
+      },
+      {
+       "trench_um": 0.3,
+       "t_ox_nm": 500.0,
+       "outer_factor": 1.0,
+       "film": "paper_film (M2-M5)",
+       "outline": "film edge",
+       "h_bottom": 500000.0
+      },
+      {
+       "trench_um": 0.3,
+       "t_ox_nm": 500.0,
+       "outer_factor": 0.3,
+       "film": "paper_film (M2-M5)",
+       "outline": "film edge",
+       "h_bottom": 500000.0
+      },
+      {
+       "trench_um": 0.4,
+       "t_ox_nm": 500.0,
+       "outer_factor": 1.0,
+       "film": "paper_film (M2-M5)",
+       "outline": "film edge",
+       "h_bottom": 500000.0
+      },
+      {
+       "trench_um": 0.4,
+       "t_ox_nm": 500.0,
+       "outer_factor": 0.3,
+       "film": "paper_film (M2-M5)",
+       "outline": "film edge",
+       "h_bottom": 500000.0
+      },
+      {
+       "trench_um": 0.3,
+       "t_ox_nm": 300.0,
+       "outer_factor": 1.0,
+       "film": "paper_film (M2-M5)",
+       "outline": "film edge",
+       "h_bottom": 300000.0
+      },
+      {
+       "trench_um": 0.3,
+       "t_ox_nm": 300.0,
+       "outer_factor": 0.3,
+       "film": "paper_film (M2-M5)",
+       "outline": "film edge",
+       "h_bottom": 300000.0
+      },
+      {
+       "trench_um": 0.3,
+       "t_ox_nm": 500.0,
+       "outer_factor": 1.0,
+       "film": "paper_film (M2-M5)",
+       "outline": "film edge",
+       "h_bottom": 300000.0
+      },
+      {
+       "trench_um": 0.3,
+       "t_ox_nm": 500.0,
+       "outer_factor": 0.3,
+       "film": "paper_film (M2-M5)",
+       "outline": "film edge",
+       "h_bottom": 300000.0
+      },
+      {
+       "trench_um": 0.4,
+       "t_ox_nm": 300.0,
+       "outer_factor": 0.3,
+       "film": "paper_film (M2-M5)",
+       "outline": "film edge",
+       "h_bottom": 300000.0
+      },
+      {
+       "trench_um": 0.4,
+       "t_ox_nm": 500.0,
+       "outer_factor": 1.0,
+       "film": "paper_film (M2-M5)",
+       "outline": "film edge",
+       "h_bottom": 300000.0
+      },
+      {
+       "trench_um": 0.4,
+       "t_ox_nm": 500.0,
+       "outer_factor": 0.3,
+       "film": "paper_film (M2-M5)",
+       "outline": "film edge",
+       "h_bottom": 300000.0
+      }
+     ]
     },
     {
      "T_K": 7.35,
      "side": "plus_v",
      "observed_nA": 0.7061,
-     "standard_error_nA": 0.2067,
-     "z": 3.415,
+     "standard_error_nA": 0.208,
+     "z": 3.394,
      "in_trench_nA": 0.0237,
-     "in_trench_standard_error_nA": 0.2847,
+     "in_trench_standard_error_nA": 0.3004,
+     "beyond_minus_in_trench_nA": 0.6824,
+     "beyond_minus_in_trench_z": 1.885,
      "predicted_baseline_nA": 0.08244,
      "predicted_maximum_nA": 0.5359,
+     "predicted_maximum_with_dark_gap_nA": 0.3462,
      "testable": true,
      "minimum_then_rise_seen": false,
      "passes_gate": true,
      "parameter_sets_right_size": 5,
      "parameter_sets_right_size_and_shape": 0,
      "explained": false,
-     "ratio_needed": 0.03147
+     "ratio_needed": 0.03147,
+     "observed_zero_corrected_nA": 1.076,
+     "zero_corrected_sets_right_size_and_shape": 0,
+     "explained_zero_corrected": false,
+     "bottom_interface_sets_right_size_and_shape": 13,
+     "bottom_interface_zero_corrected_sets_right_size_and_shape": 11,
+     "bottom_interface_explaining_sets": [
+      {
+       "trench_um": 0.3,
+       "t_ox_nm": 500.0,
+       "outer_factor": 1.0,
+       "film": "paper_film (M2-M5)",
+       "outline": "film edge",
+       "h_bottom": 1000000.0
+      },
+      {
+       "trench_um": 0.3,
+       "t_ox_nm": 500.0,
+       "outer_factor": 0.3,
+       "film": "paper_film (M2-M5)",
+       "outline": "film edge",
+       "h_bottom": 1000000.0
+      },
+      {
+       "trench_um": 0.4,
+       "t_ox_nm": 500.0,
+       "outer_factor": 0.3,
+       "film": "paper_film (M2-M5)",
+       "outline": "film edge",
+       "h_bottom": 1000000.0
+      },
+      {
+       "trench_um": 0.3,
+       "t_ox_nm": 500.0,
+       "outer_factor": 1.0,
+       "film": "paper_film (M2-M5)",
+       "outline": "film edge",
+       "h_bottom": 500000.0
+      },
+      {
+       "trench_um": 0.3,
+       "t_ox_nm": 500.0,
+       "outer_factor": 0.3,
+       "film": "paper_film (M2-M5)",
+       "outline": "film edge",
+       "h_bottom": 500000.0
+      },
+      {
+       "trench_um": 0.4,
+       "t_ox_nm": 500.0,
+       "outer_factor": 1.0,
+       "film": "paper_film (M2-M5)",
+       "outline": "film edge",
+       "h_bottom": 500000.0
+      },
+      {
+       "trench_um": 0.4,
+       "t_ox_nm": 500.0,
+       "outer_factor": 0.3,
+       "film": "paper_film (M2-M5)",
+       "outline": "film edge",
+       "h_bottom": 500000.0
+      },
+      {
+       "trench_um": 0.3,
+       "t_ox_nm": 300.0,
+       "outer_factor": 1.0,
+       "film": "paper_film (M2-M5)",
+       "outline": "film edge",
+       "h_bottom": 300000.0
+      },
+      {
+       "trench_um": 0.3,
+       "t_ox_nm": 300.0,
+       "outer_factor": 0.3,
+       "film": "paper_film (M2-M5)",
+       "outline": "film edge",
+       "h_bottom": 300000.0
+      },
+      {
+       "trench_um": 0.3,
+       "t_ox_nm": 500.0,
+       "outer_factor": 1.0,
+       "film": "paper_film (M2-M5)",
+       "outline": "film edge",
+       "h_bottom": 300000.0
+      },
+      {
+       "trench_um": 0.4,
+       "t_ox_nm": 300.0,
+       "outer_factor": 1.0,
+       "film": "paper_film (M2-M5)",
+       "outline": "film edge",
+       "h_bottom": 300000.0
+      },
+      {
+       "trench_um": 0.4,
+       "t_ox_nm": 300.0,
+       "outer_factor": 0.3,
+       "film": "paper_film (M2-M5)",
+       "outline": "film edge",
+       "h_bottom": 300000.0
+      },
+      {
+       "trench_um": 0.4,
+       "t_ox_nm": 500.0,
+       "outer_factor": 1.0,
+       "film": "paper_film (M2-M5)",
+       "outline": "film edge",
+       "h_bottom": 300000.0
+      }
+     ]
     },
     {
      "T_K": 7.79,
      "side": "minus_v",
      "observed_nA": 1.928,
-     "standard_error_nA": 0.1945,
-     "z": 9.909,
+     "standard_error_nA": 0.2063,
+     "z": 9.344,
      "in_trench_nA": 2.847,
-     "in_trench_standard_error_nA": 0.2613,
+     "in_trench_standard_error_nA": 0.2901,
+     "beyond_minus_in_trench_nA": -0.919,
+     "beyond_minus_in_trench_z": -2.516,
      "predicted_baseline_nA": 0.1197,
      "predicted_maximum_nA": 0.778,
+     "predicted_maximum_with_dark_gap_nA": 0.5027,
      "testable": true,
      "minimum_then_rise_seen": false,
      "passes_gate": false,
      "parameter_sets_right_size": 0,
      "parameter_sets_right_size_and_shape": 0,
      "explained": false,
-     "ratio_needed": 0.05918
+     "ratio_needed": 0.05918,
+     "observed_zero_corrected_nA": 2.195,
+     "zero_corrected_sets_right_size_and_shape": 0,
+     "explained_zero_corrected": false,
+     "bottom_interface_sets_right_size_and_shape": 7,
+     "bottom_interface_zero_corrected_sets_right_size_and_shape": 6,
+     "bottom_interface_explaining_sets": [
+      {
+       "trench_um": 0.3,
+       "t_ox_nm": 500.0,
+       "outer_factor": 1.0,
+       "film": "paper_film (M2-M5)",
+       "outline": "film edge",
+       "h_bottom": 500000.0
+      },
+      {
+       "trench_um": 0.3,
+       "t_ox_nm": 500.0,
+       "outer_factor": 0.3,
+       "film": "paper_film (M2-M5)",
+       "outline": "film edge",
+       "h_bottom": 500000.0
+      },
+      {
+       "trench_um": 0.4,
+       "t_ox_nm": 500.0,
+       "outer_factor": 0.3,
+       "film": "paper_film (M2-M5)",
+       "outline": "film edge",
+       "h_bottom": 500000.0
+      },
+      {
+       "trench_um": 0.3,
+       "t_ox_nm": 500.0,
+       "outer_factor": 1.0,
+       "film": "paper_film (M2-M5)",
+       "outline": "film edge",
+       "h_bottom": 300000.0
+      },
+      {
+       "trench_um": 0.3,
+       "t_ox_nm": 500.0,
+       "outer_factor": 0.3,
+       "film": "paper_film (M2-M5)",
+       "outline": "film edge",
+       "h_bottom": 300000.0
+      },
+      {
+       "trench_um": 0.4,
+       "t_ox_nm": 500.0,
+       "outer_factor": 1.0,
+       "film": "paper_film (M2-M5)",
+       "outline": "film edge",
+       "h_bottom": 300000.0
+      },
+      {
+       "trench_um": 0.4,
+       "t_ox_nm": 500.0,
+       "outer_factor": 0.3,
+       "film": "paper_film (M2-M5)",
+       "outline": "film edge",
+       "h_bottom": 300000.0
+      }
+     ]
     },
     {
      "T_K": 7.79,
      "side": "plus_v",
      "observed_nA": 0.5992,
-     "standard_error_nA": 0.2129,
-     "z": 2.815,
+     "standard_error_nA": 0.2033,
+     "z": 2.947,
      "in_trench_nA": -0.7452,
-     "in_trench_standard_error_nA": 0.4114,
+     "in_trench_standard_error_nA": 0.3712,
+     "beyond_minus_in_trench_nA": 1.344,
+     "beyond_minus_in_trench_z": 3.079,
      "predicted_baseline_nA": 0.1197,
      "predicted_maximum_nA": 0.778,
+     "predicted_maximum_with_dark_gap_nA": 0.5027,
      "testable": true,
      "minimum_then_rise_seen": true,
      "passes_gate": true,
@@ -3704,66 +5341,274 @@
        "film": "paper_film (M2-M5)",
        "outline": "film edge"
       }
+     ],
+     "observed_zero_corrected_nA": 0.969,
+     "zero_corrected_sets_right_size_and_shape": 1,
+     "explained_zero_corrected": true,
+     "bottom_interface_sets_right_size_and_shape": 14,
+     "bottom_interface_zero_corrected_sets_right_size_and_shape": 15,
+     "bottom_interface_explaining_sets": [
+      {
+       "trench_um": 0.3,
+       "t_ox_nm": 500.0,
+       "outer_factor": 1.0,
+       "film": "paper_film (M2-M5)",
+       "outline": "film edge",
+       "h_bottom": 1000000.0
+      },
+      {
+       "trench_um": 0.3,
+       "t_ox_nm": 500.0,
+       "outer_factor": 0.3,
+       "film": "paper_film (M2-M5)",
+       "outline": "film edge",
+       "h_bottom": 1000000.0
+      },
+      {
+       "trench_um": 0.4,
+       "t_ox_nm": 500.0,
+       "outer_factor": 1.0,
+       "film": "paper_film (M2-M5)",
+       "outline": "film edge",
+       "h_bottom": 1000000.0
+      },
+      {
+       "trench_um": 0.4,
+       "t_ox_nm": 500.0,
+       "outer_factor": 0.3,
+       "film": "paper_film (M2-M5)",
+       "outline": "film edge",
+       "h_bottom": 1000000.0
+      },
+      {
+       "trench_um": 0.3,
+       "t_ox_nm": 300.0,
+       "outer_factor": 1.0,
+       "film": "paper_film (M2-M5)",
+       "outline": "film edge",
+       "h_bottom": 500000.0
+      },
+      {
+       "trench_um": 0.3,
+       "t_ox_nm": 300.0,
+       "outer_factor": 0.3,
+       "film": "paper_film (M2-M5)",
+       "outline": "film edge",
+       "h_bottom": 500000.0
+      },
+      {
+       "trench_um": 0.3,
+       "t_ox_nm": 500.0,
+       "outer_factor": 1.0,
+       "film": "paper_film (M2-M5)",
+       "outline": "film edge",
+       "h_bottom": 500000.0
+      },
+      {
+       "trench_um": 0.4,
+       "t_ox_nm": 300.0,
+       "outer_factor": 0.3,
+       "film": "paper_film (M2-M5)",
+       "outline": "film edge",
+       "h_bottom": 500000.0
+      },
+      {
+       "trench_um": 0.4,
+       "t_ox_nm": 500.0,
+       "outer_factor": 1.0,
+       "film": "paper_film (M2-M5)",
+       "outline": "film edge",
+       "h_bottom": 500000.0
+      },
+      {
+       "trench_um": 0.4,
+       "t_ox_nm": 500.0,
+       "outer_factor": 0.3,
+       "film": "paper_film (M2-M5)",
+       "outline": "film edge",
+       "h_bottom": 500000.0
+      },
+      {
+       "trench_um": 0.3,
+       "t_ox_nm": 300.0,
+       "outer_factor": 1.0,
+       "film": "paper_film (M2-M5)",
+       "outline": "film edge",
+       "h_bottom": 300000.0
+      },
+      {
+       "trench_um": 0.3,
+       "t_ox_nm": 300.0,
+       "outer_factor": 0.3,
+       "film": "paper_film (M2-M5)",
+       "outline": "film edge",
+       "h_bottom": 300000.0
+      },
+      {
+       "trench_um": 0.4,
+       "t_ox_nm": 300.0,
+       "outer_factor": 1.0,
+       "film": "paper_film (M2-M5)",
+       "outline": "film edge",
+       "h_bottom": 300000.0
+      },
+      {
+       "trench_um": 0.4,
+       "t_ox_nm": 300.0,
+       "outer_factor": 0.3,
+       "film": "paper_film (M2-M5)",
+       "outline": "film edge",
+       "h_bottom": 300000.0
+      }
      ]
     },
     {
      "T_K": 8.01,
      "side": "minus_v",
      "observed_nA": 0.6729,
-     "standard_error_nA": 0.1552,
-     "z": 4.337,
+     "standard_error_nA": 0.1524,
+     "z": 4.417,
      "in_trench_nA": 1.31,
-     "in_trench_standard_error_nA": 0.1758,
+     "in_trench_standard_error_nA": 0.1825,
+     "beyond_minus_in_trench_nA": -0.6371,
+     "beyond_minus_in_trench_z": -2.642,
      "predicted_baseline_nA": 0.04567,
      "predicted_maximum_nA": 0.2968,
+     "predicted_maximum_with_dark_gap_nA": 0.1918,
      "testable": true,
      "minimum_then_rise_seen": false,
      "passes_gate": false,
      "parameter_sets_right_size": 0,
      "parameter_sets_right_size_and_shape": 0,
      "explained": false,
-     "ratio_needed": 0.05414
+     "ratio_needed": 0.05414,
+     "observed_zero_corrected_nA": 0.9401,
+     "zero_corrected_sets_right_size_and_shape": 0,
+     "explained_zero_corrected": false,
+     "bottom_interface_sets_right_size_and_shape": 8,
+     "bottom_interface_zero_corrected_sets_right_size_and_shape": 5,
+     "bottom_interface_explaining_sets": [
+      {
+       "trench_um": 0.3,
+       "t_ox_nm": 500.0,
+       "outer_factor": 1.0,
+       "film": "paper_film (M2-M5)",
+       "outline": "film edge",
+       "h_bottom": 500000.0
+      },
+      {
+       "trench_um": 0.3,
+       "t_ox_nm": 500.0,
+       "outer_factor": 0.3,
+       "film": "paper_film (M2-M5)",
+       "outline": "film edge",
+       "h_bottom": 500000.0
+      },
+      {
+       "trench_um": 0.4,
+       "t_ox_nm": 500.0,
+       "outer_factor": 0.3,
+       "film": "paper_film (M2-M5)",
+       "outline": "film edge",
+       "h_bottom": 500000.0
+      },
+      {
+       "trench_um": 0.3,
+       "t_ox_nm": 300.0,
+       "outer_factor": 0.3,
+       "film": "paper_film (M2-M5)",
+       "outline": "film edge",
+       "h_bottom": 300000.0
+      },
+      {
+       "trench_um": 0.3,
+       "t_ox_nm": 500.0,
+       "outer_factor": 1.0,
+       "film": "paper_film (M2-M5)",
+       "outline": "film edge",
+       "h_bottom": 300000.0
+      },
+      {
+       "trench_um": 0.3,
+       "t_ox_nm": 500.0,
+       "outer_factor": 0.3,
+       "film": "paper_film (M2-M5)",
+       "outline": "film edge",
+       "h_bottom": 300000.0
+      },
+      {
+       "trench_um": 0.4,
+       "t_ox_nm": 500.0,
+       "outer_factor": 1.0,
+       "film": "paper_film (M2-M5)",
+       "outline": "film edge",
+       "h_bottom": 300000.0
+      },
+      {
+       "trench_um": 0.4,
+       "t_ox_nm": 500.0,
+       "outer_factor": 0.3,
+       "film": "paper_film (M2-M5)",
+       "outline": "film edge",
+       "h_bottom": 300000.0
+      }
+     ]
     },
     {
      "T_K": 8.01,
      "side": "plus_v",
      "observed_nA": 0.09287,
-     "standard_error_nA": 0.1107,
-     "z": 0.839,
+     "standard_error_nA": 0.113,
+     "z": 0.8221,
      "in_trench_nA": -0.3061,
-     "in_trench_standard_error_nA": 0.1398,
+     "in_trench_standard_error_nA": 0.1442,
+     "beyond_minus_in_trench_nA": 0.399,
+     "beyond_minus_in_trench_z": 2.141,
      "predicted_baseline_nA": 0.04567,
      "predicted_maximum_nA": 0.2968,
+     "predicted_maximum_with_dark_gap_nA": 0.1918,
      "testable": false
     },
     {
      "T_K": 8.25,
      "side": "minus_v",
      "observed_nA": 3.647,
-     "standard_error_nA": 0.2131,
-     "z": 17.12,
+     "standard_error_nA": 0.197,
+     "z": 18.51,
      "in_trench_nA": 3.205,
-     "in_trench_standard_error_nA": 0.235,
+     "in_trench_standard_error_nA": 0.219,
+     "beyond_minus_in_trench_nA": 0.442,
+     "beyond_minus_in_trench_z": 1.468,
      "predicted_baseline_nA": 0.08134,
      "predicted_maximum_nA": 0.5287,
+     "predicted_maximum_with_dark_gap_nA": 0.3416,
      "testable": true,
      "minimum_then_rise_seen": false,
      "passes_gate": false,
      "parameter_sets_right_size": 0,
      "parameter_sets_right_size_and_shape": 0,
      "explained": false,
-     "ratio_needed": 0.1647
+     "ratio_needed": 0.1647,
+     "observed_zero_corrected_nA": 3.914,
+     "zero_corrected_sets_right_size_and_shape": 0,
+     "explained_zero_corrected": false,
+     "bottom_interface_sets_right_size_and_shape": 0,
+     "bottom_interface_zero_corrected_sets_right_size_and_shape": 0,
+     "bottom_interface_explaining_sets": []
     },
     {
      "T_K": 8.25,
      "side": "plus_v",
      "observed_nA": 0.3635,
-     "standard_error_nA": 0.1226,
-     "z": 2.964,
+     "standard_error_nA": 0.1046,
+     "z": 3.475,
      "in_trench_nA": -0.7055,
-     "in_trench_standard_error_nA": 0.2373,
+     "in_trench_standard_error_nA": 0.2509,
+     "beyond_minus_in_trench_nA": 1.069,
+     "beyond_minus_in_trench_z": 3.922,
      "predicted_baseline_nA": 0.08134,
      "predicted_maximum_nA": 0.5287,
+     "predicted_maximum_with_dark_gap_nA": 0.3416,
      "testable": true,
      "minimum_then_rise_seen": true,
      "passes_gate": true,
@@ -3807,43 +5652,278 @@
        "film": "paper_film (M2-M5)",
        "outline": "film edge"
       }
+     ],
+     "observed_zero_corrected_nA": 0.7333,
+     "zero_corrected_sets_right_size_and_shape": 0,
+     "explained_zero_corrected": false,
+     "bottom_interface_sets_right_size_and_shape": 13,
+     "bottom_interface_zero_corrected_sets_right_size_and_shape": 14,
+     "bottom_interface_explaining_sets": [
+      {
+       "trench_um": 0.3,
+       "t_ox_nm": 500.0,
+       "outer_factor": 1.0,
+       "film": "paper_film (M2-M5)",
+       "outline": "film edge",
+       "h_bottom": 1000000.0
+      },
+      {
+       "trench_um": 0.3,
+       "t_ox_nm": 500.0,
+       "outer_factor": 0.3,
+       "film": "paper_film (M2-M5)",
+       "outline": "film edge",
+       "h_bottom": 1000000.0
+      },
+      {
+       "trench_um": 0.4,
+       "t_ox_nm": 500.0,
+       "outer_factor": 1.0,
+       "film": "paper_film (M2-M5)",
+       "outline": "film edge",
+       "h_bottom": 1000000.0
+      },
+      {
+       "trench_um": 0.4,
+       "t_ox_nm": 500.0,
+       "outer_factor": 0.3,
+       "film": "paper_film (M2-M5)",
+       "outline": "film edge",
+       "h_bottom": 1000000.0
+      },
+      {
+       "trench_um": 0.3,
+       "t_ox_nm": 300.0,
+       "outer_factor": 1.0,
+       "film": "paper_film (M2-M5)",
+       "outline": "film edge",
+       "h_bottom": 500000.0
+      },
+      {
+       "trench_um": 0.3,
+       "t_ox_nm": 300.0,
+       "outer_factor": 0.3,
+       "film": "paper_film (M2-M5)",
+       "outline": "film edge",
+       "h_bottom": 500000.0
+      },
+      {
+       "trench_um": 0.3,
+       "t_ox_nm": 500.0,
+       "outer_factor": 1.0,
+       "film": "paper_film (M2-M5)",
+       "outline": "film edge",
+       "h_bottom": 500000.0
+      },
+      {
+       "trench_um": 0.4,
+       "t_ox_nm": 300.0,
+       "outer_factor": 0.3,
+       "film": "paper_film (M2-M5)",
+       "outline": "film edge",
+       "h_bottom": 500000.0
+      },
+      {
+       "trench_um": 0.4,
+       "t_ox_nm": 500.0,
+       "outer_factor": 1.0,
+       "film": "paper_film (M2-M5)",
+       "outline": "film edge",
+       "h_bottom": 500000.0
+      },
+      {
+       "trench_um": 0.3,
+       "t_ox_nm": 300.0,
+       "outer_factor": 1.0,
+       "film": "paper_film (M2-M5)",
+       "outline": "film edge",
+       "h_bottom": 300000.0
+      },
+      {
+       "trench_um": 0.3,
+       "t_ox_nm": 300.0,
+       "outer_factor": 0.3,
+       "film": "paper_film (M2-M5)",
+       "outline": "film edge",
+       "h_bottom": 300000.0
+      },
+      {
+       "trench_um": 0.4,
+       "t_ox_nm": 300.0,
+       "outer_factor": 1.0,
+       "film": "paper_film (M2-M5)",
+       "outline": "film edge",
+       "h_bottom": 300000.0
+      },
+      {
+       "trench_um": 0.4,
+       "t_ox_nm": 300.0,
+       "outer_factor": 0.3,
+       "film": "paper_film (M2-M5)",
+       "outline": "film edge",
+       "h_bottom": 300000.0
+      }
      ]
     },
     {
      "T_K": 8.33,
      "side": "minus_v",
      "observed_nA": 3.503,
-     "standard_error_nA": 0.2042,
-     "z": 17.15,
+     "standard_error_nA": 0.2223,
+     "z": 15.76,
      "in_trench_nA": 1.589,
-     "in_trench_standard_error_nA": 0.206,
+     "in_trench_standard_error_nA": 0.242,
+     "beyond_minus_in_trench_nA": 1.914,
+     "beyond_minus_in_trench_z": 5.859,
      "predicted_baseline_nA": 0.02104,
      "predicted_maximum_nA": 0.1367,
+     "predicted_maximum_with_dark_gap_nA": 0.08835,
      "testable": true,
      "minimum_then_rise_seen": true,
      "passes_gate": false,
      "parameter_sets_right_size": 0,
      "parameter_sets_right_size_and_shape": 0,
      "explained": false,
-     "ratio_needed": 0.6118
+     "ratio_needed": 0.6118,
+     "observed_zero_corrected_nA": 3.77,
+     "zero_corrected_sets_right_size_and_shape": 0,
+     "explained_zero_corrected": false,
+     "bottom_interface_sets_right_size_and_shape": 0,
+     "bottom_interface_zero_corrected_sets_right_size_and_shape": 0,
+     "bottom_interface_explaining_sets": []
     },
     {
      "T_K": 8.33,
      "side": "plus_v",
      "observed_nA": -0.1318,
-     "standard_error_nA": 0.1609,
-     "z": -0.8195,
+     "standard_error_nA": 0.1641,
+     "z": -0.8035,
      "in_trench_nA": -0.1072,
-     "in_trench_standard_error_nA": 0.2125,
+     "in_trench_standard_error_nA": 0.2098,
+     "beyond_minus_in_trench_nA": -0.0246,
+     "beyond_minus_in_trench_z": -0.09245,
      "predicted_baseline_nA": 0.02104,
      "predicted_maximum_nA": 0.1367,
+     "predicted_maximum_with_dark_gap_nA": 0.08835,
      "testable": false
     }
    ],
    "testable": 8,
    "pass_gate": 4,
    "explained": 2,
+   "explained_zero_corrected": 1,
    "sweep_size": 50,
+   "bottom_interface_sweep_size": 88,
+   "zero_reference_nA": {
+    "minus_v": -0.2672,
+    "plus_v": -0.3698
+   },
+   "bottom_interface_sets_explaining_every_explained_cell": [
+    {
+     "film": "paper_film (M2-M5)",
+     "h_bottom": 1000000.0,
+     "outer_factor": 0.3,
+     "outline": "film edge",
+     "t_ox_nm": 500.0,
+     "trench_um": 0.3
+    },
+    {
+     "film": "paper_film (M2-M5)",
+     "h_bottom": 1000000.0,
+     "outer_factor": 0.3,
+     "outline": "film edge",
+     "t_ox_nm": 500.0,
+     "trench_um": 0.4
+    },
+    {
+     "film": "paper_film (M2-M5)",
+     "h_bottom": 1000000.0,
+     "outer_factor": 1.0,
+     "outline": "film edge",
+     "t_ox_nm": 500.0,
+     "trench_um": 0.3
+    },
+    {
+     "film": "paper_film (M2-M5)",
+     "h_bottom": 1000000.0,
+     "outer_factor": 1.0,
+     "outline": "film edge",
+     "t_ox_nm": 500.0,
+     "trench_um": 0.4
+    },
+    {
+     "film": "paper_film (M2-M5)",
+     "h_bottom": 300000.0,
+     "outer_factor": 0.3,
+     "outline": "film edge",
+     "t_ox_nm": 300.0,
+     "trench_um": 0.3
+    },
+    {
+     "film": "paper_film (M2-M5)",
+     "h_bottom": 300000.0,
+     "outer_factor": 0.3,
+     "outline": "film edge",
+     "t_ox_nm": 300.0,
+     "trench_um": 0.4
+    },
+    {
+     "film": "paper_film (M2-M5)",
+     "h_bottom": 300000.0,
+     "outer_factor": 1.0,
+     "outline": "film edge",
+     "t_ox_nm": 300.0,
+     "trench_um": 0.3
+    },
+    {
+     "film": "paper_film (M2-M5)",
+     "h_bottom": 300000.0,
+     "outer_factor": 1.0,
+     "outline": "film edge",
+     "t_ox_nm": 300.0,
+     "trench_um": 0.4
+    },
+    {
+     "film": "paper_film (M2-M5)",
+     "h_bottom": 500000.0,
+     "outer_factor": 0.3,
+     "outline": "film edge",
+     "t_ox_nm": 300.0,
+     "trench_um": 0.3
+    },
+    {
+     "film": "paper_film (M2-M5)",
+     "h_bottom": 500000.0,
+     "outer_factor": 0.3,
+     "outline": "film edge",
+     "t_ox_nm": 300.0,
+     "trench_um": 0.4
+    },
+    {
+     "film": "paper_film (M2-M5)",
+     "h_bottom": 500000.0,
+     "outer_factor": 1.0,
+     "outline": "film edge",
+     "t_ox_nm": 300.0,
+     "trench_um": 0.3
+    },
+    {
+     "film": "paper_film (M2-M5)",
+     "h_bottom": 500000.0,
+     "outer_factor": 1.0,
+     "outline": "film edge",
+     "t_ox_nm": 500.0,
+     "trench_um": 0.3
+    },
+    {
+     "film": "paper_film (M2-M5)",
+     "h_bottom": 500000.0,
+     "outer_factor": 1.0,
+     "outline": "film edge",
+     "t_ox_nm": 500.0,
+     "trench_um": 0.4
+    }
+   ],
    "sets_explaining_every_explained_cell": [
     {
      "film": "M6-M8 film",
@@ -3950,10 +6030,10 @@
     {
      "T_K": 6.7,
      "far_minus_v_nA": 0.4282,
-     "standard_error_nA": 0.1112,
-     "z": 3.851,
+     "standard_error_nA": 0.1129,
+     "z": 3.794,
      "far_plus_v_nA": 0.1888,
-     "far_plus_v_standard_error_nA": 0.06531,
+     "far_plus_v_standard_error_nA": 0.06279,
      "ratio_to_bridge_peak": 0.02743,
      "ratio_to_taper_mean": 0.09853,
      "model_maximum_ratio_to_adjacent_device_signal": 0.0325
@@ -3961,10 +6041,10 @@
     {
      "T_K": 7.35,
      "far_minus_v_nA": 1.183,
-     "standard_error_nA": 0.1303,
-     "z": 9.084,
+     "standard_error_nA": 0.1411,
+     "z": 8.386,
      "far_plus_v_nA": 0.5451,
-     "far_plus_v_standard_error_nA": 0.07199,
+     "far_plus_v_standard_error_nA": 0.07613,
      "ratio_to_bridge_peak": 0.05272,
      "ratio_to_taper_mean": 0.1745,
      "model_maximum_ratio_to_adjacent_device_signal": 0.0325
@@ -3972,10 +6052,10 @@
     {
      "T_K": 7.79,
      "far_minus_v_nA": 1.697,
-     "standard_error_nA": 0.1133,
-     "z": 14.97,
+     "standard_error_nA": 0.1216,
+     "z": 13.96,
      "far_plus_v_nA": 0.5615,
-     "far_plus_v_standard_error_nA": 0.07314,
+     "far_plus_v_standard_error_nA": 0.07641,
      "ratio_to_bridge_peak": 0.05209,
      "ratio_to_taper_mean": 0.1349,
      "model_maximum_ratio_to_adjacent_device_signal": 0.0325
@@ -3983,10 +6063,10 @@
     {
      "T_K": 8.01,
      "far_minus_v_nA": 0.5959,
-     "standard_error_nA": 0.08207,
-     "z": 7.26,
+     "standard_error_nA": 0.08062,
+     "z": 7.391,
      "far_plus_v_nA": 0.06322,
-     "far_plus_v_standard_error_nA": 0.0464,
+     "far_plus_v_standard_error_nA": 0.04302,
      "ratio_to_bridge_peak": 0.04794,
      "ratio_to_taper_mean": 0.08648,
      "model_maximum_ratio_to_adjacent_device_signal": 0.0325
@@ -3994,10 +6074,10 @@
     {
      "T_K": 8.25,
      "far_minus_v_nA": 3.121,
-     "standard_error_nA": 0.127,
-     "z": 24.57,
+     "standard_error_nA": 0.1266,
+     "z": 24.65,
      "far_plus_v_nA": 0.3276,
-     "far_plus_v_standard_error_nA": 0.05669,
+     "far_plus_v_standard_error_nA": 0.05664,
      "ratio_to_bridge_peak": 0.141,
      "ratio_to_taper_mean": 0.1336,
      "model_maximum_ratio_to_adjacent_device_signal": 0.0325
@@ -4005,10 +6085,10 @@
     {
      "T_K": 8.33,
      "far_minus_v_nA": 3.698,
-     "standard_error_nA": 0.129,
-     "z": 28.65,
+     "standard_error_nA": 0.138,
+     "z": 26.8,
      "far_plus_v_nA": -0.4405,
-     "far_plus_v_standard_error_nA": 0.06406,
+     "far_plus_v_standard_error_nA": 0.0731,
      "ratio_to_bridge_peak": 0.6458,
      "ratio_to_taper_mean": 0.6902,
      "model_maximum_ratio_to_adjacent_device_signal": 0.0325
@@ -4019,15 +6099,16 @@
   "gate_rule": "至少一个检验得了的量（离零 2.0 个标准误差以上），在说得通的范围的上端，预测达到图上的值的 0.5 倍。(c) 不参加（对称的模型原则上给不出）"
  },
  "layer": {
-  "what": "第二步：在 Fig. 2(a) 的几何上，用 M9 主配置（只改热化长度）反卷积出来的器件灵敏度，套上轮廓外的沟槽和膜（boson.inverse.outer，沟槽格点的系数取自截面解），算针尖在轮廓以外时的信号。预测没有噪声，直接在与数据相同的像素上取平均 (nA)",
+  "what": "第二步：在 Fig. 2(a) 的几何上，用 M9 主配置（只改热化长度）反卷积出来的器件灵敏度，套上轮廓外的沟槽和膜（boson.inverse.outer，沟槽格点的系数取自截面解），算针尖在轮廓以外时的信号。预测没有噪声，直接在像素上取平均 (nA)；窗口相对没有挪动的虚线轮廓",
   "cases": [
    {
     "film": "paper_film (M2-M5)",
     "healing_um": 1.268,
     "set": "baseline",
-    "trench_um": 0.19999999999999998,
+    "trench_um": 0.2,
     "t_ox_nm": 300.0,
     "outer_factor": 1.0,
+    "h_bottom": null,
     "trench_sheet_ratio": 0.001445,
     "trench_loss_ratio": 0.168,
     "inside_change_over_signal": 0.05663,
@@ -4035,26 +6116,26 @@
      {
       "T_K": 6.7,
       "minus_v": {
-       "beside_bridge_beyond_nA": 0.07057,
-       "beside_bridge_in_trench_nA": 0.02777,
+       "beside_bridge_beyond_nA": 0.0694,
+       "beside_bridge_in_trench_nA": 0.04102,
        "far_nA": 0.05983
       },
       "plus_v": {
-       "beside_bridge_beyond_nA": 0.06119,
-       "beside_bridge_in_trench_nA": 0.07078,
+       "beside_bridge_beyond_nA": 0.0633,
+       "beside_bridge_in_trench_nA": 0.04036,
        "far_nA": 0.05319
       }
      },
      {
       "T_K": 7.35,
       "minus_v": {
-       "beside_bridge_beyond_nA": 0.1201,
-       "beside_bridge_in_trench_nA": 0.05719,
+       "beside_bridge_beyond_nA": 0.1194,
+       "beside_bridge_in_trench_nA": 0.07106,
        "far_nA": 0.1009
       },
       "plus_v": {
-       "beside_bridge_beyond_nA": 0.107,
-       "beside_bridge_in_trench_nA": 0.08282,
+       "beside_bridge_beyond_nA": 0.1081,
+       "beside_bridge_in_trench_nA": 0.06945,
        "far_nA": 0.08984
       }
      },
@@ -4062,12 +6143,12 @@
       "T_K": 7.79,
       "minus_v": {
        "beside_bridge_beyond_nA": 0.1974,
-       "beside_bridge_in_trench_nA": 0.09355,
+       "beside_bridge_in_trench_nA": 0.1163,
        "far_nA": 0.1703
       },
       "plus_v": {
-       "beside_bridge_beyond_nA": 0.1829,
-       "beside_bridge_in_trench_nA": 0.1371,
+       "beside_bridge_beyond_nA": 0.1837,
+       "beside_bridge_in_trench_nA": 0.1139,
        "far_nA": 0.1493
       }
      },
@@ -4092,7 +6173,7 @@
        "far_nA": 0.1817
       },
       "plus_v": {
-       "beside_bridge_beyond_nA": 0.1761,
+       "beside_bridge_beyond_nA": 0.1754,
        "beside_bridge_in_trench_nA": 0.1056,
        "far_nA": 0.1622
       }
@@ -4100,12 +6181,12 @@
      {
       "T_K": 8.33,
       "minus_v": {
-       "beside_bridge_beyond_nA": 0.04627,
+       "beside_bridge_beyond_nA": 0.04645,
        "beside_bridge_in_trench_nA": 0.02621,
        "far_nA": 0.0462
       },
       "plus_v": {
-       "beside_bridge_beyond_nA": 0.0425,
+       "beside_bridge_beyond_nA": 0.04233,
        "beside_bridge_in_trench_nA": 0.0253,
        "far_nA": 0.0399
       }
@@ -4129,9 +6210,10 @@
     "film": "paper_film (M2-M5)",
     "healing_um": 1.268,
     "set": "upper end of the plausible range",
-    "trench_um": 0.09999999999999999,
+    "trench_um": 0.1,
     "t_ox_nm": 500.0,
     "outer_factor": 0.3,
+    "h_bottom": null,
     "trench_sheet_ratio": 0.002913,
     "trench_loss_ratio": 0.4396,
     "inside_change_over_signal": 0.1438,
@@ -4139,26 +6221,26 @@
      {
       "T_K": 6.7,
       "minus_v": {
-       "beside_bridge_beyond_nA": 0.3445,
-       "beside_bridge_in_trench_nA": 0.3408,
+       "beside_bridge_beyond_nA": 0.3312,
+       "beside_bridge_in_trench_nA": 0.4993,
        "far_nA": 0.2618
       },
       "plus_v": {
-       "beside_bridge_beyond_nA": 0.2638,
-       "beside_bridge_in_trench_nA": 0.4696,
+       "beside_bridge_beyond_nA": 0.286,
+       "beside_bridge_in_trench_nA": 0.5056,
        "far_nA": 0.2113
       }
      },
      {
       "T_K": 7.35,
       "minus_v": {
-       "beside_bridge_beyond_nA": 0.5849,
-       "beside_bridge_in_trench_nA": 0.8247,
+       "beside_bridge_beyond_nA": 0.5772,
+       "beside_bridge_in_trench_nA": 0.8805,
        "far_nA": 0.4427
       },
       "plus_v": {
-       "beside_bridge_beyond_nA": 0.4809,
-       "beside_bridge_in_trench_nA": 0.8841,
+       "beside_bridge_beyond_nA": 0.4927,
+       "beside_bridge_in_trench_nA": 0.8828,
        "far_nA": 0.357
       }
      },
@@ -4166,12 +6248,12 @@
       "T_K": 7.79,
       "minus_v": {
        "beside_bridge_beyond_nA": 0.9355,
-       "beside_bridge_in_trench_nA": 1.312,
+       "beside_bridge_in_trench_nA": 1.402,
        "far_nA": 0.7428
       },
       "plus_v": {
-       "beside_bridge_beyond_nA": 0.8431,
-       "beside_bridge_in_trench_nA": 1.401,
+       "beside_bridge_beyond_nA": 0.8508,
+       "beside_bridge_in_trench_nA": 1.396,
        "far_nA": 0.5939
       }
      },
@@ -4196,7 +6278,7 @@
        "far_nA": 0.7678
       },
       "plus_v": {
-       "beside_bridge_beyond_nA": 0.7281,
+       "beside_bridge_beyond_nA": 0.7199,
        "beside_bridge_in_trench_nA": 1.155,
        "far_nA": 0.6352
       }
@@ -4204,12 +6286,12 @@
      {
       "T_K": 8.33,
       "minus_v": {
-       "beside_bridge_beyond_nA": 0.1932,
+       "beside_bridge_beyond_nA": 0.1953,
        "beside_bridge_in_trench_nA": 0.2713,
        "far_nA": 0.1941
       },
       "plus_v": {
-       "beside_bridge_beyond_nA": 0.1719,
+       "beside_bridge_beyond_nA": 0.17,
        "beside_bridge_in_trench_nA": 0.2701,
        "far_nA": 0.155
       }
@@ -4230,12 +6312,433 @@
     ]
    },
    {
+    "film": "paper_film (M2-M5)",
+    "healing_um": 1.268,
+    "set": "trench 0.3 um, oxide 500 nm, outer x0.3",
+    "trench_um": 0.3,
+    "t_ox_nm": 500.0,
+    "outer_factor": 0.3,
+    "h_bottom": null,
+    "trench_sheet_ratio": 0.005953,
+    "trench_loss_ratio": 0.3002,
+    "inside_change_over_signal": 0.137,
+    "frames": [
+     {
+      "T_K": 6.7,
+      "minus_v": {
+       "beside_bridge_beyond_nA": 0.2311,
+       "beside_bridge_in_trench_nA": 0.007968,
+       "far_nA": 0.1824
+      },
+      "plus_v": {
+       "beside_bridge_beyond_nA": 0.1992,
+       "beside_bridge_in_trench_nA": 0.008047,
+       "far_nA": 0.146
+      }
+     },
+     {
+      "T_K": 7.35,
+      "minus_v": {
+       "beside_bridge_beyond_nA": 0.4043,
+       "beside_bridge_in_trench_nA": 0.01406,
+       "far_nA": 0.309
+      },
+      "plus_v": {
+       "beside_bridge_beyond_nA": 0.3444,
+       "beside_bridge_in_trench_nA": 0.01406,
+       "far_nA": 0.247
+      }
+     },
+     {
+      "T_K": 7.79,
+      "minus_v": {
+       "beside_bridge_beyond_nA": 0.6518,
+       "beside_bridge_in_trench_nA": 0.02237,
+       "far_nA": 0.5173
+      },
+      "plus_v": {
+       "beside_bridge_beyond_nA": 0.592,
+       "beside_bridge_in_trench_nA": 0.02273,
+       "far_nA": 0.4099
+      }
+     },
+     {
+      "T_K": 8.01,
+      "minus_v": {
+       "beside_bridge_beyond_nA": 0.2802,
+       "beside_bridge_in_trench_nA": 0.009445,
+       "far_nA": 0.2404
+      },
+      "plus_v": {
+       "beside_bridge_beyond_nA": 0.2413,
+       "beside_bridge_in_trench_nA": 0.009421,
+       "far_nA": 0.1908
+      }
+     },
+     {
+      "T_K": 8.25,
+      "minus_v": {
+       "beside_bridge_beyond_nA": 0.5656,
+       "beside_bridge_in_trench_nA": 0.01848,
+       "far_nA": 0.5324
+      },
+      "plus_v": {
+       "beside_bridge_beyond_nA": 0.4929,
+       "beside_bridge_in_trench_nA": 0.0184,
+       "far_nA": 0.4378
+      }
+     },
+     {
+      "T_K": 8.33,
+      "minus_v": {
+       "beside_bridge_beyond_nA": 0.1337,
+       "beside_bridge_in_trench_nA": 0.004347,
+       "far_nA": 0.1348
+      },
+      "plus_v": {
+       "beside_bridge_beyond_nA": 0.1163,
+       "beside_bridge_in_trench_nA": 0.00431,
+       "far_nA": 0.1069
+      }
+     },
+     {
+      "T_K": 8.48,
+      "minus_v": {
+       "beside_bridge_beyond_nA": 0.004051,
+       "beside_bridge_in_trench_nA": 0.000151,
+       "far_nA": 0.003663
+      },
+      "plus_v": {
+       "beside_bridge_beyond_nA": 0.00395,
+       "beside_bridge_in_trench_nA": 0.0001509,
+       "far_nA": 0.003407
+      }
+     }
+    ]
+   },
+   {
+    "film": "paper_film (M2-M5)",
+    "healing_um": 1.268,
+    "set": "trench 0.4 um, oxide 500 nm, outer x0.3",
+    "trench_um": 0.4,
+    "t_ox_nm": 500.0,
+    "outer_factor": 0.3,
+    "h_bottom": null,
+    "trench_sheet_ratio": 0.006806,
+    "trench_loss_ratio": 0.2755,
+    "inside_change_over_signal": 0.1361,
+    "frames": [
+     {
+      "T_K": 6.7,
+      "minus_v": {
+       "beside_bridge_beyond_nA": 0.1972,
+       "beside_bridge_in_trench_nA": 4.23e-15,
+       "far_nA": 0.1565
+      },
+      "plus_v": {
+       "beside_bridge_beyond_nA": 0.1697,
+       "beside_bridge_in_trench_nA": 4.311e-15,
+       "far_nA": 0.1245
+      }
+     },
+     {
+      "T_K": 7.35,
+      "minus_v": {
+       "beside_bridge_beyond_nA": 0.3455,
+       "beside_bridge_in_trench_nA": 7.775e-15,
+       "far_nA": 0.265
+      },
+      "plus_v": {
+       "beside_bridge_beyond_nA": 0.2937,
+       "beside_bridge_in_trench_nA": 7.808e-15,
+       "far_nA": 0.2107
+      }
+     },
+     {
+      "T_K": 7.79,
+      "minus_v": {
+       "beside_bridge_beyond_nA": 0.5559,
+       "beside_bridge_in_trench_nA": 1.165e-14,
+       "far_nA": 0.4435
+      },
+      "plus_v": {
+       "beside_bridge_beyond_nA": 0.5039,
+       "beside_bridge_in_trench_nA": 1.232e-14,
+       "far_nA": 0.3498
+      }
+     },
+     {
+      "T_K": 8.01,
+      "minus_v": {
+       "beside_bridge_beyond_nA": 0.2384,
+       "beside_bridge_in_trench_nA": 4.538e-15,
+       "far_nA": 0.2062
+      },
+      "plus_v": {
+       "beside_bridge_beyond_nA": 0.205,
+       "beside_bridge_in_trench_nA": 4.536e-15,
+       "far_nA": 0.1629
+      }
+     },
+     {
+      "T_K": 8.25,
+      "minus_v": {
+       "beside_bridge_beyond_nA": 0.4795,
+       "beside_bridge_in_trench_nA": 7.671e-15,
+       "far_nA": 0.4569
+      },
+      "plus_v": {
+       "beside_bridge_beyond_nA": 0.4175,
+       "beside_bridge_in_trench_nA": 7.649e-15,
+       "far_nA": 0.3742
+      }
+     },
+     {
+      "T_K": 8.33,
+      "minus_v": {
+       "beside_bridge_beyond_nA": 0.1133,
+       "beside_bridge_in_trench_nA": 1.781e-15,
+       "far_nA": 0.1158
+      },
+      "plus_v": {
+       "beside_bridge_beyond_nA": 0.09849,
+       "beside_bridge_in_trench_nA": 1.772e-15,
+       "far_nA": 0.09141
+      }
+     },
+     {
+      "T_K": 8.48,
+      "minus_v": {
+       "beside_bridge_beyond_nA": 0.003446,
+       "beside_bridge_in_trench_nA": 6.96e-17,
+       "far_nA": 0.003143
+      },
+      "plus_v": {
+       "beside_bridge_beyond_nA": 0.003351,
+       "beside_bridge_in_trench_nA": 6.978e-17,
+       "far_nA": 0.002912
+      }
+     }
+    ]
+   },
+   {
+    "film": "paper_film (M2-M5)",
+    "healing_um": 1.268,
+    "set": "trench 0.3 um, oxide 500 nm",
+    "trench_um": 0.3,
+    "t_ox_nm": 500.0,
+    "outer_factor": 1.0,
+    "h_bottom": null,
+    "trench_sheet_ratio": 0.006344,
+    "trench_loss_ratio": 0.2703,
+    "inside_change_over_signal": 0.1371,
+    "frames": [
+     {
+      "T_K": 6.7,
+      "minus_v": {
+       "beside_bridge_beyond_nA": 0.2099,
+       "beside_bridge_in_trench_nA": 0.006155,
+       "far_nA": 0.1808
+      },
+      "plus_v": {
+       "beside_bridge_beyond_nA": 0.1911,
+       "beside_bridge_in_trench_nA": 0.006034,
+       "far_nA": 0.1601
+      }
+     },
+     {
+      "T_K": 7.35,
+      "minus_v": {
+       "beside_bridge_beyond_nA": 0.3619,
+       "beside_bridge_in_trench_nA": 0.01067,
+       "far_nA": 0.305
+      },
+      "plus_v": {
+       "beside_bridge_beyond_nA": 0.3265,
+       "beside_bridge_in_trench_nA": 0.01039,
+       "far_nA": 0.2702
+      }
+     },
+     {
+      "T_K": 7.79,
+      "minus_v": {
+       "beside_bridge_beyond_nA": 0.5972,
+       "beside_bridge_in_trench_nA": 0.01745,
+       "far_nA": 0.5149
+      },
+      "plus_v": {
+       "beside_bridge_beyond_nA": 0.5542,
+       "beside_bridge_in_trench_nA": 0.01724,
+       "far_nA": 0.4493
+      }
+     },
+     {
+      "T_K": 8.01,
+      "minus_v": {
+       "beside_bridge_beyond_nA": 0.2658,
+       "beside_bridge_in_trench_nA": 0.007675,
+       "far_nA": 0.2418
+      },
+      "plus_v": {
+       "beside_bridge_beyond_nA": 0.2413,
+       "beside_bridge_in_trench_nA": 0.007441,
+       "far_nA": 0.2107
+      }
+     },
+     {
+      "T_K": 8.25,
+      "minus_v": {
+       "beside_bridge_beyond_nA": 0.5769,
+       "beside_bridge_in_trench_nA": 0.01631,
+       "far_nA": 0.5517
+      },
+      "plus_v": {
+       "beside_bridge_beyond_nA": 0.527,
+       "beside_bridge_in_trench_nA": 0.01576,
+       "far_nA": 0.4913
+      }
+     },
+     {
+      "T_K": 8.33,
+      "minus_v": {
+       "beside_bridge_beyond_nA": 0.1397,
+       "beside_bridge_in_trench_nA": 0.003933,
+       "far_nA": 0.1406
+      },
+      "plus_v": {
+       "beside_bridge_beyond_nA": 0.1271,
+       "beside_bridge_in_trench_nA": 0.003777,
+       "far_nA": 0.121
+      }
+     },
+     {
+      "T_K": 8.48,
+      "minus_v": {
+       "beside_bridge_beyond_nA": 0.004351,
+       "beside_bridge_in_trench_nA": 0.0001297,
+       "far_nA": 0.004108
+      },
+      "plus_v": {
+       "beside_bridge_beyond_nA": 0.004156,
+       "beside_bridge_in_trench_nA": 0.0001258,
+       "far_nA": 0.003828
+      }
+     }
+    ]
+   },
+   {
+    "film": "paper_film (M2-M5)",
+    "healing_um": 1.268,
+    "set": "trench 0.3 um, oxide 300 nm, oxide-silicon interface 3e5",
+    "trench_um": 0.3,
+    "t_ox_nm": 300.0,
+    "outer_factor": 1.0,
+    "h_bottom": 300000.0,
+    "trench_sheet_ratio": 0.01123,
+    "trench_loss_ratio": 0.3645,
+    "inside_change_over_signal": 0.2001,
+    "frames": [
+     {
+      "T_K": 6.7,
+      "minus_v": {
+       "beside_bridge_beyond_nA": 0.3542,
+       "beside_bridge_in_trench_nA": 0.01038,
+       "far_nA": 0.304
+      },
+      "plus_v": {
+       "beside_bridge_beyond_nA": 0.3233,
+       "beside_bridge_in_trench_nA": 0.0102,
+       "far_nA": 0.2698
+      }
+     },
+     {
+      "T_K": 7.35,
+      "minus_v": {
+       "beside_bridge_beyond_nA": 0.611,
+       "beside_bridge_in_trench_nA": 0.01802,
+       "far_nA": 0.5124
+      },
+      "plus_v": {
+       "beside_bridge_beyond_nA": 0.5521,
+       "beside_bridge_in_trench_nA": 0.01757,
+       "far_nA": 0.4548
+      }
+     },
+     {
+      "T_K": 7.79,
+      "minus_v": {
+       "beside_bridge_beyond_nA": 1.008,
+       "beside_bridge_in_trench_nA": 0.02944,
+       "far_nA": 0.866
+      },
+      "plus_v": {
+       "beside_bridge_beyond_nA": 0.9373,
+       "beside_bridge_in_trench_nA": 0.02914,
+       "far_nA": 0.7566
+      }
+     },
+     {
+      "T_K": 8.01,
+      "minus_v": {
+       "beside_bridge_beyond_nA": 0.4485,
+       "beside_bridge_in_trench_nA": 0.01293,
+       "far_nA": 0.4075
+      },
+      "plus_v": {
+       "beside_bridge_beyond_nA": 0.408,
+       "beside_bridge_in_trench_nA": 0.01256,
+       "far_nA": 0.3559
+      }
+     },
+     {
+      "T_K": 8.25,
+      "minus_v": {
+       "beside_bridge_beyond_nA": 0.9722,
+       "beside_bridge_in_trench_nA": 0.0274,
+       "far_nA": 0.9317
+      },
+      "plus_v": {
+       "beside_bridge_beyond_nA": 0.8907,
+       "beside_bridge_in_trench_nA": 0.02652,
+       "far_nA": 0.8323
+      }
+     },
+     {
+      "T_K": 8.33,
+      "minus_v": {
+       "beside_bridge_beyond_nA": 0.2353,
+       "beside_bridge_in_trench_nA": 0.006601,
+       "far_nA": 0.2378
+      },
+      "plus_v": {
+       "beside_bridge_beyond_nA": 0.2147,
+       "beside_bridge_in_trench_nA": 0.006349,
+       "far_nA": 0.205
+      }
+     },
+     {
+      "T_K": 8.48,
+      "minus_v": {
+       "beside_bridge_beyond_nA": 0.007335,
+       "beside_bridge_in_trench_nA": 0.000218,
+       "far_nA": 0.006937
+      },
+      "plus_v": {
+       "beside_bridge_beyond_nA": 0.007022,
+       "beside_bridge_in_trench_nA": 0.0002118,
+       "far_nA": 0.006477
+      }
+     }
+    ]
+   },
+   {
     "film": "M6-M8 film",
     "healing_um": 0.862,
     "set": "baseline trench and oxide",
-    "trench_um": 0.19999999999999998,
+    "trench_um": 0.2,
     "t_ox_nm": 300.0,
     "outer_factor": 1.0,
+    "h_bottom": null,
     "trench_sheet_ratio": 0.007034,
     "trench_loss_ratio": 0.3433,
     "inside_change_over_signal": 0.1449,
@@ -4243,26 +6746,26 @@
      {
       "T_K": 6.7,
       "minus_v": {
-       "beside_bridge_beyond_nA": 0.1619,
-       "beside_bridge_in_trench_nA": 0.03867,
+       "beside_bridge_beyond_nA": 0.1572,
+       "beside_bridge_in_trench_nA": 0.1046,
        "far_nA": 0.1228
       },
       "plus_v": {
-       "beside_bridge_beyond_nA": 0.131,
-       "beside_bridge_in_trench_nA": 0.1817,
+       "beside_bridge_beyond_nA": 0.1393,
+       "beside_bridge_in_trench_nA": 0.1052,
        "far_nA": 0.1039
       }
      },
      {
       "T_K": 7.35,
       "minus_v": {
-       "beside_bridge_beyond_nA": 0.2761,
-       "beside_bridge_in_trench_nA": 0.1482,
+       "beside_bridge_beyond_nA": 0.2733,
+       "beside_bridge_in_trench_nA": 0.1834,
        "far_nA": 0.2089
       },
       "plus_v": {
-       "beside_bridge_beyond_nA": 0.2353,
-       "beside_bridge_in_trench_nA": 0.2171,
+       "beside_bridge_beyond_nA": 0.2397,
+       "beside_bridge_in_trench_nA": 0.1827,
        "far_nA": 0.1763
       }
      },
@@ -4270,12 +6773,12 @@
       "T_K": 7.79,
       "minus_v": {
        "beside_bridge_beyond_nA": 0.4456,
-       "beside_bridge_in_trench_nA": 0.2382,
+       "beside_bridge_in_trench_nA": 0.295,
        "far_nA": 0.35
       },
       "plus_v": {
-       "beside_bridge_beyond_nA": 0.4076,
-       "beside_bridge_in_trench_nA": 0.3529,
+       "beside_bridge_beyond_nA": 0.4105,
+       "beside_bridge_in_trench_nA": 0.2943,
        "far_nA": 0.2889
       }
      },
@@ -4300,7 +6803,7 @@
        "far_nA": 0.347
       },
       "plus_v": {
-       "beside_bridge_beyond_nA": 0.3562,
+       "beside_bridge_beyond_nA": 0.3531,
        "beside_bridge_in_trench_nA": 0.2486,
        "far_nA": 0.297
       }
@@ -4308,12 +6811,12 @@
      {
       "T_K": 8.33,
       "minus_v": {
-       "beside_bridge_beyond_nA": 0.09231,
+       "beside_bridge_beyond_nA": 0.09305,
        "beside_bridge_in_trench_nA": 0.0587,
        "far_nA": 0.08498
       },
       "plus_v": {
-       "beside_bridge_beyond_nA": 0.08322,
+       "beside_bridge_beyond_nA": 0.08253,
        "beside_bridge_in_trench_nA": 0.05791,
        "far_nA": 0.0704
       }
@@ -4337,9 +6840,10 @@
     "film": "M6-M8 film",
     "healing_um": 0.862,
     "set": "upper end for this film",
-    "trench_um": 0.09999999999999999,
+    "trench_um": 0.1,
     "t_ox_nm": 300.0,
     "outer_factor": 0.3,
+    "h_bottom": null,
     "trench_sheet_ratio": 0.004532,
     "trench_loss_ratio": 0.459,
     "inside_change_over_signal": 0.1493,
@@ -4347,26 +6851,26 @@
      {
       "T_K": 6.7,
       "minus_v": {
-       "beside_bridge_beyond_nA": 0.2456,
-       "beside_bridge_in_trench_nA": 0.3104,
+       "beside_bridge_beyond_nA": 0.2304,
+       "beside_bridge_in_trench_nA": 0.4415,
        "far_nA": 0.1698
       },
       "plus_v": {
-       "beside_bridge_beyond_nA": 0.1628,
-       "beside_bridge_in_trench_nA": 0.399,
+       "beside_bridge_beyond_nA": 0.1857,
+       "beside_bridge_in_trench_nA": 0.4516,
        "far_nA": 0.1216
       }
      },
      {
       "T_K": 7.35,
       "minus_v": {
-       "beside_bridge_beyond_nA": 0.4134,
-       "beside_bridge_in_trench_nA": 0.7411,
+       "beside_bridge_beyond_nA": 0.4047,
+       "beside_bridge_in_trench_nA": 0.7854,
        "far_nA": 0.2896
       },
       "plus_v": {
-       "beside_bridge_beyond_nA": 0.3097,
-       "beside_bridge_in_trench_nA": 0.7864,
+       "beside_bridge_beyond_nA": 0.322,
+       "beside_bridge_in_trench_nA": 0.7939,
        "far_nA": 0.2063
       }
      },
@@ -4374,12 +6878,12 @@
       "T_K": 7.79,
       "minus_v": {
        "beside_bridge_beyond_nA": 0.6484,
-       "beside_bridge_in_trench_nA": 1.164,
+       "beside_bridge_in_trench_nA": 1.235,
        "far_nA": 0.4823
       },
       "plus_v": {
-       "beside_bridge_beyond_nA": 0.5611,
-       "beside_bridge_in_trench_nA": 1.229,
+       "beside_bridge_beyond_nA": 0.569,
+       "beside_bridge_in_trench_nA": 1.238,
        "far_nA": 0.3438
       }
      },
@@ -4404,7 +6908,7 @@
        "far_nA": 0.4667
       },
       "plus_v": {
-       "beside_bridge_beyond_nA": 0.4473,
+       "beside_bridge_beyond_nA": 0.4383,
        "beside_bridge_in_trench_nA": 0.9717,
        "far_nA": 0.3469
       }
@@ -4412,12 +6916,12 @@
      {
       "T_K": 8.33,
       "minus_v": {
-       "beside_bridge_beyond_nA": 0.123,
+       "beside_bridge_beyond_nA": 0.1253,
        "beside_bridge_in_trench_nA": 0.2235,
        "far_nA": 0.1136
       },
       "plus_v": {
-       "beside_bridge_beyond_nA": 0.1037,
+       "beside_bridge_beyond_nA": 0.1016,
        "beside_bridge_in_trench_nA": 0.2249,
        "far_nA": 0.08208
       }
@@ -4436,15 +6940,128 @@
       }
      }
     ]
+   },
+   {
+    "film": "M6-M8 film",
+    "healing_um": 0.862,
+    "set": "trench 0.3 um, oxide 300 nm, outer x0.3",
+    "trench_um": 0.3,
+    "t_ox_nm": 300.0,
+    "outer_factor": 0.3,
+    "h_bottom": null,
+    "trench_sheet_ratio": 0.007851,
+    "trench_loss_ratio": 0.3343,
+    "inside_change_over_signal": 0.1429,
+    "frames": [
+     {
+      "T_K": 6.7,
+      "minus_v": {
+       "beside_bridge_beyond_nA": 0.1201,
+       "beside_bridge_in_trench_nA": 0.004871,
+       "far_nA": 0.08817
+      },
+      "plus_v": {
+       "beside_bridge_beyond_nA": 0.09701,
+       "beside_bridge_in_trench_nA": 0.00499,
+       "far_nA": 0.06267
+      }
+     },
+     {
+      "T_K": 7.35,
+      "minus_v": {
+       "beside_bridge_beyond_nA": 0.2119,
+       "beside_bridge_in_trench_nA": 0.008671,
+       "far_nA": 0.1507
+      },
+      "plus_v": {
+       "beside_bridge_beyond_nA": 0.1688,
+       "beside_bridge_in_trench_nA": 0.008778,
+       "far_nA": 0.1065
+      }
+     },
+     {
+      "T_K": 7.79,
+      "minus_v": {
+       "beside_bridge_beyond_nA": 0.3375,
+       "beside_bridge_in_trench_nA": 0.01362,
+       "far_nA": 0.2503
+      },
+      "plus_v": {
+       "beside_bridge_beyond_nA": 0.2967,
+       "beside_bridge_in_trench_nA": 0.01402,
+       "far_nA": 0.1768
+      }
+     },
+     {
+      "T_K": 8.01,
+      "minus_v": {
+       "beside_bridge_beyond_nA": 0.1424,
+       "beside_bridge_in_trench_nA": 0.005646,
+       "far_nA": 0.114
+      },
+      "plus_v": {
+       "beside_bridge_beyond_nA": 0.1148,
+       "beside_bridge_in_trench_nA": 0.005708,
+       "far_nA": 0.08113
+      }
+     },
+     {
+      "T_K": 8.25,
+      "minus_v": {
+       "beside_bridge_beyond_nA": 0.2755,
+       "beside_bridge_in_trench_nA": 0.01062,
+       "far_nA": 0.2405
+      },
+      "plus_v": {
+       "beside_bridge_beyond_nA": 0.2247,
+       "beside_bridge_in_trench_nA": 0.01074,
+       "far_nA": 0.1781
+      }
+     },
+     {
+      "T_K": 8.33,
+      "minus_v": {
+       "beside_bridge_beyond_nA": 0.06408,
+       "beside_bridge_in_trench_nA": 0.002467,
+       "far_nA": 0.05856
+      },
+      "plus_v": {
+       "beside_bridge_beyond_nA": 0.0521,
+       "beside_bridge_in_trench_nA": 0.002486,
+       "far_nA": 0.04213
+      }
+     },
+     {
+      "T_K": 8.48,
+      "minus_v": {
+       "beside_bridge_beyond_nA": 0.00185,
+       "beside_bridge_in_trench_nA": 8.871e-05,
+       "far_nA": 0.001483
+      },
+      "plus_v": {
+       "beside_bridge_beyond_nA": 0.001824,
+       "beside_bridge_in_trench_nA": 8.998e-05,
+       "far_nA": 0.001361
+      }
+     }
+    ]
    }
   ],
-  "factorisation_with_all_cells": {
-   "unknowns": 61750.0,
-   "device_cells": 26630.0,
-   "factor_seconds": 269.6,
-   "factor_nonzeros_million": 203.0,
-   "peak_memory_GB": 5.435,
-   "memory_before_GB": 0.5062
+  "factorisation": {
+   "all_cells": {
+    "unknowns": 61750.0,
+    "factor_seconds": 286.9,
+    "factor_nonzeros_million": 203.0,
+    "peak_memory_GB": 4.952,
+    "memory_before_GB": 0.4372
+   },
+   "device_cells_only": {
+    "unknowns": 26630.0,
+    "factor_seconds": 55.46,
+    "factor_nonzeros_million": 54.93,
+    "peak_memory_GB": 1.443,
+    "memory_before_GB": 0.4374
+   }
   },
   "a": {
    "rows": [
@@ -4452,262 +7069,482 @@
      "T_K": 6.7,
      "side": "minus_v",
      "observed_nA": 0.2682,
-     "standard_error_nA": 0.1697,
+     "standard_error_nA": 0.1728,
      "testable": false,
      "predicted_nA": {
-      "paper_film (M2-M5) / baseline": 0.07057,
-      "paper_film (M2-M5) / upper end of the plausible range": 0.3445,
-      "M6-M8 film / baseline trench and oxide": 0.1619,
-      "M6-M8 film / upper end for this film": 0.2456
+      "paper_film (M2-M5) / baseline": 0.0694,
+      "paper_film (M2-M5) / upper end of the plausible range": 0.3312,
+      "paper_film (M2-M5) / trench 0.3 um, oxide 500 nm, outer x0.3": 0.2311,
+      "paper_film (M2-M5) / trench 0.4 um, oxide 500 nm, outer x0.3": 0.1972,
+      "paper_film (M2-M5) / trench 0.3 um, oxide 500 nm": 0.2099,
+      "paper_film (M2-M5) / trench 0.3 um, oxide 300 nm, oxide-silicon interface 3e5": 0.3542,
+      "M6-M8 film / baseline trench and oxide": 0.1572,
+      "M6-M8 film / upper end for this film": 0.2304,
+      "M6-M8 film / trench 0.3 um, oxide 300 nm, outer x0.3": 0.1201
      },
      "predicted_in_trench_nA": {
-      "paper_film (M2-M5) / baseline": 0.02777,
-      "paper_film (M2-M5) / upper end of the plausible range": 0.3408,
-      "M6-M8 film / baseline trench and oxide": 0.03867,
-      "M6-M8 film / upper end for this film": 0.3104
+      "paper_film (M2-M5) / baseline": 0.04102,
+      "paper_film (M2-M5) / upper end of the plausible range": 0.4993,
+      "paper_film (M2-M5) / trench 0.3 um, oxide 500 nm, outer x0.3": 0.007968,
+      "paper_film (M2-M5) / trench 0.4 um, oxide 500 nm, outer x0.3": 4.23e-15,
+      "paper_film (M2-M5) / trench 0.3 um, oxide 500 nm": 0.006155,
+      "paper_film (M2-M5) / trench 0.3 um, oxide 300 nm, oxide-silicon interface 3e5": 0.01038,
+      "M6-M8 film / baseline trench and oxide": 0.1046,
+      "M6-M8 film / upper end for this film": 0.4415,
+      "M6-M8 film / trench 0.3 um, oxide 300 nm, outer x0.3": 0.004871
      },
-     "predicted_maximum_nA": 0.3445
+     "predicted_maximum_nA": 0.3542
     },
     {
      "T_K": 6.7,
      "side": "plus_v",
      "observed_nA": 0.1373,
-     "standard_error_nA": 0.1551,
+     "standard_error_nA": 0.1545,
      "testable": false,
      "predicted_nA": {
-      "paper_film (M2-M5) / baseline": 0.06119,
-      "paper_film (M2-M5) / upper end of the plausible range": 0.2638,
-      "M6-M8 film / baseline trench and oxide": 0.131,
-      "M6-M8 film / upper end for this film": 0.1628
+      "paper_film (M2-M5) / baseline": 0.0633,
+      "paper_film (M2-M5) / upper end of the plausible range": 0.286,
+      "paper_film (M2-M5) / trench 0.3 um, oxide 500 nm, outer x0.3": 0.1992,
+      "paper_film (M2-M5) / trench 0.4 um, oxide 500 nm, outer x0.3": 0.1697,
+      "paper_film (M2-M5) / trench 0.3 um, oxide 500 nm": 0.1911,
+      "paper_film (M2-M5) / trench 0.3 um, oxide 300 nm, oxide-silicon interface 3e5": 0.3233,
+      "M6-M8 film / baseline trench and oxide": 0.1393,
+      "M6-M8 film / upper end for this film": 0.1857,
+      "M6-M8 film / trench 0.3 um, oxide 300 nm, outer x0.3": 0.09701
      },
      "predicted_in_trench_nA": {
-      "paper_film (M2-M5) / baseline": 0.07078,
-      "paper_film (M2-M5) / upper end of the plausible range": 0.4696,
-      "M6-M8 film / baseline trench and oxide": 0.1817,
-      "M6-M8 film / upper end for this film": 0.399
+      "paper_film (M2-M5) / baseline": 0.04036,
+      "paper_film (M2-M5) / upper end of the plausible range": 0.5056,
+      "paper_film (M2-M5) / trench 0.3 um, oxide 500 nm, outer x0.3": 0.008047,
+      "paper_film (M2-M5) / trench 0.4 um, oxide 500 nm, outer x0.3": 4.311e-15,
+      "paper_film (M2-M5) / trench 0.3 um, oxide 500 nm": 0.006034,
+      "paper_film (M2-M5) / trench 0.3 um, oxide 300 nm, oxide-silicon interface 3e5": 0.0102,
+      "M6-M8 film / baseline trench and oxide": 0.1052,
+      "M6-M8 film / upper end for this film": 0.4516,
+      "M6-M8 film / trench 0.3 um, oxide 300 nm, outer x0.3": 0.00499
      },
-     "predicted_maximum_nA": 0.2638
+     "predicted_maximum_nA": 0.3233
     },
     {
      "T_K": 7.35,
      "side": "minus_v",
      "observed_nA": 0.8642,
-     "standard_error_nA": 0.2277,
+     "standard_error_nA": 0.2357,
      "testable": true,
      "predicted_nA": {
-      "paper_film (M2-M5) / baseline": 0.1201,
-      "paper_film (M2-M5) / upper end of the plausible range": 0.5849,
-      "M6-M8 film / baseline trench and oxide": 0.2761,
-      "M6-M8 film / upper end for this film": 0.4134
+      "paper_film (M2-M5) / baseline": 0.1194,
+      "paper_film (M2-M5) / upper end of the plausible range": 0.5772,
+      "paper_film (M2-M5) / trench 0.3 um, oxide 500 nm, outer x0.3": 0.4043,
+      "paper_film (M2-M5) / trench 0.4 um, oxide 500 nm, outer x0.3": 0.3455,
+      "paper_film (M2-M5) / trench 0.3 um, oxide 500 nm": 0.3619,
+      "paper_film (M2-M5) / trench 0.3 um, oxide 300 nm, oxide-silicon interface 3e5": 0.611,
+      "M6-M8 film / baseline trench and oxide": 0.2733,
+      "M6-M8 film / upper end for this film": 0.4047,
+      "M6-M8 film / trench 0.3 um, oxide 300 nm, outer x0.3": 0.2119
      },
      "predicted_in_trench_nA": {
-      "paper_film (M2-M5) / baseline": 0.05719,
-      "paper_film (M2-M5) / upper end of the plausible range": 0.8247,
-      "M6-M8 film / baseline trench and oxide": 0.1482,
-      "M6-M8 film / upper end for this film": 0.7411
+      "paper_film (M2-M5) / baseline": 0.07106,
+      "paper_film (M2-M5) / upper end of the plausible range": 0.8805,
+      "paper_film (M2-M5) / trench 0.3 um, oxide 500 nm, outer x0.3": 0.01406,
+      "paper_film (M2-M5) / trench 0.4 um, oxide 500 nm, outer x0.3": 7.775e-15,
+      "paper_film (M2-M5) / trench 0.3 um, oxide 500 nm": 0.01067,
+      "paper_film (M2-M5) / trench 0.3 um, oxide 300 nm, oxide-silicon interface 3e5": 0.01802,
+      "M6-M8 film / baseline trench and oxide": 0.1834,
+      "M6-M8 film / upper end for this film": 0.7854,
+      "M6-M8 film / trench 0.3 um, oxide 300 nm, outer x0.3": 0.008671
      },
-     "predicted_maximum_nA": 0.5849,
-     "within_factor_two": true,
-     "passes_gate": true
+     "predicted_maximum_nA": 0.611,
+     "passes_gate": true,
+     "cases_right_size": [
+      "paper_film (M2-M5) / upper end of the plausible range",
+      "paper_film (M2-M5) / trench 0.3 um, oxide 300 nm, oxide-silicon interface 3e5"
+     ],
+     "cases_right_size_and_shape": [
+      "paper_film (M2-M5) / trench 0.3 um, oxide 300 nm, oxide-silicon interface 3e5"
+     ],
+     "cases_right_size_and_shape_zero_corrected": [
+      "paper_film (M2-M5) / trench 0.3 um, oxide 300 nm, oxide-silicon interface 3e5"
+     ],
+     "minimum_then_rise_seen": false,
+     "explained": false,
+     "explained_zero_corrected": false
     },
     {
      "T_K": 7.35,
      "side": "plus_v",
      "observed_nA": 0.7061,
-     "standard_error_nA": 0.2067,
+     "standard_error_nA": 0.208,
      "testable": true,
      "predicted_nA": {
-      "paper_film (M2-M5) / baseline": 0.107,
-      "paper_film (M2-M5) / upper end of the plausible range": 0.4809,
-      "M6-M8 film / baseline trench and oxide": 0.2353,
-      "M6-M8 film / upper end for this film": 0.3097
+      "paper_film (M2-M5) / baseline": 0.1081,
+      "paper_film (M2-M5) / upper end of the plausible range": 0.4927,
+      "paper_film (M2-M5) / trench 0.3 um, oxide 500 nm, outer x0.3": 0.3444,
+      "paper_film (M2-M5) / trench 0.4 um, oxide 500 nm, outer x0.3": 0.2937,
+      "paper_film (M2-M5) / trench 0.3 um, oxide 500 nm": 0.3265,
+      "paper_film (M2-M5) / trench 0.3 um, oxide 300 nm, oxide-silicon interface 3e5": 0.5521,
+      "M6-M8 film / baseline trench and oxide": 0.2397,
+      "M6-M8 film / upper end for this film": 0.322,
+      "M6-M8 film / trench 0.3 um, oxide 300 nm, outer x0.3": 0.1688
      },
      "predicted_in_trench_nA": {
-      "paper_film (M2-M5) / baseline": 0.08282,
-      "paper_film (M2-M5) / upper end of the plausible range": 0.8841,
-      "M6-M8 film / baseline trench and oxide": 0.2171,
-      "M6-M8 film / upper end for this film": 0.7864
+      "paper_film (M2-M5) / baseline": 0.06945,
+      "paper_film (M2-M5) / upper end of the plausible range": 0.8828,
+      "paper_film (M2-M5) / trench 0.3 um, oxide 500 nm, outer x0.3": 0.01406,
+      "paper_film (M2-M5) / trench 0.4 um, oxide 500 nm, outer x0.3": 7.808e-15,
+      "paper_film (M2-M5) / trench 0.3 um, oxide 500 nm": 0.01039,
+      "paper_film (M2-M5) / trench 0.3 um, oxide 300 nm, oxide-silicon interface 3e5": 0.01757,
+      "M6-M8 film / baseline trench and oxide": 0.1827,
+      "M6-M8 film / upper end for this film": 0.7939,
+      "M6-M8 film / trench 0.3 um, oxide 300 nm, outer x0.3": 0.008778
      },
-     "predicted_maximum_nA": 0.4809,
-     "within_factor_two": true,
-     "passes_gate": true
+     "predicted_maximum_nA": 0.5521,
+     "passes_gate": true,
+     "cases_right_size": [
+      "paper_film (M2-M5) / upper end of the plausible range",
+      "paper_film (M2-M5) / trench 0.3 um, oxide 300 nm, oxide-silicon interface 3e5"
+     ],
+     "cases_right_size_and_shape": [
+      "paper_film (M2-M5) / trench 0.3 um, oxide 300 nm, oxide-silicon interface 3e5"
+     ],
+     "cases_right_size_and_shape_zero_corrected": [
+      "paper_film (M2-M5) / trench 0.3 um, oxide 300 nm, oxide-silicon interface 3e5"
+     ],
+     "minimum_then_rise_seen": false,
+     "explained": false,
+     "explained_zero_corrected": false
     },
     {
      "T_K": 7.79,
      "side": "minus_v",
      "observed_nA": 1.928,
-     "standard_error_nA": 0.1945,
+     "standard_error_nA": 0.2063,
      "testable": true,
      "predicted_nA": {
       "paper_film (M2-M5) / baseline": 0.1974,
       "paper_film (M2-M5) / upper end of the plausible range": 0.9355,
+      "paper_film (M2-M5) / trench 0.3 um, oxide 500 nm, outer x0.3": 0.6518,
+      "paper_film (M2-M5) / trench 0.4 um, oxide 500 nm, outer x0.3": 0.5559,
+      "paper_film (M2-M5) / trench 0.3 um, oxide 500 nm": 0.5972,
+      "paper_film (M2-M5) / trench 0.3 um, oxide 300 nm, oxide-silicon interface 3e5": 1.008,
       "M6-M8 film / baseline trench and oxide": 0.4456,
-      "M6-M8 film / upper end for this film": 0.6484
+      "M6-M8 film / upper end for this film": 0.6484,
+      "M6-M8 film / trench 0.3 um, oxide 300 nm, outer x0.3": 0.3375
      },
      "predicted_in_trench_nA": {
-      "paper_film (M2-M5) / baseline": 0.09355,
-      "paper_film (M2-M5) / upper end of the plausible range": 1.312,
-      "M6-M8 film / baseline trench and oxide": 0.2382,
-      "M6-M8 film / upper end for this film": 1.164
+      "paper_film (M2-M5) / baseline": 0.1163,
+      "paper_film (M2-M5) / upper end of the plausible range": 1.402,
+      "paper_film (M2-M5) / trench 0.3 um, oxide 500 nm, outer x0.3": 0.02237,
+      "paper_film (M2-M5) / trench 0.4 um, oxide 500 nm, outer x0.3": 1.165e-14,
+      "paper_film (M2-M5) / trench 0.3 um, oxide 500 nm": 0.01745,
+      "paper_film (M2-M5) / trench 0.3 um, oxide 300 nm, oxide-silicon interface 3e5": 0.02944,
+      "M6-M8 film / baseline trench and oxide": 0.295,
+      "M6-M8 film / upper end for this film": 1.235,
+      "M6-M8 film / trench 0.3 um, oxide 300 nm, outer x0.3": 0.01362
      },
-     "predicted_maximum_nA": 0.9355,
-     "within_factor_two": false,
-     "passes_gate": false
+     "predicted_maximum_nA": 1.008,
+     "passes_gate": true,
+     "cases_right_size": [
+      "paper_film (M2-M5) / trench 0.3 um, oxide 300 nm, oxide-silicon interface 3e5"
+     ],
+     "cases_right_size_and_shape": [
+      "paper_film (M2-M5) / trench 0.3 um, oxide 300 nm, oxide-silicon interface 3e5"
+     ],
+     "cases_right_size_and_shape_zero_corrected": [],
+     "minimum_then_rise_seen": false,
+     "explained": false,
+     "explained_zero_corrected": false
     },
     {
      "T_K": 7.79,
      "side": "plus_v",
      "observed_nA": 0.5992,
-     "standard_error_nA": 0.2129,
+     "standard_error_nA": 0.2033,
      "testable": true,
      "predicted_nA": {
-      "paper_film (M2-M5) / baseline": 0.1829,
-      "paper_film (M2-M5) / upper end of the plausible range": 0.8431,
-      "M6-M8 film / baseline trench and oxide": 0.4076,
-      "M6-M8 film / upper end for this film": 0.5611
+      "paper_film (M2-M5) / baseline": 0.1837,
+      "paper_film (M2-M5) / upper end of the plausible range": 0.8508,
+      "paper_film (M2-M5) / trench 0.3 um, oxide 500 nm, outer x0.3": 0.592,
+      "paper_film (M2-M5) / trench 0.4 um, oxide 500 nm, outer x0.3": 0.5039,
+      "paper_film (M2-M5) / trench 0.3 um, oxide 500 nm": 0.5542,
+      "paper_film (M2-M5) / trench 0.3 um, oxide 300 nm, oxide-silicon interface 3e5": 0.9373,
+      "M6-M8 film / baseline trench and oxide": 0.4105,
+      "M6-M8 film / upper end for this film": 0.569,
+      "M6-M8 film / trench 0.3 um, oxide 300 nm, outer x0.3": 0.2967
      },
      "predicted_in_trench_nA": {
-      "paper_film (M2-M5) / baseline": 0.1371,
-      "paper_film (M2-M5) / upper end of the plausible range": 1.401,
-      "M6-M8 film / baseline trench and oxide": 0.3529,
-      "M6-M8 film / upper end for this film": 1.229
+      "paper_film (M2-M5) / baseline": 0.1139,
+      "paper_film (M2-M5) / upper end of the plausible range": 1.396,
+      "paper_film (M2-M5) / trench 0.3 um, oxide 500 nm, outer x0.3": 0.02273,
+      "paper_film (M2-M5) / trench 0.4 um, oxide 500 nm, outer x0.3": 1.232e-14,
+      "paper_film (M2-M5) / trench 0.3 um, oxide 500 nm": 0.01724,
+      "paper_film (M2-M5) / trench 0.3 um, oxide 300 nm, oxide-silicon interface 3e5": 0.02914,
+      "M6-M8 film / baseline trench and oxide": 0.2943,
+      "M6-M8 film / upper end for this film": 1.238,
+      "M6-M8 film / trench 0.3 um, oxide 300 nm, outer x0.3": 0.01402
      },
-     "predicted_maximum_nA": 0.8431,
-     "within_factor_two": true,
-     "passes_gate": true
+     "predicted_maximum_nA": 0.9373,
+     "passes_gate": true,
+     "cases_right_size": [
+      "paper_film (M2-M5) / upper end of the plausible range",
+      "paper_film (M2-M5) / trench 0.3 um, oxide 500 nm, outer x0.3",
+      "paper_film (M2-M5) / trench 0.4 um, oxide 500 nm, outer x0.3",
+      "paper_film (M2-M5) / trench 0.3 um, oxide 500 nm",
+      "paper_film (M2-M5) / trench 0.3 um, oxide 300 nm, oxide-silicon interface 3e5",
+      "M6-M8 film / baseline trench and oxide",
+      "M6-M8 film / upper end for this film"
+     ],
+     "cases_right_size_and_shape": [
+      "paper_film (M2-M5) / trench 0.3 um, oxide 500 nm, outer x0.3",
+      "paper_film (M2-M5) / trench 0.4 um, oxide 500 nm, outer x0.3",
+      "paper_film (M2-M5) / trench 0.3 um, oxide 500 nm",
+      "paper_film (M2-M5) / trench 0.3 um, oxide 300 nm, oxide-silicon interface 3e5"
+     ],
+     "cases_right_size_and_shape_zero_corrected": [
+      "paper_film (M2-M5) / trench 0.3 um, oxide 500 nm, outer x0.3",
+      "paper_film (M2-M5) / trench 0.4 um, oxide 500 nm, outer x0.3",
+      "paper_film (M2-M5) / trench 0.3 um, oxide 500 nm",
+      "paper_film (M2-M5) / trench 0.3 um, oxide 300 nm, oxide-silicon interface 3e5"
+     ],
+     "minimum_then_rise_seen": true,
+     "explained": true,
+     "explained_zero_corrected": true
     },
     {
      "T_K": 8.01,
      "side": "minus_v",
      "observed_nA": 0.6729,
-     "standard_error_nA": 0.1552,
+     "standard_error_nA": 0.1524,
      "testable": true,
      "predicted_nA": {
       "paper_film (M2-M5) / baseline": 0.08807,
       "paper_film (M2-M5) / upper end of the plausible range": 0.4047,
+      "paper_film (M2-M5) / trench 0.3 um, oxide 500 nm, outer x0.3": 0.2802,
+      "paper_film (M2-M5) / trench 0.4 um, oxide 500 nm, outer x0.3": 0.2384,
+      "paper_film (M2-M5) / trench 0.3 um, oxide 500 nm": 0.2658,
+      "paper_film (M2-M5) / trench 0.3 um, oxide 300 nm, oxide-silicon interface 3e5": 0.4485,
       "M6-M8 film / baseline trench and oxide": 0.1942,
-      "M6-M8 film / upper end for this film": 0.2756
+      "M6-M8 film / upper end for this film": 0.2756,
+      "M6-M8 film / trench 0.3 um, oxide 300 nm, outer x0.3": 0.1424
      },
      "predicted_in_trench_nA": {
       "paper_film (M2-M5) / baseline": 0.05116,
       "paper_film (M2-M5) / upper end of the plausible range": 0.5914,
+      "paper_film (M2-M5) / trench 0.3 um, oxide 500 nm, outer x0.3": 0.009445,
+      "paper_film (M2-M5) / trench 0.4 um, oxide 500 nm, outer x0.3": 4.538e-15,
+      "paper_film (M2-M5) / trench 0.3 um, oxide 500 nm": 0.007675,
+      "paper_film (M2-M5) / trench 0.3 um, oxide 300 nm, oxide-silicon interface 3e5": 0.01293,
       "M6-M8 film / baseline trench and oxide": 0.1263,
-      "M6-M8 film / upper end for this film": 0.5117
+      "M6-M8 film / upper end for this film": 0.5117,
+      "M6-M8 film / trench 0.3 um, oxide 300 nm, outer x0.3": 0.005646
      },
-     "predicted_maximum_nA": 0.4047,
-     "within_factor_two": true,
-     "passes_gate": true
+     "predicted_maximum_nA": 0.4485,
+     "passes_gate": true,
+     "cases_right_size": [
+      "paper_film (M2-M5) / upper end of the plausible range",
+      "paper_film (M2-M5) / trench 0.3 um, oxide 300 nm, oxide-silicon interface 3e5"
+     ],
+     "cases_right_size_and_shape": [
+      "paper_film (M2-M5) / trench 0.3 um, oxide 300 nm, oxide-silicon interface 3e5"
+     ],
+     "cases_right_size_and_shape_zero_corrected": [],
+     "minimum_then_rise_seen": false,
+     "explained": false,
+     "explained_zero_corrected": false
     },
     {
      "T_K": 8.01,
      "side": "plus_v",
      "observed_nA": 0.09287,
-     "standard_error_nA": 0.1107,
+     "standard_error_nA": 0.113,
      "testable": false,
      "predicted_nA": {
       "paper_film (M2-M5) / baseline": 0.08009,
       "paper_film (M2-M5) / upper end of the plausible range": 0.3491,
+      "paper_film (M2-M5) / trench 0.3 um, oxide 500 nm, outer x0.3": 0.2413,
+      "paper_film (M2-M5) / trench 0.4 um, oxide 500 nm, outer x0.3": 0.205,
+      "paper_film (M2-M5) / trench 0.3 um, oxide 500 nm": 0.2413,
+      "paper_film (M2-M5) / trench 0.3 um, oxide 300 nm, oxide-silicon interface 3e5": 0.408,
       "M6-M8 film / baseline trench and oxide": 0.1716,
-      "M6-M8 film / upper end for this film": 0.2218
+      "M6-M8 film / upper end for this film": 0.2218,
+      "M6-M8 film / trench 0.3 um, oxide 300 nm, outer x0.3": 0.1148
      },
      "predicted_in_trench_nA": {
       "paper_film (M2-M5) / baseline": 0.04981,
       "paper_film (M2-M5) / upper end of the plausible range": 0.5917,
+      "paper_film (M2-M5) / trench 0.3 um, oxide 500 nm, outer x0.3": 0.009421,
+      "paper_film (M2-M5) / trench 0.4 um, oxide 500 nm, outer x0.3": 4.536e-15,
+      "paper_film (M2-M5) / trench 0.3 um, oxide 500 nm": 0.007441,
+      "paper_film (M2-M5) / trench 0.3 um, oxide 300 nm, oxide-silicon interface 3e5": 0.01256,
       "M6-M8 film / baseline trench and oxide": 0.1254,
-      "M6-M8 film / upper end for this film": 0.5166
+      "M6-M8 film / upper end for this film": 0.5166,
+      "M6-M8 film / trench 0.3 um, oxide 300 nm, outer x0.3": 0.005708
      },
-     "predicted_maximum_nA": 0.3491
+     "predicted_maximum_nA": 0.408
     },
     {
      "T_K": 8.25,
      "side": "minus_v",
      "observed_nA": 3.647,
-     "standard_error_nA": 0.2131,
+     "standard_error_nA": 0.197,
      "testable": true,
      "predicted_nA": {
       "paper_film (M2-M5) / baseline": 0.1918,
       "paper_film (M2-M5) / upper end of the plausible range": 0.8258,
+      "paper_film (M2-M5) / trench 0.3 um, oxide 500 nm, outer x0.3": 0.5656,
+      "paper_film (M2-M5) / trench 0.4 um, oxide 500 nm, outer x0.3": 0.4795,
+      "paper_film (M2-M5) / trench 0.3 um, oxide 500 nm": 0.5769,
+      "paper_film (M2-M5) / trench 0.3 um, oxide 300 nm, oxide-silicon interface 3e5": 0.9722,
       "M6-M8 film / baseline trench and oxide": 0.3967,
-      "M6-M8 film / upper end for this film": 0.5392
+      "M6-M8 film / upper end for this film": 0.5392,
+      "M6-M8 film / trench 0.3 um, oxide 300 nm, outer x0.3": 0.2755
      },
      "predicted_in_trench_nA": {
       "paper_film (M2-M5) / baseline": 0.1088,
       "paper_film (M2-M5) / upper end of the plausible range": 1.156,
+      "paper_film (M2-M5) / trench 0.3 um, oxide 500 nm, outer x0.3": 0.01848,
+      "paper_film (M2-M5) / trench 0.4 um, oxide 500 nm, outer x0.3": 7.671e-15,
+      "paper_film (M2-M5) / trench 0.3 um, oxide 500 nm": 0.01631,
+      "paper_film (M2-M5) / trench 0.3 um, oxide 300 nm, oxide-silicon interface 3e5": 0.0274,
       "M6-M8 film / baseline trench and oxide": 0.2508,
-      "M6-M8 film / upper end for this film": 0.9627
+      "M6-M8 film / upper end for this film": 0.9627,
+      "M6-M8 film / trench 0.3 um, oxide 300 nm, outer x0.3": 0.01062
      },
-     "predicted_maximum_nA": 0.8258,
-     "within_factor_two": false,
-     "passes_gate": false
+     "predicted_maximum_nA": 0.9722,
+     "passes_gate": false,
+     "cases_right_size": [],
+     "cases_right_size_and_shape": [],
+     "cases_right_size_and_shape_zero_corrected": [],
+     "minimum_then_rise_seen": false,
+     "explained": false,
+     "explained_zero_corrected": false
     },
     {
      "T_K": 8.25,
      "side": "plus_v",
      "observed_nA": 0.3635,
-     "standard_error_nA": 0.1226,
+     "standard_error_nA": 0.1046,
      "testable": true,
      "predicted_nA": {
-      "paper_film (M2-M5) / baseline": 0.1761,
-      "paper_film (M2-M5) / upper end of the plausible range": 0.7281,
-      "M6-M8 film / baseline trench and oxide": 0.3562,
-      "M6-M8 film / upper end for this film": 0.4473
+      "paper_film (M2-M5) / baseline": 0.1754,
+      "paper_film (M2-M5) / upper end of the plausible range": 0.7199,
+      "paper_film (M2-M5) / trench 0.3 um, oxide 500 nm, outer x0.3": 0.4929,
+      "paper_film (M2-M5) / trench 0.4 um, oxide 500 nm, outer x0.3": 0.4175,
+      "paper_film (M2-M5) / trench 0.3 um, oxide 500 nm": 0.527,
+      "paper_film (M2-M5) / trench 0.3 um, oxide 300 nm, oxide-silicon interface 3e5": 0.8907,
+      "M6-M8 film / baseline trench and oxide": 0.3531,
+      "M6-M8 film / upper end for this film": 0.4383,
+      "M6-M8 film / trench 0.3 um, oxide 300 nm, outer x0.3": 0.2247
      },
      "predicted_in_trench_nA": {
       "paper_film (M2-M5) / baseline": 0.1056,
       "paper_film (M2-M5) / upper end of the plausible range": 1.155,
+      "paper_film (M2-M5) / trench 0.3 um, oxide 500 nm, outer x0.3": 0.0184,
+      "paper_film (M2-M5) / trench 0.4 um, oxide 500 nm, outer x0.3": 7.649e-15,
+      "paper_film (M2-M5) / trench 0.3 um, oxide 500 nm": 0.01576,
+      "paper_film (M2-M5) / trench 0.3 um, oxide 300 nm, oxide-silicon interface 3e5": 0.02652,
       "M6-M8 film / baseline trench and oxide": 0.2486,
-      "M6-M8 film / upper end for this film": 0.9717
+      "M6-M8 film / upper end for this film": 0.9717,
+      "M6-M8 film / trench 0.3 um, oxide 300 nm, outer x0.3": 0.01074
      },
-     "predicted_maximum_nA": 0.7281,
-     "within_factor_two": true,
-     "passes_gate": true
+     "predicted_maximum_nA": 0.8907,
+     "passes_gate": true,
+     "cases_right_size": [
+      "paper_film (M2-M5) / upper end of the plausible range",
+      "paper_film (M2-M5) / trench 0.3 um, oxide 500 nm, outer x0.3",
+      "paper_film (M2-M5) / trench 0.4 um, oxide 500 nm, outer x0.3",
+      "paper_film (M2-M5) / trench 0.3 um, oxide 500 nm",
+      "M6-M8 film / baseline trench and oxide",
+      "M6-M8 film / upper end for this film",
+      "M6-M8 film / trench 0.3 um, oxide 300 nm, outer x0.3"
+     ],
+     "cases_right_size_and_shape": [
+      "paper_film (M2-M5) / trench 0.3 um, oxide 500 nm, outer x0.3",
+      "paper_film (M2-M5) / trench 0.4 um, oxide 500 nm, outer x0.3",
+      "paper_film (M2-M5) / trench 0.3 um, oxide 500 nm",
+      "M6-M8 film / trench 0.3 um, oxide 300 nm, outer x0.3"
+     ],
+     "cases_right_size_and_shape_zero_corrected": [
+      "paper_film (M2-M5) / trench 0.3 um, oxide 500 nm, outer x0.3",
+      "paper_film (M2-M5) / trench 0.4 um, oxide 500 nm, outer x0.3",
+      "paper_film (M2-M5) / trench 0.3 um, oxide 500 nm",
+      "paper_film (M2-M5) / trench 0.3 um, oxide 300 nm, oxide-silicon interface 3e5"
+     ],
+     "minimum_then_rise_seen": true,
+     "explained": true,
+     "explained_zero_corrected": true
     },
     {
      "T_K": 8.33,
      "side": "minus_v",
      "observed_nA": 3.503,
-     "standard_error_nA": 0.2042,
+     "standard_error_nA": 0.2223,
      "testable": true,
      "predicted_nA": {
-      "paper_film (M2-M5) / baseline": 0.04627,
-      "paper_film (M2-M5) / upper end of the plausible range": 0.1932,
-      "M6-M8 film / baseline trench and oxide": 0.09231,
-      "M6-M8 film / upper end for this film": 0.123
+      "paper_film (M2-M5) / baseline": 0.04645,
+      "paper_film (M2-M5) / upper end of the plausible range": 0.1953,
+      "paper_film (M2-M5) / trench 0.3 um, oxide 500 nm, outer x0.3": 0.1337,
+      "paper_film (M2-M5) / trench 0.4 um, oxide 500 nm, outer x0.3": 0.1133,
+      "paper_film (M2-M5) / trench 0.3 um, oxide 500 nm": 0.1397,
+      "paper_film (M2-M5) / trench 0.3 um, oxide 300 nm, oxide-silicon interface 3e5": 0.2353,
+      "M6-M8 film / baseline trench and oxide": 0.09305,
+      "M6-M8 film / upper end for this film": 0.1253,
+      "M6-M8 film / trench 0.3 um, oxide 300 nm, outer x0.3": 0.06408
      },
      "predicted_in_trench_nA": {
       "paper_film (M2-M5) / baseline": 0.02621,
       "paper_film (M2-M5) / upper end of the plausible range": 0.2713,
+      "paper_film (M2-M5) / trench 0.3 um, oxide 500 nm, outer x0.3": 0.004347,
+      "paper_film (M2-M5) / trench 0.4 um, oxide 500 nm, outer x0.3": 1.781e-15,
+      "paper_film (M2-M5) / trench 0.3 um, oxide 500 nm": 0.003933,
+      "paper_film (M2-M5) / trench 0.3 um, oxide 300 nm, oxide-silicon interface 3e5": 0.006601,
       "M6-M8 film / baseline trench and oxide": 0.0587,
-      "M6-M8 film / upper end for this film": 0.2235
+      "M6-M8 film / upper end for this film": 0.2235,
+      "M6-M8 film / trench 0.3 um, oxide 300 nm, outer x0.3": 0.002467
      },
-     "predicted_maximum_nA": 0.1932,
-     "within_factor_two": false,
-     "passes_gate": false
+     "predicted_maximum_nA": 0.2353,
+     "passes_gate": false,
+     "cases_right_size": [],
+     "cases_right_size_and_shape": [],
+     "cases_right_size_and_shape_zero_corrected": [],
+     "minimum_then_rise_seen": true,
+     "explained": false,
+     "explained_zero_corrected": false
     },
     {
      "T_K": 8.33,
      "side": "plus_v",
      "observed_nA": -0.1318,
-     "standard_error_nA": 0.1609,
+     "standard_error_nA": 0.1641,
      "testable": false,
      "predicted_nA": {
-      "paper_film (M2-M5) / baseline": 0.0425,
-      "paper_film (M2-M5) / upper end of the plausible range": 0.1719,
-      "M6-M8 film / baseline trench and oxide": 0.08322,
-      "M6-M8 film / upper end for this film": 0.1037
+      "paper_film (M2-M5) / baseline": 0.04233,
+      "paper_film (M2-M5) / upper end of the plausible range": 0.17,
+      "paper_film (M2-M5) / trench 0.3 um, oxide 500 nm, outer x0.3": 0.1163,
+      "paper_film (M2-M5) / trench 0.4 um, oxide 500 nm, outer x0.3": 0.09849,
+      "paper_film (M2-M5) / trench 0.3 um, oxide 500 nm": 0.1271,
+      "paper_film (M2-M5) / trench 0.3 um, oxide 300 nm, oxide-silicon interface 3e5": 0.2147,
+      "M6-M8 film / baseline trench and oxide": 0.08253,
+      "M6-M8 film / upper end for this film": 0.1016,
+      "M6-M8 film / trench 0.3 um, oxide 300 nm, outer x0.3": 0.0521
      },
      "predicted_in_trench_nA": {
       "paper_film (M2-M5) / baseline": 0.0253,
       "paper_film (M2-M5) / upper end of the plausible range": 0.2701,
+      "paper_film (M2-M5) / trench 0.3 um, oxide 500 nm, outer x0.3": 0.00431,
+      "paper_film (M2-M5) / trench 0.4 um, oxide 500 nm, outer x0.3": 1.772e-15,
+      "paper_film (M2-M5) / trench 0.3 um, oxide 500 nm": 0.003777,
+      "paper_film (M2-M5) / trench 0.3 um, oxide 300 nm, oxide-silicon interface 3e5": 0.006349,
       "M6-M8 film / baseline trench and oxide": 0.05791,
-      "M6-M8 film / upper end for this film": 0.2249
+      "M6-M8 film / upper end for this film": 0.2249,
+      "M6-M8 film / trench 0.3 um, oxide 300 nm, outer x0.3": 0.002486
      },
-     "predicted_maximum_nA": 0.1719
+     "predicted_maximum_nA": 0.2147
     }
    ],
    "testable": 8,
-   "within_factor_two": 5,
-   "pass_gate": 5
+   "pass_gate": 6,
+   "explained": 2,
+   "explained_zero_corrected": 2
   }
  }
 }
