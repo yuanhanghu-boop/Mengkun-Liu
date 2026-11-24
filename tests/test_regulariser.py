@@ -93,3 +93,33 @@ def test_measured_pipeline_takes_the_weight_as_an_explicit_setting(small, tmp_pa
     assert np.array_equal(new["internal"]["prior_current"], base["internal"]["prior_current"])
     assert np.allclose(new["internal"]["dec"].p, np.sqrt(base["internal"]["dec"].p), rtol=1e-12, atol=0)
     assert not np.array_equal(new["tc"], base["tc"], equal_nan=True)
+
+
+def _summary(worse_core, worse_roi, regret, long, stress_error, stress_diff):
+    """run_m11.decide 要读的那几个量，三个信噪比取同样的值。"""
+    one = {"minus_q2_mK": {"bridge_core": [0.0, 0.0, worse_core], "roi": [0.0, 0.0, worse_roi]},
+           "rule_minus_truth_picked_mK": {"roi": [regret, 0.0, 0.0], "bridge_core": [regret, 0.0, 0.0]}, "long_or_fallback_fraction": long}
+    stress = {"tc_rmse_mK": {"taper_in": [stress_error, 1.0]}, "minus_q2_mK": {"taper_in": stress_diff}}
+    return {"sel_orig": {s: one for s in ("10", "30", "100")}, "sel_stress": {"30": stress}}
+
+
+def test_selection_rule_follows_the_three_written_steps():
+    """M11 的三步：不够格的不选；够格的里取压力分布上误差最小的；它与 |j|² 的差的区间没有整个在 0 以下就保留 |j|²。"""
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+    import run_m11
+
+    base = _summary(0.0, 0.0, 0.5, 0.0, 23.0, [0.0, 0.0, 0.0])
+    good = _summary(0.5, 1.0, 0.5, 0.05, 20.0, [-3.0, -4.0, -2.0])
+    better = _summary(0.5, 1.0, 0.5, 0.05, 19.0, [-4.0, -5.0, -3.0])
+    unclear = _summary(0.5, 1.0, 0.5, 0.05, 22.0, [-1.0, -2.5, 0.5])
+    for bad in (_summary(1.2, 1.0, 0.5, 0.0, 10.0, [-9.0, -9.5, -8.0]), _summary(0.5, 2.5, 0.5, 0.0, 10.0, [-9.0, -9.5, -8.0]),
+                _summary(0.5, 1.0, 3.5, 0.0, 10.0, [-9.0, -9.5, -8.0]), _summary(0.5, 1.0, 0.5, 0.16, 10.0, [-9.0, -9.5, -8.0])):
+        d = run_m11.decide({"2": base, "1": bad, "0.5": bad, "0": bad})
+        assert d["chosen"] == 2.0 and d["best_admissible"] is None and not d["admissible"]["1"]["passed"]
+    d = run_m11.decide({"2": base, "1": good, "0.5": better, "0": unclear})
+    assert d["chosen"] == 0.5 and d["best_admissible"] == 0.5 and all(d["admissible"][q]["passed"] for q in ("1", "0.5", "0"))
+    assert run_m11.decide({"2": base, "1": unclear, "0.5": unclear, "0": unclear})["chosen"] == 2.0       # 区间含 0
+    odd = _summary(0.5, 1.0, 0.5, 0.05, 22.0, [-0.5, 0.2, 0.9])                                             # 点估计为负但整个区间在 0 以上
+    assert run_m11.decide({"2": base, "1": odd, "0.5": odd, "0": odd})["chosen"] == 2.0
