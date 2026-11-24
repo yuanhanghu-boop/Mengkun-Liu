@@ -912,8 +912,8 @@ def stage_emulate(f: Frames, simple, model, seed=2, log=print, quick=False):
     def one(name, stack, how):
         t0 = time.time()
         scan = with_stack(f.scan, stack)
-        if how is None:
-            res = ms.analyze(scan, keep=True)
+        if how is None:                                                 # 照 M8 的原样分析（默认的针尖核和热化长度估计）；权重跟着 --prior-power
+            res = ms.analyze(scan, keep=True, **({} if PRIOR_POWER == 2.0 else {"settings": {"prior_power": PRIOR_POWER}}))
         elif how == "flat":
             with flat_prior():
                 res = analyse(scan, healing=PRIMARY["healing"], cutoff=PRIMARY["cutoff"])

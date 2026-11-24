@@ -16,6 +16,7 @@
 | M8 真实数据接口（第二阶段） | 见 `reports/wp4_measured.md`、数据交付说明 `reports/wp4_data_delivery.md`（只有合成数据和数字化的论文图，没有实测数据） |
 | M9 论文 Fig. 2(a) 的定性检验（第二阶段） | 见 `reports/wp4_fig2a_check.md`（数字化的论文图，只作定性判断）；第二阶段的总结在 `reports/phase2_summary.md` |
 | M10 沟槽和轮廓外的膜能解释多少（第三阶段，设计见 `docs/phase3_plan.md`） | 见 `reports/wp1_trench.md`（模型参数全部 ASSUMED；与数字化的论文图比，只作定性判断） |
+| M11 正则化的权重（第三阶段） | 见 `reports/wp4_regulariser.md`（合成数据；没有候选通过全部验收，默认的权重仍是 \|j\|²；第三阶段的结果都在 `reports/phase3/`、`figures/phase3/`） |
 
 M1 的材料参数和 R(T) 都是 `ASSUMED`。M2 改用论文图数字化的 R(T) 和器件轮廓（`data/digitized/`，不是原始数据），热学参数仍是 `ASSUMED`。结果只能看趋势，不能当作定量预测。出处见 `docs/assumptions.md`，文献清单见 `docs/references.md`。WP3 的数字用的是占位的针尖模型，并以论文的红外实验为锚点，不确定度是量级的。2026-11-21 按 Henry 的决定改了三处参数并重跑（`docs/decisions.md` D82）：Fig. 2 器件的窄桥长 1.2 → 1.30 μm（M2–M8）；整片膜用桥区台阶校准的方块电阻 1.29 Ω，不再用拟合出的 0.26 Ω（它在文献范围之外）；M2–M5 的薄膜到衬底传热系数取文献经验值的上限 1×10⁵ W/(m²·K)。改动前的版本在提交 `2290549`。M5 的电路寄生参数（回路电感、引线电感和电阻）都是 `ASSUMED` 的量级；台架分析脚本附带的演示用的是模型生成的数据，不是测量结果。M6 的反演全部在 WP1 模型生成的合成数据上评估，随机 Tc 图和噪声的分布都是 `ASSUMED`，指标不能当作真实数据上的预期。
 
@@ -184,6 +185,17 @@ python scripts/run_m10.py gate
 python scripts/run_m10.py layer
 python scripts/run_m10.py tables > reports/m10_tables.md
 python scripts/run_m10.py figure
+```
+
+M11：正则化的权重 p = |j|^q 的比较（合成数据；数据没有就自动生成，存在被忽略的 `data/wp4/m11_*.npz`）。`select` 约 18 分钟，`test` 约 33 分钟；`test` 要在 `select` 的选择记进决策记录以后才跑。默认的权重不变；别的权重只能用 `--prior-power q --out 目录` 显式地选（`run_m7.py`、`run_m8.py`、`run_m9.py` 都有这两个选项，q 不是 2 时不给 `--out` 会拒绝运行）：
+
+```bash
+python scripts/run_m11.py select
+python scripts/run_m11.py test
+python scripts/run_m11.py tables > reports/phase3/m11_tables.md
+python scripts/run_m11.py diag > reports/phase3/m11_diag.md
+python scripts/run_m11.py figure
+python scripts/run_m9.py model --prior-power 1 --out reports/phase3/m9_q1     # 选定的权重下的回归，结果另放
 ```
 
 分析 PTC 台架数据（步骤和数据格式见 `reports/wp2_bench_test_plan.md`）。`--demo` 用模型生成的数据走一遍流程，不留文件；加 `--keep 目录` 把示例文件、图和结果留下来看格式：

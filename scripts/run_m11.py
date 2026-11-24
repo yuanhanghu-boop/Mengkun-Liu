@@ -12,6 +12,8 @@
                                      要先跑 select；选择记进 docs/decisions.md 以后才跑这一步
   python scripts/run_m11.py tables   两个结果文件里的数排成表格（Markdown，打印到屏幕）
   python scripts/run_m11.py figure   画 figures/phase3/m11_regulariser.png
+  python scripts/run_m11.py diag     事后的诊断（Markdown，打印到屏幕；看了测试集的结果以后加的，不参加选择和验收）：各截止长度固定时的误差、
+                                     信噪比 10 时差别来自哪些样本。读 data/wp4/m11_cache/ 里测试集的逐样本结果，要先跑过 test
   加 --quick：每组 8 个样本，结果写到 data/wp4/quick/，只为走通流程和量时间。
   加 --resume：每个条件算完都存在 data/wp4/m11_cache/ 里；中途断了，加这个选项重跑时已算完的条件直接读（代码改过就不要用）。
 只用本机 CPU（4 个进程）；不需要 PyTorch。默认的权重（|j|²）和入库的 M1–M9 结果都不动。
@@ -362,6 +364,33 @@ def stage_tables():
             print()
 
 
+def stage_diag():
+    """事后的诊断：q = 1 与 |j|² 在测试集上，各截止长度固定时的误差；规则选长的样本各有多少、去掉它们以后的差。"""
+    load = lambda name, q, snr: pickle.loads((CACHE / f"{name}_q{q:g}_snr{snr:g}.pkl").read_bytes())
+    title = {"test_orig": "测试集，原来的分布", "test_stress": "测试集，压力分布"}
+    names = {"bridge_core": "窄桥内部", "bridge_ends": "窄桥两端", "taper_in": "展宽段内部", "roi": "评估窗口"}
+    print("事后的诊断（看了测试集的结果以后做的，只为解释，不参加选择和验收）。\n")
+    for name in ("test_orig", "test_stress"):
+        print(f"## {title[name]}：每个截止长度固定时的背景 Tc 误差 (mK)\n")
+        print("| 信噪比 | 区域 | q | " + " | ".join(f"{c * 1e9:.0f} nm" for c in CUT) + " |\n| --- | --- | --- | " + " | ".join("---" for _ in CUT) + " |")
+        recs = {(q, snr): load(name, q, snr) for q in (2.0, 1.0) for snr in SNRS}
+        for snr in SNRS:
+            for reg in names:
+                for q in (2.0, 1.0):
+                    row = [1e3 * m7.tally_of(recs[q, snr], "white", lambda r, k=k: k).rmse(reg + "_background") for k in range(len(CUT))]
+                    print(f"| {snr:g} | {names[reg]} | {q:g} | " + " | ".join(f"{v:.1f}" for v in row) + " |")
+        print(f"\n## {title[name]}：规则选到 290 nm 以上的样本，和去掉它们以后评估窗口的误差 (mK)\n")
+        print("| 信噪比 | q = 1 选长的 | \\|j\\|² 选长的 | 两者都选长的 | 去掉这些样本以后：q = 1 | \\|j\\|² | 全部样本：q = 1 | \\|j\\|² |\n| --- | --- | --- | --- | --- | --- | --- | --- |")
+        for snr in SNRS:
+            r1, r2 = recs[1.0, snr], recs[2.0, snr]
+            long1, long2 = (np.array([m7.rule(r) for r in rr]) >= LONG_FROM for rr in (r1, r2))
+            t1, t2 = m7.tally_of(r1, "white", m7.rule), m7.tally_of(r2, "white", m7.rule)
+            sub = lambda t, sel: 1e3 * np.sqrt(t.col("sq_roi_background")[sel].sum() / t.col("n_roi_background")[sel].sum())
+            keep = ~(long1 | long2)
+            print(f"| {snr:g} | {long1.sum()} | {long2.sum()} | {(long1 & long2).sum()} | {sub(t1, keep):.1f} | {sub(t2, keep):.1f} | {sub(t1, slice(None)):.1f} | {sub(t2, slice(None)):.1f} |")
+        print()
+
+
 def stage_figure():
     """四幅：两种分布上各区域的 Tc 误差（信噪比 30）；展宽段内部的残差；负值的份额。优先用测试集，没有就用选择集。"""
     path = OUT_REP / "m11_test.json"
@@ -383,17 +412,17 @@ def stage_figure():
         ax.set_title(f"SYNTHETIC, {label}, SNR 30", fontsize=10)
         ax.legend(fontsize=8)
     x = np.arange(len(SNRS))
-    for ax, key, sub, title, limit, log in ((axes[1, 0], "residual_over_sigma", "wide", "taper-interior residual / known noise sigma", RESID_LIMIT, False),
-                                            (axes[1, 1], "negative_fraction", "film", "negative share of the recovered sensitivity", NEG_LIMIT, True)):
+    for ax, key, sub, title, limit, scale in ((axes[1, 0], "residual_over_sigma", "wide", "taper-interior residual / known noise sigma", RESID_LIMIT, 1.0),
+                                              (axes[1, 1], "negative_fraction", "film", "negative share of the recovered sensitivity (%)", NEG_LIMIT, 100.0)):
         for name, style in ((pre + "_orig", "--"), (pre + "_stress", "-")):
             for q in qs:
-                v = np.array([cand[q][name][f"{s:g}"][key][sub] for s in SNRS])
+                v = scale * np.array([cand[q][name][f"{s:g}"][key][sub] for s in SNRS])
                 ax.errorbar(x + 0.04 * (qs.index(q) - 1.5) + (0.02 if style == "-" else -0.02), v[:, 0], yerr=[v[:, 0] - v[:, 1], v[:, 2] - v[:, 0]],
                             color=colours[q], ls=style, marker="o", ms=4, capsize=2, label=f"p = |j|^{q}" if style == "-" else None)
-        ax.axhline(limit, color="k", lw=0.8, ls=":")
+        ax.axhline(scale * limit, color="k", lw=0.8, ls=":")
         ax.set_xticks(x, [f"SNR {s:g}" for s in SNRS])
-        if log:
-            ax.set_yscale("symlog", linthresh=1e-3)                    # 份额可能正好是 0
+        if scale != 1.0:
+            ax.set_ylim(0, None)
         ax.set_title(f"SYNTHETIC, {title}\nsolid: stress, dashed: original; median over samples, bars 25-75 %; dotted: pre-set limit", fontsize=9)
         ax.legend(fontsize=8)
     fig.tight_layout()
@@ -412,6 +441,8 @@ if __name__ == "__main__":
         stage_tables()
     elif STAGE == "figure":
         stage_figure()
+    elif STAGE == "diag":
+        stage_diag()
     else:
         raise SystemExit(f"不认识的阶段：{STAGE}")
     if STAGE in ("select", "test"):
