@@ -1,0 +1,1064 @@
+{
+  "note": "合成数据（SYNTHETIC）。确认集：M7 的 100 个新种子样本的前 n 个，没有用来调过任何东西",
+  "demo": {
+    "n": 40,
+    "cases": {
+      "original": {
+        "10": {
+          "error_mK": {
+            "roi": [
+              24.98,
+              1.732
+            ],
+            "bridge_core": [
+              12.95,
+              0.9605
+            ],
+            "bridge_ends": [
+              31.15,
+              2.869
+            ],
+            "taper": [
+              25.84,
+              1.867
+            ]
+          },
+          "minus_original_mK": {
+            "roi": [
+              0.0,
+              0.0
+            ],
+            "bridge_core": [
+              0.0,
+              0.0
+            ],
+            "bridge_ends": [
+              0.0,
+              0.0
+            ],
+            "taper": [
+              0.0,
+              0.0
+            ]
+          },
+          "cutoff_nm_counts": {
+            "115": 6,
+            "155": 27,
+            "210": 7
+          },
+          "healing_um_median": 0.7443,
+          "healing_estimated_fraction": 0.9,
+          "sigma_ratio_mean": 0.9997,
+          "registration_error_px_max": 0.06166,
+          "residual_px_max": 0.06004,
+          "within_line_median": 0.9956,
+          "misfit_over_signal_median": 0.0,
+          "refine": 1,
+          "flagged_fraction": 0.0,
+          "flag_kinds": {}
+        },
+        "30": {
+          "error_mK": {
+            "roi": [
+              21.57,
+              1.521
+            ],
+            "bridge_core": [
+              11.13,
+              0.7916
+            ],
+            "bridge_ends": [
+              22.28,
+              2.3
+            ],
+            "taper": [
+              22.68,
+              1.653
+            ]
+          },
+          "minus_original_mK": {
+            "roi": [
+              0.0,
+              0.0
+            ],
+            "bridge_core": [
+              0.0,
+              0.0
+            ],
+            "bridge_ends": [
+              0.0,
+              0.0
+            ],
+            "taper": [
+              0.0,
+              0.0
+            ]
+          },
+          "cutoff_nm_counts": {
+            "85": 15,
+            "115": 23,
+            "155": 2
+          },
+          "healing_um_median": 0.7443,
+          "healing_estimated_fraction": 0.975,
+          "sigma_ratio_mean": 0.9997,
+          "registration_error_px_max": 0.06166,
+          "residual_px_max": 0.06004,
+          "within_line_median": 0.9952,
+          "misfit_over_signal_median": 0.0,
+          "refine": 1,
+          "flagged_fraction": 0.0,
+          "flag_kinds": {}
+        },
+        "100": {
+          "error_mK": {
+            "roi": [
+              19.32,
+              1.528
+            ],
+            "bridge_core": [
+              9.932,
+              0.6944
+            ],
+            "bridge_ends": [
+              16.28,
+              2.482
+            ],
+            "taper": [
+              20.54,
+              1.655
+            ]
+          },
+          "minus_original_mK": {
+            "roi": [
+              0.0,
+              0.0
+            ],
+            "bridge_core": [
+              0.0,
+              0.0
+            ],
+            "bridge_ends": [
+              0.0,
+              0.0
+            ],
+            "taper": [
+              0.0,
+              0.0
+            ]
+          },
+          "cutoff_nm_counts": {
+            "65": 27,
+            "85": 11,
+            "115": 2
+          },
+          "healing_um_median": 0.7443,
+          "healing_estimated_fraction": 0.975,
+          "sigma_ratio_mean": 0.9997,
+          "registration_error_px_max": 0.06166,
+          "residual_px_max": 0.06004,
+          "within_line_median": 0.9938,
+          "misfit_over_signal_median": 0.0,
+          "refine": 1,
+          "flagged_fraction": 0.0,
+          "flag_kinds": {}
+        }
+      },
+      "crop": {
+        "30": {
+          "error_mK": {
+            "roi": [
+              21.5,
+              1.548
+            ],
+            "bridge_core": [
+              11.26,
+              0.8857
+            ],
+            "bridge_ends": [
+              22.92,
+              2.452
+            ],
+            "taper": [
+              22.54,
+              1.692
+            ]
+          },
+          "minus_original_mK": {
+            "roi": [
+              -0.07528,
+              0.2459
+            ],
+            "bridge_core": [
+              0.1284,
+              0.1879
+            ],
+            "bridge_ends": [
+              0.6437,
+              0.8296
+            ],
+            "taper": [
+              -0.1413,
+              0.262
+            ]
+          },
+          "cutoff_nm_counts": {
+            "85": 17,
+            "115": 21,
+            "155": 2
+          },
+          "healing_um_median": 0.7443,
+          "healing_estimated_fraction": 1.0,
+          "sigma_ratio_mean": 0.9995,
+          "registration_error_px_max": 0.08726,
+          "residual_px_max": 0.05252,
+          "within_line_median": 0.9916,
+          "misfit_over_signal_median": 0.0,
+          "refine": 1,
+          "flagged_fraction": 0.0,
+          "flag_kinds": {}
+        }
+      },
+      "crop+temperatures": {
+        "30": {
+          "error_mK": {
+            "roi": [
+              21.89,
+              1.515
+            ],
+            "bridge_core": [
+              11.59,
+              0.8347
+            ],
+            "bridge_ends": [
+              22.71,
+              2.448
+            ],
+            "taper": [
+              22.98,
+              1.639
+            ]
+          },
+          "minus_original_mK": {
+            "roi": [
+              0.3162,
+              0.2754
+            ],
+            "bridge_core": [
+              0.4631,
+              0.2505
+            ],
+            "bridge_ends": [
+              0.4383,
+              0.724
+            ],
+            "taper": [
+              0.3025,
+              0.3151
+            ]
+          },
+          "cutoff_nm_counts": {
+            "85": 16,
+            "115": 22,
+            "155": 1,
+            "210": 1
+          },
+          "healing_um_median": 0.7443,
+          "healing_estimated_fraction": 0.975,
+          "sigma_ratio_mean": 0.9995,
+          "registration_error_px_max": 0.0811,
+          "residual_px_max": 0.05091,
+          "within_line_median": 0.9918,
+          "misfit_over_signal_median": 0.0,
+          "refine": 1,
+          "flagged_fraction": 0.0,
+          "flag_kinds": {}
+        }
+      },
+      "crop+missing rows": {
+        "30": {
+          "error_mK": {
+            "roi": [
+              21.51,
+              1.546
+            ],
+            "bridge_core": [
+              11.26,
+              0.8856
+            ],
+            "bridge_ends": [
+              22.95,
+              2.449
+            ],
+            "taper": [
+              22.55,
+              1.69
+            ]
+          },
+          "minus_original_mK": {
+            "roi": [
+              -0.05859,
+              0.2475
+            ],
+            "bridge_core": [
+              0.1295,
+              0.1878
+            ],
+            "bridge_ends": [
+              0.6702,
+              0.8299
+            ],
+            "taper": [
+              -0.1239,
+              0.2641
+            ]
+          },
+          "cutoff_nm_counts": {
+            "85": 17,
+            "115": 21,
+            "155": 2
+          },
+          "healing_um_median": 0.7443,
+          "healing_estimated_fraction": 1.0,
+          "sigma_ratio_mean": 0.9994,
+          "registration_error_px_max": 0.08726,
+          "residual_px_max": 0.05252,
+          "within_line_median": 0.9914,
+          "misfit_over_signal_median": 0.0,
+          "refine": 1,
+          "flagged_fraction": 0.0,
+          "flag_kinds": {}
+        }
+      },
+      "crop+drift (whole pixels)": {
+        "30": {
+          "error_mK": {
+            "roi": [
+              21.48,
+              1.453
+            ],
+            "bridge_core": [
+              11.37,
+              0.8781
+            ],
+            "bridge_ends": [
+              21.37,
+              2.401
+            ],
+            "taper": [
+              22.62,
+              1.564
+            ]
+          },
+          "minus_original_mK": {
+            "roi": [
+              -0.09023,
+              0.2488
+            ],
+            "bridge_core": [
+              0.2418,
+              0.1704
+            ],
+            "bridge_ends": [
+              -0.9102,
+              1.033
+            ],
+            "taper": [
+              -0.06189,
+              0.2688
+            ]
+          },
+          "cutoff_nm_counts": {
+            "85": 16,
+            "115": 23,
+            "155": 1
+          },
+          "healing_um_median": 0.7443,
+          "healing_estimated_fraction": 0.95,
+          "sigma_ratio_mean": 0.9995,
+          "registration_error_px_max": 0.1026,
+          "residual_px_max": 0.05716,
+          "within_line_median": 0.9925,
+          "misfit_over_signal_median": 0.0,
+          "refine": 1,
+          "flagged_fraction": 0.0,
+          "flag_kinds": {}
+        }
+      },
+      "crop+binning": {
+        "30": {
+          "error_mK": {
+            "roi": [
+              21.04,
+              1.605
+            ],
+            "bridge_core": [
+              11.02,
+              0.8404
+            ],
+            "bridge_ends": [
+              21.59,
+              2.413
+            ],
+            "taper": [
+              22.11,
+              1.745
+            ]
+          },
+          "minus_original_mK": {
+            "roi": [
+              -0.5379,
+              0.3461
+            ],
+            "bridge_core": [
+              -0.1064,
+              0.1709
+            ],
+            "bridge_ends": [
+              -0.6848,
+              0.7307
+            ],
+            "taper": [
+              -0.5694,
+              0.3672
+            ]
+          },
+          "cutoff_nm_counts": {
+            "50": 2,
+            "65": 30,
+            "85": 8
+          },
+          "healing_um_median": 0.7443,
+          "healing_estimated_fraction": 1.0,
+          "sigma_ratio_mean": 0.9992,
+          "registration_error_px_max": 0.06203,
+          "residual_px_max": 0.03728,
+          "within_line_median": 0.9804,
+          "misfit_over_signal_median": 0.0,
+          "refine": 2,
+          "flagged_fraction": 0.0,
+          "flag_kinds": {}
+        }
+      },
+      "crop+binning+drift (half pixels)": {
+        "30": {
+          "error_mK": {
+            "roi": [
+              21.59,
+              1.549
+            ],
+            "bridge_core": [
+              11.35,
+              0.8628
+            ],
+            "bridge_ends": [
+              22.14,
+              2.748
+            ],
+            "taper": [
+              22.69,
+              1.652
+            ]
+          },
+          "minus_original_mK": {
+            "roi": [
+              0.01347,
+              0.2308
+            ],
+            "bridge_core": [
+              0.2214,
+              0.1861
+            ],
+            "bridge_ends": [
+              -0.1404,
+              1.17
+            ],
+            "taper": [
+              0.009267,
+              0.2326
+            ]
+          },
+          "cutoff_nm_counts": {
+            "50": 1,
+            "65": 29,
+            "85": 10
+          },
+          "healing_um_median": 0.7443,
+          "healing_estimated_fraction": 0.975,
+          "sigma_ratio_mean": 0.9995,
+          "registration_error_px_max": 0.07627,
+          "residual_px_max": 0.3958,
+          "within_line_median": 0.9819,
+          "misfit_over_signal_median": 0.0,
+          "refine": 2,
+          "flagged_fraction": 0.0,
+          "flag_kinds": {}
+        }
+      },
+      "demo, 25 nm pixels": {
+        "10": {
+          "error_mK": {
+            "roi": [
+              26.81,
+              1.866
+            ],
+            "bridge_core": [
+              13.44,
+              1.071
+            ],
+            "bridge_ends": [
+              30.31,
+              2.789
+            ],
+            "taper": [
+              28.03,
+              2.043
+            ]
+          },
+          "minus_original_mK": {
+            "roi": [
+              1.839,
+              0.7474
+            ],
+            "bridge_core": [
+              0.4904,
+              0.2982
+            ],
+            "bridge_ends": [
+              -0.8444,
+              0.9246
+            ],
+            "taper": [
+              2.185,
+              0.8362
+            ]
+          },
+          "cutoff_nm_counts": {
+            "115": 9,
+            "155": 23,
+            "210": 8
+          },
+          "healing_um_median": 0.7443,
+          "healing_estimated_fraction": 0.825,
+          "sigma_ratio_mean": 0.9996,
+          "registration_error_px_max": 0.1026,
+          "residual_px_max": 0.05919,
+          "within_line_median": 0.9929,
+          "misfit_over_signal_median": 0.0,
+          "refine": 1,
+          "flagged_fraction": 0.0,
+          "flag_kinds": {
+            "stability": 1
+          }
+        },
+        "30": {
+          "error_mK": {
+            "roi": [
+              21.64,
+              1.621
+            ],
+            "bridge_core": [
+              11.21,
+              0.8008
+            ],
+            "bridge_ends": [
+              22.77,
+              2.569
+            ],
+            "taper": [
+              22.71,
+              1.744
+            ]
+          },
+          "minus_original_mK": {
+            "roi": [
+              0.06341,
+              0.344
+            ],
+            "bridge_core": [
+              0.07775,
+              0.1767
+            ],
+            "bridge_ends": [
+              0.4921,
+              1.059
+            ],
+            "taper": [
+              0.03411,
+              0.3636
+            ]
+          },
+          "cutoff_nm_counts": {
+            "85": 16,
+            "115": 24
+          },
+          "healing_um_median": 0.7443,
+          "healing_estimated_fraction": 0.975,
+          "sigma_ratio_mean": 0.9996,
+          "registration_error_px_max": 0.1026,
+          "residual_px_max": 0.05919,
+          "within_line_median": 0.9921,
+          "misfit_over_signal_median": 0.0,
+          "refine": 1,
+          "flagged_fraction": 0.0,
+          "flag_kinds": {}
+        },
+        "100": {
+          "error_mK": {
+            "roi": [
+              19.45,
+              1.536
+            ],
+            "bridge_core": [
+              10.2,
+              0.752
+            ],
+            "bridge_ends": [
+              15.54,
+              1.949
+            ],
+            "taper": [
+              20.7,
+              1.675
+            ]
+          },
+          "minus_original_mK": {
+            "roi": [
+              0.1224,
+              0.4184
+            ],
+            "bridge_core": [
+              0.2681,
+              0.2951
+            ],
+            "bridge_ends": [
+              -0.7391,
+              1.734
+            ],
+            "taper": [
+              0.16,
+              0.4282
+            ]
+          },
+          "cutoff_nm_counts": {
+            "50": 1,
+            "65": 29,
+            "85": 9,
+            "115": 1
+          },
+          "healing_um_median": 0.7443,
+          "healing_estimated_fraction": 1.0,
+          "sigma_ratio_mean": 0.9996,
+          "registration_error_px_max": 0.1026,
+          "residual_px_max": 0.05919,
+          "within_line_median": 0.9925,
+          "misfit_over_signal_median": 0.0,
+          "refine": 1,
+          "flagged_fraction": 0.0,
+          "flag_kinds": {}
+        }
+      },
+      "demo": {
+        "10": {
+          "error_mK": {
+            "roi": [
+              25.8,
+              1.678
+            ],
+            "bridge_core": [
+              13.26,
+              0.9993
+            ],
+            "bridge_ends": [
+              30.61,
+              2.772
+            ],
+            "taper": [
+              26.84,
+              1.816
+            ]
+          },
+          "minus_original_mK": {
+            "roi": [
+              0.8284,
+              0.537
+            ],
+            "bridge_core": [
+              0.3151,
+              0.3327
+            ],
+            "bridge_ends": [
+              -0.5433,
+              0.8382
+            ],
+            "taper": [
+              0.9938,
+              0.5993
+            ]
+          },
+          "cutoff_nm_counts": {
+            "85": 14,
+            "115": 24,
+            "155": 2
+          },
+          "healing_um_median": 0.7443,
+          "healing_estimated_fraction": 0.875,
+          "sigma_ratio_mean": 0.9985,
+          "registration_error_px_max": 0.07627,
+          "residual_px_max": 0.433,
+          "within_line_median": 0.9881,
+          "misfit_over_signal_median": 0.0,
+          "refine": 2,
+          "flagged_fraction": 0.0,
+          "flag_kinds": {
+            "stability": 1
+          }
+        },
+        "30": {
+          "error_mK": {
+            "roi": [
+              22.18,
+              1.563
+            ],
+            "bridge_core": [
+              11.71,
+              0.8815
+            ],
+            "bridge_ends": [
+              23.94,
+              2.691
+            ],
+            "taper": [
+              23.22,
+              1.676
+            ]
+          },
+          "minus_original_mK": {
+            "roi": [
+              0.6026,
+              0.4629
+            ],
+            "bridge_core": [
+              0.5775,
+              0.436
+            ],
+            "bridge_ends": [
+              1.668,
+              0.9547
+            ],
+            "taper": [
+              0.5413,
+              0.5088
+            ]
+          },
+          "cutoff_nm_counts": {
+            "50": 1,
+            "65": 27,
+            "85": 11,
+            "155": 1
+          },
+          "healing_um_median": 0.7443,
+          "healing_estimated_fraction": 1.0,
+          "sigma_ratio_mean": 0.9985,
+          "registration_error_px_max": 0.07627,
+          "residual_px_max": 0.433,
+          "within_line_median": 0.984,
+          "misfit_over_signal_median": 0.0,
+          "refine": 2,
+          "flagged_fraction": 0.0,
+          "flag_kinds": {}
+        },
+        "100": {
+          "error_mK": {
+            "roi": [
+              20.41,
+              1.742
+            ],
+            "bridge_core": [
+              10.51,
+              0.8059
+            ],
+            "bridge_ends": [
+              15.32,
+              1.771
+            ],
+            "taper": [
+              21.79,
+              1.911
+            ]
+          },
+          "minus_original_mK": {
+            "roi": [
+              1.086,
+              1.214
+            ],
+            "bridge_core": [
+              0.5823,
+              0.5167
+            ],
+            "bridge_ends": [
+              -0.9513,
+              1.057
+            ],
+            "taper": [
+              1.249,
+              1.322
+            ]
+          },
+          "cutoff_nm_counts": {
+            "40": 13,
+            "50": 21,
+            "65": 6
+          },
+          "healing_um_median": 0.7443,
+          "healing_estimated_fraction": 1.0,
+          "sigma_ratio_mean": 0.9985,
+          "registration_error_px_max": 0.07627,
+          "residual_px_max": 0.433,
+          "within_line_median": 0.983,
+          "misfit_over_signal_median": 0.0,
+          "refine": 2,
+          "flagged_fraction": 0.0,
+          "flag_kinds": {}
+        }
+      },
+      "demo, model on the data grid, whole-pixel alignment only": {
+        "10": {
+          "error_mK": {
+            "roi": [
+              32.09,
+              3.917
+            ],
+            "bridge_core": [
+              13.87,
+              0.9854
+            ],
+            "bridge_ends": [
+              33.91,
+              3.039
+            ],
+            "taper": [
+              33.83,
+              4.417
+            ]
+          },
+          "minus_original_mK": {
+            "roi": [
+              7.118,
+              2.605
+            ],
+            "bridge_core": [
+              0.9233,
+              0.3619
+            ],
+            "bridge_ends": [
+              2.755,
+              1.647
+            ],
+            "taper": [
+              7.981,
+              3.014
+            ]
+          },
+          "cutoff_nm_counts": {
+            "115": 1,
+            "155": 28,
+            "210": 8,
+            "400": 3
+          },
+          "healing_um_median": 0.86,
+          "healing_estimated_fraction": 0.85,
+          "sigma_ratio_mean": 0.9985,
+          "registration_error_px_max": 0.07627,
+          "residual_px_max": 0.433,
+          "within_line_median": 1.055,
+          "misfit_over_signal_median": 0.1003,
+          "refine": 1,
+          "flagged_fraction": 1.0,
+          "flag_kinds": {
+            "unmodelled shift": 40,
+            "stability": 1,
+            "misfit": 21,
+            "centroid": 2
+          }
+        },
+        "30": {
+          "error_mK": {
+            "roi": [
+              24.57,
+              1.488
+            ],
+            "bridge_core": [
+              15.46,
+              0.897
+            ],
+            "bridge_ends": [
+              28.97,
+              2.133
+            ],
+            "taper": [
+              25.32,
+              1.667
+            ]
+          },
+          "minus_original_mK": {
+            "roi": [
+              3.0,
+              0.5019
+            ],
+            "bridge_core": [
+              4.327,
+              0.8114
+            ],
+            "bridge_ends": [
+              6.689,
+              1.185
+            ],
+            "taper": [
+              2.642,
+              0.5484
+            ]
+          },
+          "cutoff_nm_counts": {
+            "115": 23,
+            "155": 16,
+            "210": 1
+          },
+          "healing_um_median": 0.866,
+          "healing_estimated_fraction": 0.95,
+          "sigma_ratio_mean": 0.9985,
+          "registration_error_px_max": 0.07627,
+          "residual_px_max": 0.433,
+          "within_line_median": 1.519,
+          "misfit_over_signal_median": 0.1134,
+          "refine": 1,
+          "flagged_fraction": 1.0,
+          "flag_kinds": {
+            "unmodelled shift": 40,
+            "misfit": 31,
+            "centroid": 1
+          }
+        },
+        "100": {
+          "error_mK": {
+            "roi": [
+              27.38,
+              1.494
+            ],
+            "bridge_core": [
+              24.21,
+              2.607
+            ],
+            "bridge_ends": [
+              32.64,
+              2.525
+            ],
+            "taper": [
+              27.42,
+              1.68
+            ]
+          },
+          "minus_original_mK": {
+            "roi": [
+              8.055,
+              1.298
+            ],
+            "bridge_core": [
+              14.28,
+              2.545
+            ],
+            "bridge_ends": [
+              16.36,
+              2.601
+            ],
+            "taper": [
+              6.88,
+              1.378
+            ]
+          },
+          "cutoff_nm_counts": {
+            "85": 6,
+            "115": 31,
+            "155": 3
+          },
+          "healing_um_median": 0.866,
+          "healing_estimated_fraction": 0.95,
+          "sigma_ratio_mean": 0.9985,
+          "registration_error_px_max": 0.07627,
+          "residual_px_max": 0.433,
+          "within_line_median": 3.883,
+          "misfit_over_signal_median": 0.1119,
+          "refine": 1,
+          "flagged_fraction": 1.0,
+          "flag_kinds": {
+            "unmodelled shift": 40,
+            "misfit": 32,
+            "centroid": 2
+          }
+        }
+      }
+    },
+    "settings": {
+      "original": {
+        "binning": 1,
+        "drift": 0,
+        "drop": [],
+        "missing_rows": 0,
+        "crop_half": null
+      },
+      "crop": {
+        "binning": 1,
+        "drift": 0,
+        "drop": [],
+        "missing_rows": 0
+      },
+      "crop+temperatures": {
+        "binning": 1,
+        "drift": 0,
+        "drop": [
+          1,
+          3,
+          16,
+          18
+        ],
+        "missing_rows": 0
+      },
+      "crop+missing rows": {
+        "binning": 1,
+        "drift": 0,
+        "drop": [],
+        "missing_rows": 2
+      },
+      "crop+drift (whole pixels)": {
+        "binning": 1,
+        "drift": 3,
+        "drop": [],
+        "missing_rows": 0
+      },
+      "crop+binning": {
+        "binning": 2,
+        "drift": 0,
+        "drop": [],
+        "missing_rows": 0
+      },
+      "crop+binning+drift (half pixels)": {
+        "binning": 2,
+        "drift": 3,
+        "drop": [],
+        "missing_rows": 0
+      },
+      "demo, 25 nm pixels": {
+        "binning": 1
+      },
+      "demo": {},
+      "demo, model on the data grid, whole-pixel alignment only": {
+        "analysis": {
+          "refine": 1,
+          "settings": {
+            "quantum": 1000000000.0
+          }
+        }
+      }
+    }
+  }
+}
