@@ -1,0 +1,3407 @@
+{
+  "note": "合成数据（SYNTHETIC）上比较正则化的权重。选择集：原来的分布 50 个（种子 1,000,000 起）、压力分布 50 个（种子 1,000,050 起）。误差是背景 Tc 的方均根误差 (mK)，[数值, 自助法标准差]；minus_q2 和 rule_minus_truth_picked 是配对的差，[差, 90% 区间下端, 上端]；residual_over_sigma 和 negative_fraction 是各样本的 [中位数, 25%, 75%]（在规则选的截止长度下）",
+  "protocol": {
+    "candidates": "p = |j|^q，q = 2（现在用的）、1、0.5、0",
+    "pipeline": "不改动的 M7 管线：从数据估噪声、白化、冻结的稳定性规则（容差 20 mK）、同一组截止长度；热化长度用假设的 0.86 μm",
+    "noise": "信噪比 10 / 30 / 100，逐行偏移 0.5σ；噪声种子 9,500,000 + (样本种子 − 1,000,000)，各候选共用",
+    "stress_distribution": "ASSUMED：各单元的灵敏度乘 (|j|²)^(−β/2)，窄桥里不变，β 每个样本在 0–1 均匀取（synth.stress_beta）",
+    "regions": "taper_in：评估窗口里的展宽段中局部宽度大于窄桥 2 倍、离薄膜边缘超过 2 个像素的像素；residual 的 wide 是同样的条件但不限于评估窗口",
+    "step1": "原来的分布上各信噪比：比 |j|² 差的 90% 配对区间上端不超过 1 mK（窄桥内部）和 2 mK（评估窗口）；规则比用真值选的差不超过 3 mK 和 2 mK；选到 290 nm 以上或退回最小值的样本不超过 10%",
+    "step2": "够格的候选里取压力分布上展宽段内部 Tc 误差最小的（信噪比 30）",
+    "step3": "它与 |j|² 的差在配对区间以内就保留 |j|²",
+    "acceptance": "测试集。原来的分布：比 |j|² 差的 90% 配对区间上端不超过 1 mK / 2 mK（各信噪比）。压力分布：展宽段内部的残差 / 已知的噪声标准差，各样本的中位数不超过 1.5（各信噪比）。负值的份额（只算真值的信号不低于整叠图最大值 20% 的温度，整片薄膜）中位数不超过 5%（两种分布、各信噪比）"
+  },
+  "cutoffs_nm": [
+    40.0,
+    50.0,
+    65.0,
+    85.0,
+    115.0,
+    155.0,
+    210.0,
+    290.0,
+    400.0
+  ],
+  "seconds_per_candidate": {
+    "2": 217.0,
+    "1": 214.2,
+    "0.5": 219.2,
+    "0": 213.7
+  },
+  "candidates": {
+    "2": {
+      "sel_orig": {
+        "10": {
+          "n": 50,
+          "tc_rmse_mK": {
+            "roi": [
+              28.12,
+              2.101
+            ],
+            "bridge_core": [
+              13.86,
+              1.271
+            ],
+            "bridge_ends": [
+              34.98,
+              2.819
+            ],
+            "taper": [
+              29.18,
+              2.33
+            ],
+            "taper_in": [
+              29.14,
+              2.699
+            ]
+          },
+          "minus_q2_mK": {
+            "roi": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "bridge_core": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "bridge_ends": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "taper": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "taper_in": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "rule_minus_truth_picked_mK": {
+            "roi": [
+              2.323,
+              0.5717,
+              4.529
+            ],
+            "bridge_core": [
+              1.063,
+              0.06297,
+              2.678
+            ],
+            "bridge_ends": [
+              4.531,
+              1.606,
+              7.288
+            ],
+            "taper": [
+              2.264,
+              0.4402,
+              4.643
+            ],
+            "taper_in": [
+              2.305,
+              0.3366,
+              4.749
+            ]
+          },
+          "truth_picked_cutoff_nm": 115.0,
+          "truth_picked_rmse_mK": {
+            "roi": 25.8,
+            "bridge_core": 12.8,
+            "bridge_ends": 30.45,
+            "taper": 26.92,
+            "taper_in": 26.84
+          },
+          "cutoff_counts": [
+            0,
+            0,
+            0,
+            0,
+            39,
+            6,
+            1,
+            4,
+            0
+          ],
+          "fallback_fraction": 0.02,
+          "long_fraction": 0.08,
+          "long_or_fallback_fraction": 0.08,
+          "residual_over_sigma": {
+            "wide": [
+              1.145,
+              1.135,
+              1.156
+            ],
+            "wide_roi": [
+              1.148,
+              1.135,
+              1.162
+            ],
+            "bridge": [
+              1.135,
+              1.123,
+              1.149
+            ]
+          },
+          "negative_fraction": {
+            "film": [
+              0.0529,
+              0.03637,
+              0.0695
+            ],
+            "roi": [
+              0.05077,
+              0.03398,
+              0.06287
+            ]
+          },
+          "noise_sigma_ratio_median": 1.001
+        },
+        "30": {
+          "n": 50,
+          "tc_rmse_mK": {
+            "roi": [
+              22.23,
+              1.319
+            ],
+            "bridge_core": [
+              11.29,
+              0.8758
+            ],
+            "bridge_ends": [
+              21.55,
+              1.943
+            ],
+            "taper": [
+              23.56,
+              1.487
+            ],
+            "taper_in": [
+              23.89,
+              1.725
+            ]
+          },
+          "minus_q2_mK": {
+            "roi": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "bridge_core": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "bridge_ends": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "taper": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "taper_in": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "rule_minus_truth_picked_mK": {
+            "roi": [
+              0.1101,
+              -0.2361,
+              0.6432
+            ],
+            "bridge_core": [
+              0.2059,
+              0.0715,
+              0.3794
+            ],
+            "bridge_ends": [
+              1.46,
+              -0.3899,
+              4.589
+            ],
+            "taper": [
+              0.009386,
+              -0.2776,
+              0.3868
+            ],
+            "taper_in": [
+              0.06616,
+              -0.2435,
+              0.5086
+            ]
+          },
+          "truth_picked_cutoff_nm": 85.0,
+          "truth_picked_rmse_mK": {
+            "roi": 22.12,
+            "bridge_core": 11.09,
+            "bridge_ends": 20.09,
+            "taper": 23.55,
+            "taper_in": 23.83
+          },
+          "cutoff_counts": [
+            0,
+            0,
+            7,
+            42,
+            0,
+            1,
+            0,
+            0,
+            0
+          ],
+          "fallback_fraction": 0.0,
+          "long_fraction": 0.0,
+          "long_or_fallback_fraction": 0.0,
+          "residual_over_sigma": {
+            "wide": [
+              1.186,
+              1.166,
+              1.216
+            ],
+            "wide_roi": [
+              1.186,
+              1.162,
+              1.203
+            ],
+            "bridge": [
+              1.168,
+              1.144,
+              1.193
+            ]
+          },
+          "negative_fraction": {
+            "film": [
+              0.05114,
+              0.038,
+              0.06425
+            ],
+            "roi": [
+              0.04774,
+              0.03677,
+              0.06419
+            ]
+          },
+          "noise_sigma_ratio_median": 1.001
+        },
+        "100": {
+          "n": 50,
+          "tc_rmse_mK": {
+            "roi": [
+              19.94,
+              1.383
+            ],
+            "bridge_core": [
+              10.28,
+              0.8022
+            ],
+            "bridge_ends": [
+              15.65,
+              1.603
+            ],
+            "taper": [
+              21.36,
+              1.539
+            ],
+            "taper_in": [
+              21.91,
+              1.769
+            ]
+          },
+          "minus_q2_mK": {
+            "roi": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "bridge_core": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "bridge_ends": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "taper": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "taper_in": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "rule_minus_truth_picked_mK": {
+            "roi": [
+              -0.148,
+              -0.2752,
+              -0.04313
+            ],
+            "bridge_core": [
+              0.3459,
+              0.224,
+              0.5051
+            ],
+            "bridge_ends": [
+              1.558,
+              0.1998,
+              3.714
+            ],
+            "taper": [
+              -0.2832,
+              -0.443,
+              -0.1539
+            ],
+            "taper_in": [
+              -0.3552,
+              -0.5391,
+              -0.2093
+            ]
+          },
+          "truth_picked_cutoff_nm": 65.0,
+          "truth_picked_rmse_mK": {
+            "roi": 20.09,
+            "bridge_core": 9.935,
+            "bridge_ends": 14.09,
+            "taper": 21.65,
+            "taper_in": 22.26
+          },
+          "cutoff_counts": [
+            0,
+            23,
+            27,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "fallback_fraction": 0.0,
+          "long_fraction": 0.0,
+          "long_or_fallback_fraction": 0.0,
+          "residual_over_sigma": {
+            "wide": [
+              1.279,
+              1.18,
+              1.343
+            ],
+            "wide_roi": [
+              1.251,
+              1.164,
+              1.323
+            ],
+            "bridge": [
+              1.21,
+              1.15,
+              1.295
+            ]
+          },
+          "negative_fraction": {
+            "film": [
+              0.04124,
+              0.02713,
+              0.05324
+            ],
+            "roi": [
+              0.04121,
+              0.02743,
+              0.05592
+            ]
+          },
+          "noise_sigma_ratio_median": 1.001
+        }
+      },
+      "sel_stress": {
+        "10": {
+          "n": 50,
+          "tc_rmse_mK": {
+            "roi": [
+              32.86,
+              3.833
+            ],
+            "bridge_core": [
+              13.01,
+              0.907
+            ],
+            "bridge_ends": [
+              36.72,
+              2.795
+            ],
+            "taper": [
+              34.67,
+              4.439
+            ],
+            "taper_in": [
+              34.36,
+              5.647
+            ]
+          },
+          "minus_q2_mK": {
+            "roi": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "bridge_core": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "bridge_ends": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "taper": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "taper_in": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "rule_minus_truth_picked_mK": {
+            "roi": [
+              5.931,
+              1.295,
+              12.64
+            ],
+            "bridge_core": [
+              0.6395,
+              0.1992,
+              1.15
+            ],
+            "bridge_ends": [
+              3.781,
+              1.222,
+              6.654
+            ],
+            "taper": [
+              6.62,
+              1.265,
+              14.44
+            ],
+            "taper_in": [
+              8.275,
+              0.9082,
+              18.62
+            ]
+          },
+          "truth_picked_cutoff_nm": 115.0,
+          "truth_picked_rmse_mK": {
+            "roi": 26.93,
+            "bridge_core": 12.37,
+            "bridge_ends": 32.94,
+            "taper": 28.05,
+            "taper_in": 26.08
+          },
+          "cutoff_counts": [
+            0,
+            0,
+            0,
+            0,
+            39,
+            6,
+            3,
+            2,
+            0
+          ],
+          "fallback_fraction": 0.04,
+          "long_fraction": 0.04,
+          "long_or_fallback_fraction": 0.06,
+          "residual_over_sigma": {
+            "wide": [
+              1.218,
+              1.167,
+              1.267
+            ],
+            "wide_roi": [
+              1.223,
+              1.173,
+              1.271
+            ],
+            "bridge": [
+              1.188,
+              1.162,
+              1.234
+            ]
+          },
+          "negative_fraction": {
+            "film": [
+              0.07738,
+              0.06327,
+              0.09068
+            ],
+            "roi": [
+              0.0737,
+              0.05819,
+              0.08849
+            ]
+          },
+          "noise_sigma_ratio_median": 0.9994
+        },
+        "30": {
+          "n": 50,
+          "tc_rmse_mK": {
+            "roi": [
+              22.74,
+              1.52
+            ],
+            "bridge_core": [
+              10.8,
+              0.6085
+            ],
+            "bridge_ends": [
+              21.14,
+              1.299
+            ],
+            "taper": [
+              24.2,
+              1.71
+            ],
+            "taper_in": [
+              23.34,
+              1.713
+            ]
+          },
+          "minus_q2_mK": {
+            "roi": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "bridge_core": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "bridge_ends": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "taper": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "taper_in": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "rule_minus_truth_picked_mK": {
+            "roi": [
+              0.1741,
+              -0.3335,
+              0.9092
+            ],
+            "bridge_core": [
+              0.2931,
+              0.1182,
+              0.5058
+            ],
+            "bridge_ends": [
+              0.351,
+              0.02927,
+              0.8066
+            ],
+            "taper": [
+              0.1576,
+              -0.4183,
+              0.9707
+            ],
+            "taper_in": [
+              0.2332,
+              -0.4551,
+              1.246
+            ]
+          },
+          "truth_picked_cutoff_nm": 85.0,
+          "truth_picked_rmse_mK": {
+            "roi": 22.56,
+            "bridge_core": 10.51,
+            "bridge_ends": 20.78,
+            "taper": 24.04,
+            "taper_in": 23.1
+          },
+          "cutoff_counts": [
+            0,
+            0,
+            6,
+            43,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "fallback_fraction": 0.0,
+          "long_fraction": 0.0,
+          "long_or_fallback_fraction": 0.0,
+          "residual_over_sigma": {
+            "wide": [
+              1.368,
+              1.261,
+              1.618
+            ],
+            "wide_roi": [
+              1.356,
+              1.245,
+              1.57
+            ],
+            "bridge": [
+              1.322,
+              1.226,
+              1.514
+            ]
+          },
+          "negative_fraction": {
+            "film": [
+              0.06235,
+              0.04652,
+              0.07117
+            ],
+            "roi": [
+              0.06476,
+              0.04434,
+              0.07817
+            ]
+          },
+          "noise_sigma_ratio_median": 0.9994
+        },
+        "100": {
+          "n": 50,
+          "tc_rmse_mK": {
+            "roi": [
+              19.37,
+              1.498
+            ],
+            "bridge_core": [
+              9.75,
+              0.4899
+            ],
+            "bridge_ends": [
+              13.95,
+              0.8997
+            ],
+            "taper": [
+              20.83,
+              1.689
+            ],
+            "taper_in": [
+              20.56,
+              1.724
+            ]
+          },
+          "minus_q2_mK": {
+            "roi": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "bridge_core": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "bridge_ends": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "taper": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "taper_in": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "rule_minus_truth_picked_mK": {
+            "roi": [
+              -0.3909,
+              -0.7603,
+              0.04384
+            ],
+            "bridge_core": [
+              0.3383,
+              0.187,
+              0.4977
+            ],
+            "bridge_ends": [
+              0.4122,
+              -0.2214,
+              1.069
+            ],
+            "taper": [
+              -0.4943,
+              -0.9157,
+              -0.008631
+            ],
+            "taper_in": [
+              -0.4414,
+              -0.8946,
+              0.1172
+            ]
+          },
+          "truth_picked_cutoff_nm": 65.0,
+          "truth_picked_rmse_mK": {
+            "roi": 19.76,
+            "bridge_core": 9.412,
+            "bridge_ends": 13.54,
+            "taper": 21.32,
+            "taper_in": 21.0
+          },
+          "cutoff_counts": [
+            0,
+            23,
+            26,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "fallback_fraction": 0.0,
+          "long_fraction": 0.0,
+          "long_or_fallback_fraction": 0.0,
+          "residual_over_sigma": {
+            "wide": [
+              1.613,
+              1.38,
+              1.981
+            ],
+            "wide_roi": [
+              1.506,
+              1.328,
+              1.815
+            ],
+            "bridge": [
+              1.52,
+              1.32,
+              1.835
+            ]
+          },
+          "negative_fraction": {
+            "film": [
+              0.04467,
+              0.03076,
+              0.06144
+            ],
+            "roi": [
+              0.05207,
+              0.03362,
+              0.06631
+            ]
+          },
+          "noise_sigma_ratio_median": 0.9994
+        }
+      }
+    },
+    "1": {
+      "sel_orig": {
+        "10": {
+          "n": 50,
+          "tc_rmse_mK": {
+            "roi": [
+              25.06,
+              1.239
+            ],
+            "bridge_core": [
+              12.7,
+              0.9924
+            ],
+            "bridge_ends": [
+              34.14,
+              2.331
+            ],
+            "taper": [
+              25.68,
+              1.407
+            ],
+            "taper_in": [
+              24.81,
+              1.683
+            ]
+          },
+          "minus_q2_mK": {
+            "roi": [
+              -3.056,
+              -5.321,
+              -1.244
+            ],
+            "bridge_core": [
+              -1.156,
+              -2.667,
+              -0.1137
+            ],
+            "bridge_ends": [
+              -0.8451,
+              -3.177,
+              1.634
+            ],
+            "taper": [
+              -3.499,
+              -5.98,
+              -1.537
+            ],
+            "taper_in": [
+              -4.332,
+              -6.999,
+              -2.065
+            ]
+          },
+          "rule_minus_truth_picked_mK": {
+            "roi": [
+              0.4038,
+              0.0933,
+              0.781
+            ],
+            "bridge_core": [
+              0.1755,
+              0.07575,
+              0.2959
+            ],
+            "bridge_ends": [
+              0.9444,
+              -0.006941,
+              1.981
+            ],
+            "taper": [
+              0.3743,
+              0.06443,
+              0.7386
+            ],
+            "taper_in": [
+              0.2278,
+              -0.02135,
+              0.4995
+            ]
+          },
+          "truth_picked_cutoff_nm": 155.0,
+          "truth_picked_rmse_mK": {
+            "roi": 24.66,
+            "bridge_core": 12.53,
+            "bridge_ends": 33.19,
+            "taper": 25.31,
+            "taper_in": 24.58
+          },
+          "cutoff_counts": [
+            0,
+            0,
+            0,
+            0,
+            3,
+            36,
+            8,
+            3,
+            0
+          ],
+          "fallback_fraction": 0.02,
+          "long_fraction": 0.06,
+          "long_or_fallback_fraction": 0.08,
+          "residual_over_sigma": {
+            "wide": [
+              1.125,
+              1.118,
+              1.129
+            ],
+            "wide_roi": [
+              1.124,
+              1.12,
+              1.135
+            ],
+            "bridge": [
+              1.121,
+              1.114,
+              1.135
+            ]
+          },
+          "negative_fraction": {
+            "film": [
+              0.04893,
+              0.03611,
+              0.06318
+            ],
+            "roi": [
+              0.03013,
+              0.01949,
+              0.04153
+            ]
+          },
+          "noise_sigma_ratio_median": 1.001
+        },
+        "30": {
+          "n": 50,
+          "tc_rmse_mK": {
+            "roi": [
+              21.46,
+              1.299
+            ],
+            "bridge_core": [
+              11.03,
+              0.9079
+            ],
+            "bridge_ends": [
+              24.98,
+              1.916
+            ],
+            "taper": [
+              22.39,
+              1.472
+            ],
+            "taper_in": [
+              22.41,
+              1.745
+            ]
+          },
+          "minus_q2_mK": {
+            "roi": [
+              -0.7727,
+              -1.285,
+              -0.341
+            ],
+            "bridge_core": [
+              -0.2615,
+              -0.5864,
+              0.007252
+            ],
+            "bridge_ends": [
+              3.434,
+              1.665,
+              5.188
+            ],
+            "taper": [
+              -1.17,
+              -1.719,
+              -0.7271
+            ],
+            "taper_in": [
+              -1.484,
+              -2.126,
+              -0.9591
+            ]
+          },
+          "rule_minus_truth_picked_mK": {
+            "roi": [
+              -0.07196,
+              -0.2498,
+              0.1181
+            ],
+            "bridge_core": [
+              0.0393,
+              0.005369,
+              0.08268
+            ],
+            "bridge_ends": [
+              -0.1891,
+              -1.688,
+              1.627
+            ],
+            "taper": [
+              -0.07162,
+              -0.1711,
+              0.01074
+            ],
+            "taper_in": [
+              -0.03225,
+              -0.1277,
+              0.03154
+            ]
+          },
+          "truth_picked_cutoff_nm": 115.0,
+          "truth_picked_rmse_mK": {
+            "roi": 21.53,
+            "bridge_core": 10.99,
+            "bridge_ends": 25.17,
+            "taper": 22.46,
+            "taper_in": 22.44
+          },
+          "cutoff_counts": [
+            0,
+            0,
+            0,
+            8,
+            41,
+            1,
+            0,
+            0,
+            0
+          ],
+          "fallback_fraction": 0.0,
+          "long_fraction": 0.0,
+          "long_or_fallback_fraction": 0.0,
+          "residual_over_sigma": {
+            "wide": [
+              1.123,
+              1.116,
+              1.128
+            ],
+            "wide_roi": [
+              1.124,
+              1.12,
+              1.129
+            ],
+            "bridge": [
+              1.118,
+              1.112,
+              1.128
+            ]
+          },
+          "negative_fraction": {
+            "film": [
+              0.03997,
+              0.02984,
+              0.05047
+            ],
+            "roi": [
+              0.02864,
+              0.01806,
+              0.04052
+            ]
+          },
+          "noise_sigma_ratio_median": 1.001
+        },
+        "100": {
+          "n": 50,
+          "tc_rmse_mK": {
+            "roi": [
+              19.33,
+              1.348
+            ],
+            "bridge_core": [
+              10.09,
+              0.864
+            ],
+            "bridge_ends": [
+              16.17,
+              1.322
+            ],
+            "taper": [
+              20.65,
+              1.5
+            ],
+            "taper_in": [
+              20.93,
+              1.74
+            ]
+          },
+          "minus_q2_mK": {
+            "roi": [
+              -0.603,
+              -0.9506,
+              -0.269
+            ],
+            "bridge_core": [
+              -0.1885,
+              -0.3952,
+              -0.01174
+            ],
+            "bridge_ends": [
+              0.5176,
+              -1.726,
+              2.276
+            ],
+            "taper": [
+              -0.7159,
+              -1.084,
+              -0.3609
+            ],
+            "taper_in": [
+              -0.9742,
+              -1.355,
+              -0.6157
+            ]
+          },
+          "rule_minus_truth_picked_mK": {
+            "roi": [
+              0.02181,
+              -0.1492,
+              0.2218
+            ],
+            "bridge_core": [
+              0.05879,
+              -0.02502,
+              0.1459
+            ],
+            "bridge_ends": [
+              -0.7741,
+              -1.346,
+              -0.3213
+            ],
+            "taper": [
+              0.07068,
+              -0.1132,
+              0.2915
+            ],
+            "taper_in": [
+              0.0189,
+              -0.1433,
+              0.1976
+            ]
+          },
+          "truth_picked_cutoff_nm": 85.0,
+          "truth_picked_rmse_mK": {
+            "roi": 19.31,
+            "bridge_core": 10.03,
+            "bridge_ends": 16.94,
+            "taper": 20.58,
+            "taper_in": 20.91
+          },
+          "cutoff_counts": [
+            0,
+            0,
+            18,
+            31,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "fallback_fraction": 0.0,
+          "long_fraction": 0.0,
+          "long_or_fallback_fraction": 0.0,
+          "residual_over_sigma": {
+            "wide": [
+              1.125,
+              1.118,
+              1.131
+            ],
+            "wide_roi": [
+              1.125,
+              1.118,
+              1.133
+            ],
+            "bridge": [
+              1.122,
+              1.107,
+              1.14
+            ]
+          },
+          "negative_fraction": {
+            "film": [
+              0.03353,
+              0.02573,
+              0.04191
+            ],
+            "roi": [
+              0.02672,
+              0.01753,
+              0.03408
+            ]
+          },
+          "noise_sigma_ratio_median": 1.001
+        }
+      },
+      "sel_stress": {
+        "10": {
+          "n": 50,
+          "tc_rmse_mK": {
+            "roi": [
+              29.8,
+              4.009
+            ],
+            "bridge_core": [
+              15.01,
+              1.984
+            ],
+            "bridge_ends": [
+              34.84,
+              2.231
+            ],
+            "taper": [
+              31.09,
+              4.659
+            ],
+            "taper_in": [
+              30.15,
+              5.973
+            ]
+          },
+          "minus_q2_mK": {
+            "roi": [
+              -3.057,
+              -4.529,
+              -1.81
+            ],
+            "bridge_core": [
+              1.996,
+              -0.03925,
+              4.646
+            ],
+            "bridge_ends": [
+              -1.883,
+              -4.591,
+              0.7088
+            ],
+            "taper": [
+              -3.574,
+              -5.203,
+              -2.313
+            ],
+            "taper_in": [
+              -4.209,
+              -6.229,
+              -2.831
+            ]
+          },
+          "rule_minus_truth_picked_mK": {
+            "roi": [
+              5.449,
+              0.1455,
+              12.41
+            ],
+            "bridge_core": [
+              2.678,
+              0.4478,
+              5.706
+            ],
+            "bridge_ends": [
+              2.374,
+              0.7212,
+              3.986
+            ],
+            "taper": [
+              6.072,
+              -0.142,
+              14.19
+            ],
+            "taper_in": [
+              7.643,
+              -0.2189,
+              18.41
+            ]
+          },
+          "truth_picked_cutoff_nm": 115.0,
+          "truth_picked_rmse_mK": {
+            "roi": 24.35,
+            "bridge_core": 12.33,
+            "bridge_ends": 32.47,
+            "taper": 25.02,
+            "taper_in": 22.5
+          },
+          "cutoff_counts": [
+            0,
+            0,
+            0,
+            0,
+            17,
+            27,
+            3,
+            2,
+            1
+          ],
+          "fallback_fraction": 0.02,
+          "long_fraction": 0.06,
+          "long_or_fallback_fraction": 0.06,
+          "residual_over_sigma": {
+            "wide": [
+              1.129,
+              1.12,
+              1.143
+            ],
+            "wide_roi": [
+              1.13,
+              1.12,
+              1.149
+            ],
+            "bridge": [
+              1.121,
+              1.106,
+              1.139
+            ]
+          },
+          "negative_fraction": {
+            "film": [
+              0.05977,
+              0.04776,
+              0.07287
+            ],
+            "roi": [
+              0.04801,
+              0.03501,
+              0.06169
+            ]
+          },
+          "noise_sigma_ratio_median": 0.9994
+        },
+        "30": {
+          "n": 50,
+          "tc_rmse_mK": {
+            "roi": [
+              20.47,
+              1.502
+            ],
+            "bridge_core": [
+              10.56,
+              0.6144
+            ],
+            "bridge_ends": [
+              24.11,
+              1.827
+            ],
+            "taper": [
+              21.33,
+              1.706
+            ],
+            "taper_in": [
+              20.19,
+              1.789
+            ]
+          },
+          "minus_q2_mK": {
+            "roi": [
+              -2.262,
+              -3.155,
+              -1.426
+            ],
+            "bridge_core": [
+              -0.241,
+              -0.4694,
+              -0.03428
+            ],
+            "bridge_ends": [
+              2.975,
+              1.43,
+              4.609
+            ],
+            "taper": [
+              -2.871,
+              -3.894,
+              -1.935
+            ],
+            "taper_in": [
+              -3.144,
+              -4.403,
+              -1.941
+            ]
+          },
+          "rule_minus_truth_picked_mK": {
+            "roi": [
+              -1.033,
+              -1.425,
+              -0.677
+            ],
+            "bridge_core": [
+              -0.2833,
+              -0.5388,
+              -0.02187
+            ],
+            "bridge_ends": [
+              -4.39,
+              -5.903,
+              -2.974
+            ],
+            "taper": [
+              -0.7917,
+              -1.106,
+              -0.4958
+            ],
+            "taper_in": [
+              -0.4074,
+              -0.6542,
+              -0.1871
+            ]
+          },
+          "truth_picked_cutoff_nm": 115.0,
+          "truth_picked_rmse_mK": {
+            "roi": 21.51,
+            "bridge_core": 10.85,
+            "bridge_ends": 28.5,
+            "taper": 22.12,
+            "taper_in": 20.6
+          },
+          "cutoff_counts": [
+            0,
+            0,
+            0,
+            32,
+            17,
+            0,
+            1,
+            0,
+            0
+          ],
+          "fallback_fraction": 0.0,
+          "long_fraction": 0.0,
+          "long_or_fallback_fraction": 0.0,
+          "residual_over_sigma": {
+            "wide": [
+              1.122,
+              1.118,
+              1.136
+            ],
+            "wide_roi": [
+              1.125,
+              1.116,
+              1.134
+            ],
+            "bridge": [
+              1.115,
+              1.104,
+              1.129
+            ]
+          },
+          "negative_fraction": {
+            "film": [
+              0.05113,
+              0.0387,
+              0.06922
+            ],
+            "roi": [
+              0.04639,
+              0.03514,
+              0.06629
+            ]
+          },
+          "noise_sigma_ratio_median": 0.9994
+        },
+        "100": {
+          "n": 50,
+          "tc_rmse_mK": {
+            "roi": [
+              17.97,
+              1.441
+            ],
+            "bridge_core": [
+              9.469,
+              0.5289
+            ],
+            "bridge_ends": [
+              14.96,
+              1.051
+            ],
+            "taper": [
+              19.17,
+              1.625
+            ],
+            "taper_in": [
+              18.67,
+              1.789
+            ]
+          },
+          "minus_q2_mK": {
+            "roi": [
+              -1.407,
+              -1.863,
+              -1.002
+            ],
+            "bridge_core": [
+              -0.2812,
+              -0.4702,
+              -0.09886
+            ],
+            "bridge_ends": [
+              1.01,
+              -0.01998,
+              2.02
+            ],
+            "taper": [
+              -1.661,
+              -2.171,
+              -1.213
+            ],
+            "taper_in": [
+              -1.886,
+              -2.579,
+              -1.306
+            ]
+          },
+          "rule_minus_truth_picked_mK": {
+            "roi": [
+              -0.7164,
+              -1.008,
+              -0.4526
+            ],
+            "bridge_core": [
+              -0.1896,
+              -0.3413,
+              -0.03958
+            ],
+            "bridge_ends": [
+              -3.303,
+              -4.426,
+              -2.218
+            ],
+            "taper": [
+              -0.5966,
+              -0.8776,
+              -0.3556
+            ],
+            "taper_in": [
+              -0.4153,
+              -0.6063,
+              -0.2598
+            ]
+          },
+          "truth_picked_cutoff_nm": 85.0,
+          "truth_picked_rmse_mK": {
+            "roi": 18.68,
+            "bridge_core": 9.658,
+            "bridge_ends": 18.27,
+            "taper": 19.76,
+            "taper_in": 19.09
+          },
+          "cutoff_counts": [
+            0,
+            3,
+            30,
+            17,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "fallback_fraction": 0.0,
+          "long_fraction": 0.0,
+          "long_or_fallback_fraction": 0.0,
+          "residual_over_sigma": {
+            "wide": [
+              1.127,
+              1.121,
+              1.154
+            ],
+            "wide_roi": [
+              1.129,
+              1.116,
+              1.144
+            ],
+            "bridge": [
+              1.124,
+              1.104,
+              1.148
+            ]
+          },
+          "negative_fraction": {
+            "film": [
+              0.03809,
+              0.02798,
+              0.05139
+            ],
+            "roi": [
+              0.03436,
+              0.02599,
+              0.05044
+            ]
+          },
+          "noise_sigma_ratio_median": 0.9994
+        }
+      }
+    },
+    "0.5": {
+      "sel_orig": {
+        "10": {
+          "n": 50,
+          "tc_rmse_mK": {
+            "roi": [
+              28.4,
+              1.285
+            ],
+            "bridge_core": [
+              14.56,
+              1.322
+            ],
+            "bridge_ends": [
+              38.88,
+              2.72
+            ],
+            "taper": [
+              29.07,
+              1.387
+            ],
+            "taper_in": [
+              25.48,
+              1.666
+            ]
+          },
+          "minus_q2_mK": {
+            "roi": [
+              0.2842,
+              -2.055,
+              2.244
+            ],
+            "bridge_core": [
+              0.7022,
+              0.1681,
+              1.218
+            ],
+            "bridge_ends": [
+              3.903,
+              0.6956,
+              7.427
+            ],
+            "taper": [
+              -0.11,
+              -2.778,
+              2.118
+            ],
+            "taper_in": [
+              -3.663,
+              -6.454,
+              -1.242
+            ]
+          },
+          "rule_minus_truth_picked_mK": {
+            "roi": [
+              0.6557,
+              0.1397,
+              1.241
+            ],
+            "bridge_core": [
+              0.8392,
+              0.009581,
+              2.265
+            ],
+            "bridge_ends": [
+              0.05692,
+              -1.027,
+              1.442
+            ],
+            "taper": [
+              0.7229,
+              0.2013,
+              1.358
+            ],
+            "taper_in": [
+              -0.1082,
+              -0.3503,
+              0.1266
+            ]
+          },
+          "truth_picked_cutoff_nm": 210.0,
+          "truth_picked_rmse_mK": {
+            "roi": 27.75,
+            "bridge_core": 13.72,
+            "bridge_ends": 38.83,
+            "taper": 28.35,
+            "taper_in": 25.59
+          },
+          "cutoff_counts": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            3,
+            39,
+            8,
+            0
+          ],
+          "fallback_fraction": 0.02,
+          "long_fraction": 0.16,
+          "long_or_fallback_fraction": 0.16,
+          "residual_over_sigma": {
+            "wide": [
+              1.124,
+              1.117,
+              1.129
+            ],
+            "wide_roi": [
+              1.123,
+              1.12,
+              1.135
+            ],
+            "bridge": [
+              1.131,
+              1.122,
+              1.143
+            ]
+          },
+          "negative_fraction": {
+            "film": [
+              0.06874,
+              0.05694,
+              0.07893
+            ],
+            "roi": [
+              0.02082,
+              0.01515,
+              0.03298
+            ]
+          },
+          "noise_sigma_ratio_median": 1.001
+        },
+        "30": {
+          "n": 50,
+          "tc_rmse_mK": {
+            "roi": [
+              23.19,
+              1.235
+            ],
+            "bridge_core": [
+              11.74,
+              0.9614
+            ],
+            "bridge_ends": [
+              32.69,
+              2.462
+            ],
+            "taper": [
+              23.65,
+              1.398
+            ],
+            "taper_in": [
+              22.75,
+              1.71
+            ]
+          },
+          "minus_q2_mK": {
+            "roi": [
+              0.9638,
+              0.2578,
+              1.641
+            ],
+            "bridge_core": [
+              0.4447,
+              -0.08474,
+              0.8863
+            ],
+            "bridge_ends": [
+              11.14,
+              8.093,
+              14.14
+            ],
+            "taper": [
+              0.0883,
+              -0.5285,
+              0.6704
+            ],
+            "taper_in": [
+              -1.145,
+              -1.822,
+              -0.5323
+            ]
+          },
+          "rule_minus_truth_picked_mK": {
+            "roi": [
+              -0.3011,
+              -0.5695,
+              -0.07347
+            ],
+            "bridge_core": [
+              -0.09097,
+              -0.1771,
+              -0.02093
+            ],
+            "bridge_ends": [
+              -0.72,
+              -1.581,
+              0.1226
+            ],
+            "taper": [
+              -0.2789,
+              -0.5315,
+              -0.07469
+            ],
+            "taper_in": [
+              -0.1253,
+              -0.2566,
+              -0.02939
+            ]
+          },
+          "truth_picked_cutoff_nm": 155.0,
+          "truth_picked_rmse_mK": {
+            "roi": 23.49,
+            "bridge_core": 11.83,
+            "bridge_ends": 33.41,
+            "taper": 23.93,
+            "taper_in": 22.87
+          },
+          "cutoff_counts": [
+            0,
+            0,
+            0,
+            0,
+            10,
+            39,
+            1,
+            0,
+            0
+          ],
+          "fallback_fraction": 0.0,
+          "long_fraction": 0.0,
+          "long_or_fallback_fraction": 0.0,
+          "residual_over_sigma": {
+            "wide": [
+              1.121,
+              1.116,
+              1.128
+            ],
+            "wide_roi": [
+              1.123,
+              1.116,
+              1.128
+            ],
+            "bridge": [
+              1.129,
+              1.117,
+              1.143
+            ]
+          },
+          "negative_fraction": {
+            "film": [
+              0.04561,
+              0.03635,
+              0.05479
+            ],
+            "roi": [
+              0.0235,
+              0.01554,
+              0.03269
+            ]
+          },
+          "noise_sigma_ratio_median": 1.001
+        },
+        "100": {
+          "n": 50,
+          "tc_rmse_mK": {
+            "roi": [
+              20.17,
+              1.312
+            ],
+            "bridge_core": [
+              10.57,
+              0.8952
+            ],
+            "bridge_ends": [
+              23.59,
+              1.919
+            ],
+            "taper": [
+              21.02,
+              1.463
+            ],
+            "taper_in": [
+              20.92,
+              1.718
+            ]
+          },
+          "minus_q2_mK": {
+            "roi": [
+              0.2339,
+              -0.2889,
+              0.746
+            ],
+            "bridge_core": [
+              0.2881,
+              -0.04865,
+              0.5904
+            ],
+            "bridge_ends": [
+              7.946,
+              4.642,
+              10.98
+            ],
+            "taper": [
+              -0.3386,
+              -0.7892,
+              0.1064
+            ],
+            "taper_in": [
+              -0.9834,
+              -1.428,
+              -0.5588
+            ]
+          },
+          "rule_minus_truth_picked_mK": {
+            "roi": [
+              -0.4039,
+              -0.6131,
+              -0.2295
+            ],
+            "bridge_core": [
+              -0.08726,
+              -0.2295,
+              0.02875
+            ],
+            "bridge_ends": [
+              -1.952,
+              -3.068,
+              -1.003
+            ],
+            "taper": [
+              -0.2931,
+              -0.4458,
+              -0.1659
+            ],
+            "taper_in": [
+              -0.2029,
+              -0.3562,
+              -0.08474
+            ]
+          },
+          "truth_picked_cutoff_nm": 115.0,
+          "truth_picked_rmse_mK": {
+            "roi": 20.57,
+            "bridge_core": 10.66,
+            "bridge_ends": 25.55,
+            "taper": 21.32,
+            "taper_in": 21.12
+          },
+          "cutoff_counts": [
+            0,
+            0,
+            0,
+            16,
+            34,
+            0,
+            0,
+            0,
+            0
+          ],
+          "fallback_fraction": 0.0,
+          "long_fraction": 0.0,
+          "long_or_fallback_fraction": 0.0,
+          "residual_over_sigma": {
+            "wide": [
+              1.124,
+              1.115,
+              1.131
+            ],
+            "wide_roi": [
+              1.126,
+              1.117,
+              1.133
+            ],
+            "bridge": [
+              1.142,
+              1.123,
+              1.175
+            ]
+          },
+          "negative_fraction": {
+            "film": [
+              0.03433,
+              0.02495,
+              0.04192
+            ],
+            "roi": [
+              0.02329,
+              0.01213,
+              0.02632
+            ]
+          },
+          "noise_sigma_ratio_median": 1.001
+        }
+      },
+      "sel_stress": {
+        "10": {
+          "n": 50,
+          "tc_rmse_mK": {
+            "roi": [
+              28.31,
+              2.275
+            ],
+            "bridge_core": [
+              14.59,
+              1.273
+            ],
+            "bridge_ends": [
+              39.6,
+              2.721
+            ],
+            "taper": [
+              28.87,
+              2.596
+            ],
+            "taper_in": [
+              23.67,
+              2.0
+            ]
+          },
+          "minus_q2_mK": {
+            "roi": [
+              -4.548,
+              -11.21,
+              0.4339
+            ],
+            "bridge_core": [
+              1.578,
+              0.4733,
+              2.714
+            ],
+            "bridge_ends": [
+              2.874,
+              -0.9629,
+              6.652
+            ],
+            "taper": [
+              -5.795,
+              -13.44,
+              0.05538
+            ],
+            "taper_in": [
+              -10.68,
+              -20.45,
+              -3.24
+            ]
+          },
+          "rule_minus_truth_picked_mK": {
+            "roi": [
+              3.051,
+              0.7639,
+              5.634
+            ],
+            "bridge_core": [
+              1.425,
+              0.7714,
+              2.139
+            ],
+            "bridge_ends": [
+              3.472,
+              1.437,
+              5.946
+            ],
+            "taper": [
+              3.211,
+              0.4981,
+              6.298
+            ],
+            "taper_in": [
+              1.01,
+              -0.7518,
+              2.792
+            ]
+          },
+          "truth_picked_cutoff_nm": 155.0,
+          "truth_picked_rmse_mK": {
+            "roi": 25.26,
+            "bridge_core": 13.16,
+            "bridge_ends": 36.13,
+            "taper": 25.66,
+            "taper_in": 22.67
+          },
+          "cutoff_counts": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            28,
+            16,
+            6,
+            0
+          ],
+          "fallback_fraction": 0.08,
+          "long_fraction": 0.12,
+          "long_or_fallback_fraction": 0.14,
+          "residual_over_sigma": {
+            "wide": [
+              1.12,
+              1.117,
+              1.131
+            ],
+            "wide_roi": [
+              1.126,
+              1.116,
+              1.133
+            ],
+            "bridge": [
+              1.118,
+              1.108,
+              1.137
+            ]
+          },
+          "negative_fraction": {
+            "film": [
+              0.06902,
+              0.05456,
+              0.08379
+            ],
+            "roi": [
+              0.03489,
+              0.0262,
+              0.04577
+            ]
+          },
+          "noise_sigma_ratio_median": 0.9994
+        },
+        "30": {
+          "n": 50,
+          "tc_rmse_mK": {
+            "roi": [
+              22.01,
+              1.547
+            ],
+            "bridge_core": [
+              11.17,
+              0.7126
+            ],
+            "bridge_ends": [
+              31.16,
+              2.342
+            ],
+            "taper": [
+              22.43,
+              1.743
+            ],
+            "taper_in": [
+              20.34,
+              1.839
+            ]
+          },
+          "minus_q2_mK": {
+            "roi": [
+              -0.7224,
+              -1.804,
+              0.2644
+            ],
+            "bridge_core": [
+              0.367,
+              -0.07121,
+              0.7939
+            ],
+            "bridge_ends": [
+              10.02,
+              7.844,
+              12.41
+            ],
+            "taper": [
+              -1.773,
+              -2.969,
+              -0.6621
+            ],
+            "taper_in": [
+              -2.994,
+              -4.412,
+              -1.629
+            ]
+          },
+          "rule_minus_truth_picked_mK": {
+            "roi": [
+              -0.2355,
+              -2.199,
+              1.352
+            ],
+            "bridge_core": [
+              0.3387,
+              0.1153,
+              0.6133
+            ],
+            "bridge_ends": [
+              2.453,
+              1.14,
+              3.88
+            ],
+            "taper": [
+              -0.5652,
+              -2.875,
+              1.317
+            ],
+            "taper_in": [
+              -0.638,
+              -2.783,
+              0.7427
+            ]
+          },
+          "truth_picked_cutoff_nm": 115.0,
+          "truth_picked_rmse_mK": {
+            "roi": 22.25,
+            "bridge_core": 10.83,
+            "bridge_ends": 28.71,
+            "taper": 22.99,
+            "taper_in": 20.98
+          },
+          "cutoff_counts": [
+            0,
+            0,
+            0,
+            1,
+            35,
+            13,
+            1,
+            0,
+            0
+          ],
+          "fallback_fraction": 0.0,
+          "long_fraction": 0.0,
+          "long_or_fallback_fraction": 0.0,
+          "residual_over_sigma": {
+            "wide": [
+              1.12,
+              1.116,
+              1.125
+            ],
+            "wide_roi": [
+              1.122,
+              1.115,
+              1.13
+            ],
+            "bridge": [
+              1.12,
+              1.109,
+              1.133
+            ]
+          },
+          "negative_fraction": {
+            "film": [
+              0.0529,
+              0.04034,
+              0.06148
+            ],
+            "roi": [
+              0.03249,
+              0.02417,
+              0.04229
+            ]
+          },
+          "noise_sigma_ratio_median": 0.9994
+        },
+        "100": {
+          "n": 50,
+          "tc_rmse_mK": {
+            "roi": [
+              19.04,
+              1.455
+            ],
+            "bridge_core": [
+              9.845,
+              0.58
+            ],
+            "bridge_ends": [
+              22.73,
+              2.012
+            ],
+            "taper": [
+              19.8,
+              1.635
+            ],
+            "taper_in": [
+              18.96,
+              1.784
+            ]
+          },
+          "minus_q2_mK": {
+            "roi": [
+              -0.3353,
+              -1.002,
+              0.2695
+            ],
+            "bridge_core": [
+              0.09527,
+              -0.2387,
+              0.4266
+            ],
+            "bridge_ends": [
+              8.774,
+              5.907,
+              11.68
+            ],
+            "taper": [
+              -1.025,
+              -1.683,
+              -0.4048
+            ],
+            "taper_in": [
+              -1.594,
+              -2.466,
+              -0.8129
+            ]
+          },
+          "rule_minus_truth_picked_mK": {
+            "roi": [
+              -1.369,
+              -1.898,
+              -0.8932
+            ],
+            "bridge_core": [
+              -0.8095,
+              -1.109,
+              -0.5177
+            ],
+            "bridge_ends": [
+              -6.383,
+              -8.635,
+              -4.362
+            ],
+            "taper": [
+              -0.937,
+              -1.363,
+              -0.5269
+            ],
+            "taper_in": [
+              -0.2589,
+              -0.6199,
+              0.1505
+            ]
+          },
+          "truth_picked_cutoff_nm": 115.0,
+          "truth_picked_rmse_mK": {
+            "roi": 20.41,
+            "bridge_core": 10.65,
+            "bridge_ends": 29.11,
+            "taper": 20.74,
+            "taper_in": 19.22
+          },
+          "cutoff_counts": [
+            0,
+            0,
+            6,
+            26,
+            18,
+            0,
+            0,
+            0,
+            0
+          ],
+          "fallback_fraction": 0.0,
+          "long_fraction": 0.0,
+          "long_or_fallback_fraction": 0.0,
+          "residual_over_sigma": {
+            "wide": [
+              1.122,
+              1.117,
+              1.138
+            ],
+            "wide_roi": [
+              1.128,
+              1.116,
+              1.139
+            ],
+            "bridge": [
+              1.146,
+              1.116,
+              1.178
+            ]
+          },
+          "negative_fraction": {
+            "film": [
+              0.03963,
+              0.02814,
+              0.04985
+            ],
+            "roi": [
+              0.02416,
+              0.02009,
+              0.03604
+            ]
+          },
+          "noise_sigma_ratio_median": 0.9994
+        }
+      }
+    },
+    "0": {
+      "sel_orig": {
+        "10": {
+          "n": 50,
+          "tc_rmse_mK": {
+            "roi": [
+              40.11,
+              1.755
+            ],
+            "bridge_core": [
+              17.01,
+              1.544
+            ],
+            "bridge_ends": [
+              43.27,
+              2.801
+            ],
+            "taper": [
+              42.41,
+              1.968
+            ],
+            "taper_in": [
+              28.01,
+              1.766
+            ]
+          },
+          "minus_q2_mK": {
+            "roi": [
+              11.99,
+              8.19,
+              15.41
+            ],
+            "bridge_core": [
+              3.155,
+              1.848,
+              4.497
+            ],
+            "bridge_ends": [
+              8.291,
+              4.373,
+              12.49
+            ],
+            "taper": [
+              13.22,
+              8.846,
+              17.18
+            ],
+            "taper_in": [
+              -1.13,
+              -4.374,
+              1.669
+            ]
+          },
+          "rule_minus_truth_picked_mK": {
+            "roi": [
+              1.059,
+              0.09195,
+              2.259
+            ],
+            "bridge_core": [
+              0.19,
+              0.01113,
+              0.4507
+            ],
+            "bridge_ends": [
+              -0.009168,
+              -0.1912,
+              0.1258
+            ],
+            "taper": [
+              1.232,
+              0.09691,
+              2.614
+            ],
+            "taper_in": [
+              0.5596,
+              0.1049,
+              1.094
+            ]
+          },
+          "truth_picked_cutoff_nm": 290.0,
+          "truth_picked_rmse_mK": {
+            "roi": 39.05,
+            "bridge_core": 16.82,
+            "bridge_ends": 43.28,
+            "taper": 41.17,
+            "taper_in": 27.45
+          },
+          "cutoff_counts": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            2,
+            43,
+            5
+          ],
+          "fallback_fraction": 0.04,
+          "long_fraction": 0.96,
+          "long_or_fallback_fraction": 0.96,
+          "residual_over_sigma": {
+            "wide": [
+              1.132,
+              1.125,
+              1.137
+            ],
+            "wide_roi": [
+              1.132,
+              1.128,
+              1.143
+            ],
+            "bridge": [
+              1.193,
+              1.175,
+              1.224
+            ]
+          },
+          "negative_fraction": {
+            "film": [
+              0.1327,
+              0.1195,
+              0.1429
+            ],
+            "roi": [
+              0.02792,
+              0.01923,
+              0.03391
+            ]
+          },
+          "noise_sigma_ratio_median": 1.001
+        },
+        "30": {
+          "n": 50,
+          "tc_rmse_mK": {
+            "roi": [
+              28.13,
+              1.288
+            ],
+            "bridge_core": [
+              13.1,
+              1.048
+            ],
+            "bridge_ends": [
+              37.9,
+              2.749
+            ],
+            "taper": [
+              28.95,
+              1.393
+            ],
+            "taper_in": [
+              23.52,
+              1.663
+            ]
+          },
+          "minus_q2_mK": {
+            "roi": [
+              5.899,
+              4.335,
+              7.445
+            ],
+            "bridge_core": [
+              1.807,
+              1.112,
+              2.414
+            ],
+            "bridge_ends": [
+              16.35,
+              12.34,
+              20.31
+            ],
+            "taper": [
+              5.394,
+              3.795,
+              7.022
+            ],
+            "taper_in": [
+              -0.3718,
+              -1.244,
+              0.473
+            ]
+          },
+          "rule_minus_truth_picked_mK": {
+            "roi": [
+              -0.7276,
+              -1.2,
+              -0.3386
+            ],
+            "bridge_core": [
+              -0.2117,
+              -0.4065,
+              -0.05674
+            ],
+            "bridge_ends": [
+              -1.918,
+              -3.298,
+              -0.8124
+            ],
+            "taper": [
+              -0.6583,
+              -1.16,
+              -0.2608
+            ],
+            "taper_in": [
+              -0.3716,
+              -0.6637,
+              -0.1374
+            ]
+          },
+          "truth_picked_cutoff_nm": 210.0,
+          "truth_picked_rmse_mK": {
+            "roi": 28.86,
+            "bridge_core": 13.31,
+            "bridge_ends": 39.82,
+            "taper": 29.61,
+            "taper_in": 23.89
+          },
+          "cutoff_counts": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            10,
+            39,
+            1,
+            0
+          ],
+          "fallback_fraction": 0.0,
+          "long_fraction": 0.02,
+          "long_or_fallback_fraction": 0.02,
+          "residual_over_sigma": {
+            "wide": [
+              1.13,
+              1.12,
+              1.137
+            ],
+            "wide_roi": [
+              1.132,
+              1.123,
+              1.138
+            ],
+            "bridge": [
+              1.198,
+              1.171,
+              1.218
+            ]
+          },
+          "negative_fraction": {
+            "film": [
+              0.07403,
+              0.06468,
+              0.08011
+            ],
+            "roi": [
+              0.02722,
+              0.01888,
+              0.03476
+            ]
+          },
+          "noise_sigma_ratio_median": 1.001
+        },
+        "100": {
+          "n": 50,
+          "tc_rmse_mK": {
+            "roi": [
+              22.73,
+              1.235
+            ],
+            "bridge_core": [
+              11.47,
+              0.9535
+            ],
+            "bridge_ends": [
+              32.04,
+              2.468
+            ],
+            "taper": [
+              23.17,
+              1.35
+            ],
+            "taper_in": [
+              21.37,
+              1.685
+            ]
+          },
+          "minus_q2_mK": {
+            "roi": [
+              2.79,
+              1.804,
+              3.844
+            ],
+            "bridge_core": [
+              1.189,
+              0.6572,
+              1.643
+            ],
+            "bridge_ends": [
+              16.39,
+              12.13,
+              20.51
+            ],
+            "taper": [
+              1.813,
+              0.9243,
+              2.78
+            ],
+            "taper_in": [
+              -0.5329,
+              -1.157,
+              0.09783
+            ]
+          },
+          "rule_minus_truth_picked_mK": {
+            "roi": [
+              -0.7962,
+              -1.196,
+              -0.4516
+            ],
+            "bridge_core": [
+              -0.1886,
+              -0.3806,
+              -0.03119
+            ],
+            "bridge_ends": [
+              -1.975,
+              -3.211,
+              -0.9233
+            ],
+            "taper": [
+              -0.7326,
+              -1.11,
+              -0.4044
+            ],
+            "taper_in": [
+              -0.3378,
+              -0.5513,
+              -0.1661
+            ]
+          },
+          "truth_picked_cutoff_nm": 155.0,
+          "truth_picked_rmse_mK": {
+            "roi": 23.52,
+            "bridge_core": 11.66,
+            "bridge_ends": 34.01,
+            "taper": 23.91,
+            "taper_in": 21.71
+          },
+          "cutoff_counts": [
+            0,
+            0,
+            0,
+            0,
+            15,
+            34,
+            1,
+            0,
+            0
+          ],
+          "fallback_fraction": 0.0,
+          "long_fraction": 0.0,
+          "long_or_fallback_fraction": 0.0,
+          "residual_over_sigma": {
+            "wide": [
+              1.134,
+              1.122,
+              1.146
+            ],
+            "wide_roi": [
+              1.139,
+              1.126,
+              1.149
+            ],
+            "bridge": [
+              1.258,
+              1.214,
+              1.317
+            ]
+          },
+          "negative_fraction": {
+            "film": [
+              0.0503,
+              0.04127,
+              0.06004
+            ],
+            "roi": [
+              0.02277,
+              0.01604,
+              0.02885
+            ]
+          },
+          "noise_sigma_ratio_median": 1.001
+        }
+      },
+      "sel_stress": {
+        "10": {
+          "n": 50,
+          "tc_rmse_mK": {
+            "roi": [
+              37.75,
+              3.823
+            ],
+            "bridge_core": [
+              22.18,
+              4.681
+            ],
+            "bridge_ends": [
+              44.94,
+              2.912
+            ],
+            "taper": [
+              39.06,
+              4.267
+            ],
+            "taper_in": [
+              24.77,
+              2.232
+            ]
+          },
+          "minus_q2_mK": {
+            "roi": [
+              4.896,
+              -2.715,
+              11.54
+            ],
+            "bridge_core": [
+              9.169,
+              2.61,
+              16.72
+            ],
+            "bridge_ends": [
+              8.214,
+              4.294,
+              12.19
+            ],
+            "taper": [
+              4.39,
+              -4.478,
+              12.11
+            ],
+            "taper_in": [
+              -9.581,
+              -18.99,
+              -2.086
+            ]
+          },
+          "rule_minus_truth_picked_mK": {
+            "roi": [
+              7.797,
+              3.29,
+              12.56
+            ],
+            "bridge_core": [
+              7.0,
+              0.7102,
+              14.51
+            ],
+            "bridge_ends": [
+              1.448,
+              0.6929,
+              2.269
+            ],
+            "taper": [
+              8.661,
+              3.607,
+              13.98
+            ],
+            "taper_in": [
+              1.6,
+              -0.6184,
+              4.238
+            ]
+          },
+          "truth_picked_cutoff_nm": 210.0,
+          "truth_picked_rmse_mK": {
+            "roi": 29.96,
+            "bridge_core": 15.18,
+            "bridge_ends": 43.49,
+            "taper": 30.4,
+            "taper_in": 23.17
+          },
+          "cutoff_counts": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            30,
+            17,
+            3
+          ],
+          "fallback_fraction": 0.1,
+          "long_fraction": 0.4,
+          "long_or_fallback_fraction": 0.42,
+          "residual_over_sigma": {
+            "wide": [
+              1.123,
+              1.118,
+              1.134
+            ],
+            "wide_roi": [
+              1.129,
+              1.119,
+              1.138
+            ],
+            "bridge": [
+              1.142,
+              1.122,
+              1.195
+            ]
+          },
+          "negative_fraction": {
+            "film": [
+              0.1022,
+              0.08309,
+              0.1228
+            ],
+            "roi": [
+              0.03064,
+              0.02228,
+              0.03971
+            ]
+          },
+          "noise_sigma_ratio_median": 0.9994
+        },
+        "30": {
+          "n": 50,
+          "tc_rmse_mK": {
+            "roi": [
+              26.14,
+              1.78
+            ],
+            "bridge_core": [
+              13.4,
+              1.105
+            ],
+            "bridge_ends": [
+              37.92,
+              2.605
+            ],
+            "taper": [
+              26.52,
+              1.997
+            ],
+            "taper_in": [
+              20.76,
+              1.822
+            ]
+          },
+          "minus_q2_mK": {
+            "roi": [
+              3.406,
+              1.774,
+              4.973
+            ],
+            "bridge_core": [
+              2.6,
+              1.449,
+              3.821
+            ],
+            "bridge_ends": [
+              16.79,
+              14.09,
+              19.41
+            ],
+            "taper": [
+              2.319,
+              0.4637,
+              4.133
+            ],
+            "taper_in": [
+              -2.581,
+              -4.053,
+              -1.164
+            ]
+          },
+          "rule_minus_truth_picked_mK": {
+            "roi": [
+              0.8346,
+              -1.415,
+              2.736
+            ],
+            "bridge_core": [
+              0.7455,
+              0.1697,
+              1.443
+            ],
+            "bridge_ends": [
+              1.27,
+              0.4835,
+              2.065
+            ],
+            "taper": [
+              0.8149,
+              -1.883,
+              3.112
+            ],
+            "taper_in": [
+              -0.98,
+              -3.759,
+              0.7439
+            ]
+          },
+          "truth_picked_cutoff_nm": 155.0,
+          "truth_picked_rmse_mK": {
+            "roi": 25.31,
+            "bridge_core": 12.66,
+            "bridge_ends": 36.65,
+            "taper": 25.7,
+            "taper_in": 21.74
+          },
+          "cutoff_counts": [
+            0,
+            0,
+            0,
+            0,
+            3,
+            34,
+            13,
+            0,
+            0
+          ],
+          "fallback_fraction": 0.0,
+          "long_fraction": 0.0,
+          "long_or_fallback_fraction": 0.0,
+          "residual_over_sigma": {
+            "wide": [
+              1.121,
+              1.117,
+              1.129
+            ],
+            "wide_roi": [
+              1.124,
+              1.116,
+              1.131
+            ],
+            "bridge": [
+              1.142,
+              1.124,
+              1.183
+            ]
+          },
+          "negative_fraction": {
+            "film": [
+              0.07185,
+              0.0583,
+              0.0804
+            ],
+            "roi": [
+              0.03177,
+              0.02101,
+              0.03799
+            ]
+          },
+          "noise_sigma_ratio_median": 0.9994
+        },
+        "100": {
+          "n": 50,
+          "tc_rmse_mK": {
+            "roi": [
+              21.64,
+              1.487
+            ],
+            "bridge_core": [
+              10.93,
+              0.7187
+            ],
+            "bridge_ends": [
+              31.87,
+              2.459
+            ],
+            "taper": [
+              21.91,
+              1.662
+            ],
+            "taper_in": [
+              19.2,
+              1.806
+            ]
+          },
+          "minus_q2_mK": {
+            "roi": [
+              2.263,
+              1.293,
+              3.26
+            ],
+            "bridge_core": [
+              1.177,
+              0.55,
+              1.801
+            ],
+            "bridge_ends": [
+              17.92,
+              14.7,
+              21.35
+            ],
+            "taper": [
+              1.077,
+              0.1111,
+              2.093
+            ],
+            "taper_in": [
+              -1.355,
+              -2.255,
+              -0.5336
+            ]
+          },
+          "rule_minus_truth_picked_mK": {
+            "roi": [
+              -1.376,
+              -3.442,
+              0.3825
+            ],
+            "bridge_core": [
+              0.2798,
+              -0.005921,
+              0.6188
+            ],
+            "bridge_ends": [
+              2.352,
+              0.3857,
+              4.263
+            ],
+            "taper": [
+              -1.931,
+              -4.329,
+              0.1561
+            ],
+            "taper_in": [
+              -2.269,
+              -4.045,
+              -0.6088
+            ]
+          },
+          "truth_picked_cutoff_nm": 115.0,
+          "truth_picked_rmse_mK": {
+            "roi": 23.01,
+            "bridge_core": 10.65,
+            "bridge_ends": 29.52,
+            "taper": 23.84,
+            "taper_in": 21.47
+          },
+          "cutoff_counts": [
+            0,
+            0,
+            0,
+            6,
+            29,
+            14,
+            1,
+            0,
+            0
+          ],
+          "fallback_fraction": 0.0,
+          "long_fraction": 0.0,
+          "long_or_fallback_fraction": 0.0,
+          "residual_over_sigma": {
+            "wide": [
+              1.123,
+              1.115,
+              1.142
+            ],
+            "wide_roi": [
+              1.131,
+              1.118,
+              1.148
+            ],
+            "bridge": [
+              1.211,
+              1.138,
+              1.299
+            ]
+          },
+          "negative_fraction": {
+            "film": [
+              0.05139,
+              0.04072,
+              0.06198
+            ],
+            "roi": [
+              0.02474,
+              0.01807,
+              0.03195
+            ]
+          },
+          "noise_sigma_ratio_median": 0.9994
+        }
+      }
+    }
+  },
+  "decision": {
+    "admissible": {
+      "2": {
+        "passed": true,
+        "by_snr": {
+          "10": {
+            "worse_upper_mK": {
+              "bridge_core": 0.0,
+              "roi": 0.0
+            },
+            "rule_regret_mK": {
+              "roi": 2.323,
+              "bridge_core": 1.063
+            },
+            "long_or_fallback": 0.08,
+            "not_worse": true,
+            "rule_fits": true,
+            "not_long": true
+          },
+          "30": {
+            "worse_upper_mK": {
+              "bridge_core": 0.0,
+              "roi": 0.0
+            },
+            "rule_regret_mK": {
+              "roi": 0.1101,
+              "bridge_core": 0.2059
+            },
+            "long_or_fallback": 0.0,
+            "not_worse": true,
+            "rule_fits": true,
+            "not_long": true
+          },
+          "100": {
+            "worse_upper_mK": {
+              "bridge_core": 0.0,
+              "roi": 0.0
+            },
+            "rule_regret_mK": {
+              "roi": -0.148,
+              "bridge_core": 0.3459
+            },
+            "long_or_fallback": 0.0,
+            "not_worse": true,
+            "rule_fits": true,
+            "not_long": true
+          }
+        }
+      },
+      "1": {
+        "passed": true,
+        "by_snr": {
+          "10": {
+            "worse_upper_mK": {
+              "bridge_core": -0.1137,
+              "roi": -1.244
+            },
+            "rule_regret_mK": {
+              "roi": 0.4038,
+              "bridge_core": 0.1755
+            },
+            "long_or_fallback": 0.08,
+            "not_worse": true,
+            "rule_fits": true,
+            "not_long": true
+          },
+          "30": {
+            "worse_upper_mK": {
+              "bridge_core": 0.007252,
+              "roi": -0.341
+            },
+            "rule_regret_mK": {
+              "roi": -0.07196,
+              "bridge_core": 0.0393
+            },
+            "long_or_fallback": 0.0,
+            "not_worse": true,
+            "rule_fits": true,
+            "not_long": true
+          },
+          "100": {
+            "worse_upper_mK": {
+              "bridge_core": -0.01174,
+              "roi": -0.269
+            },
+            "rule_regret_mK": {
+              "roi": 0.02181,
+              "bridge_core": 0.05879
+            },
+            "long_or_fallback": 0.0,
+            "not_worse": true,
+            "rule_fits": true,
+            "not_long": true
+          }
+        }
+      },
+      "0.5": {
+        "passed": false,
+        "by_snr": {
+          "10": {
+            "worse_upper_mK": {
+              "bridge_core": 1.218,
+              "roi": 2.244
+            },
+            "rule_regret_mK": {
+              "roi": 0.6557,
+              "bridge_core": 0.8392
+            },
+            "long_or_fallback": 0.16,
+            "not_worse": false,
+            "rule_fits": true,
+            "not_long": false
+          },
+          "30": {
+            "worse_upper_mK": {
+              "bridge_core": 0.8863,
+              "roi": 1.641
+            },
+            "rule_regret_mK": {
+              "roi": -0.3011,
+              "bridge_core": -0.09097
+            },
+            "long_or_fallback": 0.0,
+            "not_worse": true,
+            "rule_fits": true,
+            "not_long": true
+          },
+          "100": {
+            "worse_upper_mK": {
+              "bridge_core": 0.5904,
+              "roi": 0.746
+            },
+            "rule_regret_mK": {
+              "roi": -0.4039,
+              "bridge_core": -0.08726
+            },
+            "long_or_fallback": 0.0,
+            "not_worse": true,
+            "rule_fits": true,
+            "not_long": true
+          }
+        }
+      },
+      "0": {
+        "passed": false,
+        "by_snr": {
+          "10": {
+            "worse_upper_mK": {
+              "bridge_core": 4.497,
+              "roi": 15.41
+            },
+            "rule_regret_mK": {
+              "roi": 1.059,
+              "bridge_core": 0.19
+            },
+            "long_or_fallback": 0.96,
+            "not_worse": false,
+            "rule_fits": true,
+            "not_long": false
+          },
+          "30": {
+            "worse_upper_mK": {
+              "bridge_core": 2.414,
+              "roi": 7.445
+            },
+            "rule_regret_mK": {
+              "roi": -0.7276,
+              "bridge_core": -0.2117
+            },
+            "long_or_fallback": 0.02,
+            "not_worse": false,
+            "rule_fits": true,
+            "not_long": true
+          },
+          "100": {
+            "worse_upper_mK": {
+              "bridge_core": 1.643,
+              "roi": 3.844
+            },
+            "rule_regret_mK": {
+              "roi": -0.7962,
+              "bridge_core": -0.1886
+            },
+            "long_or_fallback": 0.0,
+            "not_worse": false,
+            "rule_fits": true,
+            "not_long": true
+          }
+        }
+      }
+    },
+    "stress_taper_interior_mK_snr30": {
+      "2": 23.34,
+      "1": 20.19,
+      "0.5": 20.34,
+      "0": 20.76
+    },
+    "best_admissible": 1.0,
+    "best_minus_q2_mK": [
+      -3.144,
+      -4.403,
+      -1.941
+    ],
+    "chosen": 1.0,
+    "reason": "够格，并且在压力分布的展宽段内部比 |j|² 好，差在配对区间以外"
+  }
+}
