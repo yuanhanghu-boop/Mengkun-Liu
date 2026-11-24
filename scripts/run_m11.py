@@ -16,6 +16,7 @@
                                      信噪比 10 时差别来自哪些样本。读 data/wp4/m11_cache/ 里测试集的逐样本结果，要先跑过 test
   加 --quick：每组 8 个样本，结果写到 data/wp4/quick/，只为走通流程和量时间。
   加 --resume：每个条件算完都存在 data/wp4/m11_cache/ 里；中途断了，加这个选项重跑时已算完的条件直接读（代码改过就不要用）。
+  select 的结果已经冻结（D93）：结果文件已有时 select 拒绝重跑，除非加 --force。
 只用本机 CPU（4 个进程）；不需要 PyTorch。默认的权重（|j|²）和入库的 M1–M9 结果都不动。
 """
 import os
@@ -257,6 +258,8 @@ PROTOCOL = {
 
 
 def stage_select():
+    if (OUT_REP / "m11_selection.json").exists() and not QUICK and "--force" not in sys.argv:
+        raise SystemExit("reports/phase3/m11_selection.json 已经有了，选择已冻结（D93）。真要重跑，加 --force。")
     cand, seconds = collect(("sel_orig", "sel_stress"))
     out = {"note": "合成数据（SYNTHETIC）上比较正则化的权重。选择集：原来的分布 50 个（种子 1,000,000 起）、压力分布 50 个（种子 1,000,050 起）。"
                    "误差是背景 Tc 的方均根误差 (mK)，[数值, 自助法标准差]；minus_q2 和 rule_minus_truth_picked 是配对的差，[差, 90% 区间下端, 上端]；"
@@ -302,6 +305,7 @@ def stage_tables():
     med = lambda v: f"{v[0]:.2f} ({v[1]:.2f}–{v[2]:.2f})"
     pct = lambda v: f"{100 * v[0]:.1f}% ({100 * v[1]:.1f}–{100 * v[2]:.1f})"
     title = {"sel_orig": "选择集，原来的分布", "sel_stress": "选择集，压力分布", "test_orig": "测试集，原来的分布", "test_stress": "测试集，压力分布"}
+    print("# M11 的表格（由 `python scripts/run_m11.py tables` 生成；合成数据 SYNTHETIC）\n")
     for fname in ("m11_selection.json", "m11_test.json"):
         path = OUT_REP / fname
         if not path.exists():
@@ -369,6 +373,7 @@ def stage_diag():
     load = lambda name, q, snr: pickle.loads((CACHE / f"{name}_q{q:g}_snr{snr:g}.pkl").read_bytes())
     title = {"test_orig": "测试集，原来的分布", "test_stress": "测试集，压力分布"}
     names = {"bridge_core": "窄桥内部", "bridge_ends": "窄桥两端", "taper_in": "展宽段内部", "roi": "评估窗口"}
+    print("# M11 的事后诊断（由 `python scripts/run_m11.py diag` 生成；合成数据 SYNTHETIC）\n")
     print("事后的诊断（看了测试集的结果以后做的，只为解释，不参加选择和验收）。\n")
     for name in ("test_orig", "test_stress"):
         print(f"## {title[name]}：每个截止长度固定时的背景 Tc 误差 (mK)\n")

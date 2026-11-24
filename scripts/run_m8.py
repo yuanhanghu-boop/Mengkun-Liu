@@ -45,7 +45,20 @@ import run_m6 as m6
 from boson.inverse import measured as ms
 
 OUT_FIG, OUT_REP = ROOT / "figures", ROOT / "reports"
-_option = lambda name, default=None: sys.argv[sys.argv.index(name) + 1] if name in sys.argv else default
+
+
+def _option(name, default=None):
+    """命令行里 "--name 值" 或 "--name=值" 的值（工作进程一导入就要用，所以不等 argparse）。"""
+    for k, tok in enumerate(sys.argv):
+        if tok == name:
+            if k + 1 >= len(sys.argv):
+                raise SystemExit(f"{name} 后面要跟一个值")
+            return sys.argv[k + 1]
+        if tok.startswith(name + "="):
+            return tok.split("=", 1)[1]
+    return default
+
+
 PRIOR_POWER = float(_option("--prior-power", 2.0))    # 正则化的权重 p = |j|^q 的 q；默认 2（入库的结果用的）
 if _option("--out"):
     if Path(_option("--out")).resolve() in (OUT_REP.resolve(), OUT_FIG.resolve(), ROOT):
@@ -419,6 +432,8 @@ if __name__ == "__main__":
     ap.add_argument("--prior-power", type=float, default=2.0)       # 这两个在文件开头已经读过（工作进程要用），这里只为让 argparse 认得
     ap.add_argument("--out", default=None)
     a = ap.parse_args()
+    if a.prior_power != PRIOR_POWER or (a.out is not None) != (_option("--out") is not None):
+        raise SystemExit("--prior-power / --out 没有读对（请写成 --prior-power 1 --out 目录）")
     if a.stage in ("demo", "diag", "reg", "fig2a"):
         path = OUT_REP / ("m8_results.json" if a.set == "confirm" else "m8_dev.json")
         out = json.loads(path.read_text()) if path.exists() else {"note": "合成数据（SYNTHETIC）。" + ("确认集：M7 的 100 个新种子样本的前 n 个，没有用来调过任何东西" if a.set == "confirm"
@@ -428,6 +443,8 @@ if __name__ == "__main__":
         out[a.stage] = (stage_demo(a.set, a.n) if a.stage == "demo" else stage_diag(a.set, a.n) if a.stage == "diag" else stage_reg() if a.stage == "reg"
                         else stage_fig2a())
         OUT_REP.mkdir(parents=True, exist_ok=True)
+        if _option("--out"):                                            # 另放的结果里记下用的权重（默认的输出不变）
+            out["settings"] = {"prior_power": PRIOR_POWER}
         path.write_text(json.dumps(out, indent=2, ensure_ascii=False))
     elif a.stage == "tables":
         stage_tables()

@@ -195,7 +195,11 @@ python scripts/run_m11.py test
 python scripts/run_m11.py tables > reports/phase3/m11_tables.md
 python scripts/run_m11.py diag > reports/phase3/m11_diag.md
 python scripts/run_m11.py figure
-python scripts/run_m9.py model --prior-power 1 --out reports/phase3/m9_q1     # 选定的权重下的回归，结果另放
+# p = |j| 下的回归，结果另放（共约 2 小时 15 分钟）
+python scripts/run_m9.py model --prior-power 1 --out reports/phase3/m9_q1
+python scripts/run_m9.py emulate --prior-power 1 --out reports/phase3/m9_q1
+python scripts/run_m8.py demo --set confirm -n 40 --prior-power 1 --out reports/phase3/m8_q1
+python scripts/run_m7.py test --prior-power 1 --out reports/phase3/m7_q1
 ```
 
 分析 PTC 台架数据（步骤和数据格式见 `reports/wp2_bench_test_plan.md`）。`--demo` 用模型生成的数据走一遍流程，不留文件；加 `--keep 目录` 把示例文件、图和结果留下来看格式：

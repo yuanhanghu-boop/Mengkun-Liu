@@ -67,8 +67,15 @@ CACHE = m6.DATA / ("quick" if QUICK else "") / "m7_cache"
 
 
 def _option(name, default=None):
-    """命令行里 "--name 值" 的值。"""
-    return sys.argv[sys.argv.index(name) + 1] if name in sys.argv else default
+    """命令行里 "--name 值" 或 "--name=值" 的值。"""
+    for k, tok in enumerate(sys.argv):
+        if tok == name:
+            if k + 1 >= len(sys.argv):
+                raise SystemExit(f"{name} 后面要跟一个值")
+            return sys.argv[k + 1]
+        if tok.startswith(name + "="):
+            return tok.split("=", 1)[1]
+    return default
 
 
 PRIOR_POWER = float(_option("--prior-power", 2.0))    # 正则化的权重 p = |j|^q 的 q；默认 2（入库的结果用的）
@@ -77,7 +84,7 @@ if _option("--out"):
     OUT_REP = OUT_FIG = Path(_option("--out")).resolve()
     if OUT_REP in (m6.OUT_REP.resolve(), m6.OUT_FIG.resolve(), ROOT):
         raise SystemExit("--out 不能是 reports/、figures/ 或仓库的根目录：入库的 M7 结果不能覆盖")
-    CACHE = m6.DATA / ("quick" if QUICK else "") / f"m7_cache_{OUT_REP.name}"
+    CACHE = m6.DATA / ("quick" if QUICK else "") / f"m7_cache_{OUT_REP.name}_q{PRIOR_POWER:g}"
     if (OUT_REP / "m7_validation.json").exists():
         VALIDATION = OUT_REP / "m7_validation.json"
 elif PRIOR_POWER != 2.0:
@@ -613,6 +620,8 @@ def stage_test():
                                                 minus_m6_true_snr_mK=regret(T["rule"], T["m6_true_snr"]), chosen_counts=counts(recs, rule))
     out["confirmation"]["acceptance"] = acceptance({"standard": out["confirmation"]["standard"]}, T_conf)
     out["acceptance"] = acceptance(out, T_std)
+    if _option("--out"):                                  # 另放的结果里记下用的权重和读的是哪份验证集结果（默认的输出不变）
+        out["settings"].update(prior_power=PRIOR_POWER, validation_read_from=str(VALIDATION.relative_to(ROOT)))
     (OUT_REP / "m7_results.json").write_text(dump(out))
     fig_selfcal(out)
 
@@ -751,7 +760,7 @@ def stage_tables():
     """把 m7_validation.json 和 m7_results.json 里的数字排成 Markdown 表格。报告里的数取自这些表。"""
     pm = lambda v: "—" if v is None or v[0] is None else f"{v[0]:.3g} ± {v[1]:.2g}"
     four = lambda e: " / ".join(f"{e[k][0]:.3g}" for k in REG)
-    val = json.loads((OUT_REP / "m7_validation.json").read_text())
+    val = json.loads(VALIDATION.read_text())
     C = val["conditions"]
     tol = f"{1e3 * float(SELF['tolerance']):g}"
     print("## 验证集（规则是在改动前的验证集上定的；这里是窄桥改成 1.30 μm 后按原样重跑的结果）\n")
@@ -918,7 +927,7 @@ def stage_tables():
 # ---------------------------------------------------------------- 事后的诊断
 def stage_diag():
     """用存下来的逐样本结果回答几个"为什么"。这些都是看过测试集以后才做的分析，不是验收，也没有据此改规则。"""
-    val = json.loads((OUT_REP / "m7_validation.json").read_text())["conditions"]
+    val = json.loads(VALIDATION.read_text())["conditions"]
     load = lambda label: pickle.loads((CACHE / (label.replace(" ", "_") + ".pkl")).read_bytes())
     k_ref = lambda snr, line: val[cond_key(snr, line)]["white"]["tuned_with_truth"]["index"]
     sets = ("验证集", "测试集", "确认集")
@@ -983,7 +992,7 @@ if __name__ == "__main__":
     if STAGE in ("test", "all"):
         stage_test()
     if STAGE == "figures":
-        fig_validation(json.loads((OUT_REP / "m7_validation.json").read_text()))
+        fig_validation(json.loads(VALIDATION.read_text()))
         fig_selfcal(json.loads((OUT_REP / "m7_results.json").read_text()))
     if STAGE == "tables":
         stage_tables()
