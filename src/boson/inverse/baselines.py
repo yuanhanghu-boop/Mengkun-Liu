@@ -98,6 +98,14 @@ def tip_operator(geom, tip_radius):
     return sp.csr_matrix((np.concatenate(vals), (np.concatenate(rows), np.concatenate(cols))), shape=(geom.n, geom.n))
 
 
+def current_weight(geom):
+    """电流密度平方的权重（各薄膜单元一个数）：均匀电导下的势流，只由轮廓决定；窄桥里归一成 1。"""
+    j2 = geom.to_grid(current_pattern(geom) ** 2)
+    width = geom.mask.sum(axis=0)
+    narrow = j2[:, width == width.min()]                         # 最窄的截面（窄桥）：电流均匀，取中位数作为 1
+    return (j2 / np.nanmedian(narrow))[geom.mask]                # 桥端的内角处电流集中，那里略大于 1
+
+
 class ThermalDeconvolver:
     """基线二：按器件轮廓做的正则化反卷积（加权的 Tikhonov 正则化）。
 
@@ -106,6 +114,7 @@ class ThermalDeconvolver:
     p 是先验权重：w̃ 正比于电流密度的平方，所以取 p = |j|²（均匀电导下的势流，只由轮廓决定；窄桥里归一成 1）。
     电流密度小的地方（展宽段的宽处）信号本来就弱，按同样的绝对幅度惩罚会让那里的噪声被放大；除以 p 以后
     各处按相对幅度惩罚，窄桥和展宽段可以共用一个 λ。prior = "flat" 时 p = 1（不加权）。
+    prior_power = q（M11）：p 取 |j|^q，即上面的 p 的 q/2 次方；q = 2 是默认的写法（数值逐位不变），q = 0 就是不加权。
     令 u = M̃⁻¹·w̃，正规方程是 (KᵀK + λ·M̃·P⁻²·M̃)·u = Kᵀ·S，w̃ = M̃·u，左边是稀疏矩阵，直接分解。
 
     正则化的强弱用截止长度 l_c 表示：λ = [1 + (L_th/l_c)²]⁻²。在窄桥里（p = 1、不计针尖核）每个本征分量
@@ -123,15 +132,14 @@ class ThermalDeconvolver:
     KᵀWK = KᵀΩK − B·D·Bᵀ（B = KᵀΩR，每行一列）是在原矩阵上减去一个低秩的项，用 Woodbury 公式接在已有的分解上。
     """
 
-    def __init__(self, geom, healing_length, tip_radius, prior="current"):
+    def __init__(self, geom, healing_length, tip_radius, prior="current", prior_power=2.0):
         self.mask, self.healing, self.h = geom.mask, healing_length, geom.h
         self.M = (sp.identity(geom.n) + (healing_length / geom.h) ** 2 * geom.L).tocsc()
         self.K = tip_operator(geom, tip_radius).tocsc()
         if prior == "current":
-            j2 = geom.to_grid(current_pattern(geom) ** 2)
-            width = geom.mask.sum(axis=0)
-            narrow = j2[:, width == width.min()]                 # 最窄的截面（窄桥）：电流均匀，取中位数作为 1
-            self.p = (j2 / np.nanmedian(narrow))[geom.mask]      # 桥端的内角处电流集中，那里略大于 1
+            self.p = current_weight(geom)
+            if prior_power != 2.0:
+                self.p = self.p ** (0.5 * float(prior_power))
         else:
             self.p = np.ones(geom.n)
         self._lu, self._weights = {}, []

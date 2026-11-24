@@ -821,6 +821,7 @@ DEFAULTS = {
     "model_pixel": 30e-9,                # 模型网格的间距不超过它：数据像素更粗时模型网格按整数倍加密
     "quantum": 0.25,                     # 各幅图的亚像素位移取整到这么多个模型像素（位移相同的图共用一次分解）
     "seed": 0,
+    "prior_power": 2.0,                  # 先验权重取 |j| 的几次方：2 是默认的 |j|²；别的值只在 M11 的比较里用
 }
 P_FLOOR = 1e-4                           # 先验权重 p = |j|²（窄桥里是 1）的下限
 # 报警的界限，在验证集的前 20 个样本上定（D79，reports/m8_dev.json）。输入正确时各量的 5%–95% 范围：重心 −0.02 到 +0.04 个桥宽，
@@ -888,6 +889,10 @@ def analyze(scan: Scan, healing=None, cutoff=None, mode="auto", whiten=True, set
     roi = geom.mask & (np.abs(Uc) < cfg["roi_half"]) & embed(np.ones((ny * r, nx * r), bool), geom.mask.shape, origin, False)
     lengths = np.geomspace(*cfg["healing_grid"][:2], int(cfg["healing_grid"][2]))
     prior, prior_from = current_prior(geom, Uc, bridge, p.angle, notes)
+    prior_current = prior                                            # |j|² 的权重本身（造仿真真值用，不随 prior_power 变）
+    if float(cfg["prior_power"]) != 2.0:
+        prior = prior ** (0.5 * float(cfg["prior_power"]))
+        prior_from = f"{prior_from}, |j|^{float(cfg['prior_power']):g}"
     patterns = len({(tuple(rq[k]), p.valid[k].tobytes()) for k in range(n)})
     make = lambda L: SampledDeconvolver(_deconvolver(geom, L, cfg["tip_radius"], prior), geom, cfg["tip_radius"], (ny, nx), r, origin, rq,
                                         quantum=cfg["quantum"], cache=min(max(10, patterns + 1), 32))
@@ -959,7 +964,8 @@ def analyze(scan: Scan, healing=None, cutoff=None, mode="auto", whiten=True, set
     out["w"] = back(np.where(geom.mask, w, np.nan))
     if keep:
         out["internal"] = {"dec": dec, "w": w, "data": data, "weights": weights, "rho": rho, "fast_axis": fa_fit, "cutoff": cut, "Uc": Uc, "Vc": Vc,
-                           "bridge": bridge, "lengths": lengths, "origin": origin, "margin": margin, "noise_for_fit": noise if use_whitening else None}
+                           "bridge": bridge, "lengths": lengths, "origin": origin, "margin": margin, "noise_for_fit": noise if use_whitening else None,
+                           "prior_current": prior_current}
     out["diagnostics"] = diagnostics(p, dec, data, w, noise, fa_fit, est, L, healing is not None, device, margin, rq, centre)
     flags += out["diagnostics"].pop("flags")
     out["flags"], out["notes"], out["settings"] = flags, notes, {k: (list(v) if isinstance(v, tuple) else v) for k, v in cfg.items()}

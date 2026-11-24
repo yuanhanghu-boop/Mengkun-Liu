@@ -245,3 +245,17 @@ arXiv 论文读的是全文；条目里注明 not opened、search snippet 或 bi
   - 这些数是这篇文章转引或估算的，它引的原始文献（[24]、[52]）没有打开；Kapitza 的数不是 Nb 的。
 - 论文（arXiv:2504.14547）关于衬底和沟槽的原句："deposition of a high-quality Nb thin film onto a Si/SiO₂ substrate using DC magnetron sputtering"；"The room-temperature RIE process for Nb uses a 25W SF6 plasma at a pressure of 15 mTorr, which yields an etching rate of ~1nm/sec."。论文没有给氧化层的厚度、沟槽的宽度和过刻的深度。
 
+### 课题组对七个问题的回答（2026-11-24，Henry 转来的两张截图）
+
+问题是 Henry 发出去的（英文），回答是对方写的；截图里没有写是谁答的。下面照录原文，只改了排版。这是实验方的说法，不是本项目核实过的测量。
+
+1. **Raw data format.** 问：能不能给一份原始的多温度扫描，或者说明文件格式、存了哪些通道（NFPC、形貌、往返）、单位和前放增益。答："The raw data files are usually stored as 2D matrices. The signal is usually recorded in V and AFM is recorded in m. The saved data channels depend on the selection made in the experiment, not fixed. Pre-amp gain for photocurrent data also varies in different experiments. For this Nb, it should be ~1e5."
+2. **Scan settings.** 问：通常的像素大小和扫描范围；快轴沿窄桥还是垂直于窄桥。答："Scan pixel is usually about 100nm or 200nm. What do you mean by scan size? The scan area varies depending on the sample size and the region of interest."（快轴的方向没有回答。）
+3. **Drift.** 问：相邻两个温度之间图大约漂多少。答："The drift induced by temperature could be up to a few um. But the images in the paper have already been calibrated and corrected for drift."
+4. **Temperatures.** 问：存下来的温度是原始读数还是校准过的。答："All the temperature in the paper has been calibrated."（原始文件里存的是哪一种没有说。）
+5. **Fig. 2(a).** 问：七幅图是否共用一个线性色标（0–50 nA）；有没有平滑或插值；原始的像素数。答："They share the same color scale. They are raw data, no smooth or interpolation."（原始的像素数没有回答。）
+6. **Device geometry.** 问：从图上读出窄桥约 0.195 μm × 1.30 μm，设计值是多少。答："The device size is similar to design value. Due to the fabrication process, the actual device dimension is always slightly different from the design. The device size in the paper has already been calibrated."（没有给数值。）
+7. **Thermal length.** 问：SI 第 8 节假设 l_D = 0.5 μm，Fig. 2 的器件有没有独立的估计。答："There is no independent estimation. That number can be adjusted slightly."
+
+没有问到的：M10 请 Henry 问 Ran Jing 的五件事（沟槽是否刻透、哪次谐波、SiO₂ 厚度、沟槽宽度、虚线画的是什么）。
+

@@ -12,12 +12,17 @@ import dataclasses
 from dataclasses import dataclass
 
 import numpy as np
-from scipy.ndimage import gaussian_filter
+import scipy.sparse as sp
+import scipy.sparse.linalg as spla
+from scipy.ndimage import convolve1d, gaussian_filter
 
-from ..coupling import response_map, solve
+from ..coupling import response_map, sensitivity, solve
 from ..electrical import sheet_conductance, solve_potential
 from ..geometry import Geometry, bowtie_geometry
 from ..params import Film
+from ..thermal import healing_length, tip_kernel
+
+STRESS_SEED = 77_000_000                     # 压力分布里每个样本的 β 用的随机数种子 = 样本的种子 + 这个数
 
 
 @dataclass
@@ -81,8 +86,27 @@ def random_tc(cfg: SynthConfig, rng, offset_half_length=None, offset_smooth=100e
     return tc, mask & g.mask, defects
 
 
-def forward_stack(geom, film: Film, temperatures, bias_current, tip_radius, tip_power=1.0):
+def stress_beta(seed) -> float:
+    """压力分布里第 seed 个样本的 β（0–1 均匀）。"""
+    return float(np.random.default_rng(int(seed) + STRESS_SEED).uniform(0.0, 1.0))
+
+
+def stress_factor(geom, beta: float) -> np.ndarray:
+    """压力分布（M11，ASSUMED）给各薄膜单元的灵敏度乘的数：(|j|²)^(−β/2)，|j|² 是窄桥里归一成 1 的权重，大于 1 的地方（桥端的内角）按 1 算。
+
+    原来的合成数据里单元灵敏度随宽度按 |j|² 衰减；乘上这个数以后按 |j|^(2−β) 衰减，窄桥里不变。只是稳健性检验用的假设，
+    不是对器件的判断。β = 0 时处处是 1。
+    """
+    from .baselines import current_weight
+    return np.minimum(current_weight(geom), 1.0) ** (-0.5 * float(beta))
+
+
+def forward_stack(geom, film: Film, temperatures, bias_current, tip_radius, tip_power=1.0, cell_factor=None):
     """各浴温下的线性响应图，(N_T, ny, nx)，单位 V（tip_power = 1 时是 V/W）。
+
+    cell_factor（各薄膜单元一个数 f，只在 M11 的压力分布里用）：给了以后，把单元灵敏度 w̃ = M̃·G 乘上 f，再做热扩散和针尖卷积，
+    S = K·M̃⁻¹·(f·M̃·G)；G 是伴随法给出的各单元吸收单位功率时的信号，M̃ = I + (L_th/h)²·L 用薄膜自己的热化长度。
+    默认 None：原来的写法，结果逐位不变。
 
     薄膜之外、针尖核够得着的像素（离薄膜边缘约 5 个像素以内）也有信号：针尖在薄膜旁边时仍有一部分功率落在薄膜上，
     紧邻边缘处可达整叠图最大值的约 20%。这里的方法都不使用这些像素。
@@ -90,23 +114,33 @@ def forward_stack(geom, film: Film, temperatures, bias_current, tip_radius, tip_
     每个温度：先用不含自热的电学线性解作初值，再用 WP1 的牛顿迭代求电–热自洽稳态，最后用伴随法求响应图。
     """
     out = np.zeros((len(temperatures), *geom.mask.shape))
+    if cell_factor is not None:
+        M = (sp.identity(geom.n) + (healing_length(film) / geom.h) ** 2 * geom.L).tocsc()
+        lu, kernel = spla.splu(M), tip_kernel(geom.h, tip_radius)
     for k, T in enumerate(temperatures):
         s, _ = sheet_conductance(np.full(geom.n, float(T)), geom.rt, film)
         phi, V, _ = solve_potential(geom, s, current=bias_current)
         sol = solve(geom, film, float(T), "current", bias_current, x0=np.r_[phi, np.full(geom.n, float(T)), V],
                     max_dT=1.0, max_dF=0.25, max_iter=60)
-        out[k] = tip_power * response_map(sol, geom, film, tip_radius)
+        if cell_factor is None:
+            out[k] = tip_power * response_map(sol, geom, film, tip_radius)
+        else:
+            G = geom.to_grid(lu.solve(cell_factor * (M @ sensitivity(sol, geom, film))), fill=0.0)
+            out[k] = tip_power * convolve1d(convolve1d(G, kernel, axis=0, mode="constant"), kernel, axis=1, mode="constant")
     return out
 
 
-def make_sample(seed, cfg: SynthConfig, film: Film, **tc_options):
+def make_sample(seed, cfg: SynthConfig, film: Film, stress=False, **tc_options):
     """一个无噪声的样本。返回字典：tc、defect_mask、defects、stack（V）。tc_options 传给 random_tc。
 
     stack 是线性响应（V/W）乘以 cfg.tip_power，不是该功率下的非线性解。
+    stress = True（M11 的压力分布，ASSUMED）：Tc 图的取法不变，各单元的灵敏度另乘 stress_factor（β 由种子定，见 stress_beta）。
     """
     rng = np.random.default_rng(seed)
     tc, mask, defects = random_tc(cfg, rng, **tc_options)
-    stack = forward_stack(cfg.geometry(tc), film, cfg.temperatures, cfg.bias_current, cfg.tip_radius, cfg.tip_power)
+    geom = cfg.geometry(tc)
+    factor = stress_factor(geom, stress_beta(seed)) if stress else None
+    stack = forward_stack(geom, film, cfg.temperatures, cfg.bias_current, cfg.tip_radius, cfg.tip_power, cell_factor=factor)
     return {"tc": tc.astype(np.float32), "defect_mask": mask, "defects": defects, "stack": stack.astype(np.float32)}
 
 

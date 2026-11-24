@@ -43,6 +43,8 @@ from boson.inverse import selfcal as sc  # noqa: E402
 OUT_REP, OUT_FIG = ROOT / "reports", ROOT / "figures"
 FOLDER = ROOT / "data" / "fig2a"
 RESULTS = OUT_REP / "m9_results.json"
+DEFAULT_RESULTS = RESULTS                    # 入库的 M9 结果；--out 另指输出目录时不碰它
+QUICK_RESULTS = FOLDER / "m9_quick.json"     # model --quick 的草稿结果
 TRUTHS = FOLDER / "m9_truths.npz"            # 仿真真值的信号（model 阶段写，emulate 阶段读；在被忽略的 data/fig2a/ 里）
 FIG2C = ROOT / "data" / "digitized" / "fig2c_integrated_nfpc.csv"
 FIG2B_AXIS = ROOT / "data" / "digitized" / "fig2b_te_axis.csv"
@@ -647,18 +649,19 @@ def model_summaries(res, f: Frames):
             "axial_sensitivity": {"u_um": r4s(0.5 * (tb[1:] + tb[:-1]) * 1e6), "over_max": [r4s(row / scale) for row in coarse]}}
 
 
-def zone_truth(dec, Uc, data, valid, bridge_pixels, zone_half=ZONE_HALF, high_from=ZONE_HIGH_FROM):
+def zone_truth(dec, Uc, data, valid, bridge_pixels, p_cells, zone_half=ZONE_HALF, high_from=ZONE_HIGH_FROM):
     """已知答案的仿真真值：单元灵敏度 = 电流密度平方的权重 × 每幅图两个系数（|u| < zone_half 的"低转变温度区"一个，别处一个）。
 
     两个系数用非负最小二乘对着数据定，只是为了让仿真数据的大小像真的；真值本身只有每幅图两个数，没有缺陷、没有横向结构。
     前 high_from 幅图（6.70–7.79 K）里"别处"的系数定为零：这些温度上只有低转变温度区有灵敏度，区外的信号全是热扩散的尾巴；
     这几幅的系数只对着窄桥上的像素（bridge_pixels，数据网格）定，使窄桥上的信号与真的图一样大（对着整幅图定的话，
     为了凑真的图上那条长尾巴，窄桥会被抬高到色标的上限以外）。
+    p_cells：电流密度平方的权重（各格点一个数，窄桥里是 1）。真值的形状显式用它，不跟着反演用的权重变（M11）。
     返回 (预测的信号 (N, ny, nx)，模型够不着的像素是 0；每幅图的两个系数；真值的灵敏度图 (N, my, mx))。
     """
     mask = dec.mask
     p_map = np.zeros(mask.shape)
-    p_map[mask] = dec.p
+    p_map[mask] = p_cells
     low = np.abs(Uc) < zone_half
     n = len(data)
     basis = [dec.blur(np.repeat(np.where(sel, p_map, 0.0)[None], n, axis=0)) for sel in (mask & low, mask & ~low)]
@@ -676,7 +679,7 @@ def zone_truth(dec, Uc, data, valid, bridge_pixels, zone_half=ZONE_HALF, high_fr
     return out, amps, w
 
 
-def defect_truths(dec, Uc, w, amps, temps, positions, f: Frames, half):
+def defect_truths(dec, Uc, w, amps, temps, positions, f: Frames, half, p_cells):
     """同一个两区真值上加三种缺陷，看沿轴线的凹陷各是什么样子（真值已知，SYNTHETIC）。
 
     缺陷是沿桥 ±half 的一段，横向占满，位置 positions（m）。三种：
@@ -690,7 +693,7 @@ def defect_truths(dec, Uc, w, amps, temps, positions, f: Frames, half):
     low = np.array([a[0] for a in amps])
     shifted = np.interp(np.asarray(temps) + DEFECT_TC_SHIFT, temps, low, right=0.0)
     p_map = np.zeros(mask.shape)
-    p_map[mask] = dec.p
+    p_map[mask] = p_cells                                               # 电流密度平方的权重（不跟着反演用的权重变）
     blur = lambda maps: np.where(np.isfinite(b := dec.blur(maps)), b, 0.0)
     w_tc = np.array([np.where(section, p_map * shifted[k], w[k]) for k in range(len(w))])
     w_dead = np.where(section[None], 0.0, w)
@@ -748,8 +751,14 @@ def tail_profile(dec, geom, Uc, data, valid, f: Frames, whole):
     return out
 
 
+PRIOR_POWER = 2.0                           # 正则化的权重 p = |j|^q 的 q；只能用 --prior-power 改，并且必须同时给 --out（M11）
+
+
 def analyse(scan, **kw):
-    return ms.analyze(scan, keep=True, settings={"tip_radius": kw.pop("tip_radius", PRIMARY["tip_radius"])}, **kw)
+    settings = {"tip_radius": kw.pop("tip_radius", PRIMARY["tip_radius"])}
+    if PRIOR_POWER != 2.0:
+        settings["prior_power"] = PRIOR_POWER
+    return ms.analyze(scan, keep=True, settings=settings, **kw)
 
 
 def in_child(fn, *args):
@@ -823,7 +832,7 @@ def stage_model(f: Frames, simple, seed=1, log=print, quick=False):
         I = res["internal"]
         truths, extra = {}, {}
         if name in ("primary", "widen 80 nm", "L 2.0 um", "L 0.5 um"):
-            signal, amps, w_true = zone_truth(I["dec"], I["Uc"], I["data"], f.valid, bridge_pixels)
+            signal, amps, w_true = zone_truth(I["dec"], I["Uc"], I["data"], f.valid, bridge_pixels, I["prior_current"])
             truths[name] = signal
             if name == "primary":
                 extra["zone_amplitudes_primary"] = [r4s(a) for a in amps]
@@ -966,10 +975,10 @@ def stage_defects(f: Frames, simple, seed=3, log=print):
     def one(healing):
         res = analyse(f.scan, healing=healing, cutoff=PRIMARY["cutoff"])
         I = res["internal"]
-        signal, amps, w_true = zone_truth(I["dec"], I["Uc"], I["data"], f.valid, bridge_pixels)
+        signal, amps, w_true = zone_truth(I["dec"], I["Uc"], I["data"], f.valid, bridge_pixels, I["prior_current"])
         out = {"none": signal}
         for half in DEFECT_HALVES:
-            for kind, sig in defect_truths(I["dec"], I["Uc"], w_true, amps, f.temps, positions, f, half).items():
+            for kind, sig in defect_truths(I["dec"], I["Uc"], w_true, amps, f.temps, positions, f, half, I["prior_current"]).items():
                 out[f"{kind}, {2e6 * half:.1f} um long"] = sig
         return out
 
@@ -1258,9 +1267,14 @@ def stage_figure(out):
 
 # ---------------------------------------------------------------- 入口
 def read_results():
-    return json.loads(RESULTS.read_text()) if RESULTS.exists() else {
-        "label": "digitized", "source": "Jing et al., arXiv:2504.14547 v1, Fig. 2(a); digitized, not raw data",
-        "note": "由 scripts/run_m9.py 生成。数字化的图上的定性检验：不是原始数据，不是定量结论。论文图片和二维数组不入库。"}
+    if RESULTS.exists():
+        return json.loads(RESULTS.read_text())
+    out = {"label": "digitized", "source": "Jing et al., arXiv:2504.14547 v1, Fig. 2(a); digitized, not raw data",
+           "note": "由 scripts/run_m9.py 生成。数字化的图上的定性检验：不是原始数据，不是定量结论。论文图片和二维数组不入库。"}
+    if RESULTS != DEFAULT_RESULTS and DEFAULT_RESULTS.exists():         # 另放的结果：simple 阶段不用模型、与权重无关，从入库的结果里抄
+        out["simple"] = json.loads(DEFAULT_RESULTS.read_text())["simple"]
+        out["settings"] = {"prior_power": PRIOR_POWER, "simple_copied_from": str(DEFAULT_RESULTS.relative_to(ROOT))}
+    return out
 
 
 def write_results(out):
@@ -1272,7 +1286,19 @@ def main(argv=None):
     ap.add_argument("stage", choices=["simple", "model", "emulate", "defects", "tables", "figure"])
     ap.add_argument("--folder", default=None, help="数字化的 Fig. 2(a) 的文件夹（默认 data/fig2a）")
     ap.add_argument("--quick", action="store_true", help="model 阶段只跑三个配置、两组仿真（走通流程用，结果写到草稿文件 data/fig2a/m9_quick.json）")
+    ap.add_argument("--prior-power", type=float, default=2.0, help="正则化的权重 p = |j|^q 的 q（默认 2，即入库结果用的 |j|²）；不是 2 时必须同时给 --out")
+    ap.add_argument("--out", default=None, help="结果另放的目录（例如 reports/phase3/m9_q1）；给了以后不读写 reports/m9_results.json 和 figures/m9_fig2a_check.png")
     a = ap.parse_args(argv)
+    global PRIOR_POWER, RESULTS, TRUTHS, OUT_FIG, QUICK_RESULTS
+    if a.prior_power != 2.0 and not a.out:
+        raise SystemExit("--prior-power 不是 2 时必须同时给 --out：入库的 M9 结果是用 |j|² 的权重算的，不能覆盖")
+    if a.out:
+        out_dir = Path(a.out).resolve()
+        if out_dir in (OUT_REP.resolve(), ROOT.resolve()):
+            raise SystemExit("--out 不能是 reports/ 本身")
+        out_dir.mkdir(parents=True, exist_ok=True)
+        PRIOR_POWER, RESULTS, OUT_FIG = float(a.prior_power), out_dir / "m9_results.json", out_dir
+        TRUTHS, QUICK_RESULTS = FOLDER / f"m9_truths_{out_dir.name}.npz", FOLDER / f"m9_quick_{out_dir.name}.json"
     t0 = time.time()
     if a.stage == "simple":
         out = read_results()
@@ -1285,7 +1311,7 @@ def main(argv=None):
             raise SystemExit("先跑 python scripts/run_m9.py simple")
         model = stage_model(load(a.folder), out["simple"], log=lambda s: print(s, flush=True), quick=a.quick)
         if a.quick:
-            (FOLDER / "m9_quick.json").write_text(json.dumps(model, ensure_ascii=False, indent=1), encoding="utf-8")
+            QUICK_RESULTS.write_text(json.dumps(model, ensure_ascii=False, indent=1), encoding="utf-8")
         else:
             out["model"] = model
             write_results(out)
@@ -1312,7 +1338,7 @@ def main(argv=None):
         stage_tables(read_results())
     else:
         stage_figure(read_results())
-        print("figures/m9_fig2a_check.png")
+        print(OUT_FIG / "m9_fig2a_check.png")
 
 
 if __name__ == "__main__":
