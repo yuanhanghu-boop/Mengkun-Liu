@@ -14,6 +14,9 @@
   python scripts/run_m7.py all      依次做 val 和 test
   加 --quick：用很少的样本把流程走一遍，结果写到 data/wp4/quick/，只用来检查代码。
   加 --resume：每个条件算完都存在 data/wp4/m7_cache/ 里；中途断了，加这个选项重跑时已算完的条件直接读（代码改过就不要用）。
+  加 --prior-power q --out 目录（M11 的回归用）：正则化的权重换成 |j|^q，结果、图和逐样本的缓存都另放（缓存在 data/wp4/m7_cache_<目录名>/），
+        不碰入库的 reports/m7_*.json。q 不是 2 时必须给 --out。test 阶段要的验证集结果在新目录里没有时，读入库的 reports/m7_validation.json
+        （那是 |j|² 下定的；只影响"M6 查表"那几列参照）。
 数据用 M6 生成的 data/wp4/*.npz（没有就自动生成，见 scripts/run_m6.py）。只用本机 CPU；不需要 PyTorch。
 """
 import os
@@ -61,6 +64,24 @@ N_DRAWS = int(SELF["n_draws"])
 r4 = m6.r4
 RESUME = "--resume" in sys.argv
 CACHE = m6.DATA / ("quick" if QUICK else "") / "m7_cache"
+
+
+def _option(name, default=None):
+    """命令行里 "--name 值" 的值。"""
+    return sys.argv[sys.argv.index(name) + 1] if name in sys.argv else default
+
+
+PRIOR_POWER = float(_option("--prior-power", 2.0))    # 正则化的权重 p = |j|^q 的 q；默认 2（入库的结果用的）
+VALIDATION = OUT_REP / "m7_validation.json"           # test 阶段读的验证集结果
+if _option("--out"):
+    OUT_REP = OUT_FIG = Path(_option("--out")).resolve()
+    if OUT_REP in (m6.OUT_REP.resolve(), m6.OUT_FIG.resolve(), ROOT):
+        raise SystemExit("--out 不能是 reports/、figures/ 或仓库的根目录：入库的 M7 结果不能覆盖")
+    CACHE = m6.DATA / ("quick" if QUICK else "") / f"m7_cache_{OUT_REP.name}"
+    if (OUT_REP / "m7_validation.json").exists():
+        VALIDATION = OUT_REP / "m7_validation.json"
+elif PRIOR_POWER != 2.0:
+    raise SystemExit("--prior-power 不是 2 时必须同时给 --out：入库的 M7 结果是用 |j|² 的权重算的，不能覆盖")
 OFFSET_BINS = ((0.0, 0.5), (0.5, 1.0), (1.0, 1.5))    # 盲测按真实的逐行偏移比例分三段
 _W = {}                                               # 每个工作进程自己的评估环境
 
@@ -112,6 +133,8 @@ def make_noisy(clean, cond, i, seed0, ref=None):
 # ---------------------------------------------------------------- 一个样本的全部计算（在工作进程里）
 def _init():
     bench = m6.Bench()
+    if PRIOR_POWER != 2.0:
+        bench.dec = bl.ThermalDeconvolver(bench.geom, bench.dec.healing, bench.cfg.tip_radius, prior_power=PRIOR_POWER)
     X = np.broadcast_to(bench.geom.x - bench.xc, bench.mask.shape)
     source = bench.mask & (np.abs(X) < bench.cfg.bridge_length / 2 + float(SELF["source_margin"]))
     _W.update(bench=bench, decs=OrderedDict(),
@@ -124,7 +147,7 @@ def _dec_for(length):
     if length not in decs:
         if len(decs) >= 2:
             decs.popitem(last=False)
-        decs[length] = bl.ThermalDeconvolver(bench.geom, length, bench.cfg.tip_radius)
+        decs[length] = bl.ThermalDeconvolver(bench.geom, length, bench.cfg.tip_radius, prior_power=PRIOR_POWER)
     decs.move_to_end(length)
     return decs[length]
 
@@ -474,7 +497,7 @@ def strategies(recs, k_plain, k_white, lookup=None):
 
 
 def stage_test():
-    path = OUT_REP / "m7_validation.json"
+    path = VALIDATION
     if not path.exists():
         raise SystemExit("先运行 python scripts/run_m7.py val（验证集上用真值选出的截止长度是测试时的参照）")
     val = json.loads(path.read_text())["conditions"]

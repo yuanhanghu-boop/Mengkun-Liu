@@ -13,6 +13,7 @@
 除 fig2a 以外全部是合成数据（SYNTHETIC）。--set val 是调诊断界限时用的验证集；写进报告的数用 confirm（M7 的确认集，没有用来调过任何东西）。
 诊断界限是在窄桥 1.2 μm 的验证集上定的；窄桥改成 1.30 μm 后（D82）两个数据集都按原样重跑，界限没有重调。
 结果写 reports/m8_results.json（confirm）或 reports/m8_dev.json（val）。只用本机 CPU；不需要 PyTorch。
+加 --prior-power q --out 目录（M11 的回归用）：正则化的权重换成 |j|^q，结果和图另放，不碰入库的 reports/m8_*.json。q 不是 2 时必须给 --out。
 """
 import os
 import sys
@@ -44,6 +45,15 @@ import run_m6 as m6
 from boson.inverse import measured as ms
 
 OUT_FIG, OUT_REP = ROOT / "figures", ROOT / "reports"
+_option = lambda name, default=None: sys.argv[sys.argv.index(name) + 1] if name in sys.argv else default
+PRIOR_POWER = float(_option("--prior-power", 2.0))    # 正则化的权重 p = |j|^q 的 q；默认 2（入库的结果用的）
+if _option("--out"):
+    if Path(_option("--out")).resolve() in (OUT_REP.resolve(), OUT_FIG.resolve(), ROOT):
+        raise SystemExit("--out 不能是 reports/、figures/ 或仓库的根目录：入库的 M8 结果不能覆盖")
+    OUT_FIG = OUT_REP = Path(_option("--out")).resolve()
+elif PRIOR_POWER != 2.0:
+    raise SystemExit("--prior-power 不是 2 时必须同时给 --out：入库的 M8 结果是用 |j|² 的权重算的，不能覆盖")
+EXTRA = {} if PRIOR_POWER == 2.0 else {"settings": {"prior_power": PRIOR_POWER}}       # 直接调 ms.analyze 的地方带上
 SNRS = (10.0, 30.0, 100.0)
 REG = ("roi", "bridge_core", "bridge_ends", "taper")
 BASE = dict(binning=1, drift=0, drop=(), missing_rows=0)
@@ -107,6 +117,8 @@ def _errors(res, info, truth_fine, zone_fine):
 def _analyse(sample, truth, snr, seed, kw, tweak=None, **options):
     kw = dict(kw)
     options = {**kw.pop("analysis", {}), **options}
+    if PRIOR_POWER != 2.0:
+        options["settings"] = {**options.get("settings", {}), "prior_power": PRIOR_POWER}
     with tempfile.TemporaryDirectory() as tmp:
         info = ms.demo_scan(tmp, sample, _W["cfg"], snr=snr, seed=seed, **kw)
         if tweak:
@@ -276,7 +288,7 @@ def stage_fig2a(folder=None):
     folder = Path(folder) if folder else ROOT / "data" / "fig2a"
     if not (folder / "setup.yaml").exists():
         raise SystemExit(f"没有找到 {folder}/setup.yaml。先用 scripts/digitize_fig2a.py 把论文的 Fig. 2(a) 数字化（论文图片不入库）。")
-    s = ms.summary(ms.analyze(ms.load_scan(folder)))
+    s = ms.summary(ms.analyze(ms.load_scan(folder), **EXTRA))
     est = s["healing_length"]["estimate_m"]
     d = s["diagnostics"]
     return {"label": s["label"], "source": s["source"], "mode": s["mode"], "temperatures_K": s["temperatures_K"], "data_pixel_nm": r4(s["data_pixel_m"] * 1e9),
@@ -348,7 +360,7 @@ def stage_figure(i=0, snr=30.0):
     with tempfile.TemporaryDirectory() as tmp:
         info = ms.demo_scan(tmp, sample, _W["cfg"], snr=snr, seed=800_000 + i)
         scan = ms.load_scan(tmp)
-        res = ms.analyze(scan)
+        res = ms.analyze(scan, **EXTRA)
     p = res["prepared"]
     tc_true = ms.demo_truth(truth["tc"], _W["mask"], info, res)
     fig, axes = plt.subplots(3, 3, figsize=(16, 9.5))
@@ -404,6 +416,8 @@ if __name__ == "__main__":
     ap.add_argument("stage", nargs="?", default="demo")
     ap.add_argument("--set", default="confirm", choices=("val", "confirm"))
     ap.add_argument("-n", type=int, default=40)
+    ap.add_argument("--prior-power", type=float, default=2.0)       # 这两个在文件开头已经读过（工作进程要用），这里只为让 argparse 认得
+    ap.add_argument("--out", default=None)
     a = ap.parse_args()
     if a.stage in ("demo", "diag", "reg", "fig2a"):
         path = OUT_REP / ("m8_results.json" if a.set == "confirm" else "m8_dev.json")
@@ -413,6 +427,7 @@ if __name__ == "__main__":
             raise SystemExit("fig2a 只写 reports/m8_results.json，不要加 --set val")
         out[a.stage] = (stage_demo(a.set, a.n) if a.stage == "demo" else stage_diag(a.set, a.n) if a.stage == "diag" else stage_reg() if a.stage == "reg"
                         else stage_fig2a())
+        OUT_REP.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(out, indent=2, ensure_ascii=False))
     elif a.stage == "tables":
         stage_tables()

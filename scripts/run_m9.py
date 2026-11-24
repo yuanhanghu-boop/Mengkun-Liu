@@ -1294,11 +1294,12 @@ def main(argv=None):
         raise SystemExit("--prior-power 不是 2 时必须同时给 --out：入库的 M9 结果是用 |j|² 的权重算的，不能覆盖")
     if a.out:
         out_dir = Path(a.out).resolve()
-        if out_dir in (OUT_REP.resolve(), ROOT.resolve()):
-            raise SystemExit("--out 不能是 reports/ 本身")
+        if out_dir in (OUT_REP.resolve(), OUT_FIG.resolve(), ROOT.resolve()):
+            raise SystemExit("--out 不能是 reports/、figures/ 或仓库的根目录：入库的 M9 结果和图不能覆盖")
         out_dir.mkdir(parents=True, exist_ok=True)
+        tag = "_".join(out_dir.relative_to(ROOT.resolve()).parts) if out_dir.is_relative_to(ROOT.resolve()) else "_".join(out_dir.parts[1:])
         PRIOR_POWER, RESULTS, OUT_FIG = float(a.prior_power), out_dir / "m9_results.json", out_dir
-        TRUTHS, QUICK_RESULTS = FOLDER / f"m9_truths_{out_dir.name}.npz", FOLDER / f"m9_quick_{out_dir.name}.json"
+        TRUTHS, QUICK_RESULTS = FOLDER / f"m9_truths_{tag}.npz", FOLDER / f"m9_quick_{tag}.json"
     t0 = time.time()
     if a.stage == "simple":
         out = read_results()

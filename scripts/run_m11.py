@@ -80,10 +80,12 @@ _W = {}
 
 # ---------------------------------------------------------------- 数据
 def dataset(name):
-    """一组无噪声的样本（没有就生成，存在 data/wp4/m11_<name>.npz）。--quick 时只取前 8 个种子，另存一个文件。"""
+    """一组无噪声的样本（没有就生成，存在 data/wp4/m11_<name>.npz）。--quick 时只取 8 个种子，另存一个文件。
+
+    压力分布的定义（synth.stress_factor、stress_beta）改了以后，要先删掉 data/wp4/m11_*stress*.npz 再跑：文件的指纹只记了"是压力分布"。"""
     first, n, stress = SETS[name]
-    if QUICK:
-        n, name = 8, "quick_" + name
+    if QUICK:                                                         # 测试集的 --quick 用另外的种子（+40,000），不碰真的测试样本
+        first, n, name = first + (40_000 if name.startswith("test") else 0), 8, "quick_" + name
     return m6.generate("m11_" + name, first + np.arange(n), tc_options={"stress": True} if stress else None)
 
 
@@ -95,7 +97,8 @@ def _init(q):
     if q != 2.0:
         bench.dec = bl.ThermalDeconvolver(bench.geom, bench.dec.healing, bench.cfg.tip_radius, prior_power=q)
     width = bench.mask.sum(axis=0)
-    wide = bench.mask & (width > 2 * width.min())[None, :] & (distance_transform_edt(bench.mask) > 2)
+    inner = distance_transform_edt(np.pad(bench.mask, 1))[1:-1, 1:-1] > 2          # 离薄膜边缘超过 2 个像素；计算域的两端也当边缘
+    wide = bench.mask & (width > 2 * width.min())[None, :] & inner
     bench.reg["taper_in"] = bench.reg["taper"] & wide                 # 评估窗口里的展宽段内部（Tc 误差用）
     _W.update(wide=wide, wide_roi=bench.reg["roi"] & wide, bridge=bench.reg["bridge_core"])
 
@@ -229,7 +232,7 @@ def decide(cand):
     best = min(good, key=key)
     diff = cand[f"{best:g}"]["sel_stress"]["30"]["minus_q2_mK"]["taper_in"]
     steps.update(best_admissible=best, best_minus_q2_mK=diff)
-    if diff[1] <= 0.0 <= diff[2] or diff[0] >= 0.0:                                   # 差在配对区间以内（区间含 0），或者根本不比 |j|² 好
+    if not diff[2] < 0.0:                                                             # 90% 配对区间没有整个落在 0 以下：差在区间以内，或者不比 |j|² 好
         steps.update(chosen=2.0, reason="够格的候选里最好的那个与 |j|² 的差在配对区间以内（或不比它好），保留 |j|²")
     else:
         steps.update(chosen=best, reason="够格，并且在压力分布的展宽段内部比 |j|² 好，差在配对区间以外")
@@ -380,18 +383,19 @@ def stage_figure():
         ax.set_title(f"SYNTHETIC, {label}, SNR 30", fontsize=10)
         ax.legend(fontsize=8)
     x = np.arange(len(SNRS))
-    for ax, key, sub, title, limit in ((axes[1, 0], "residual_over_sigma", "wide", "taper-interior residual / known noise sigma", RESID_LIMIT),
-                                       (axes[1, 1], "negative_fraction", "film", "negative share of the recovered sensitivity", NEG_LIMIT)):
+    for ax, key, sub, title, limit, log in ((axes[1, 0], "residual_over_sigma", "wide", "taper-interior residual / known noise sigma", RESID_LIMIT, False),
+                                            (axes[1, 1], "negative_fraction", "film", "negative share of the recovered sensitivity", NEG_LIMIT, True)):
         for name, style in ((pre + "_orig", "--"), (pre + "_stress", "-")):
             for q in qs:
                 v = np.array([cand[q][name][f"{s:g}"][key][sub] for s in SNRS])
-                ax.errorbar(x + 0.04 * (qs.index(q) - 1.5), v[:, 0], yerr=[v[:, 0] - v[:, 1], v[:, 2] - v[:, 0]], color=colours[q], ls=style, marker="o", ms=4,
-                            capsize=2, label=f"|j|^{q}, {'stress' if 'stress' in name else 'original'}")
+                ax.errorbar(x + 0.04 * (qs.index(q) - 1.5) + (0.02 if style == "-" else -0.02), v[:, 0], yerr=[v[:, 0] - v[:, 1], v[:, 2] - v[:, 0]],
+                            color=colours[q], ls=style, marker="o", ms=4, capsize=2, label=f"p = |j|^{q}" if style == "-" else None)
         ax.axhline(limit, color="k", lw=0.8, ls=":")
         ax.set_xticks(x, [f"SNR {s:g}" for s in SNRS])
-        ax.set_yscale("log")
-        ax.set_title(f"SYNTHETIC, {title}\nmedian over samples, bars 25–75 %; dotted: pre-set limit", fontsize=10)
-        ax.legend(fontsize=7, ncol=2)
+        if log:
+            ax.set_yscale("symlog", linthresh=1e-3)                    # 份额可能正好是 0
+        ax.set_title(f"SYNTHETIC, {title}\nsolid: stress, dashed: original; median over samples, bars 25-75 %; dotted: pre-set limit", fontsize=9)
+        ax.legend(fontsize=8)
     fig.tight_layout()
     OUT_FIG.mkdir(parents=True, exist_ok=True)
     fig.savefig(OUT_FIG / "m11_regulariser.png", dpi=120)
