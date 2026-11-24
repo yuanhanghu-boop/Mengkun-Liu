@@ -622,6 +622,7 @@ def stage_test():
     out["acceptance"] = acceptance(out, T_std)
     if _option("--out"):                                  # 另放的结果里记下用的权重和读的是哪份验证集结果（默认的输出不变）
         out["settings"].update(prior_power=PRIOR_POWER, validation_read_from=str(VALIDATION.relative_to(ROOT)))
+    OUT_REP.mkdir(parents=True, exist_ok=True)
     (OUT_REP / "m7_results.json").write_text(dump(out))
     fig_selfcal(out)
 
@@ -761,6 +762,10 @@ def stage_tables():
     pm = lambda v: "—" if v is None or v[0] is None else f"{v[0]:.3g} ± {v[1]:.2g}"
     four = lambda e: " / ".join(f"{e[k][0]:.3g}" for k in REG)
     val = json.loads(VALIDATION.read_text())
+    if _option("--out"):
+        print(f"> 另放的结果（`--prior-power {PRIOR_POWER:g} --out`）：测试集各表是 p = |j|^{PRIOR_POWER:g} 下算的。验证集的表读的是 `{VALIDATION.relative_to(ROOT)}`"
+              + ("（入库的 |j|² 结果）；\"相对验证集上用真值选的截止长度\"的各项和 M6 查表的参照是 |j|² 下定的，在这里不适用，要看 oracle（同一批样本上最好的截止长度）那几列。\n"
+                 if VALIDATION.parent != OUT_REP else "。\n"))
     C = val["conditions"]
     tol = f"{1e3 * float(SELF['tolerance']):g}"
     print("## 验证集（规则是在改动前的验证集上定的；这里是窄桥改成 1.30 μm 后按原样重跑的结果）\n")

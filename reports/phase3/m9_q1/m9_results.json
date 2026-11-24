@@ -8342,7 +8342,7 @@
    "runs": {
     "digitization only": {
      "m8": {
-      "misfit_over_signal": 0.226,
+      "misfit_over_signal": 0.1072,
       "quiet_excess": 2.38,
       "noise_sigma_nA": 0.8474,
       "healing_used_um": 1.008,
@@ -8355,31 +8355,31 @@
       "healing_estimates_consistent": true,
       "flags": 2
      },
-     "unexplained_over_signal": 0.3637,
+     "unexplained_over_signal": 0.1535,
      "unexplained_per_frame": [
-      0.3862,
-      0.3212,
-      0.2097,
-      0.3016,
-      0.3838,
-      0.4692,
-      0.8788
+      0.3822,
+      0.3183,
+      0.2075,
+      0.1552,
+      0.08396,
+      0.2532,
+      0.8198
      ],
-     "residual_rms_nA": 3.104,
+     "residual_rms_nA": 1.31,
      "signal_rms_nA": 8.534,
      "share_of_residual": {
-      "outside the outline (40-100 nm)": 0.01342,
-      "edge band (within 40 nm of the outline)": 0.08202,
-      "bridge interior, defect windows": 0.01045,
-      "bridge interior, elsewhere": 0.003182,
-      "taper interior": 0.8909
+      "outside the outline (40-100 nm)": 0.07536,
+      "edge band (within 40 nm of the outline)": 0.1376,
+      "bridge interior, defect windows": 0.01281,
+      "bridge interior, elsewhere": 0.01633,
+      "taper interior": 0.7579
      },
      "residual_rms_by_region_nA": {
       "outside the outline (40-100 nm)": 1.055,
-      "edge band (within 40 nm of the outline)": 2.341,
-      "bridge interior, defect windows": 3.041,
-      "bridge interior, elsewhere": 1.505,
-      "taper interior": 3.464
+      "edge band (within 40 nm of the outline)": 1.279,
+      "bridge interior, defect windows": 1.421,
+      "bridge interior, elsewhere": 1.439,
+      "taper interior": 1.348
      },
      "signal_rms_by_region_nA": {
       "outside the outline (40-100 nm)": 1.055,
@@ -8389,7 +8389,7 @@
       "taper interior": 8.805
      },
      "flag_texts": [
-      "拟合没有解释掉的信号是信号方均根的 23%（残差是噪声的 2.71 倍）",
+      "拟合没有解释掉的信号是信号方均根的 11%（残差是噪声的 1.56 倍）",
       "衬底像素上的起伏是噪声的 2.38 倍"
      ],
      "edges": {
@@ -8566,30 +8566,30 @@
        0.5941
       ],
       "deconvolved": [
-       -0.5833,
-       0.5742
+       -0.8826,
+       0.8536
       ]
      },
      "bridge_signal_from_bridge_cells": [
-      0.8431,
-      0.8343,
-      0.8444,
-      0.3826,
-      -0.3198,
-      -1.272
+      0.8383,
+      0.8227,
+      0.8251,
+      0.5883,
+      0.2065,
+      -0.3868
      ],
      "negative_fraction": [
+      0.05946,
+      0.05959,
+      0.07143,
       0.0,
-      1.666e-05,
-      0.006668,
-      0.0,
-      0.08546,
-      0.1517
+      0.0002487,
+      0.08465
      ]
     },
     "digitization only, measured offset level added": {
      "m8": {
-      "misfit_over_signal": 0.1994,
+      "misfit_over_signal": 0.09901,
       "quiet_excess": 2.755,
       "noise_sigma_nA": 0.9809,
       "healing_used_um": 1.172,
@@ -8600,33 +8600,33 @@
        1.399
       ],
       "healing_estimates_consistent": true,
-      "flags": 2
+      "flags": 1
      },
-     "unexplained_over_signal": 0.3112,
+     "unexplained_over_signal": 0.1591,
      "unexplained_per_frame": [
-      0.3888,
-      0.3274,
-      0.2362,
-      0.2544,
-      0.3199,
-      0.4151,
-      0.9054
+      0.3849,
+      0.325,
+      0.2292,
+      0.1544,
+      0.07807,
+      0.2609,
+      0.8839
      ],
-     "residual_rms_nA": 2.728,
+     "residual_rms_nA": 1.394,
      "signal_rms_nA": 8.766,
      "share_of_residual": {
-      "outside the outline (40-100 nm)": 0.02804,
-      "edge band (within 40 nm of the outline)": 0.09596,
-      "bridge interior, defect windows": 0.01165,
-      "bridge interior, elsewhere": 0.00417,
-      "taper interior": 0.8602
+      "outside the outline (40-100 nm)": 0.1073,
+      "edge band (within 40 nm of the outline)": 0.162,
+      "bridge interior, defect windows": 0.01353,
+      "bridge interior, elsewhere": 0.01521,
+      "taper interior": 0.7019
      },
      "residual_rms_by_region_nA": {
       "outside the outline (40-100 nm)": 1.34,
-      "edge band (within 40 nm of the outline)": 2.225,
-      "bridge interior, defect windows": 2.822,
-      "bridge interior, elsewhere": 1.514,
-      "taper interior": 2.992
+      "edge band (within 40 nm of the outline)": 1.478,
+      "bridge interior, defect windows": 1.555,
+      "bridge interior, elsewhere": 1.478,
+      "taper interior": 1.382
      },
      "signal_rms_by_region_nA": {
       "outside the outline (40-100 nm)": 1.34,
@@ -8636,7 +8636,6 @@
       "taper interior": 9.011
      },
      "flag_texts": [
-      "拟合没有解释掉的信号是信号方均根的 20%（残差是噪声的 2.21 倍）",
       "衬底像素上的起伏是噪声的 2.76 倍"
      ],
      "edges": {
@@ -8813,30 +8812,30 @@
        0.6141
       ],
       "deconvolved": [
-       -0.6032,
-       0.5941
+       -0.8826,
+       0.8935
       ]
      },
      "bridge_signal_from_bridge_cells": [
-      0.881,
-      0.8357,
-      0.8206,
-      0.3723,
-      -0.4532,
-      -1.559
+      0.8875,
+      0.8286,
+      0.8199,
+      0.578,
+      0.1254,
+      -0.537
      ],
      "negative_fraction": [
+      0.06457,
+      0.05364,
+      0.05885,
       0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.1047,
-      0.1638
+      0.004019,
+      0.09421
      ]
     },
     "frame offsets as measured": {
      "m8": {
-      "misfit_over_signal": 0.2531,
+      "misfit_over_signal": 0.1263,
       "quiet_excess": 2.381,
       "noise_sigma_nA": 0.8477,
       "healing_used_um": 0.86,
@@ -8849,31 +8848,31 @@
       "healing_estimates_consistent": false,
       "flags": 2
      },
-     "unexplained_over_signal": 0.4406,
+     "unexplained_over_signal": 0.1953,
      "unexplained_per_frame": [
-      0.753,
-      0.4322,
-      0.205,
-      0.3619,
-      0.4578,
-      0.5622,
-      0.8753
+      0.7423,
+      0.4275,
+      0.2024,
+      0.1608,
+      0.09874,
+      0.3084,
+      0.8188
      ],
-     "residual_rms_nA": 3.765,
+     "residual_rms_nA": 1.669,
      "signal_rms_nA": 8.546,
      "share_of_residual": {
-      "outside the outline (40-100 nm)": 0.0191,
-      "edge band (within 40 nm of the outline)": 0.1155,
-      "bridge interior, defect windows": 0.01018,
-      "bridge interior, elsewhere": 0.006002,
-      "taper interior": 0.8492
+      "outside the outline (40-100 nm)": 0.09718,
+      "edge band (within 40 nm of the outline)": 0.3329,
+      "bridge interior, defect windows": 0.0159,
+      "bridge interior, elsewhere": 0.02959,
+      "taper interior": 0.5245
      },
      "residual_rms_by_region_nA": {
       "outside the outline (40-100 nm)": 1.526,
-      "edge band (within 40 nm of the outline)": 3.37,
-      "bridge interior, defect windows": 3.642,
-      "bridge interior, elsewhere": 2.507,
-      "taper interior": 4.103
+      "edge band (within 40 nm of the outline)": 2.536,
+      "bridge interior, defect windows": 2.018,
+      "bridge interior, elsewhere": 2.468,
+      "taper interior": 1.429
      },
      "signal_rms_by_region_nA": {
       "outside the outline (40-100 nm)": 1.526,
@@ -8883,7 +8882,7 @@
       "taper interior": 8.806
      },
      "flag_texts": [
-      "拟合没有解释掉的信号是信号方均根的 25%（残差是噪声的 2.99 倍）",
+      "拟合没有解释掉的信号是信号方均根的 13%（残差是噪声的 1.72 倍）",
       "衬底像素上的起伏是噪声的 2.38 倍"
      ],
      "edges": {
@@ -9060,30 +9059,30 @@
        0.5941
       ],
       "deconvolved": [
-       -0.5633,
-       0.5542
+       -0.8227,
+       0.8137
       ]
      },
      "bridge_signal_from_bridge_cells": [
-      0.6572,
-      0.7953,
-      0.8308,
-      0.4299,
-      -0.1937,
-      -1.075
+      0.6904,
+      0.806,
+      0.8298,
+      0.6124,
+      0.2576,
+      -0.3145
      ],
      "negative_fraction": [
-      0.07843,
+      0.1293,
+      0.002726,
+      0.004543,
       0.0,
       0.0,
-      0.0,
-      0.06966,
-      0.1347
+      0.04913
      ]
     },
     "support 80 nm wider per side": {
      "m8": {
-      "misfit_over_signal": 0.238,
+      "misfit_over_signal": 0.1294,
       "quiet_excess": 2.36,
       "noise_sigma_nA": 0.8401,
       "healing_used_um": 1.008,
@@ -9096,31 +9095,31 @@
       "healing_estimates_consistent": true,
       "flags": 2
      },
-     "unexplained_over_signal": 0.5724,
+     "unexplained_over_signal": 0.4816,
      "unexplained_per_frame": [
-      0.6571,
-      0.6223,
-      0.603,
-      0.5567,
-      0.5534,
-      0.6022,
-      0.8791
+      0.6556,
+      0.6214,
+      0.6024,
+      0.4998,
+      0.4127,
+      0.4443,
+      0.8291
      ],
-     "residual_rms_nA": 5.411,
+     "residual_rms_nA": 4.554,
      "signal_rms_nA": 9.455,
      "share_of_residual": {
-      "outside the outline (40-100 nm)": 0.2779,
-      "edge band (within 40 nm of the outline)": 0.4039,
-      "bridge interior, defect windows": 0.003922,
-      "bridge interior, elsewhere": 0.001327,
-      "taper interior": 0.3129
+      "outside the outline (40-100 nm)": 0.3925,
+      "edge band (within 40 nm of the outline)": 0.5383,
+      "bridge interior, defect windows": 0.001077,
+      "bridge interior, elsewhere": 0.001786,
+      "taper interior": 0.06634
      },
      "residual_rms_by_region_nA": {
       "outside the outline (40-100 nm)": 8.369,
-      "edge band (within 40 nm of the outline)": 9.057,
-      "bridge interior, defect windows": 3.249,
-      "bridge interior, elsewhere": 1.694,
-      "taper interior": 3.579
+      "edge band (within 40 nm of the outline)": 8.798,
+      "bridge interior, defect windows": 1.433,
+      "bridge interior, elsewhere": 1.654,
+      "taper interior": 1.387
      },
      "signal_rms_by_region_nA": {
       "outside the outline (40-100 nm)": 8.369,
@@ -9130,7 +9129,7 @@
       "taper interior": 8.591
      },
      "flag_texts": [
-      "拟合没有解释掉的信号是信号方均根的 24%（残差是噪声的 2.82 倍）",
+      "拟合没有解释掉的信号是信号方均根的 13%（残差是噪声的 1.75 倍）",
       "衬底像素上的起伏是噪声的 2.36 倍"
      ],
      "edges": {
@@ -9307,30 +9306,30 @@
        0.7139
       ],
       "deconvolved": [
-       -0.6032,
-       0.6141
+       -0.9624,
+       0.9534
       ]
      },
      "bridge_signal_from_bridge_cells": [
-      0.7469,
-      0.763,
-      0.7551,
-      0.301,
-      -0.3762,
-      -1.359
+      0.7532,
+      0.7687,
+      0.7459,
+      0.5202,
+      0.2021,
+      -0.3182
      ],
      "negative_fraction": [
+      0.05111,
+      0.0288,
+      0.04224,
       0.0,
       0.0,
-      2.552e-06,
-      0.0,
-      0.09053,
-      0.1455
+      0.05294
      ]
     },
     "true healing length 2.0 um": {
      "m8": {
-      "misfit_over_signal": 0.1577,
+      "misfit_over_signal": 0.115,
       "quiet_excess": 2.373,
       "noise_sigma_nA": 0.845,
       "healing_used_um": 1.847,
@@ -9343,31 +9342,31 @@
       "healing_estimates_consistent": true,
       "flags": 2
      },
-     "unexplained_over_signal": 0.2111,
+     "unexplained_over_signal": 0.1528,
      "unexplained_per_frame": [
-      0.3634,
-      0.2918,
-      0.1755,
-      0.1702,
-      0.1904,
-      0.3217,
-      0.8317
+      0.362,
+      0.2904,
+      0.1746,
+      0.1524,
+      0.07021,
+      0.2487,
+      0.8087
      ],
-     "residual_rms_nA": 1.902,
+     "residual_rms_nA": 1.377,
      "signal_rms_nA": 9.009,
      "share_of_residual": {
-      "outside the outline (40-100 nm)": 0.03459,
-      "edge band (within 40 nm of the outline)": 0.1055,
-      "bridge interior, defect windows": 0.01171,
-      "bridge interior, elsewhere": 0.009002,
-      "taper interior": 0.8392
+      "outside the outline (40-100 nm)": 0.06597,
+      "edge band (within 40 nm of the outline)": 0.1352,
+      "bridge interior, defect windows": 0.01237,
+      "bridge interior, elsewhere": 0.01674,
+      "taper interior": 0.7697
      },
      "residual_rms_by_region_nA": {
       "outside the outline (40-100 nm)": 1.038,
-      "edge band (within 40 nm of the outline)": 1.626,
-      "bridge interior, defect windows": 1.973,
-      "bridge interior, elsewhere": 1.551,
-      "taper interior": 2.06
+      "edge band (within 40 nm of the outline)": 1.333,
+      "bridge interior, defect windows": 1.468,
+      "bridge interior, elsewhere": 1.531,
+      "taper interior": 1.428
      },
      "signal_rms_by_region_nA": {
       "outside the outline (40-100 nm)": 1.038,
@@ -9377,7 +9376,7 @@
       "taper interior": 9.285
      },
      "flag_texts": [
-      "拟合没有解释掉的信号是信号方均根的 16%（残差是噪声的 2.11 倍）",
+      "拟合没有解释掉的信号是信号方均根的 11%（残差是噪声的 1.69 倍）",
       "衬底像素上的起伏是噪声的 2.37 倍"
      ],
      "edges": {
@@ -9554,30 +9553,30 @@
        0.5542
       ],
       "deconvolved": [
-       -0.6431,
-       0.654
+       -0.9225,
+       0.9534
       ]
      },
      "bridge_signal_from_bridge_cells": [
-      0.7339,
-      0.7395,
-      0.7406,
-      0.5614,
-      -0.1802,
-      -0.5857
+      0.7459,
+      0.7573,
+      0.7466,
+      0.6637,
+      0.2466,
+      0.1081
      ],
      "negative_fraction": [
+      0.05743,
+      0.0203,
+      0.005896,
       0.0,
       0.0,
-      0.0,
-      0.0,
-      0.07587,
-      0.1263
+      0.1171
      ]
     },
     "multiplicative noise 13%": {
      "m8": {
-      "misfit_over_signal": 0.2537,
+      "misfit_over_signal": 0.1625,
       "quiet_excess": 2.381,
       "noise_sigma_nA": 0.8477,
       "healing_used_um": 1.008,
@@ -9590,31 +9589,31 @@
       "healing_estimates_consistent": true,
       "flags": 2
      },
-     "unexplained_over_signal": 0.3783,
+     "unexplained_over_signal": 0.1958,
      "unexplained_per_frame": [
-      0.401,
-      0.3336,
-      0.2435,
-      0.3217,
-      0.3961,
-      0.4824,
-      0.8545
+      0.397,
+      0.3305,
+      0.2411,
+      0.1976,
+      0.149,
+      0.2815,
+      0.8023
      ],
-     "residual_rms_nA": 3.258,
+     "residual_rms_nA": 1.686,
      "signal_rms_nA": 8.61,
      "share_of_residual": {
-      "outside the outline (40-100 nm)": 0.01181,
-      "edge band (within 40 nm of the outline)": 0.08434,
-      "bridge interior, defect windows": 0.01506,
-      "bridge interior, elsewhere": 0.009489,
-      "taper interior": 0.8793
+      "outside the outline (40-100 nm)": 0.04412,
+      "edge band (within 40 nm of the outline)": 0.1342,
+      "bridge interior, defect windows": 0.02516,
+      "bridge interior, elsewhere": 0.03416,
+      "taper interior": 0.7623
      },
      "residual_rms_by_region_nA": {
       "outside the outline (40-100 nm)": 1.039,
-      "edge band (within 40 nm of the outline)": 2.491,
-      "bridge interior, defect windows": 3.833,
-      "bridge interior, elsewhere": 2.727,
-      "taper interior": 3.612
+      "edge band (within 40 nm of the outline)": 1.626,
+      "bridge interior, defect windows": 2.563,
+      "bridge interior, elsewhere": 2.678,
+      "taper interior": 1.74
      },
      "signal_rms_by_region_nA": {
       "outside the outline (40-100 nm)": 1.039,
@@ -9624,7 +9623,7 @@
       "taper interior": 8.872
      },
      "flag_texts": [
-      "拟合没有解释掉的信号是信号方均根的 25%（残差是噪声的 3.03 倍）",
+      "拟合没有解释掉的信号是信号方均根的 16%（残差是噪声的 2.08 倍）",
       "衬底像素上的起伏是噪声的 2.38 倍"
      ],
      "edges": {
@@ -9801,30 +9800,30 @@
        0.5542
       ],
       "deconvolved": [
-       -0.5633,
-       0.5742
+       -0.7429,
+       0.8336
       ]
      },
      "bridge_signal_from_bridge_cells": [
-      0.8344,
-      0.8604,
-      0.8575,
-      0.4026,
-      -0.3608,
-      -1.06
+      0.8389,
+      0.8528,
+      0.8454,
+      0.6022,
+      0.1489,
+      -0.2041
      ],
      "negative_fraction": [
+      0.03069,
+      0.06048,
+      0.07276,
       0.0,
-      0.0006263,
-      0.004704,
-      0.0005343,
-      0.09494,
-      0.1395
+      0.003401,
+      0.0781
      ]
     },
     "offsets + wider support + multiplicative noise": {
      "m8": {
-      "misfit_over_signal": 0.2639,
+      "misfit_over_signal": 0.1762,
       "quiet_excess": 2.335,
       "noise_sigma_nA": 0.8315,
       "healing_used_um": 1.008,
@@ -9837,31 +9836,31 @@
       "healing_estimates_consistent": true,
       "flags": 2
      },
-     "unexplained_over_signal": 0.5786,
+     "unexplained_over_signal": 0.4905,
      "unexplained_per_frame": [
-      0.6104,
-      0.6197,
-      0.6081,
-      0.5645,
-      0.563,
-      0.6123,
-      0.8625
+      0.6091,
+      0.6189,
+      0.6076,
+      0.5114,
+      0.4277,
+      0.4586,
+      0.8093
      ],
-     "residual_rms_nA": 5.53,
+     "residual_rms_nA": 4.688,
      "signal_rms_nA": 9.558,
      "share_of_residual": {
-      "outside the outline (40-100 nm)": 0.2737,
-      "edge band (within 40 nm of the outline)": 0.3898,
-      "bridge interior, defect windows": 0.005135,
-      "bridge interior, elsewhere": 0.00308,
-      "taper interior": 0.3283
+      "outside the outline (40-100 nm)": 0.3808,
+      "edge band (within 40 nm of the outline)": 0.5118,
+      "bridge interior, defect windows": 0.00335,
+      "bridge interior, elsewhere": 0.00404,
+      "taper interior": 0.1
      },
      "residual_rms_by_region_nA": {
       "outside the outline (40-100 nm)": 8.487,
-      "edge band (within 40 nm of the outline)": 9.093,
-      "bridge interior, defect windows": 3.8,
-      "bridge interior, elsewhere": 2.638,
-      "taper interior": 3.747
+      "edge band (within 40 nm of the outline)": 8.832,
+      "bridge interior, defect windows": 2.601,
+      "bridge interior, elsewhere": 2.561,
+      "taper interior": 1.753
      },
      "signal_rms_by_region_nA": {
       "outside the outline (40-100 nm)": 8.487,
@@ -9871,7 +9870,7 @@
       "taper interior": 8.692
      },
      "flag_texts": [
-      "拟合没有解释掉的信号是信号方均根的 26%（残差是噪声的 3.16 倍）",
+      "拟合没有解释掉的信号是信号方均根的 18%（残差是噪声的 2.24 倍）",
       "衬底像素上的起伏是噪声的 2.34 倍"
      ],
      "edges": {
@@ -10048,25 +10047,25 @@
        0.7937
       ],
       "deconvolved": [
-       -0.5833,
-       0.6141
+       -0.9624,
+       0.9534
       ]
      },
      "bridge_signal_from_bridge_cells": [
-      0.7911,
-      0.7444,
-      0.7463,
-      0.315,
-      -0.3497,
-      -1.272
+      0.7978,
+      0.7433,
+      0.7332,
+      0.5367,
+      0.2102,
+      -0.2594
      ],
      "negative_fraction": [
+      0.03271,
+      0.03503,
+      0.03367,
       0.0,
-      0.0,
-      2.869e-05,
-      0.00362,
-      0.09137,
-      0.1448
+      0.002848,
+      0.0644
      ]
     },
     "digitization only, analysed with the primary configuration": {
