@@ -200,6 +200,7 @@ python scripts/run_m9.py model --prior-power 1 --out reports/phase3/m9_q1
 python scripts/run_m9.py emulate --prior-power 1 --out reports/phase3/m9_q1
 python scripts/run_m8.py demo --set confirm -n 40 --prior-power 1 --out reports/phase3/m8_q1
 python scripts/run_m7.py test --prior-power 1 --out reports/phase3/m7_q1
+python scripts/run_m7.py tables --prior-power 1 --out reports/phase3/m7_q1 > reports/phase3/m7_q1/m7_tables.md
 ```
 
 分析 PTC 台架数据（步骤和数据格式见 `reports/wp2_bench_test_plan.md`）。`--demo` 用模型生成的数据走一遍流程，不留文件；加 `--keep 目录` 把示例文件、图和结果留下来看格式：
