@@ -13,6 +13,7 @@
   python scripts/run_m12_fig2a.py tables     表格（Markdown，打印到屏幕）
   python scripts/run_m12_fig2a.py figure     画 figures/phase3/m12_fig2a.png
   加 --quick：仿真只做 1 份噪声、真的图只做主配置，结果写到 data/fig2a/m12_quick.json，只为走通流程。
+  加 --resume：每个分析做完都存在 data/fig2a/m12_partial_*.json 里；中途断了，加这个选项重跑时已做完的直接读（代码改过就不要用）。
 每个分析放在单独的子进程里（约 3 GB），同时跑 3 个。默认的权重和入库的 M9 结果都不动。
 """
 import os
@@ -40,6 +41,7 @@ from scipy.ndimage import distance_transform_edt
 
 STAGE = next((a for a in sys.argv[1:] if not a.startswith("-")), "tables")
 QUICK = "--quick" in sys.argv
+RESUME = "--resume" in sys.argv
 _argv, sys.argv = sys.argv, [sys.argv[0], "tables"]      # run_m9、run_m10 导入时不看我们的命令行
 import run_m9 as m9
 import run_m10 as m10
@@ -144,8 +146,7 @@ def analyse_one(job):
         z, depth = ab.dip_score(c, at, ref), float(np.median(c[ref]) - c[at].min())
         dips.append({"position_um": r4(u0 * 1e6), "z": r4(z), "depth": r4(depth), "a_min": r4(c[at].min()),
                      "flag": bool(np.isfinite(z) and z >= Z_LIMIT), "flag_with_depth": bool(np.isfinite(z) and z >= Z_LIMIT and depth >= DEPTH_LIMIT)})
-    fe = f if job.get("stack") is None else m9.dataclasses.replace(f, data=np.where(np.isfinite(job["stack"]), job["stack"], np.nan))
-    E, regions = m9.regions_for_residual(fe, [u * 1e6 for u in positions])
+    E, regions = m9.regions_for_residual(f, simple["dips"]["arrow_targets_um"])       # 与 M9 相同的分区（凹陷窗口以论文的箭头位置为中心）
     plain_pred = I["dec"].blur(r["w_plain"])
     out = {"name": job["name"], "weight": job["wname"], "seconds": r4(time.time() - t0), "noise_sigma_nA": r4(res["noise"]["sigma"]),
            "plain": {**residuals(f, p, I["data"], plain_pred, E, regions), **{k: v for k, v in m9.model_summaries(res, f).items() if k in ("low_tc_zone_um", "negative_fraction")}},
@@ -161,26 +162,50 @@ def analyse_one(job):
     return out
 
 
-def _child(job):
+def _target(send, job):
     try:
-        return analyse_one(job)
-    except Exception as exc:                                             # 把出错的那一个报回来，别让整批卡住
+        send.send(analyse_one(job))
+    except Exception as exc:                                             # 把出错的那一个报回来
         import traceback
-        return {"name": job["name"], "weight": job["wname"], "error": f"{exc!r}\n{traceback.format_exc()[-1500:]}"}
+        send.send({"name": job["name"], "weight": job["wname"], "error": f"{exc!r}\n{traceback.format_exc()[-1500:]}"})
+    send.close()
 
 
-def run_jobs(jobs, log=print):
-    """每个分析一个子进程（做完就退出，内存还给系统），同时 POOL 个。"""
-    t0 = time.time()
-    with get_context("fork").Pool(POOL, maxtasksperchild=1) as pool:
-        out = []
-        for res in pool.imap(_child, jobs, chunksize=1):
-            out.append(res)
-            log(f"  {res['name']} / {res['weight']}：" + (f"出错 {res['error'][:300]}" if "error" in res else f"{res['seconds']:.0f} s") + f"（累计 {time.time() - t0:.0f} s）")
-    bad = [r for r in out if "error" in r]
-    if bad:
-        raise SystemExit(f"{len(bad)} 个分析出错：{bad[0]['error']}")
-    return out
+def run_jobs(jobs, tag, log=print):
+    """每个分析一个子进程（做完就退出，内存还给系统），同时最多 POOL 个。子进程被系统杀掉（内存不够）时记成出错，不会卡住。
+    每做完一个就存进 data/fig2a/ 里的草稿文件；加 --resume 重跑时已做完的直接读（代码或设定改过就不要用）。"""
+    from multiprocessing import connection
+    partial = FOLDER / f"m12_partial_{tag}{'_quick' if QUICK else ''}.json"
+    key = lambda j: f"{j['name']} / {j['wname']}"
+    done = json.loads(partial.read_text()) if RESUME and partial.exists() else {}
+    ctx = get_context("fork")
+    pending, running, t0 = [j for j in jobs if key(j) not in done], {}, time.time()
+    while pending or running:
+        while pending and len(running) < POOL:
+            job = pending.pop(0)
+            recv, send = ctx.Pipe(duplex=False)
+            proc = ctx.Process(target=_target, args=(send, job))
+            proc.start()
+            send.close()
+            running[recv] = (proc, job)
+        for conn in connection.wait(list(running)):
+            proc, job = running.pop(conn)
+            try:
+                res = conn.recv()
+            except EOFError:
+                proc.join()
+                res = {"name": job["name"], "weight": job["wname"], "error": f"子进程没有返回结果（退出码 {proc.exitcode}）：多半是内存不够被系统杀掉了"}
+            proc.join()
+            log(f"  {key(job)}：" + (f"出错 {res['error'][:300]}" if "error" in res else f"{res['seconds']:.0f} s") + f"（累计 {time.time() - t0:.0f} s）")
+            if "error" not in res:
+                done[key(job)] = res
+                partial.write_text(json.dumps(done, ensure_ascii=False), encoding="utf-8")
+            else:
+                done.setdefault("__errors__", []).append(res)
+    errors = done.pop("__errors__", [])
+    if errors:
+        raise SystemExit(f"{len(errors)} 个分析出错（做完的已存在 {partial.name}，修好以后加 --resume 重跑）：{errors[0]['error']}")
+    return [done[key(j)] for j in jobs]
 
 
 # ---------------------------------------------------------------- 仿真的真值
@@ -233,7 +258,8 @@ def stage_truths(log=print):
     out["truths"] = {"what": "仿真的真值（SYNTHETIC）：M9 的两区真值，正向用带沟槽和轮廓外的膜的模型（沟槽 0.25 μm、氧化层 285 nm 是课题组的说法；其余 ASSUMED）。"
                              "model_error_inside_over_signal：同一个真值用带和不带轮廓外的膜的正向模型各算一遍，轮廓内的差的方均根 / 信号的方均根（D92 说的模型误差）",
                      "settings": {"trench_um": TRENCH * 1e6, "oxide_nm": T_OX * 1e9, "outer_factor": OUTER, "film": FILM, "kappa_ox": m10.KAPPA_OX,
-                                  "defect_length_um": 2e6 * DEFECT_HALF, "absorption_coefficient": m9.DEFECT_ABSORPTION, "tc_shift_K": m9.DEFECT_TC_SHIFT}, **info}
+                                  "defect_length_um": 2e6 * DEFECT_HALF, "absorption_coefficient": m9.DEFECT_ABSORPTION, "tc_shift_K": m9.DEFECT_TC_SHIFT,
+                                  "healing_um": r4(m10.FILMS[FILM][1] * 1e6), "h_sub": m10.FILMS[FILM][0]}, **info}
     write_results(out)
     log(f"truths：{time.time() - t0:.0f} s，模型误差 {info['model_error_inside_over_signal']}，内存峰值 {info['peak_memory_GB']} GB")
 
@@ -270,7 +296,7 @@ def stage_emulate(log=print):
     f, simple = m9.load(), simple_block()
     stacks = emulated_stacks(f, simple)
     jobs = [{"name": f"{kind} #{i}", "wname": wname, "q": q, "stack": stacks[kind, i]} for wname, q in WEIGHTS for kind in KINDS for i in range(N_NOISE)]
-    res = run_jobs(jobs, log)
+    res = run_jobs(jobs, "emulate", log)
     out = read_results()
     emu = {"what": "真值已知的仿真（SYNTHETIC），照主配置分析。每种真值 4 份噪声。readable：10.2 的标准过没过", "n_noise": N_NOISE, "weights": {}}
     for wname, _ in WEIGHTS:
@@ -288,7 +314,7 @@ def stage_real(log=print):
         raise SystemExit("先跑 python scripts/run_m12_fig2a.py emulate（仿真先过）")
     configs = CONFIGS[:1] if QUICK else CONFIGS
     jobs = [{"name": name, "wname": wname, "q": q, **kw} for wname, q in WEIGHTS for name, kw in configs]
-    res = run_jobs(jobs, log)
+    res = run_jobs(jobs, "real", log)
     out["real"] = {"what": "数字化的 Fig. 2(a)（digitized，只作定性判断）。主配置和三个只改一样的配置，两种权重，不带和带吸收图",
                    "weights": {wname: {r["name"]: r for r in res if r["weight"] == wname} for wname, _ in WEIGHTS}}
     write_results(out)
@@ -348,21 +374,25 @@ def stage_tables():
                 print(f"| {wn[w]} | {name} | {r['plain']['unexplained_over_signal']:.3f} | {r['with_map']['unexplained_over_signal']:.3f} | {g('taper interior')} | {g('bridge interior, elsewhere')} | "
                       f"{g('bridge interior, defect windows')} | {g('edge band (within 40 nm of the outline)')} | {r['plain']['residual_rms_by_region_nA']['outside the outline (40-100 nm)']:.2f} |")
         print("\n## 表 5 真的图（digitized）：两个凹陷位置的吸收图\n")
-        print("只有表 1 里读得对的那些读法，才能当作对真的图的判断。\n")
+        print("z、深度和系数是算出来的数，照列；\"报出\"是判断，只有表 1 里读得对的读法才给，读不对的写\"不读\"。\n")
         print("| 权重 | 配置 | 左：z（深度，最小的系数） | 报出 / 带深度 | 右：z（深度，最小的系数） | 报出 / 带深度 | 参照列数、起伏 | 展宽段估了的比例；系数的 5% / 50% / 95% |\n| --- | --- | --- | --- | --- | --- | --- | --- |")
         yes = lambda b: "是" if b else "否"
+        rd = {w: out["emulations"]["weights"][w]["readable"] for w in R}
+        said = lambda w, key, text: text if rd[w][key]["readable"] else "不读"       # 仿真上读不对的量，真的图上不给读数
         for w in R:
             for name, r in R[w].items():
                 a = r["absorption"]
-                d = lambda j: (f"{num(a['dips'][j]['z'], '.1f')}（{num(a['dips'][j]['depth'])}，{num(a['dips'][j]['a_min'])}）", f"{yes(a['dips'][j]['flag'])} / {yes(a['dips'][j]['flag_with_depth'])}")
+                d = lambda j: (f"{num(a['dips'][j]['z'], '.1f')}（{num(a['dips'][j]['depth'])}，{num(a['dips'][j]['a_min'])}）",
+                               f"{said(w, 'absorption_map', yes(a['dips'][j]['flag']))} / {said(w, 'absorption_map_with_depth', yes(a['dips'][j]['flag_with_depth']))}")
                 q = a["taper_coefficients_quartiles"]
                 print(f"| {wn[w]} | {name} | {d(0)[0]} | {d(0)[1]} | {d(1)[0]} | {d(1)[1]} | {a['reference_columns']}，{num(a['reference_spread'], '.3f')} | "
                       f"{100 * a['taper_estimated']:.0f}%；" + ("—" if q is None else f"{q[0]:.2f} / {q[2]:.2f} / {q[4]:.2f}") + " |")
         print("\n## 表 6 真的图（digitized）：低转变温度区的读数 (μm) 和负值的份额\n")
+        print("低转变温度区的读数只在仿真上读得对时才给（表 1），否则写\"不读\"。\n")
         print("| 权重 | 配置 | 低转变温度区：不带吸收图 | 带吸收图 | 负值的份额（各幅图）：不带 | 带 |\n| --- | --- | --- | --- | --- | --- |")
         for w in R:
             for name, r in R[w].items():
-                z = lambda which: f"{num(r[which]['low_tc_zone_um'][0])} 到 {num(r[which]['low_tc_zone_um'][1])}"
+                z = lambda which: said(w, "low_tc_zone_" + which, f"{num(r[which]['low_tc_zone_um'][0])} 到 {num(r[which]['low_tc_zone_um'][1])}")
                 ng = lambda which: " / ".join(f"{100 * x:.0f}%" for x in r[which]["negative_fraction"])
                 print(f"| {wn[w]} | {name} | {z('plain')} | {z('with_map')} | {ng('plain')} | {ng('with_map')} |")
 

@@ -1,0 +1,3153 @@
+{
+  "note": "合成数据（SYNTHETIC）。新缺陷的大小、位置和系数是 ASSUMED。每个基础样本三份（base 原样、absorb 吸收少、dead 不灵敏），同一份噪声。误差是背景 Tc 的方均根误差 (mK)。*_minus_base 是与原样那一份配对的差：[这一份的数值, 差, 90% 区间下端, 上端]；false_near_vs_base 是 [这一份的比例, 原样的比例, 差, 下端, 上端]；z、a_min 等是各样本的 [中位数, 25%, 75%]",
+  "settings": {
+    "n_base": 100,
+    "seeds": [
+      1100000,
+      1100099
+    ],
+    "snrs": [
+      10.0,
+      30.0,
+      100.0
+    ],
+    "line_fraction": 0.5,
+    "half_length_um": [
+      0.05,
+      0.2
+    ],
+    "coefficient": [
+      0.4,
+      0.8
+    ],
+    "near_nm": 150.0,
+    "rounds": 5,
+    "max_error": 0.1,
+    "z_limit": 3.0,
+    "depth_limit": 0.1,
+    "false_limit": 0.05,
+    "tc_worse_limit_mK": 1.0,
+    "cutoffs_nm": [
+      40.0,
+      50.0,
+      65.0,
+      85.0,
+      115.0,
+      155.0,
+      210.0,
+      290.0,
+      400.0
+    ],
+    "seconds": 1917.0
+  },
+  "by_snr": {
+    "10": {
+      "n": 100,
+      "methods": {
+        "paper": {
+          "base": {
+            "tc_rmse_mK": {
+              "roi": 86.3,
+              "bridge_core": 18.58,
+              "bridge_ends": 49.05,
+              "taper": 94.53
+            },
+            "precision": 0.0,
+            "recall": 0.0,
+            "false_near_rate": 0.0
+          },
+          "absorb": {
+            "tc_rmse_mK": {
+              "roi": 86.29,
+              "bridge_core": 18.57,
+              "bridge_ends": 49.03,
+              "taper": 94.53
+            },
+            "precision": 0.0,
+            "recall": 0.0,
+            "false_near_rate": 0.0,
+            "false_near_vs_base": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "far_background_minus_base_mK": {
+              "roi": [
+                88.66,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "bridge_core": [
+                21.92,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "bridge_ends": [
+                53.71,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "taper": [
+                88.97,
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "near_minus_base_mK": [
+              86.5,
+              -0.004414,
+              -0.009106,
+              -0.0006419
+            ],
+            "segment_bias_minus_base_mK": [
+              0.1015,
+              -0.2098,
+              0.3741
+            ]
+          },
+          "dead": {
+            "tc_rmse_mK": {
+              "roi": 70.18,
+              "bridge_core": 25.26,
+              "bridge_ends": 50.16,
+              "taper": 76.02
+            },
+            "precision": 0.0,
+            "recall": 0.0,
+            "false_near_rate": 0.0,
+            "false_near_vs_base": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "far_background_minus_base_mK": {
+              "roi": [
+                75.64,
+                -13.02,
+                -16.32,
+                -10.32
+              ],
+              "bridge_core": [
+                22.22,
+                0.2943,
+                0.05125,
+                0.6575
+              ],
+              "bridge_ends": [
+                53.43,
+                -0.2774,
+                -0.7701,
+                0.2287
+              ],
+              "taper": [
+                75.85,
+                -13.12,
+                -16.42,
+                -10.39
+              ]
+            },
+            "near_minus_base_mK": [
+              63.19,
+              -23.32,
+              -27.64,
+              -19.09
+            ],
+            "segment_bias_minus_base_mK": [
+              1.445,
+              -4.059,
+              5.631
+            ]
+          }
+        },
+        "deconv_q2": {
+          "base": {
+            "tc_rmse_mK": {
+              "roi": 29.22,
+              "bridge_core": 13.62,
+              "bridge_ends": 32.16,
+              "taper": 30.77
+            },
+            "precision": 0.76,
+            "recall": 0.3486,
+            "false_near_rate": 0.06
+          },
+          "absorb": {
+            "tc_rmse_mK": {
+              "roi": 36.42,
+              "bridge_core": 15.35,
+              "bridge_ends": 44.23,
+              "taper": 38.14
+            },
+            "precision": 0.7826,
+            "recall": 0.1651,
+            "false_near_rate": 0.03,
+            "false_near_vs_base": [
+              0.03,
+              0.06,
+              -0.03,
+              -0.07,
+              0.01
+            ],
+            "far_background_minus_base_mK": {
+              "roi": [
+                37.01,
+                5.939,
+                2.684,
+                9.559
+              ],
+              "bridge_core": [
+                17.45,
+                0.08477,
+                -0.3776,
+                1.156
+              ],
+              "bridge_ends": [
+                47.87,
+                8.841,
+                3.723,
+                14.7
+              ],
+              "taper": [
+                36.9,
+                5.91,
+                2.607,
+                9.536
+              ]
+            },
+            "near_minus_base_mK": [
+              36.38,
+              9.116,
+              5.122,
+              13.62
+            ],
+            "segment_bias_minus_base_mK": [
+              -0.2297,
+              -3.558,
+              4.239
+            ]
+          },
+          "dead": {
+            "tc_rmse_mK": {
+              "roi": 31.66,
+              "bridge_core": 20.18,
+              "bridge_ends": 46.83,
+              "taper": 31.8
+            },
+            "precision": 0.7949,
+            "recall": 0.2844,
+            "false_near_rate": 0.06,
+            "false_near_vs_base": [
+              0.06,
+              0.06,
+              0.0,
+              -0.02,
+              0.02
+            ],
+            "far_background_minus_base_mK": {
+              "roi": [
+                32.22,
+                1.149,
+                0.326,
+                2.004
+              ],
+              "bridge_core": [
+                17.44,
+                0.07123,
+                0.003383,
+                0.4868
+              ],
+              "bridge_ends": [
+                40.6,
+                1.578,
+                0.1076,
+                3.689
+              ],
+              "taper": [
+                32.14,
+                1.145,
+                0.3172,
+                2.01
+              ]
+            },
+            "near_minus_base_mK": [
+              29.38,
+              2.125,
+              1.416,
+              2.875
+            ],
+            "segment_bias_minus_base_mK": [
+              2.479,
+              -2.518,
+              14.72
+            ]
+          }
+        },
+        "deconv_q1": {
+          "base": {
+            "tc_rmse_mK": {
+              "roi": 26.68,
+              "bridge_core": 13.61,
+              "bridge_ends": 34.09,
+              "taper": 27.63
+            },
+            "precision": 0.8438,
+            "recall": 0.2477,
+            "false_near_rate": 0.01
+          },
+          "absorb": {
+            "tc_rmse_mK": {
+              "roi": 31.99,
+              "bridge_core": 23.75,
+              "bridge_ends": 39.1,
+              "taper": 32.56
+            },
+            "precision": 0.6923,
+            "recall": 0.1651,
+            "false_near_rate": 0.05,
+            "false_near_vs_base": [
+              0.05,
+              0.01,
+              0.04,
+              0.01,
+              0.07
+            ],
+            "far_background_minus_base_mK": {
+              "roi": [
+                30.41,
+                2.8,
+                1.197,
+                4.593
+              ],
+              "bridge_core": [
+                17.73,
+                0.337,
+                -0.04017,
+                2.285
+              ],
+              "bridge_ends": [
+                44.12,
+                2.372,
+                1.055,
+                3.932
+              ],
+              "taper": [
+                30.26,
+                2.811,
+                1.18,
+                4.654
+              ]
+            },
+            "near_minus_base_mK": [
+              33.5,
+              7.393,
+              4.812,
+              10.23
+            ],
+            "segment_bias_minus_base_mK": [
+              -1.007,
+              -4.646,
+              2.443
+            ]
+          },
+          "dead": {
+            "tc_rmse_mK": {
+              "roi": 27.86,
+              "bridge_core": 18.92,
+              "bridge_ends": 41.82,
+              "taper": 27.8
+            },
+            "precision": 0.8788,
+            "recall": 0.2661,
+            "false_near_rate": 0.03,
+            "false_near_vs_base": [
+              0.03,
+              0.01,
+              0.02,
+              0.0,
+              0.04
+            ],
+            "far_background_minus_base_mK": {
+              "roi": [
+                27.73,
+                0.1188,
+                -0.5767,
+                0.6425
+              ],
+              "bridge_core": [
+                17.39,
+                0.002014,
+                -0.05479,
+                0.02158
+              ],
+              "bridge_ends": [
+                42.27,
+                0.5242,
+                0.02551,
+                1.208
+              ],
+              "taper": [
+                27.56,
+                0.1132,
+                -0.5911,
+                0.644
+              ]
+            },
+            "near_minus_base_mK": [
+              26.96,
+              0.8575,
+              -0.03111,
+              1.845
+            ],
+            "segment_bias_minus_base_mK": [
+              2.786,
+              -2.441,
+              12.98
+            ]
+          }
+        },
+        "unet": {
+          "base": {
+            "tc_rmse_mK": {
+              "roi": 25.42,
+              "bridge_core": 20.26,
+              "bridge_ends": 24.33,
+              "taper": 26.22
+            },
+            "precision": 0.6292,
+            "recall": 0.5138,
+            "false_near_rate": 0.1
+          },
+          "absorb": {
+            "tc_rmse_mK": {
+              "roi": 30.58,
+              "bridge_core": 42.83,
+              "bridge_ends": 41.25,
+              "taper": 27.16
+            },
+            "precision": 0.3969,
+            "recall": 0.4771,
+            "false_near_rate": 0.3,
+            "false_near_vs_base": [
+              0.3,
+              0.1,
+              0.2,
+              0.12,
+              0.28
+            ],
+            "far_background_minus_base_mK": {
+              "roi": [
+                27.24,
+                0.0187,
+                -0.1445,
+                0.1839
+              ],
+              "bridge_core": [
+                26.36,
+                -0.8233,
+                -1.233,
+                -0.3403
+              ],
+              "bridge_ends": [
+                25.09,
+                0.04402,
+                -0.285,
+                0.3207
+              ],
+              "taper": [
+                27.26,
+                0.01931,
+                -0.1464,
+                0.1852
+              ]
+            },
+            "near_minus_base_mK": [
+              31.91,
+              9.006,
+              7.531,
+              10.54
+            ],
+            "segment_bias_minus_base_mK": [
+              34.25,
+              14.62,
+              58.47
+            ]
+          },
+          "dead": {
+            "tc_rmse_mK": {
+              "roi": 27.25,
+              "bridge_core": 28.59,
+              "bridge_ends": 38.1,
+              "taper": 26.08
+            },
+            "precision": 0.5248,
+            "recall": 0.4862,
+            "false_near_rate": 0.15,
+            "false_near_vs_base": [
+              0.15,
+              0.1,
+              0.05,
+              0.01,
+              0.1
+            ],
+            "far_background_minus_base_mK": {
+              "roi": [
+                27.23,
+                0.01172,
+                -0.2148,
+                0.2394
+              ],
+              "bridge_core": [
+                26.43,
+                -0.7557,
+                -1.692,
+                0.1852
+              ],
+              "bridge_ends": [
+                26.14,
+                1.093,
+                -1.067,
+                2.967
+              ],
+              "taper": [
+                27.24,
+                0.002808,
+                -0.229,
+                0.2376
+              ]
+            },
+            "near_minus_base_mK": [
+              25.6,
+              2.693,
+              1.898,
+              3.482
+            ],
+            "segment_bias_minus_base_mK": [
+              14.21,
+              4.813,
+              32.57
+            ]
+          }
+        },
+        "deconv_q2_abs": {
+          "base": {
+            "tc_rmse_mK": {
+              "roi": 29.3,
+              "bridge_core": 13.58,
+              "bridge_ends": 32.6,
+              "taper": 30.83
+            },
+            "precision": 0.7826,
+            "recall": 0.3303,
+            "false_near_rate": 0.05
+          },
+          "absorb": {
+            "tc_rmse_mK": {
+              "roi": 35.47,
+              "bridge_core": 14.72,
+              "bridge_ends": 43.13,
+              "taper": 37.15
+            },
+            "precision": 0.8667,
+            "recall": 0.1193,
+            "false_near_rate": 0.01,
+            "false_near_vs_base": [
+              0.01,
+              0.05,
+              -0.04,
+              -0.07,
+              -0.01
+            ],
+            "far_background_minus_base_mK": {
+              "roi": [
+                36.7,
+                5.455,
+                2.036,
+                9.029
+              ],
+              "bridge_core": [
+                17.25,
+                0.0314,
+                -0.5624,
+                1.061
+              ],
+              "bridge_ends": [
+                47.4,
+                8.583,
+                3.102,
+                14.88
+              ],
+              "taper": [
+                36.6,
+                5.422,
+                1.944,
+                9.042
+              ]
+            },
+            "near_minus_base_mK": [
+              34.67,
+              7.521,
+              4.302,
+              11.42
+            ],
+            "segment_bias_minus_base_mK": [
+              0.1057,
+              -1.648,
+              2.587
+            ]
+          },
+          "dead": {
+            "tc_rmse_mK": {
+              "roi": 31.82,
+              "bridge_core": 21.9,
+              "bridge_ends": 47.16,
+              "taper": 31.78
+            },
+            "precision": 0.75,
+            "recall": 0.2477,
+            "false_near_rate": 0.05,
+            "false_near_vs_base": [
+              0.05,
+              0.05,
+              0.0,
+              -0.02,
+              0.02
+            ],
+            "far_background_minus_base_mK": {
+              "roi": [
+                32.2,
+                0.9537,
+                -0.1173,
+                1.98
+              ],
+              "bridge_core": [
+                17.27,
+                0.04825,
+                -0.04096,
+                0.2989
+              ],
+              "bridge_ends": [
+                40.66,
+                1.838,
+                0.162,
+                3.984
+              ],
+              "taper": [
+                32.12,
+                0.944,
+                -0.1475,
+                1.98
+              ]
+            },
+            "near_minus_base_mK": [
+              29.61,
+              2.456,
+              1.61,
+              3.308
+            ],
+            "segment_bias_minus_base_mK": [
+              4.01,
+              -0.6572,
+              14.56
+            ]
+          }
+        },
+        "deconv_q1_abs": {
+          "base": {
+            "tc_rmse_mK": {
+              "roi": 26.61,
+              "bridge_core": 13.63,
+              "bridge_ends": 33.71,
+              "taper": 27.58
+            },
+            "precision": 0.8333,
+            "recall": 0.2294,
+            "false_near_rate": 0.01
+          },
+          "absorb": {
+            "tc_rmse_mK": {
+              "roi": 29.69,
+              "bridge_core": 14.62,
+              "bridge_ends": 37.83,
+              "taper": 30.79
+            },
+            "precision": 0.7647,
+            "recall": 0.1193,
+            "false_near_rate": 0.01,
+            "false_near_vs_base": [
+              0.01,
+              0.01,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "far_background_minus_base_mK": {
+              "roi": [
+                30.18,
+                2.599,
+                1.138,
+                4.351
+              ],
+              "bridge_core": [
+                17.53,
+                0.3538,
+                -0.01435,
+                2.419
+              ],
+              "bridge_ends": [
+                43.86,
+                2.629,
+                1.31,
+                4.214
+              ],
+              "taper": [
+                30.03,
+                2.603,
+                1.118,
+                4.394
+              ]
+            },
+            "near_minus_base_mK": [
+              29.86,
+              3.895,
+              1.891,
+              5.919
+            ],
+            "segment_bias_minus_base_mK": [
+              -0.1525,
+              -1.534,
+              0.4875
+            ]
+          },
+          "dead": {
+            "tc_rmse_mK": {
+              "roi": 27.81,
+              "bridge_core": 18.83,
+              "bridge_ends": 41.42,
+              "taper": 27.79
+            },
+            "precision": 0.9032,
+            "recall": 0.2569,
+            "false_near_rate": 0.02,
+            "false_near_vs_base": [
+              0.02,
+              0.01,
+              0.01,
+              0.0,
+              0.03
+            ],
+            "far_background_minus_base_mK": {
+              "roi": [
+                27.77,
+                0.1877,
+                -0.4827,
+                0.7056
+              ],
+              "bridge_core": [
+                17.17,
+                -0.003141,
+                -0.07398,
+                0.1202
+              ],
+              "bridge_ends": [
+                41.96,
+                0.7333,
+                0.1499,
+                1.42
+              ],
+              "taper": [
+                27.61,
+                0.1803,
+                -0.503,
+                0.7066
+              ]
+            },
+            "near_minus_base_mK": [
+              26.87,
+              0.9095,
+              0.009137,
+              1.894
+            ],
+            "segment_bias_minus_base_mK": [
+              2.993,
+              -2.645,
+              9.673
+            ]
+          }
+        }
+      },
+      "absorption": {
+        "q2": {
+          "z": {
+            "base": [
+              1.064,
+              0.4626,
+              1.899
+            ],
+            "absorb": [
+              11.09,
+              8.651,
+              15.66
+            ],
+            "dead": [
+              2.357,
+              1.319,
+              3.462
+            ]
+          },
+          "flag_rate": {
+            "base": 0.04,
+            "absorb": 0.99,
+            "dead": 0.34
+          },
+          "flag_rate_with_depth": {
+            "base": 0.02,
+            "absorb": 0.99,
+            "dead": 0.31
+          },
+          "z_not_available": {
+            "base": 0,
+            "absorb": 0,
+            "dead": 0
+          },
+          "tc_defects_in_bridge": 81,
+          "tc_defects_z_not_available": 0,
+          "flag_rate_tc_defects": 0.09877,
+          "flag_rate_tc_defects_with_depth": 0.07407,
+          "recovered_coefficient_minus_true": [
+            -0.03002,
+            -0.04434,
+            -0.01235
+          ],
+          "a_min": {
+            "base": [
+              0.9598,
+              0.9427,
+              0.9775
+            ],
+            "absorb": [
+              0.5803,
+              0.4706,
+              0.6721
+            ],
+            "dead": [
+              0.9129,
+              0.8809,
+              0.9458
+            ]
+          },
+          "reference_spread": [
+            0.03624,
+            0.02796,
+            0.04344
+          ],
+          "rounds": [
+            5.0,
+            5.0,
+            5.0
+          ],
+          "taper_estimated_fraction": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "base_with_map_minus_plain_mK": {
+            "bridge_core": [
+              13.58,
+              -0.03854,
+              -0.1282,
+              0.05234
+            ],
+            "roi": [
+              29.3,
+              0.07785,
+              -0.1217,
+              0.3051
+            ],
+            "bridge_ends": [
+              32.6,
+              0.4376,
+              -0.1543,
+              1.144
+            ],
+            "taper": [
+              30.83,
+              0.06071,
+              -0.1572,
+              0.3077
+            ]
+          },
+          "absorb_with_map_minus_plain_near_mK": [
+            34.67,
+            -1.705,
+            -2.847,
+            -0.6275
+          ],
+          "detection_by_coefficient": {
+            "0.4-0.5": 1.0,
+            "0.5-0.6": 1.0,
+            "0.6-0.7": 1.0,
+            "0.7-0.8": 0.9643
+          },
+          "passed": {
+            "detects": true,
+            "no_false_alarm": true,
+            "not_dead": false,
+            "not_tc": false,
+            "tc_not_worse": true
+          },
+          "passed_with_depth": {
+            "detects": true,
+            "no_false_alarm": true,
+            "not_dead": false,
+            "not_tc": false,
+            "tc_not_worse": true
+          }
+        },
+        "q1": {
+          "z": {
+            "base": [
+              1.208,
+              0.6806,
+              2.087
+            ],
+            "absorb": [
+              12.08,
+              8.91,
+              15.83
+            ],
+            "dead": [
+              2.689,
+              2.061,
+              3.6
+            ]
+          },
+          "flag_rate": {
+            "base": 0.07,
+            "absorb": 1.0,
+            "dead": 0.45
+          },
+          "flag_rate_with_depth": {
+            "base": 0.03,
+            "absorb": 1.0,
+            "dead": 0.4
+          },
+          "z_not_available": {
+            "base": 0,
+            "absorb": 0,
+            "dead": 0
+          },
+          "tc_defects_in_bridge": 81,
+          "tc_defects_z_not_available": 0,
+          "flag_rate_tc_defects": 0.1728,
+          "flag_rate_tc_defects_with_depth": 0.1235,
+          "recovered_coefficient_minus_true": [
+            -0.02889,
+            -0.04413,
+            -0.01125
+          ],
+          "a_min": {
+            "base": [
+              0.9568,
+              0.9397,
+              0.9728
+            ],
+            "absorb": [
+              0.5816,
+              0.472,
+              0.6777
+            ],
+            "dead": [
+              0.898,
+              0.8721,
+              0.9305
+            ]
+          },
+          "reference_spread": [
+            0.03312,
+            0.02749,
+            0.04035
+          ],
+          "rounds": [
+            5.0,
+            5.0,
+            5.0
+          ],
+          "taper_estimated_fraction": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "base_with_map_minus_plain_mK": {
+            "bridge_core": [
+              13.63,
+              0.0123,
+              -0.05044,
+              0.07688
+            ],
+            "roi": [
+              26.61,
+              -0.07161,
+              -0.1126,
+              -0.03357
+            ],
+            "bridge_ends": [
+              33.71,
+              -0.3768,
+              -0.5517,
+              -0.2007
+            ],
+            "taper": [
+              27.58,
+              -0.05284,
+              -0.09642,
+              -0.01218
+            ]
+          },
+          "absorb_with_map_minus_plain_near_mK": [
+            29.86,
+            -3.639,
+            -4.993,
+            -2.455
+          ],
+          "detection_by_coefficient": {
+            "0.4-0.5": 1.0,
+            "0.5-0.6": 1.0,
+            "0.6-0.7": 1.0,
+            "0.7-0.8": 1.0
+          },
+          "passed": {
+            "detects": true,
+            "no_false_alarm": false,
+            "not_dead": false,
+            "not_tc": false,
+            "tc_not_worse": true
+          },
+          "passed_with_depth": {
+            "detects": true,
+            "no_false_alarm": true,
+            "not_dead": false,
+            "not_tc": false,
+            "tc_not_worse": true
+          }
+        }
+      },
+      "noise_sigma_ratio_median": 1.0,
+      "cutoff_counts": {
+        "q2": [
+          0,
+          0,
+          0,
+          0,
+          78,
+          8,
+          7,
+          5,
+          2
+        ],
+        "q1": [
+          0,
+          0,
+          0,
+          0,
+          3,
+          71,
+          20,
+          5,
+          1
+        ]
+      }
+    },
+    "30": {
+      "n": 100,
+      "methods": {
+        "paper": {
+          "base": {
+            "tc_rmse_mK": {
+              "roi": 83.45,
+              "bridge_core": 18.57,
+              "bridge_ends": 48.95,
+              "taper": 91.33
+            },
+            "precision": null,
+            "recall": 0.0,
+            "false_near_rate": 0.0
+          },
+          "absorb": {
+            "tc_rmse_mK": {
+              "roi": 83.45,
+              "bridge_core": 18.57,
+              "bridge_ends": 48.88,
+              "taper": 91.33
+            },
+            "precision": null,
+            "recall": 0.0,
+            "false_near_rate": 0.0,
+            "false_near_vs_base": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "far_background_minus_base_mK": {
+              "roi": [
+                84.08,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "bridge_core": [
+                21.12,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "bridge_ends": [
+                53.55,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "taper": [
+                84.35,
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "near_minus_base_mK": [
+              86.17,
+              -0.007271,
+              -0.01546,
+              -0.001212
+            ],
+            "segment_bias_minus_base_mK": [
+              0.02815,
+              -0.04818,
+              0.1636
+            ]
+          },
+          "dead": {
+            "tc_rmse_mK": {
+              "roi": 66.22,
+              "bridge_core": 25.65,
+              "bridge_ends": 49.72,
+              "taper": 71.51
+            },
+            "precision": null,
+            "recall": 0.0,
+            "false_near_rate": 0.0,
+            "false_near_vs_base": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "far_background_minus_base_mK": {
+              "roi": [
+                70.97,
+                -13.11,
+                -16.43,
+                -10.04
+              ],
+              "bridge_core": [
+                21.38,
+                0.262,
+                -0.0208,
+                0.6623
+              ],
+              "bridge_ends": [
+                53.28,
+                -0.2732,
+                -0.7367,
+                0.2034
+              ],
+              "taper": [
+                71.15,
+                -13.2,
+                -16.52,
+                -10.14
+              ]
+            },
+            "near_minus_base_mK": [
+              60.15,
+              -26.03,
+              -31.05,
+              -21.32
+            ],
+            "segment_bias_minus_base_mK": [
+              1.602,
+              -3.651,
+              5.368
+            ]
+          }
+        },
+        "deconv_q2": {
+          "base": {
+            "tc_rmse_mK": {
+              "roi": 21.74,
+              "bridge_core": 11.04,
+              "bridge_ends": 20.42,
+              "taper": 23.07
+            },
+            "precision": 0.875,
+            "recall": 0.4495,
+            "false_near_rate": 0.02
+          },
+          "absorb": {
+            "tc_rmse_mK": {
+              "roi": 34.54,
+              "bridge_core": 31.04,
+              "bridge_ends": 50.42,
+              "taper": 33.66
+            },
+            "precision": 0.8261,
+            "recall": 0.1743,
+            "false_near_rate": 0.03,
+            "false_near_vs_base": [
+              0.03,
+              0.02,
+              0.01,
+              -0.02,
+              0.04
+            ],
+            "far_background_minus_base_mK": {
+              "roi": [
+                33.31,
+                9.035,
+                7.16,
+                11.07
+              ],
+              "bridge_core": [
+                15.32,
+                1.784,
+                -0.6704,
+                3.148
+              ],
+              "bridge_ends": [
+                45.76,
+                20.06,
+                12.92,
+                27.46
+              ],
+              "taper": [
+                33.18,
+                8.913,
+                7.026,
+                10.96
+              ]
+            },
+            "near_minus_base_mK": [
+              31.54,
+              13.51,
+              10.77,
+              16.44
+            ],
+            "segment_bias_minus_base_mK": [
+              -1.536,
+              -5.813,
+              7.558
+            ]
+          },
+          "dead": {
+            "tc_rmse_mK": {
+              "roi": 25.25,
+              "bridge_core": 18.51,
+              "bridge_ends": 31.67,
+              "taper": 25.66
+            },
+            "precision": 0.8636,
+            "recall": 0.3486,
+            "false_near_rate": 0.04,
+            "false_near_vs_base": [
+              0.04,
+              0.02,
+              0.02,
+              0.0,
+              0.05
+            ],
+            "far_background_minus_base_mK": {
+              "roi": [
+                26.58,
+                2.307,
+                1.465,
+                3.259
+              ],
+              "bridge_core": [
+                13.48,
+                -0.05768,
+                -0.3371,
+                -0.002093
+              ],
+              "bridge_ends": [
+                30.62,
+                4.921,
+                1.123,
+                9.942
+              ],
+              "taper": [
+                26.55,
+                2.281,
+                1.457,
+                3.202
+              ]
+            },
+            "near_minus_base_mK": [
+              21.59,
+              3.559,
+              2.313,
+              4.947
+            ],
+            "segment_bias_minus_base_mK": [
+              2.64,
+              -4.904,
+              13.31
+            ]
+          }
+        },
+        "deconv_q1": {
+          "base": {
+            "tc_rmse_mK": {
+              "roi": 20.61,
+              "bridge_core": 11.27,
+              "bridge_ends": 25.78,
+              "taper": 21.33
+            },
+            "precision": 0.9388,
+            "recall": 0.422,
+            "false_near_rate": 0.02
+          },
+          "absorb": {
+            "tc_rmse_mK": {
+              "roi": 32.09,
+              "bridge_core": 30.53,
+              "bridge_ends": 38.13,
+              "taper": 31.86
+            },
+            "precision": 0.8077,
+            "recall": 0.1927,
+            "false_near_rate": 0.03,
+            "false_near_vs_base": [
+              0.03,
+              0.02,
+              0.01,
+              -0.02,
+              0.04
+            ],
+            "far_background_minus_base_mK": {
+              "roi": [
+                29.83,
+                7.607,
+                4.192,
+                11.63
+              ],
+              "bridge_core": [
+                15.47,
+                2.151,
+                0.3479,
+                3.41
+              ],
+              "bridge_ends": [
+                43.54,
+                10.11,
+                6.051,
+                14.64
+              ],
+              "taper": [
+                29.68,
+                7.584,
+                4.141,
+                11.67
+              ]
+            },
+            "near_minus_base_mK": [
+              32.52,
+              13.94,
+              10.55,
+              17.62
+            ],
+            "segment_bias_minus_base_mK": [
+              -1.555,
+              -6.683,
+              3.136
+            ]
+          },
+          "dead": {
+            "tc_rmse_mK": {
+              "roi": 21.83,
+              "bridge_core": 18.46,
+              "bridge_ends": 30.33,
+              "taper": 21.6
+            },
+            "precision": 0.9286,
+            "recall": 0.3578,
+            "false_near_rate": 0.01,
+            "false_near_vs_base": [
+              0.01,
+              0.02,
+              -0.01,
+              -0.03,
+              0.0
+            ],
+            "far_background_minus_base_mK": {
+              "roi": [
+                22.4,
+                0.175,
+                0.03851,
+                0.3356
+              ],
+              "bridge_core": [
+                13.32,
+                -0.003995,
+                -0.008492,
+                0.005731
+              ],
+              "bridge_ends": [
+                33.53,
+                0.08796,
+                -0.02813,
+                0.2964
+              ],
+              "taper": [
+                22.27,
+                0.1766,
+                0.03804,
+                0.3407
+              ]
+            },
+            "near_minus_base_mK": [
+              19.26,
+              0.676,
+              0.3132,
+              1.108
+            ],
+            "segment_bias_minus_base_mK": [
+              3.706,
+              -1.977,
+              12.19
+            ]
+          }
+        },
+        "unet": {
+          "base": {
+            "tc_rmse_mK": {
+              "roi": 19.52,
+              "bridge_core": 16.2,
+              "bridge_ends": 19.15,
+              "taper": 20.02
+            },
+            "precision": 0.8906,
+            "recall": 0.5229,
+            "false_near_rate": 0.03
+          },
+          "absorb": {
+            "tc_rmse_mK": {
+              "roi": 27.17,
+              "bridge_core": 44.31,
+              "bridge_ends": 42.05,
+              "taper": 21.68
+            },
+            "precision": 0.4214,
+            "recall": 0.5413,
+            "false_near_rate": 0.34,
+            "false_near_vs_base": [
+              0.34,
+              0.03,
+              0.31,
+              0.23,
+              0.39
+            ],
+            "far_background_minus_base_mK": {
+              "roi": [
+                21.02,
+                0.3996,
+                0.1932,
+                0.6138
+              ],
+              "bridge_core": [
+                18.05,
+                -0.8622,
+                -1.325,
+                -0.2615
+              ],
+              "bridge_ends": [
+                19.47,
+                -0.3623,
+                -1.175,
+                0.2973
+              ],
+              "taper": [
+                21.03,
+                0.4075,
+                0.2001,
+                0.623
+              ]
+            },
+            "near_minus_base_mK": [
+              31.36,
+              13.42,
+              11.53,
+              15.37
+            ],
+            "segment_bias_minus_base_mK": [
+              35.64,
+              14.71,
+              58.15
+            ]
+          },
+          "dead": {
+            "tc_rmse_mK": {
+              "roi": 21.71,
+              "bridge_core": 23.31,
+              "bridge_ends": 34.21,
+              "taper": 20.24
+            },
+            "precision": 0.7333,
+            "recall": 0.5046,
+            "false_near_rate": 0.09,
+            "false_near_vs_base": [
+              0.09,
+              0.03,
+              0.06,
+              0.01,
+              0.11
+            ],
+            "far_background_minus_base_mK": {
+              "roi": [
+                20.77,
+                0.1556,
+                -0.01493,
+                0.3413
+              ],
+              "bridge_core": [
+                18.21,
+                -0.6991,
+                -1.339,
+                0.479
+              ],
+              "bridge_ends": [
+                18.36,
+                -1.471,
+                -3.791,
+                0.3106
+              ],
+              "taper": [
+                20.8,
+                0.1707,
+                -0.008708,
+                0.3693
+              ]
+            },
+            "near_minus_base_mK": [
+              21.15,
+              3.209,
+              2.405,
+              4.001
+            ],
+            "segment_bias_minus_base_mK": [
+              18.32,
+              5.327,
+              36.12
+            ]
+          }
+        },
+        "deconv_q2_abs": {
+          "base": {
+            "tc_rmse_mK": {
+              "roi": 30.29,
+              "bridge_core": 10.97,
+              "bridge_ends": 21.3,
+              "taper": 32.82
+            },
+            "precision": 0.8246,
+            "recall": 0.4312,
+            "false_near_rate": 0.03
+          },
+          "absorb": {
+            "tc_rmse_mK": {
+              "roi": 31.68,
+              "bridge_core": 13.64,
+              "bridge_ends": 40.67,
+              "taper": 32.97
+            },
+            "precision": 0.8571,
+            "recall": 0.1101,
+            "false_near_rate": 0.01,
+            "false_near_vs_base": [
+              0.01,
+              0.03,
+              -0.02,
+              -0.04,
+              0.0
+            ],
+            "far_background_minus_base_mK": {
+              "roi": [
+                33.29,
+                0.3982,
+                -7.784,
+                8.165
+              ],
+              "bridge_core": [
+                15.16,
+                1.958,
+                -0.6675,
+                3.412
+              ],
+              "bridge_ends": [
+                45.93,
+                20.11,
+                12.73,
+                27.81
+              ],
+              "taper": [
+                33.16,
+                0.1941,
+                -8.044,
+                8.067
+              ]
+            },
+            "near_minus_base_mK": [
+              30.02,
+              2.844,
+              -5.271,
+              10.61
+            ],
+            "segment_bias_minus_base_mK": [
+              -0.08847,
+              -3.487,
+              3.936
+            ]
+          },
+          "dead": {
+            "tc_rmse_mK": {
+              "roi": 27.6,
+              "bridge_core": 27.09,
+              "bridge_ends": 40.17,
+              "taper": 26.55
+            },
+            "precision": 0.8444,
+            "recall": 0.3486,
+            "false_near_rate": 0.04,
+            "false_near_vs_base": [
+              0.04,
+              0.03,
+              0.01,
+              -0.02,
+              0.04
+            ],
+            "far_background_minus_base_mK": {
+              "roi": [
+                26.67,
+                -6.224,
+                -13.88,
+                1.299
+              ],
+              "bridge_core": [
+                13.24,
+                0.03802,
+                -0.5209,
+                0.1749
+              ],
+              "bridge_ends": [
+                31.82,
+                6.005,
+                0.9137,
+                13.18
+              ],
+              "taper": [
+                26.63,
+                -6.342,
+                -14.06,
+                1.249
+              ]
+            },
+            "near_minus_base_mK": [
+              23.84,
+              -3.327,
+              -11.72,
+              3.956
+            ],
+            "segment_bias_minus_base_mK": [
+              4.025,
+              -2.836,
+              15.79
+            ]
+          }
+        },
+        "deconv_q1_abs": {
+          "base": {
+            "tc_rmse_mK": {
+              "roi": 20.57,
+              "bridge_core": 11.26,
+              "bridge_ends": 25.76,
+              "taper": 21.28
+            },
+            "precision": 0.9184,
+            "recall": 0.4128,
+            "false_near_rate": 0.02
+          },
+          "absorb": {
+            "tc_rmse_mK": {
+              "roi": 28.5,
+              "bridge_core": 13.81,
+              "bridge_ends": 35.79,
+              "taper": 29.62
+            },
+            "precision": 0.8235,
+            "recall": 0.1284,
+            "false_near_rate": 0.01,
+            "false_near_vs_base": [
+              0.01,
+              0.02,
+              -0.01,
+              -0.03,
+              0.0
+            ],
+            "far_background_minus_base_mK": {
+              "roi": [
+                29.05,
+                6.949,
+                3.68,
+                10.81
+              ],
+              "bridge_core": [
+                15.37,
+                2.247,
+                0.2851,
+                3.597
+              ],
+              "bridge_ends": [
+                42.72,
+                10.0,
+                6.424,
+                13.93
+              ],
+              "taper": [
+                28.9,
+                6.916,
+                3.604,
+                10.8
+              ]
+            },
+            "near_minus_base_mK": [
+              28.52,
+              9.846,
+              6.876,
+              13.14
+            ],
+            "segment_bias_minus_base_mK": [
+              -0.4705,
+              -3.931,
+              1.433
+            ]
+          },
+          "dead": {
+            "tc_rmse_mK": {
+              "roi": 21.6,
+              "bridge_core": 16.71,
+              "bridge_ends": 30.44,
+              "taper": 21.53
+            },
+            "precision": 0.9318,
+            "recall": 0.3761,
+            "false_near_rate": 0.01,
+            "false_near_vs_base": [
+              0.01,
+              0.02,
+              -0.01,
+              -0.03,
+              0.0
+            ],
+            "far_background_minus_base_mK": {
+              "roi": [
+                22.32,
+                0.2147,
+                0.09048,
+                0.3757
+              ],
+              "bridge_core": [
+                13.2,
+                0.08241,
+                0.01257,
+                0.1333
+              ],
+              "bridge_ends": [
+                33.22,
+                0.51,
+                0.196,
+                0.8689
+              ],
+              "taper": [
+                22.19,
+                0.2109,
+                0.08401,
+                0.3736
+              ]
+            },
+            "near_minus_base_mK": [
+              19.26,
+              0.582,
+              0.2338,
+              0.9762
+            ],
+            "segment_bias_minus_base_mK": [
+              3.711,
+              -2.685,
+              10.29
+            ]
+          }
+        }
+      },
+      "absorption": {
+        "q2": {
+          "z": {
+            "base": [
+              0.865,
+              0.09658,
+              1.572
+            ],
+            "absorb": [
+              12.54,
+              9.327,
+              20.91
+            ],
+            "dead": [
+              1.462,
+              0.4591,
+              2.476
+            ]
+          },
+          "flag_rate": {
+            "base": 0.04,
+            "absorb": 0.99,
+            "dead": 0.13
+          },
+          "flag_rate_with_depth": {
+            "base": 0.0,
+            "absorb": 0.99,
+            "dead": 0.03
+          },
+          "z_not_available": {
+            "base": 0,
+            "absorb": 0,
+            "dead": 0
+          },
+          "tc_defects_in_bridge": 81,
+          "tc_defects_z_not_available": 0,
+          "flag_rate_tc_defects": 0.02469,
+          "flag_rate_tc_defects_with_depth": 0.0,
+          "recovered_coefficient_minus_true": [
+            0.00204,
+            -0.01405,
+            0.02417
+          ],
+          "a_min": {
+            "base": [
+              0.9838,
+              0.9737,
+              0.9937
+            ],
+            "absorb": [
+              0.6172,
+              0.5036,
+              0.7046
+            ],
+            "dead": [
+              0.9664,
+              0.9426,
+              0.9866
+            ]
+          },
+          "reference_spread": [
+            0.01801,
+            0.01534,
+            0.02423
+          ],
+          "rounds": [
+            5.0,
+            5.0,
+            5.0
+          ],
+          "taper_estimated_fraction": [
+            0.1087,
+            0.08762,
+            0.142
+          ],
+          "base_with_map_minus_plain_mK": {
+            "bridge_core": [
+              10.97,
+              -0.06828,
+              -0.112,
+              -0.02649
+            ],
+            "roi": [
+              30.29,
+              8.547,
+              2.046,
+              14.67
+            ],
+            "bridge_ends": [
+              21.3,
+              0.8775,
+              0.3113,
+              1.442
+            ],
+            "taper": [
+              32.82,
+              9.747,
+              2.315,
+              16.69
+            ]
+          },
+          "absorb_with_map_minus_plain_near_mK": [
+            30.02,
+            -1.529,
+            -3.639,
+            0.512
+          ],
+          "detection_by_coefficient": {
+            "0.4-0.5": 1.0,
+            "0.5-0.6": 1.0,
+            "0.6-0.7": 1.0,
+            "0.7-0.8": 0.9643
+          },
+          "passed": {
+            "detects": true,
+            "no_false_alarm": true,
+            "not_dead": false,
+            "not_tc": true,
+            "tc_not_worse": false
+          },
+          "passed_with_depth": {
+            "detects": true,
+            "no_false_alarm": true,
+            "not_dead": true,
+            "not_tc": true,
+            "tc_not_worse": false
+          }
+        },
+        "q1": {
+          "z": {
+            "base": [
+              1.063,
+              0.4454,
+              1.894
+            ],
+            "absorb": [
+              15.25,
+              11.49,
+              25.34
+            ],
+            "dead": [
+              3.838,
+              2.896,
+              5.202
+            ]
+          },
+          "flag_rate": {
+            "base": 0.06,
+            "absorb": 1.0,
+            "dead": 0.71
+          },
+          "flag_rate_with_depth": {
+            "base": 0.0,
+            "absorb": 1.0,
+            "dead": 0.09
+          },
+          "z_not_available": {
+            "base": 0,
+            "absorb": 0,
+            "dead": 0
+          },
+          "tc_defects_in_bridge": 81,
+          "tc_defects_z_not_available": 0,
+          "flag_rate_tc_defects": 0.284,
+          "flag_rate_tc_defects_with_depth": 0.0,
+          "recovered_coefficient_minus_true": [
+            0.003159,
+            -0.01044,
+            0.01712
+          ],
+          "a_min": {
+            "base": [
+              0.9856,
+              0.9781,
+              0.9924
+            ],
+            "absorb": [
+              0.6222,
+              0.4985,
+              0.7078
+            ],
+            "dead": [
+              0.951,
+              0.9341,
+              0.9633
+            ]
+          },
+          "reference_spread": [
+            0.01286,
+            0.01068,
+            0.01541
+          ],
+          "rounds": [
+            5.0,
+            5.0,
+            5.0
+          ],
+          "taper_estimated_fraction": [
+            0.1456,
+            0.1128,
+            0.1981
+          ],
+          "base_with_map_minus_plain_mK": {
+            "bridge_core": [
+              11.26,
+              -0.01216,
+              -0.04102,
+              0.01828
+            ],
+            "roi": [
+              20.57,
+              -0.04206,
+              -0.1247,
+              0.03222
+            ],
+            "bridge_ends": [
+              25.76,
+              -0.02193,
+              -0.2146,
+              0.1607
+            ],
+            "taper": [
+              21.28,
+              -0.04709,
+              -0.1424,
+              0.03913
+            ]
+          },
+          "absorb_with_map_minus_plain_near_mK": [
+            28.52,
+            -4.0,
+            -5.145,
+            -2.941
+          ],
+          "detection_by_coefficient": {
+            "0.4-0.5": 1.0,
+            "0.5-0.6": 1.0,
+            "0.6-0.7": 1.0,
+            "0.7-0.8": 1.0
+          },
+          "passed": {
+            "detects": true,
+            "no_false_alarm": false,
+            "not_dead": false,
+            "not_tc": false,
+            "tc_not_worse": true
+          },
+          "passed_with_depth": {
+            "detects": true,
+            "no_false_alarm": true,
+            "not_dead": false,
+            "not_tc": true,
+            "tc_not_worse": true
+          }
+        }
+      },
+      "noise_sigma_ratio_median": 1.0,
+      "cutoff_counts": {
+        "q2": [
+          0,
+          0,
+          5,
+          89,
+          5,
+          0,
+          0,
+          1,
+          0
+        ],
+        "q1": [
+          0,
+          0,
+          0,
+          11,
+          84,
+          5,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "100": {
+      "n": 100,
+      "methods": {
+        "paper": {
+          "base": {
+            "tc_rmse_mK": {
+              "roi": 82.65,
+              "bridge_core": 18.5,
+              "bridge_ends": 48.71,
+              "taper": 90.45
+            },
+            "precision": null,
+            "recall": 0.0,
+            "false_near_rate": 0.0
+          },
+          "absorb": {
+            "tc_rmse_mK": {
+              "roi": 82.65,
+              "bridge_core": 18.49,
+              "bridge_ends": 48.7,
+              "taper": 90.45
+            },
+            "precision": null,
+            "recall": 0.0,
+            "false_near_rate": 0.0,
+            "false_near_vs_base": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "far_background_minus_base_mK": {
+              "roi": [
+                83.13,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "bridge_core": [
+                20.76,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "bridge_ends": [
+                53.4,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "taper": [
+                83.41,
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "near_minus_base_mK": [
+              85.57,
+              -0.0008915,
+              -0.002471,
+              -6.067e-05
+            ],
+            "segment_bias_minus_base_mK": [
+              0.01426,
+              -0.02024,
+              0.05475
+            ]
+          },
+          "dead": {
+            "tc_rmse_mK": {
+              "roi": 65.39,
+              "bridge_core": 25.61,
+              "bridge_ends": 49.69,
+              "taper": 70.57
+            },
+            "precision": null,
+            "recall": 0.0,
+            "false_near_rate": 0.0,
+            "false_near_vs_base": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "far_background_minus_base_mK": {
+              "roi": [
+                70.26,
+                -12.88,
+                -16.2,
+                -9.764
+              ],
+              "bridge_core": [
+                21.01,
+                0.2464,
+                -0.04962,
+                0.6641
+              ],
+              "bridge_ends": [
+                53.11,
+                -0.29,
+                -0.7572,
+                0.1873
+              ],
+              "taper": [
+                70.43,
+                -12.97,
+                -16.31,
+                -9.853
+              ]
+            },
+            "near_minus_base_mK": [
+              59.04,
+              -26.53,
+              -31.41,
+              -21.78
+            ],
+            "segment_bias_minus_base_mK": [
+              1.65,
+              -3.584,
+              5.329
+            ]
+          }
+        },
+        "deconv_q2": {
+          "base": {
+            "tc_rmse_mK": {
+              "roi": 18.28,
+              "bridge_core": 10.15,
+              "bridge_ends": 13.74,
+              "taper": 19.52
+            },
+            "precision": 0.7045,
+            "recall": 0.5688,
+            "false_near_rate": 0.1
+          },
+          "absorb": {
+            "tc_rmse_mK": {
+              "roi": 38.01,
+              "bridge_core": 58.47,
+              "bridge_ends": 46.96,
+              "taper": 32.81
+            },
+            "precision": 0.4348,
+            "recall": 0.1835,
+            "false_near_rate": 0.24,
+            "false_near_vs_base": [
+              0.24,
+              0.1,
+              0.14,
+              0.06,
+              0.21
+            ],
+            "far_background_minus_base_mK": {
+              "roi": [
+                32.76,
+                12.25,
+                9.818,
+                14.95
+              ],
+              "bridge_core": [
+                15.09,
+                4.362,
+                -2.575,
+                8.648
+              ],
+              "bridge_ends": [
+                42.19,
+                26.82,
+                19.5,
+                34.75
+              ],
+              "taper": [
+                32.67,
+                12.11,
+                9.658,
+                14.81
+              ]
+            },
+            "near_minus_base_mK": [
+              30.21,
+              15.27,
+              12.51,
+              18.21
+            ],
+            "segment_bias_minus_base_mK": [
+              -2.201,
+              -9.336,
+              6.635
+            ]
+          },
+          "dead": {
+            "tc_rmse_mK": {
+              "roi": 21.38,
+              "bridge_core": 17.57,
+              "bridge_ends": 22.98,
+              "taper": 21.8
+            },
+            "precision": 0.8,
+            "recall": 0.4037,
+            "false_near_rate": 0.06,
+            "false_near_vs_base": [
+              0.06,
+              0.1,
+              -0.04,
+              -0.09,
+              0.01
+            ],
+            "far_background_minus_base_mK": {
+              "roi": [
+                22.66,
+                2.152,
+                1.645,
+                2.703
+              ],
+              "bridge_core": [
+                10.9,
+                0.1749,
+                -1.169,
+                0.6655
+              ],
+              "bridge_ends": [
+                16.81,
+                1.438,
+                -0.2582,
+                3.333
+              ],
+              "taper": [
+                22.72,
+                2.159,
+                1.652,
+                2.708
+              ]
+            },
+            "near_minus_base_mK": [
+              17.47,
+              2.534,
+              1.719,
+              3.38
+            ],
+            "segment_bias_minus_base_mK": [
+              2.667,
+              -2.38,
+              12.4
+            ]
+          }
+        },
+        "deconv_q1": {
+          "base": {
+            "tc_rmse_mK": {
+              "roi": 17.62,
+              "bridge_core": 10.0,
+              "bridge_ends": 16.1,
+              "taper": 18.64
+            },
+            "precision": 0.9375,
+            "recall": 0.4128,
+            "false_near_rate": 0.02
+          },
+          "absorb": {
+            "tc_rmse_mK": {
+              "roi": 34.54,
+              "bridge_core": 56.61,
+              "bridge_ends": 40.45,
+              "taper": 29.02
+            },
+            "precision": 0.4667,
+            "recall": 0.1927,
+            "false_near_rate": 0.21,
+            "false_near_vs_base": [
+              0.21,
+              0.02,
+              0.19,
+              0.12,
+              0.25
+            ],
+            "far_background_minus_base_mK": {
+              "roi": [
+                26.94,
+                7.339,
+                5.424,
+                9.442
+              ],
+              "bridge_core": [
+                15.07,
+                4.827,
+                -0.1613,
+                8.025
+              ],
+              "bridge_ends": [
+                42.2,
+                23.78,
+                17.69,
+                30.51
+              ],
+              "taper": [
+                26.76,
+                7.143,
+                5.225,
+                9.27
+              ]
+            },
+            "near_minus_base_mK": [
+              30.55,
+              15.8,
+              13.04,
+              18.64
+            ],
+            "segment_bias_minus_base_mK": [
+              -2.571,
+              -10.64,
+              5.36
+            ]
+          },
+          "dead": {
+            "tc_rmse_mK": {
+              "roi": 18.97,
+              "bridge_core": 16.85,
+              "bridge_ends": 22.87,
+              "taper": 18.98
+            },
+            "precision": 0.8974,
+            "recall": 0.3211,
+            "false_near_rate": 0.03,
+            "false_near_vs_base": [
+              0.03,
+              0.02,
+              0.01,
+              -0.03,
+              0.05
+            ],
+            "far_background_minus_base_mK": {
+              "roi": [
+                19.8,
+                0.2045,
+                0.0829,
+                0.3489
+              ],
+              "bridge_core": [
+                10.17,
+                -0.07619,
+                -0.3761,
+                0.006358
+              ],
+              "bridge_ends": [
+                19.36,
+                0.9397,
+                0.1468,
+                2.004
+              ],
+              "taper": [
+                19.82,
+                0.1979,
+                0.07867,
+                0.3385
+              ]
+            },
+            "near_minus_base_mK": [
+              15.73,
+              0.9788,
+              0.551,
+              1.467
+            ],
+            "segment_bias_minus_base_mK": [
+              3.459,
+              -0.8241,
+              14.53
+            ]
+          }
+        },
+        "unet": {
+          "base": {
+            "tc_rmse_mK": {
+              "roi": 18.4,
+              "bridge_core": 15.83,
+              "bridge_ends": 18.61,
+              "taper": 18.76
+            },
+            "precision": 0.7722,
+            "recall": 0.5596,
+            "false_near_rate": 0.05
+          },
+          "absorb": {
+            "tc_rmse_mK": {
+              "roi": 26.72,
+              "bridge_core": 44.95,
+              "bridge_ends": 42.48,
+              "taper": 20.69
+            },
+            "precision": 0.3571,
+            "recall": 0.5505,
+            "false_near_rate": 0.39,
+            "false_near_vs_base": [
+              0.39,
+              0.05,
+              0.34,
+              0.26,
+              0.43
+            ],
+            "far_background_minus_base_mK": {
+              "roi": [
+                19.79,
+                0.578,
+                0.3416,
+                0.8344
+              ],
+              "bridge_core": [
+                16.27,
+                -0.8267,
+                -1.406,
+                0.09783
+              ],
+              "bridge_ends": [
+                18.37,
+                -0.5501,
+                -1.645,
+                0.3125
+              ],
+              "taper": [
+                19.8,
+                0.5895,
+                0.3525,
+                0.8467
+              ]
+            },
+            "near_minus_base_mK": [
+              31.62,
+              14.35,
+              12.38,
+              16.4
+            ],
+            "segment_bias_minus_base_mK": [
+              34.81,
+              15.21,
+              58.6
+            ]
+          },
+          "dead": {
+            "tc_rmse_mK": {
+              "roi": 20.77,
+              "bridge_core": 23.03,
+              "bridge_ends": 33.83,
+              "taper": 19.09
+            },
+            "precision": 0.6146,
+            "recall": 0.5413,
+            "false_near_rate": 0.11,
+            "false_near_vs_base": [
+              0.11,
+              0.05,
+              0.06,
+              0.01,
+              0.12
+            ],
+            "far_background_minus_base_mK": {
+              "roi": [
+                19.38,
+                0.1714,
+                -0.01702,
+                0.3808
+              ],
+              "bridge_core": [
+                16.37,
+                -0.7182,
+                -1.666,
+                1.577
+              ],
+              "bridge_ends": [
+                16.81,
+                -2.118,
+                -4.787,
+                -0.1461
+              ],
+              "taper": [
+                19.4,
+                0.1924,
+                -0.00544,
+                0.4071
+              ]
+            },
+            "near_minus_base_mK": [
+              20.81,
+              3.544,
+              2.697,
+              4.381
+            ],
+            "segment_bias_minus_base_mK": [
+              17.44,
+              4.549,
+              34.25
+            ]
+          }
+        },
+        "deconv_q2_abs": {
+          "base": {
+            "tc_rmse_mK": {
+              "roi": 18.4,
+              "bridge_core": 10.64,
+              "bridge_ends": 15.62,
+              "taper": 19.52
+            },
+            "precision": 0.7159,
+            "recall": 0.578,
+            "false_near_rate": 0.09
+          },
+          "absorb": {
+            "tc_rmse_mK": {
+              "roi": 38.94,
+              "bridge_core": 13.46,
+              "bridge_ends": 41.12,
+              "taper": 41.42
+            },
+            "precision": 0.75,
+            "recall": 0.1651,
+            "false_near_rate": 0.01,
+            "false_near_vs_base": [
+              0.01,
+              0.09,
+              -0.08,
+              -0.13,
+              -0.04
+            ],
+            "far_background_minus_base_mK": {
+              "roi": [
+                45.02,
+                24.38,
+                16.11,
+                32.81
+              ],
+              "bridge_core": [
+                15.18,
+                4.345,
+                -2.554,
+                8.744
+              ],
+              "bridge_ends": [
+                45.43,
+                29.57,
+                20.9,
+                38.84
+              ],
+              "taper": [
+                45.04,
+                24.35,
+                16.02,
+                32.81
+              ]
+            },
+            "near_minus_base_mK": [
+              28.89,
+              13.82,
+              11.66,
+              16.06
+            ],
+            "segment_bias_minus_base_mK": [
+              1.607,
+              -4.631,
+              5.596
+            ]
+          },
+          "dead": {
+            "tc_rmse_mK": {
+              "roi": 83.27,
+              "bridge_core": 16.29,
+              "bridge_ends": 26.43,
+              "taper": 91.86
+            },
+            "precision": 0.5385,
+            "recall": 0.3853,
+            "false_near_rate": 0.05,
+            "false_near_vs_base": [
+              0.05,
+              0.09,
+              -0.04,
+              -0.08,
+              0.0
+            ],
+            "far_background_minus_base_mK": {
+              "roi": [
+                99.1,
+                78.46,
+                54.15,
+                100.3
+              ],
+              "bridge_core": [
+                10.95,
+                0.1131,
+                -1.643,
+                0.7031
+              ],
+              "bridge_ends": [
+                18.53,
+                2.667,
+                0.1092,
+                5.649
+              ],
+              "taper": [
+                99.6,
+                78.91,
+                54.54,
+                100.8
+              ]
+            },
+            "near_minus_base_mK": [
+              55.38,
+              40.31,
+              20.17,
+              57.81
+            ],
+            "segment_bias_minus_base_mK": [
+              4.241,
+              -2.694,
+              12.33
+            ]
+          }
+        },
+        "deconv_q1_abs": {
+          "base": {
+            "tc_rmse_mK": {
+              "roi": 17.42,
+              "bridge_core": 9.995,
+              "bridge_ends": 16.43,
+              "taper": 18.39
+            },
+            "precision": 0.9333,
+            "recall": 0.3853,
+            "false_near_rate": 0.02
+          },
+          "absorb": {
+            "tc_rmse_mK": {
+              "roi": 40.33,
+              "bridge_core": 13.43,
+              "bridge_ends": 35.69,
+              "taper": 43.37
+            },
+            "precision": 0.8333,
+            "recall": 0.1376,
+            "false_near_rate": 0.0,
+            "false_near_vs_base": [
+              0.0,
+              0.02,
+              -0.02,
+              -0.04,
+              0.0
+            ],
+            "far_background_minus_base_mK": {
+              "roi": [
+                48.22,
+                28.89,
+                15.83,
+                40.86
+              ],
+              "bridge_core": [
+                15.09,
+                4.878,
+                -0.1245,
+                8.109
+              ],
+              "bridge_ends": [
+                42.25,
+                23.38,
+                17.51,
+                29.79
+              ],
+              "taper": [
+                48.29,
+                28.96,
+                15.76,
+                41.08
+              ]
+            },
+            "near_minus_base_mK": [
+              26.05,
+              11.36,
+              9.204,
+              13.84
+            ],
+            "segment_bias_minus_base_mK": [
+              0.008764,
+              -4.797,
+              2.845
+            ]
+          },
+          "dead": {
+            "tc_rmse_mK": {
+              "roi": 18.59,
+              "bridge_core": 15.32,
+              "bridge_ends": 22.96,
+              "taper": 18.71
+            },
+            "precision": 0.9677,
+            "recall": 0.2752,
+            "false_near_rate": 0.0,
+            "false_near_vs_base": [
+              0.0,
+              0.02,
+              -0.02,
+              -0.04,
+              0.0
+            ],
+            "far_background_minus_base_mK": {
+              "roi": [
+                19.51,
+                0.1893,
+                0.08082,
+                0.3219
+              ],
+              "bridge_core": [
+                10.11,
+                -0.09539,
+                -0.4657,
+                -0.001409
+              ],
+              "bridge_ends": [
+                19.86,
+                0.992,
+                0.02271,
+                2.337
+              ],
+              "taper": [
+                19.52,
+                0.1818,
+                0.07733,
+                0.3087
+              ]
+            },
+            "near_minus_base_mK": [
+              15.67,
+              0.9864,
+              0.5725,
+              1.433
+            ],
+            "segment_bias_minus_base_mK": [
+              3.809,
+              -1.154,
+              12.79
+            ]
+          }
+        }
+      },
+      "absorption": {
+        "q2": {
+          "z": {
+            "base": [
+              1.025,
+              0.3532,
+              1.668
+            ],
+            "absorb": [
+              18.92,
+              10.36,
+              35.02
+            ],
+            "dead": [
+              3.126,
+              2.074,
+              4.709
+            ]
+          },
+          "flag_rate": {
+            "base": 0.04,
+            "absorb": 0.99,
+            "dead": 0.52
+          },
+          "flag_rate_with_depth": {
+            "base": 0.0,
+            "absorb": 0.99,
+            "dead": 0.01
+          },
+          "z_not_available": {
+            "base": 0,
+            "absorb": 0,
+            "dead": 0
+          },
+          "tc_defects_in_bridge": 81,
+          "tc_defects_z_not_available": 0,
+          "flag_rate_tc_defects": 0.1728,
+          "flag_rate_tc_defects_with_depth": 0.0,
+          "recovered_coefficient_minus_true": [
+            0.01254,
+            0.001785,
+            0.0323
+          ],
+          "a_min": {
+            "base": [
+              0.9955,
+              0.9939,
+              0.9978
+            ],
+            "absorb": [
+              0.6333,
+              0.5105,
+              0.7223
+            ],
+            "dead": [
+              0.9798,
+              0.9691,
+              0.987
+            ]
+          },
+          "reference_spread": [
+            0.004214,
+            0.003217,
+            0.00509
+          ],
+          "rounds": [
+            5.0,
+            5.0,
+            5.0
+          ],
+          "taper_estimated_fraction": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "base_with_map_minus_plain_mK": {
+            "bridge_core": [
+              10.64,
+              0.4872,
+              -0.004406,
+              1.246
+            ],
+            "roi": [
+              18.4,
+              0.123,
+              -0.09535,
+              0.3486
+            ],
+            "bridge_ends": [
+              15.62,
+              1.882,
+              0.2602,
+              3.855
+            ],
+            "taper": [
+              19.52,
+              -0.0004902,
+              -0.2307,
+              0.251
+            ]
+          },
+          "absorb_with_map_minus_plain_near_mK": [
+            28.89,
+            -1.32,
+            -3.415,
+            0.7693
+          ],
+          "detection_by_coefficient": {
+            "0.4-0.5": 1.0,
+            "0.5-0.6": 1.0,
+            "0.6-0.7": 1.0,
+            "0.7-0.8": 0.9643
+          },
+          "passed": {
+            "detects": true,
+            "no_false_alarm": true,
+            "not_dead": false,
+            "not_tc": false,
+            "tc_not_worse": false
+          },
+          "passed_with_depth": {
+            "detects": true,
+            "no_false_alarm": true,
+            "not_dead": true,
+            "not_tc": true,
+            "tc_not_worse": false
+          }
+        },
+        "q1": {
+          "z": {
+            "base": [
+              0.961,
+              0.3943,
+              2.024
+            ],
+            "absorb": [
+              27.52,
+              13.35,
+              48.4
+            ],
+            "dead": [
+              5.72,
+              4.285,
+              8.238
+            ]
+          },
+          "flag_rate": {
+            "base": 0.07,
+            "absorb": 1.0,
+            "dead": 0.91
+          },
+          "flag_rate_with_depth": {
+            "base": 0.0,
+            "absorb": 1.0,
+            "dead": 0.0
+          },
+          "z_not_available": {
+            "base": 0,
+            "absorb": 0,
+            "dead": 0
+          },
+          "tc_defects_in_bridge": 81,
+          "tc_defects_z_not_available": 0,
+          "flag_rate_tc_defects": 0.4198,
+          "flag_rate_tc_defects_with_depth": 0.0,
+          "recovered_coefficient_minus_true": [
+            0.01253,
+            0.00149,
+            0.02778
+          ],
+          "a_min": {
+            "base": [
+              0.9956,
+              0.9934,
+              0.9977
+            ],
+            "absorb": [
+              0.6329,
+              0.5103,
+              0.7216
+            ],
+            "dead": [
+              0.9719,
+              0.9619,
+              0.9792
+            ]
+          },
+          "reference_spread": [
+            0.004599,
+            0.003575,
+            0.005838
+          ],
+          "rounds": [
+            5.0,
+            5.0,
+            5.0
+          ],
+          "taper_estimated_fraction": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "base_with_map_minus_plain_mK": {
+            "bridge_core": [
+              9.995,
+              -0.007116,
+              -0.02978,
+              0.01423
+            ],
+            "roi": [
+              17.42,
+              -0.1989,
+              -0.2935,
+              -0.1041
+            ],
+            "bridge_ends": [
+              16.43,
+              0.3303,
+              0.1858,
+              0.4808
+            ],
+            "taper": [
+              18.39,
+              -0.2518,
+              -0.3587,
+              -0.1449
+            ]
+          },
+          "absorb_with_map_minus_plain_near_mK": [
+            26.05,
+            -4.498,
+            -6.49,
+            -2.418
+          ],
+          "detection_by_coefficient": {
+            "0.4-0.5": 1.0,
+            "0.5-0.6": 1.0,
+            "0.6-0.7": 1.0,
+            "0.7-0.8": 1.0
+          },
+          "passed": {
+            "detects": true,
+            "no_false_alarm": false,
+            "not_dead": false,
+            "not_tc": false,
+            "tc_not_worse": true
+          },
+          "passed_with_depth": {
+            "detects": true,
+            "no_false_alarm": true,
+            "not_dead": true,
+            "not_tc": true,
+            "tc_not_worse": true
+          }
+        }
+      },
+      "noise_sigma_ratio_median": 1.0,
+      "cutoff_counts": {
+        "q2": [
+          0,
+          45,
+          55,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "q1": [
+          0,
+          0,
+          33,
+          61,
+          6,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  },
+  "absorption_acceptance": {
+    "q2": {
+      "detects": true,
+      "no_false_alarm": true,
+      "not_dead": false,
+      "not_tc": false,
+      "tc_not_worse": false,
+      "all_passed": false
+    },
+    "q1": {
+      "detects": true,
+      "no_false_alarm": false,
+      "not_dead": false,
+      "not_tc": false,
+      "tc_not_worse": true,
+      "all_passed": false
+    }
+  },
+  "absorption_acceptance_with_depth": {
+    "q2": {
+      "detects": true,
+      "no_false_alarm": true,
+      "not_dead": false,
+      "not_tc": false,
+      "tc_not_worse": false,
+      "all_passed": false
+    },
+    "q1": {
+      "detects": true,
+      "no_false_alarm": true,
+      "not_dead": false,
+      "not_tc": false,
+      "tc_not_worse": true,
+      "all_passed": false
+    }
+  }
+}

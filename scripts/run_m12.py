@@ -479,7 +479,7 @@ def stage_figure():
             ax.bar(x + 0.13 * (k - 2.5), y, 0.13, color=colours[m], label=labels[m])
             ax.plot(x + 0.13 * (k - 2.5), b, "k_", ms=9)
         ax.set_xticks(x, [f"SNR {s}" for s in snrs])
-        ax.set_ylabel("samples with a false Tc defect near the new defect (%)")
+        ax.set_ylabel("false Tc defect near new defect (% of samples)")
         ax.set_title(f"SYNTHETIC: '{'less absorption' if v == 'absorb' else 'insensitive segment'}' (ASSUMED)\nblack marks: same place, sample without the new defect", fontsize=9)
         if col == 0:
             ax.legend(fontsize=7)
@@ -489,19 +489,19 @@ def stage_figure():
             ax.errorbar(x + 0.06 * (k - 2.5), q[:, 0], yerr=[q[:, 0] - q[:, 1], q[:, 2] - q[:, 0]], color=colours[m], marker="o", ms=4, capsize=2, label=labels[m])
         ax.axhline(0, color="k", lw=0.6)
         ax.set_xticks(x, [f"SNR {s}" for s in snrs])
-        ax.set_ylabel("Tc estimate on the new defect minus the same sample without it (mK)")
-        ax.set_title("median over samples, bars 25-75 %", fontsize=9)
+        ax.set_ylabel("Tc bias on the new defect (mK)")
+        ax.set_title("Tc estimate on the new defect minus the same sample without it\nmedian over samples, bars 25-75 %", fontsize=9)
     ax = axes[0, 2]
     for q, style in (("q2", "-"), ("q1", "--")):
         for v, c in (("absorb", "#2ca02c"), ("base", "#444444"), ("dead", "#ff7f0e")):
             z = np.array([S[s]["absorption"][q]["z"][v] for s in snrs], float)
             ax.errorbar(x + (0.03 if q == "q1" else -0.03), z[:, 0], yerr=[z[:, 0] - z[:, 1], z[:, 2] - z[:, 0]], color=c, ls=style, marker="o", ms=4, capsize=2,
-                        label=f"{'less absorption' if v == 'absorb' else 'no new defect' if v == 'base' else 'insensitive segment'}, {'|j|^2' if q == 'q2' else '|j|'}")
+                        label=("less absorption" if v == "absorb" else "no new defect" if v == "base" else "insensitive segment") if q == "q2" else None)
     ax.axhline(Z_LIMIT, color="k", lw=0.8, ls=":")
     ax.set_xticks(x, [f"SNR {s}" for s in snrs])
     ax.set_yscale("symlog", linthresh=5)
     ax.set_ylabel("absorption map: dip score z (robust sigmas)")
-    ax.set_title("SYNTHETIC: dip of the coefficient at the new defect\ndotted: pre-set limit 3", fontsize=9)
+    ax.set_title("SYNTHETIC: dip of the coefficient at the new defect\nsolid |j|^2, dashed |j|; dotted: pre-set limit 3", fontsize=9)
     ax.legend(fontsize=7)
     ax = axes[1, 2]
     for q, style in (("q2", "-"), ("q1", "--")):
@@ -509,7 +509,7 @@ def stage_figure():
             ax.plot(x, [100 * S[s]["absorption"][q][key][v] for s in snrs], color=c, ls=style, marker="o", ms=4)
         tcr = [S[s]["absorption"][q]["flag_rate_tc_defects"] for s in snrs]
         ax.plot(x, [np.nan if v is None else 100 * v for v in tcr], color="#9467bd", ls=style, marker="s", ms=4,
-                label=f"true Tc defects, {'|j|^2' if q == 'q2' else '|j|'}")
+                label="at true Tc defects" if q == "q2" else None)
     ax.axhline(100 * FALSE_LIMIT, color="k", lw=0.8, ls=":")
     ax.set_xticks(x, [f"SNR {s}" for s in snrs])
     ax.set_ylabel("flagged as absorption (z >= 3) (%)")
