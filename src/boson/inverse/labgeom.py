@@ -231,7 +231,8 @@ def align(topo, pixel, design, angle, valid=None, scale=None, width=2.5e-7, min_
       angle、width、amplitude   转角（度）、沟槽宽度 (m)、沟槽的高度差 (m，负的是凹)
       frames        每幅图的 r2、噪声、剪切和伸缩换算成整幅图上的位移 (m)、窄桥中心是否在图里、是否"好"
       taper_m       各幅图共有的区域里，窄桥两端各有多长的展宽段（实际长度；负的表示窄桥的那一端不在共有区域里）
-      flags         报警（中文的句子）；notes 说明
+      flags         报警（中文的句子）；kinds 是同样的报警按种类记（哪几幅不清楚、哪几幅位移过半个窗口、展宽段不够、
+                    两个方向的比例不同、一幅图之内的变形超过两个像素）；notes 说明
     """
     topo = np.asarray(topo, float)
     n, shape = len(topo), topo.shape[1:]
@@ -254,6 +255,7 @@ def align(topo, pixel, design, angle, valid=None, scale=None, width=2.5e-7, min_
     shifts = np.c_[(centre[:, 1] - centre[0, 1]) / pixel[1], (centre[:, 0] - centre[0, 0]) / pixel[0]]
     size = np.array([shape[1] * pixel[0], shape[0] * pixel[1]])
     flags, notes = [], []
+    kinds = {"unclear": [int(k) for k in np.nonzero(~good)[0]], "half_window": [], "taper": False, "anisotropy": False, "deformation": False}
     spread = lambda v: 1.4826 * np.median(np.abs(v - np.median(v, axis=0)), axis=0) if use.sum() >= 3 else np.zeros(np.shape(v)[1:])
     if given:
         s_sigma, notes = np.zeros(2), ["长度的比例是给定的，没有估"]
@@ -273,22 +275,26 @@ def align(topo, pixel, design, angle, valid=None, scale=None, width=2.5e-7, min_
         notes.append("沟槽在这个通道里是凸的（拟合出的高度差为正）：多半是 Z 通道的正方向朝下，不影响定位")
     far = np.abs(shifts * np.array([pixel[1], pixel[0]])) > 0.5 * size[::-1]
     if far.any():
+        kinds["half_window"] = [int(k) for k in np.nonzero(far.any(axis=1))[0]]
         flags.append(f"第 {', '.join(str(k) for k in np.nonzero(far.any(axis=1))[0])} 幅相对第 0 幅的位移超过了半个窗口")
     cover = np.array([axis_coverage(shape, pixel, centre[k], a_deg, s) for k in range(n)])
     half = design["bridge_length"] / 2
     taper = [float(-cover[:, 0].max() - half), float(cover[:, 1].min() - half)]
     if min(taper) < min_taper:
+        kinds["taper"] = True
         flags.append(f"各幅图共有的区域里窄桥两端的展宽段只有 {taper[0] * 1e6:.2f} 和 {taper[1] * 1e6:.2f} μm（要 {min_taper * 1e6:.1f} μm 以上）："
                      "沿桥方向的位置定不准，不要直接反演")
     if not given and abs(s[0] / s[1] - 1.0) > 0.03:
+        kinds["anisotropy"] = True
         flags.append(f"两个方向的比例相差 {100 * abs(s[0] / s[1] - 1):.0f}%（sx = {s[0]:.3f}，sy = {s[1]:.3f}）：现在的分析要求像素是正方形的，只能取两者的几何平均")
     deform = max(max(abs(f["shear_across_frame_m"]), abs(f["stretch_across_frame_m"])) for f in frames)
     if deform > 2.0 * float(np.sqrt(pixel[0] * pixel[1]) / np.sqrt(s[0] * s[1])):
+        kinds["deformation"] = True
         flags.append(f"有的图在一幅之内的变形（剪切或慢轴的伸缩）到了 {deform * 1e9:.0f} nm，超过两个像素；这一版只报出来，不改正")
     tol = FABRICATION_TOLERANCE
     return {"centre_m": centre.tolist(), "shifts_px": shifts.tolist(), "scale": s.tolist(), "scale_sigma": np.asarray(s_sigma, float).tolist(),
             "scale_sigma_with_tolerance": (np.hypot(np.asarray(s_sigma, float), tol * s)).tolist(), "scale_given": given,
-            "angle": a_deg, "width": w, "amplitude": amp, "frames": frames, "taper_m": taper, "flags": flags, "notes": notes,
+            "angle": a_deg, "width": w, "amplitude": amp, "frames": frames, "taper_m": taper, "flags": flags, "kinds": kinds, "notes": notes,
             "first_pass": [{k: f[k] for k in ("centre", "scale", "angle", "width", "shear", "r2")} for f in first]}
 
 
