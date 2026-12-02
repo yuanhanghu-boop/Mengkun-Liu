@@ -75,7 +75,8 @@ def read_gsf(path):
 
 
 def read_array(path, variable=None):
-    """读一幅二维数组：.npy、文本矩阵（.txt / .csv / .dat，空白或逗号分隔，# 开头的是注释）、.gsf、.mat。
+    """读一幅二维数组：.npy、文本矩阵（.txt / .csv / .dat / .asc，空白或逗号分隔，# 开头的是注释）、.gsf、.mat。
+    .asc 是实验室的扫描软件导出的帧快照（M13 加的；它就是带 # 表头的文本矩阵，表头的含义见 boson.inverse.daisy）。
 
     .mat 里有不止一个二维数组时要用 variable 指明变量名。不认识的扩展名报错：厂商的专有格式先用它自己的软件
     （或 Gwyddion）导出成上面的一种。
@@ -86,7 +87,7 @@ def read_array(path, variable=None):
     ext = path.suffix.lower()
     if ext == ".npy":
         a = np.load(path)
-    elif ext in (".txt", ".csv", ".dat"):
+    elif ext in (".txt", ".csv", ".dat", ".asc"):
         a = _read_text_matrix(path)
     elif ext == ".gsf":
         a = read_gsf(path)[0]
@@ -98,7 +99,7 @@ def read_array(path, variable=None):
             raise ValueError(f"{path} 里没有名叫 {variable!r} 的二维数组（有的是 {sorted(items)}）")
         a = items[variable] if variable else next(iter(items.values()))
     else:
-        raise ValueError(f"不认识 {path.name} 的格式：支持 .npy、.txt/.csv/.dat、.gsf、.mat")
+        raise ValueError(f"不认识 {path.name} 的格式：支持 .npy、.txt/.csv/.dat/.asc、.gsf、.mat")
     a = np.asarray(a)
     if a.ndim != 2:
         raise ValueError(f"{path.name} 不是二维数组（形状 {a.shape}）")
@@ -141,6 +142,8 @@ def load_scan(folder) -> Scan:
       fast_axis: x | y                             扫描的快轴（x = 沿数组的一行）。只有 digitized 可以写 null
       unit: nA                                     乘上 scale 以后的单位
       scale: 1.0                                   可选，存的数乘它得到 unit（比如前放增益的倒数）
+      length_scale: [sx, sy] | auto                可选（M13）：名义长度 / 实际长度（开环的扫描器）。给两个数时像素换成实际的大小
+                                                   （pixel 除以它）；写 auto 表示还不知道，要用 labgeom 从形貌估
       temperature: {calibrated: true | false}      false 时按论文 SI 4 的公式换成样品温度
       images:                                      每个温度一项
         - {temperature: 7.80, file: a.npy, topography: t.npy, retrace: r.npy, valid: v.npy, variable: 名字}
@@ -254,15 +257,28 @@ def load_scan(folder) -> Scan:
         raise ValueError("setup.yaml 的顶层缺少 pixel 或 size：写 pixel: [dx, dy]（每个像素的大小）或 size: [宽, 高]（整幅图的尺寸），单位 m")
     if not all(1e-10 < p < 1e-4 for p in pixel):
         raise ValueError(f"像素大小 {pixel} m 不像是扫描图的尺度（应在 0.1 nm 到 100 μm 之间）：长度的单位是 m")
+    extra = {}
+    if cfg.get("length_scale") is not None:                            # M13：名义长度 / 实际长度
+        ls = cfg["length_scale"]
+        if ls != "auto":
+            try:
+                ls = [float(v) for v in ls]
+            except (TypeError, ValueError):
+                ls = []
+            if len(ls) != 2 or not all(0.2 < v < 5.0 for v in ls):
+                raise ValueError("length_scale 应当写 auto，或者两个数 [sx, sy]（名义长度 / 实际长度，一般在 1 上下）")
+            extra["nominal_pixel"] = list(pixel)
+            pixel = (pixel[0] / ls[0], pixel[1] / ls[1])
+        extra["length_scale"] = ls
     temps = np.array([f[0] for f in frames])
     if not calibrated:
         temps = calibrate_temperature(temps)
     (temps, signal), valid, topo, back = _merge_equal_temperatures(temps, frames)
     if len(temps) < 2:
         raise ValueError("至少要有两个不同的温度")
-    known = {"label", "source", "pixel", "size", "fast_axis", "unit", "scale", "temperature", "images", "device"}
+    known = {"label", "source", "pixel", "size", "fast_axis", "unit", "scale", "temperature", "images", "device", "length_scale"}
     return Scan(label, str(cfg.get("source", "")), pixel, fast, str(cfg["unit"]), temps, signal, valid, topo, back,
-                device, {k: v for k, v in cfg.items() if k not in known}, folder)
+                device, {**{k: v for k, v in cfg.items() if k not in known}, **extra}, folder)
 
 
 def _read_text_matrix(path):
