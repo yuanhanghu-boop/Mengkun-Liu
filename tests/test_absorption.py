@@ -90,3 +90,77 @@ def test_dip_score_edge_cases():
     assert ab.dip_score(c, at, ref) > 10
     assert np.isnan(ab.dip_score(c, at, np.arange(7) < 3))                        # 参照太少
     assert np.isnan(ab.dip_score(np.ones(7), at, ref))                            # 没有起伏
+
+
+class _Recording:
+    """记下每次反卷积拿到的数据和权重，其余照原样。"""
+
+    def __init__(self, dec):
+        self.dec, self.calls = dec, []
+
+    def deconvolve(self, s, cutoff, row_fraction=0.0, fast_axis=1, weights=None):
+        self.calls.append((np.array(s), None if weights is None else np.array(weights)))
+        return self.dec.deconvolve(s, cutoff, row_fraction=row_fraction, fast_axis=fast_axis, weights=weights)
+
+    def blur(self, w):
+        return self.dec.blur(w)
+
+
+class _Fixed:
+    """只检验更新系数的那一步：不管灵敏度是什么，预测总是同一个 P。"""
+
+    def __init__(self, P):
+        self.P = P
+
+    def deconvolve(self, s, cutoff, row_fraction=0.0, fast_axis=1, weights=None):
+        return np.zeros_like(self.P)
+
+    def blur(self, w):
+        return self.P
+
+
+def test_each_round_deconvolves_s_over_a_with_weights_a_squared(toy):
+    """给定 a 的那一步是"数据 S/a、权重 a²"的反卷积；返回的 w 是用最后的 a 重新拟合的。"""
+    rec, S, groups = _Recording(toy["dec"]), toy["absorbing"], toy["groups"]
+    r = ab.estimate(rec, S, 115e-9, groups, toy["pin"], rounds=2)
+    assert len(rec.calls) == 3 and len(r["history"]) == 2                         # 两轮，加最后的重新拟合
+    sel = groups >= 0
+    a1 = np.ones(groups.shape)
+    a1[sel] = r["history"][0][groups[sel]]
+    assert np.abs(a1 - 1).max() > 0.2                                             # 第一轮以后 a 已经明显不是 1
+    for (s, wt), a in zip(rec.calls, (np.ones(groups.shape), a1, r["a"])):
+        assert np.allclose(s, S / a, rtol=0, atol=1e-12 * S.max()) and np.allclose(wt, a**2, rtol=1e-12, atol=0)
+    assert np.array_equal(r["w"], toy["dec"].deconvolve(S / r["a"], 115e-9, weights=r["a"] ** 2))
+    assert np.array_equal(r["model"], toy["dec"].blur(r["w"]))
+
+
+def test_coefficient_update_is_least_squares_per_group(toy):
+    """S = a·P（每组一个 a）时，一轮就还原出 a / 窄桥各组的中位数；权重为 0 的像素不参加。"""
+    P, groups, pin = toy["clean"], toy["groups"], toy["pin"]
+    rng = np.random.default_rng(5)
+    true = rng.uniform(0.5, 1.5, len(pin))
+    a = np.ones(groups.shape)
+    a[groups >= 0] = true[groups[groups >= 0]]
+    S = a * P
+    bad = np.zeros(groups.shape, bool)
+    bad[::7, ::5] = True                                                          # 这些像素的数据是坏的，权重给 0
+    r = ab.estimate(_Fixed(P), np.where(bad, 1e3 * P.max(), S), 115e-9, groups, pin, rounds=1, weights=(~bad).astype(float))
+    counted = np.bincount(groups[(groups >= 0) & ~bad], minlength=len(pin)) > 0      # 还有可用像素的组
+    assert np.allclose(r["coeff"][counted], (true / np.median(true[pin]))[counted], rtol=1e-10, atol=0)
+    assert np.all(r["coeff"][~counted] == 1) and not r["estimated"][~counted].any()
+
+
+@pytest.mark.parametrize("rho", [0.0, 0.5])
+def test_statistical_error_matches_the_scatter(toy, rho):
+    """系数的统计误差 σ·√(1 + ρ²)/√(ΣP²) 与多次加噪声得到的起伏一致（窄桥各截面；逐行偏移沿快轴不变）。"""
+    P, groups, n = toy["clean"], toy["groups"], len(toy["cols"])
+    sigma = P.max() / 30.0
+    rng = np.random.default_rng(11)
+    none_pinned = np.zeros(len(toy["pin"]), bool)                                 # 不归一，只看最小二乘那一步
+    draws = []
+    for _ in range(300):
+        noise = sigma * rng.standard_normal(P.shape) + rho * sigma * rng.standard_normal((*P.shape[:2], 1))
+        r = ab.estimate(_Fixed(P), P + noise, 115e-9, groups, none_pinned, rounds=1, row_fraction=rho, sigma=sigma, max_error=np.inf, limits=(-np.inf, np.inf))
+        draws.append(r["coeff"][:n])
+    ratio = np.std(draws, axis=0) / r["error"][:n]
+    assert abs(np.median(ratio) - 1) < 0.05 and np.all(np.abs(ratio - 1) < 0.2)

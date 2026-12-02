@@ -14,6 +14,7 @@ U-Net）各给一张 Tc 图和一组检出的缺陷；反卷积另做带吸收�
                                       另把"原样"那一份在只估窄桥、不估展宽段的分组下重算一遍（约 3 分钟）
   python scripts/run_m12.py diag_variants   事后的诊断，接在 diag 的输出后面：信噪比 30、100 下带新缺陷的两份、两种权重，
                                       只估窄桥的分组与全部分组比（截止长度用缓存里正式那一遍选的）
+  python scripts/run_m12.py diag_converge   事后的检查，接在后面：前 24 个样本做 5 轮和 10 轮，看交替求解收敛了没有
   加 --quick：8 个样本，结果写到 data/wp4/quick/，只为走通流程和量时间（种子另取，不碰正式的样本）。
   加 --resume：每个信噪比算完都存在 data/wp4/m12_cache/ 里；中途断了，加这个选项重跑时已算完的直接读（代码改过就不要用）。
 只用本机 CPU；U-Net 用入库的 models/wp4_unet.pt，不重新训练。默认的权重和入库的 M1–M11 结果都不动。
@@ -22,7 +23,7 @@ import os
 import sys
 
 STAGE = sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].startswith("-") else "synth"
-if STAGE in ("data", "synth", "diag", "diag_variants"):                # 按样本并行，每个进程只用一个线程
+if STAGE in ("data", "synth", "diag", "diag_variants", "diag_converge"):                # 按样本并行，每个进程只用一个线程
     os.environ.setdefault("OMP_NUM_THREADS", "1")
     os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 
@@ -520,6 +521,58 @@ def stage_diag_variants():
                           f"{count(full, plain)} | {ci(rmse_pair(new, plain, 'sq_far_roi', 'n_far_roi'))} | {count(new, plain)} |", flush=True)
 
 
+def _converge_job(job):
+    """事后的检查：同一份数据做 10 轮，记各轮之间系数的变化、深度和远处的 Tc 误差在第 5 轮和第 10 轮的值。"""
+    d, j, snr, v, q = _W["d"], job["j"], job["snr"], job["v"], job["q"]
+    bench, cols = _W["bench"], _W["cols"]
+    nb = len(cols)
+    d1 = {"tc": d["tc"][j][None], "defect_mask": d["defect_mask"][j][None], "defects": np.array(json.dumps([json.loads(str(d["defects"]))[j]]))}
+    truth, info = bench.truth(d1, 0), sample_info(d, j)
+    clean = variants(d, j, bench.mask.shape, _W["X"])
+    S = noisy(clean[v], snr, j, float(np.abs(clean["base"]).max()))
+    nz = sc.estimate_noise(S, bench.mask, fast_axis=1)
+    at, ref = np.abs(cols - info["u0"]) < info["half"], np.abs(cols - info["u0"]) > info["half"] + REF_GAP
+    out = {}
+    for rounds in (5, 10):
+        r = ab.estimate(_W["decs"][q], S, CUT[job["k"]], _W["groups"], _W["pin"], rounds=rounds, row_fraction=nz.get("row_fraction") or 0.0, fast_axis=1,
+                        sigma=nz["sigma"], max_error=MAX_ERROR)
+        est = bl.fill_missing(bl.peak_temperature(r["w"], bench.temps, bench.mask, floor=0.0), bench.mask)
+        row = score(est, [], truth, info)
+        c = r["coeff"][:nb]
+        out[rounds] = {"far": 1e3 * np.sqrt(row["sq_far_roi"] / row["n_far_roi"]) if row["n_far_roi"] else np.nan,
+                       "depth": float(np.median(c[ref]) - c[at].min()) if ref.sum() >= 5 else np.nan, "rounds": int(r["rounds"]),
+                       "taper_estimated": float(r["estimated"][nb:].mean())}
+    step = np.abs(np.diff(r["history"], axis=0))
+    out["bridge_step5"] = float(step[3, :nb].max()) if len(step) >= 4 else 0.0
+    out["bridge_step10"] = float(step[-1, :nb].max()) if len(step) else 0.0
+    out["taper_step5"] = float(step[3, nb:].max()) if len(step) >= 4 else 0.0
+    out["taper_step10"] = float(step[-1, nb:].max()) if len(step) else 0.0
+    return out
+
+
+def stage_diag_converge(n=24):
+    """事后的检查（评审提的，不参加验收）：交替求解 5 轮以后收敛了没有。前 n 个样本，信噪比 10 和 100。"""
+    print("\n## 5 交替求解收敛了没有（合成数据；由 `python scripts/run_m12.py diag_converge` 生成）\n")
+    print(f"前 {n} 个基础样本。正式的结果用 5 轮（规程定的上限）；这里同一份数据做 5 轮和 10 轮。前 5 轮与正式的结果是同一个计算。")
+    print("系数的变化是一轮里的最大变化（各样本的中位数 / 最大值）；深度和远处的 Tc 误差是\"10 轮减 5 轮\"的绝对值（各样本的中位数 / 最大值）。\n")
+    print("| 信噪比 | 份 | 权重 | 跑满 5 轮的样本 | 窄桥各截面：第 5 轮的变化 | 第 10 轮 | 展宽段各像素：第 5 轮 | 第 10 轮 | 深度的变化 | 远处 Tc 误差的变化 (mK) | 展宽段估了的比例：5 轮 → 10 轮（中位数） |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")
+    mm = lambda v: f"{np.nanmedian(v):.3f} / {np.nanmax(v):.3f}"
+    with Pool(4, initializer=_init) as pool:
+        for snr in (SNRS[0], SNRS[-1]):
+            recs = pickle.loads((CACHE / f"synth_snr{snr:g}.pkl").read_bytes())[:n]
+            for v in VARIANTS:
+                for q, qn in (("q2", "\\|j\\|²"), ("q1", "\\|j\\|")):
+                    res = pool.map(_converge_job, [{"j": r["j"], "snr": snr, "v": v, "q": q, "k": r[v]["deconv_" + q]["cutoff"]} for r in recs], chunksize=1)
+                    g = lambda key: np.array([x[key] for x in res], float)
+                    dd = np.array([abs(x[10]["depth"] - x[5]["depth"]) for x in res])
+                    df = np.array([abs(x[10]["far"] - x[5]["far"]) for x in res])
+                    same = np.nanmax([abs(x[5]["depth"] - r[v][f"deconv_{q}_abs"]["depth"]) for x, r in zip(res, recs)])
+                    print(f"| {snr:g} | {VNAMES[v]} | {qn} | {sum(x[5]['rounds'] == 5 for x in res)} / {len(res)} | {mm(g('bridge_step5'))} | {mm(g('bridge_step10'))} | "
+                          f"{mm(g('taper_step5'))} | {mm(g('taper_step10'))} | {mm(dd)} | {np.nanmedian(df):.1f} / {np.nanmax(df):.1f} | "
+                          f"{100 * np.median([x[5]['taper_estimated'] for x in res]):.0f}% → {100 * np.median([x[10]['taper_estimated'] for x in res]):.0f}% |"
+                          + ("" if same < 1e-9 else f" （5 轮的深度与缓存的差 {same:.2g}）"), flush=True)
+
+
 def stage_diag():
     """事后的诊断（不参加验收）。"""
     d = dataset()
@@ -541,7 +594,8 @@ def stage_diag():
             print(f"| {snr:g} | {qn} | {np.median(dp('absorb')):.2f}（{np.median(1 - coeff):.2f}） | {np.median(dp('dead')):.3f} | {np.median(dp('base')):.3f} | "
                   f"{100 * flag[short].mean():.0f}%（{short.sum()} 个） | {100 * flag[~short].mean():.0f}%（{(~short).sum()} 个） | {cut:.0f} |")
     print("\n## 2 带吸收图以后评估窗口的 Tc 误差变差，是展宽段逐像素的系数造成的吗（\\|j\\|²，原样）\n")
-    print("| 信噪比 | 展宽段估了的比例（中位数） | 全部分组：带图减不带 (mK)，90% 区间 | 变差超过 5 mK 的样本数 | 只估窄桥：带图减不带 | 变差超过 5 mK 的样本数 |\n| --- | --- | --- | --- | --- | --- |")
+    print("评估窗口和窄桥内部都看（验收的第 4 条两处都要过）。\n")
+    print("| 信噪比 | 展宽段估了的比例（中位数） | 评估窗口，全部分组：带图减不带 (mK)，90% 区间 | 变差超过 5 mK 的样本数 | 评估窗口，只估窄桥 | 变差超过 5 mK 的样本数 | 窄桥内部，全部分组 | 窄桥内部，只估窄桥 |\n| --- | --- | --- | --- | --- | --- | --- | --- |")
     err = lambda rows: 1e3 * np.array([np.sqrt(r["sq_roi_background"] / r["n_roi_background"]) for r in rows])
     with Pool(4, initializer=_init) as pool:
         for snr in SNRS:
@@ -551,9 +605,11 @@ def stage_diag():
             ci = lambda v: f"{v[1]:+.1f} ({v[2]:+.1f}, {v[3]:+.1f})"
             a = rmse_pair(full, plain, "sq_roi_background", "n_roi_background")
             b = rmse_pair([r["bridge_only"] for r in new], [r["plain"] for r in new], "sq_roi_background", "n_roi_background")
+            core_a = rmse_pair(full, plain, "sq_bridge_core_background", "n_bridge_core_background")
+            core_b = rmse_pair([r["bridge_only"] for r in new], [r["plain"] for r in new], "sq_bridge_core_background", "n_bridge_core_background")
             check = np.abs(err([r["plain"] for r in new]) - err(plain)).max()
             print(f"| {snr:g} | {100 * np.median([r['taper_estimated'] for r in full]):.0f}% | {ci(a)} | {(err(full) - err(plain) > 5).sum()} | {ci(b)} | "
-                  f"{(err([r['bridge_only'] for r in new]) - err([r['plain'] for r in new]) > 5).sum()} |" + ("" if check < 1e-6 else f" （重算的不带图的误差与缓存的差 {check:.2g} mK）"))
+                  f"{(err([r['bridge_only'] for r in new]) - err([r['plain'] for r in new]) > 5).sum()} | {ci(core_a)} | {ci(core_b)} |" + ("" if check < 1e-6 else f" （重算的不带图的误差与缓存的差 {check:.2g} mK）"))
 
 
 def stage_figure():
@@ -629,6 +685,8 @@ if __name__ == "__main__":
         stage_diag()
     elif STAGE == "diag_variants":
         stage_diag_variants()
+    elif STAGE == "diag_converge":
+        stage_diag_converge()
     else:
         raise SystemExit(f"不认识的阶段：{STAGE}")
     if STAGE in ("data", "synth"):

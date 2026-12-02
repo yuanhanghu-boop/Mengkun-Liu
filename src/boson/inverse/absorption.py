@@ -9,11 +9,19 @@ a 与单元灵敏度 w̃ 的区别：w̃ 随温度变，被热扩散抹宽（热
 做法：交替求解。给定 a，把数据换成 S/a、权重换成 a²（‖S − a·K·u‖² = Σ a²·(S/a − K·u)²），
 就是原来的加权反卷积；给定 w̃（即不含 a 的预测 P_k = K·M̃⁻¹·w̃_k），每个系数是各温度上的最小二乘
   a_g = Σ S·P / Σ P²（对组 g 里的像素和全部温度求和）。
-逐行偏移的白化照原样用在 S/a 上：a 偏离 1 的像素不多，这是近似。更新系数的那一步是不加权的最小二乘，没有白化；
-系数的统计误差按每个像素的方差 σ²·(1 + ρ²) 算（ρ 是逐行偏移与白噪声的标准差之比），不计同一行的像素之间的相关。
+逐行偏移的白化照原样用在 S/a 上，这是近似：只在 a 偏离 1 的像素不多时好；展宽段的系数大面积估了的时候
+（数字化的 Fig. 2(a) 上中位数 1.3–2.2）不好。更新系数的那一步是最小二乘，只按数据的掩模（weights）加权，没有白化；
+系数的统计误差按每个像素的方差 σ²·(1 + ρ²) 算（ρ 是逐行偏移与白噪声的标准差之比），不计像素之间别的相关，各个温度用同一个 σ。
+数字化的 Fig. 2(a) 上相邻像素是相关的（x 方向 0.6–0.8，y 方向 0.7–0.85），各幅图的 σ 也不同，所以那里这个误差偏小，
+"哪些组估、哪些不估"的门槛比名义的松。
 
-a 和 w̃ 之间有一个整体的比例定不下来（a 乘 c、w̃ 除以 c，信号不变），所以把一部分组（窄桥）的中位数钉为 1。
+a 和 w̃ 之间有一个整体的比例几乎定不下来（a 乘 c、w̃ 除以 c，信号不变；只有 a 固定为 1 的那些像素在约束它），
+所以把一部分组（窄桥）的中位数钉为 1，这是约定。
 比热化长度还平缓的 a 的变化同样分不出来：交替求解从 a = 1 出发，只把反卷积拟合不了的那一部分给 a。
+
+**收敛。** 最多 rounds 轮（M12 用 5）。M12 里几乎每次都跑满 5 轮：窄桥各截面的系数每轮的变化到第 5 轮是 0.01 的量级
+（|j| 权重；|j|² 下更慢），展宽段逐像素的系数没有收敛，还会漂（系数涨、灵敏度缩、统计误差随之变大，过了门槛的像素被放回 1）。
+所以结果是"第 5 轮的值"，展宽段的系数和受它影响的量随轮数的上限变（`reports/phase3/m12_diag.md` 第 4、5 节）。
 
 全部是方法上的约定（D96 之后的 M12）；默认的分析流程不用这个模块。
 """
@@ -28,13 +36,14 @@ def estimate(dec, stack, cutoff, groups, pin, rounds=5, row_fraction=0.0, fast_a
 
     stack：(N, ny, nx) 的数据（数据网格）。groups：(ny, nx) 的整数图，≥ 0 的像素参加估计，标号相同的像素共用一个系数，
     −1 的像素 a 固定为 1。pin：长度等于组数的布尔数组，这些组的系数的中位数钉为 1。
-    weights：逐像素的权重，(ny, nx) 或 (N, ny, nx)，0 表示没有数据。sigma：白噪声的标准差；给了以后，
+    weights：逐像素的权重，(ny, nx)（SampledDeconvolver 还可以给 (N, ny, nx)），0 表示没有数据。sigma：白噪声的标准差；给了以后，
     系数的统计误差 σ·√(1 + ρ²)/√(Σ P²) 超过 max_error 的组不估（a 留在 1）。limits：系数的上下限。最多 rounds 轮，
     一轮里系数的最大变化小于 tol 就停。
 
     返回字典：a（系数图）、coeff（各组的系数，没估的是 1）、estimated（各组有没有估）、error（各组系数的统计误差，
     没给 sigma 时是相对值 1/√(Σ P²)）、w（与最后的 a 相配的单元灵敏度）、model（不含 a 的预测 P）、
-    w_plain（第一轮、a = 1 时的单元灵敏度，就是不带吸收图的反卷积）、rounds、change。
+    w_plain（第一轮、a = 1 时的单元灵敏度，就是不带吸收图的反卷积）、rounds、change（最后一轮里系数的最大变化，全部组）、
+    history（各轮结束时各组的系数，(轮数, 组数)；用来看收敛了没有）。
     """
     stack = np.asarray(stack, float)
     groups = np.asarray(groups)
@@ -43,14 +52,14 @@ def estimate(dec, stack, cutoff, groups, pin, rounds=5, row_fraction=0.0, fast_a
     if n_groups == 0:                                                   # 没有要估的：就是原来的反卷积
         w = plain(stack, weights)
         return {"a": np.ones(groups.shape), "coeff": np.ones(0), "estimated": np.zeros(0, bool), "error": np.zeros(0), "w": w,
-                "model": dec.blur(w), "w_plain": w, "rounds": 0, "change": 0.0}
+                "model": dec.blur(w), "w_plain": w, "rounds": 0, "change": 0.0, "history": np.ones((0, 0))}
     pin = np.asarray(pin, bool)
     sel = groups >= 0
     gid = groups[sel]
     om = np.ones(stack.shape) if weights is None else np.broadcast_to(np.asarray(weights, float), stack.shape)
     coeff = np.ones(n_groups)
     a = np.ones(groups.shape)
-    change, used, w_plain = np.inf, 0, None
+    change, used, w_plain, history = np.inf, 0, None, []
     scale = 1.0 if sigma is None else float(sigma) * np.sqrt(1.0 + float(row_fraction) ** 2)
     for used in range(1, rounds + 1):
         w = plain(stack / a, a**2 if weights is None else np.asarray(weights, float) * a**2)
@@ -70,12 +79,14 @@ def estimate(dec, stack, cutoff, groups, pin, rounds=5, row_fraction=0.0, fast_a
         new = np.where(estimated, np.clip(new / ref, *limits), 1.0)
         change = float(np.abs(new - coeff).max())
         coeff = new
+        history.append(coeff.copy())
         a = np.ones(groups.shape)
         a[sel] = coeff[gid]
         if change < tol:
             break
     w = plain(stack / a, a**2 if weights is None else np.asarray(weights, float) * a**2)
-    return {"a": a, "coeff": coeff, "estimated": estimated, "error": error, "w": w, "model": dec.blur(w), "w_plain": w_plain, "rounds": used, "change": change}
+    return {"a": a, "coeff": coeff, "estimated": estimated, "error": error, "w": w, "model": dec.blur(w), "w_plain": w_plain, "rounds": used, "change": change,
+            "history": np.array(history)}
 
 
 def dip_score(coeff, at, reference):

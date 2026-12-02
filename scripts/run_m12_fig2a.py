@@ -12,6 +12,7 @@
   python scripts/run_m12_fig2a.py real       分析真的图（要先跑 emulate），写 real 一项
   python scripts/run_m12_fig2a.py tables     表格（Markdown，打印到屏幕）
   python scripts/run_m12_fig2a.py figure     画 figures/phase3/m12_fig2a.png
+  python scripts/run_m12_fig2a.py converge   事后的检查（Markdown，打印到屏幕）：真的图主配置和三份仿真各做 10 轮，看交替求解 5 轮以后还在变多少
   加 --quick：仿真只做 1 份噪声、真的图只做主配置，结果写到 data/fig2a/m12_quick.json，只为走通流程。
   加 --resume：每个分析做完都存在 data/fig2a/m12_partial_*.json 里；中途断了，加这个选项重跑时已做完的直接读（代码改过就不要用）。
 每个分析放在单独的子进程里（约 3 GB），同时跑 3 个。默认的权重和入库的 M9 结果都不动。
@@ -135,7 +136,7 @@ def analyse_one(job):
     I, p = res["internal"], res["prepared"]
     U, _ = ms.device_coordinates(p.mask.shape, (p.h, p.h), p.reference, p.angle)
     groups, pin, cols = groups_for(p.mask, U, p.h)
-    r = ab.estimate(I["dec"], I["data"], I["cutoff"], groups, pin, rounds=ROUNDS, row_fraction=I["rho"], fast_axis=I["fast_axis"], weights=I["weights"],
+    r = ab.estimate(I["dec"], I["data"], I["cutoff"], groups, pin, rounds=job.get("rounds", ROUNDS), row_fraction=I["rho"], fast_axis=I["fast_axis"], weights=I["weights"],
                     sigma=res["noise"]["sigma"], max_error=MAX_ERROR)
     c = r["coeff"][:len(cols)]
     positions = dip_positions(simple)
@@ -157,6 +158,15 @@ def analyse_one(job):
                           "bridge_estimated": r4(r["estimated"][:len(cols)].mean()), "taper_estimated": r4(r["estimated"][len(cols):].mean()),
                           "taper_coefficients_quartiles": r4s(np.percentile(r["coeff"][len(cols):][r["estimated"][len(cols):]], [5, 25, 50, 75, 95]))
                           if r["estimated"][len(cols):].any() else None}}
+    if job.get("converge"):                                             # 事后的检查：各轮之间系数还在变多少
+        H, nb = r["history"], len(cols)
+        step = np.abs(np.diff(H, axis=0))
+        out["absorption"]["convergence"] = {
+            "bridge_change": r4s(step[:, :nb].max(axis=1)), "taper_change": r4s(step[:, nb:].max(axis=1)) if H.shape[1] > nb else None,
+            "taper_changed_over_0.05": [int(v) for v in (step[:, nb:] > 0.05).sum(axis=1)] if H.shape[1] > nb else None, "taper_groups": int(H.shape[1] - nb),
+            "dip_minima": [r4s([h[:nb][np.abs(cols - u0) < DIP_HALF].min() for h in H]) for u0 in positions],
+            "dip_depths": [r4s([np.median(h[:nb][ref]) - h[:nb][np.abs(cols - u0) < DIP_HALF].min() for h in H]) for u0 in positions],
+            "bridge_coefficients_round5": r4s(H[min(ROUNDS, len(H)) - 1][:nb])}
     res_abs = {**res, "internal": {**I, "w": r["w"]}}
     out["with_map"].update({k: v for k, v in m9.model_summaries(res_abs, f).items() if k in ("low_tc_zone_um", "negative_fraction")})
     return out
@@ -320,6 +330,26 @@ def stage_real(log=print):
     write_results(out)
 
 
+def stage_converge(log=print):
+    """事后的检查（评审提的）：交替求解 5 轮以后系数还在变吗。真的图主配置两种权重、|j| 下三种仿真各一份，各做 10 轮。"""
+    f, simple = m9.load(), simple_block()
+    stacks = emulated_stacks(f, simple)
+    jobs = [{"name": "real primary", "wname": wname, "q": q, "rounds": 10, "converge": True} for wname, q in WEIGHTS]
+    jobs += [{"name": f"emulation {kind} #0", "wname": "q1", "q": 1.0, "stack": stacks[kind, 0], "rounds": 10, "converge": True} for kind in ("none", "absorption", "dead")]
+    res = run_jobs(jobs, "converge", log)
+    (FOLDER / "m12_converge.json").write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
+    print("\n## 4 交替求解收敛了没有（Fig. 2(a)；由 `python scripts/run_m12_fig2a.py converge` 生成）\n")
+    print("正式的结果用 5 轮（规程定的上限）。这里同样的分析做 10 轮，看各轮之间系数的最大变化，和两个凹陷处系数的最小值、深度在第 5 轮和第 10 轮差多少。前 5 轮与正式的结果是同一个计算。\n")
+    print("| 数据 | 权重 | 窄桥各列：第 2–5 轮的最大变化 | 第 6–10 轮 | 展宽段各像素：第 5 轮的最大变化（变了 0.05 以上的像素数 / 总数） | 第 10 轮 | 左：最小值 第 5 轮 → 第 10 轮（深度） | 右 |\n| --- | --- | --- | --- | --- | --- | --- | --- |")
+    wn = {"q2": "\\|j\\|²", "q1": "\\|j\\|"}
+    for r in res:
+        c = r["absorption"]["convergence"]
+        b, t, n = c["bridge_change"], c["taper_change"], c["taper_changed_over_0.05"]
+        dip = lambda k: f"{c['dip_minima'][k][4]:.3f} → {c['dip_minima'][k][-1]:.3f}（{c['dip_depths'][k][4]:.3f} → {c['dip_depths'][k][-1]:.3f}）"
+        print(f"| {r['name']} | {wn[r['weight']]} | {' / '.join(f'{v:.3f}' for v in b[:4])} | {' / '.join(f'{v:.3f}' for v in b[4:])} | "
+              f"{t[3]:.2f}（{n[3]} / {c['taper_groups']}） | {t[-1]:.2f}（{n[-1]} / {c['taper_groups']}） | {dip(0)} | {dip(1)} |")
+
+
 # ---------------------------------------------------------------- 表格和图
 def stage_tables():
     out = read_results()
@@ -449,6 +479,8 @@ if __name__ == "__main__":
         stage_emulate(log)
     elif STAGE == "real":
         stage_real(log)
+    elif STAGE == "converge":
+        stage_converge(log)
     elif STAGE == "tables":
         stage_tables()
     elif STAGE == "figure":
