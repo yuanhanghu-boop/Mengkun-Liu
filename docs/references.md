@@ -291,3 +291,15 @@ arXiv 论文读的是全文；条目里注明 not opened、search snippet 或 bi
 
 **要补的文件。** 同一次扫描的 `PC2X bwd`、`PC2Y`（fwd、bwd）、`PC1X` / `PC1Y`（如果存了）、形貌（Z）通道和针尖振幅、相位通道；那个文件夹里通道的清单和含义；同一批（`1120_Nb_taper`）别的温度的文件夹；长度的校准系数；光电流锁相的时间常数、滤波阶数和从 V 到 nA 的换算；偏置电流。
 
+## 对 M10 五个问题的回答（2026-12-02，Henry 转来；没有写是谁答的）
+
+问题是 M10 汇报里请 Henry 向 Ran Jing 问的那五个。原文：
+
+1. "etched through, no conduction from the device to outside. Trenches on both side are designed to be identical."
+2. "Fig, 2a should be 2nd harmonic."
+3. "SiO2 thickness 285nm."
+4. "I don't have an exact number. But it should be around ~250nm."
+5. "It should be the edge, but I assume you should not rely on the dashed line to delineate the boundaries. What matters is the width of the bridge as indicated in the manuscript."
+
+这是实验方的说法，不是本项目核实过的测量。第 4 条自己说没有确切的数。
+
