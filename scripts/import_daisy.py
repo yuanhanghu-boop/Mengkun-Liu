@@ -135,6 +135,11 @@ def import_folder(source, out, cfg, log=print):
                         "x_offset_m": info["x_offset"], "y_offset_m": info["y_offset"], **{k: v for k, v in acq.items() if v is not None}, **extra})
     if len(images) < 2:
         raise SystemExit(f"只找到 {len(images)} 幅带 {cfg['signal']} fwd 的扫描；分析至少要两个温度")
+    temps = [item["temperature"] for item in images]
+    twice = sorted({t for t in temps if temps.count(t) > 1})
+    if twice:
+        where = [f"{r['folder']}/{r['scan']}" for r, t in zip(records, temps) if t in twice]
+        raise SystemExit(f"同一个温度 {twice} 有几幅扫描（{where}）：读入时同一温度的图会被直接平均，而两次扫描之间有漂移。请只留一幅，或者把它们放进不同的文件夹")
     for name in ("topography", "retrace"):
         have = [name in item for item in images]
         if any(have) and not all(have):

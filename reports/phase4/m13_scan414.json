@@ -1,0 +1,99 @@
+{
+ "what": "Henry 2026-11-30 上传的 Scan_414 的两个文件（实验室的原始数据，没有入库）：只检验读入、元数据的解析和噪声的估计，不出物理结论（D101）",
+ "label": "measured (lab file; read-only check)",
+ "asc": {
+  "shape": [
+   300,
+   200
+  ],
+  "channel": "PC2X",
+  "direction": "fwd",
+  "x_length_m": 4e-06,
+  "y_length_m": 6e-06,
+  "z_unit": "V",
+  "header_keys": [
+   "date",
+   "display",
+   "scanspeed",
+   "x-length",
+   "x-offset",
+   "x-pixels",
+   "x-unit",
+   "y-length",
+   "y-offset",
+   "y-pixels",
+   "y-unit",
+   "z-unit"
+  ],
+  "header_keys_expected_missing": [],
+  "min": -0.0217330829,
+  "max": 0.195170604,
+  "negative_fraction": 0.2656
+ },
+ "parameters": {
+  "n_keys": 121,
+  "keys_not_parsed_as_number_with_known_unit": 40,
+  "acquisition": {
+   "columns": 200,
+   "lines": 300,
+   "range_x_m": 4.000000000000001e-06,
+   "range_y_m": 6e-06,
+   "pixel_m": 2e-08,
+   "offset_x_m": 1.2290000000000001e-05,
+   "offset_y_m": 9.559000000000001e-06,
+   "rotation_deg": 355.5,
+   "sample_time_s": 0.02,
+   "line_frequency_Hz": 0.124,
+   "frame_time_s": 2412.0,
+   "scan_speed_m_per_s": 1.0000000000000002e-06,
+   "excitation_frequency_Hz": 49550.921,
+   "piezo_temperature_K": 20.0,
+   "use_sensor_position": "off",
+   "software_version": "2.7.11"
+  },
+  "saved_folder": "08_c2.79K_20nm_50uW"
+ },
+ "consistency": {
+  "pixels": true,
+  "range": true,
+  "offset": true
+ },
+ "temperature": {
+  "raw_K": 2.79,
+  "calibrated_K": 6.700070713617034
+ },
+ "noise_far_columns": {
+  "within_line_sigma_V": 0.004305449639717747,
+  "lag1_correlation_along_fast_axis": 0.5025209219197047
+ },
+ "import": {
+  "array_identical_after_import": true,
+  "pixel_nominal_m": [
+   2e-08,
+   2e-08
+  ],
+  "fast_axis": "x",
+  "acquisition_keys": [
+   "columns",
+   "date",
+   "excitation_frequency_Hz",
+   "frame_time_s",
+   "line_frequency_Hz",
+   "lines",
+   "offset_x_m",
+   "offset_y_m",
+   "piezo_temperature_K",
+   "pixel_m",
+   "range_x_m",
+   "range_y_m",
+   "rotation_deg",
+   "sample_time_s",
+   "scan_speed_m_per_s",
+   "software_version",
+   "use_sensor_position",
+   "x_offset_m",
+   "y_offset_m"
+  ],
+  "single_scan_refused": true
+ }
+}

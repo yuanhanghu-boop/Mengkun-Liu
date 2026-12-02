@@ -39,6 +39,8 @@ def read_asc(path):
             body = text[1:].strip()
             if body.startswith(START):
                 started = True
+            elif re.fullmatch(r"\d{4}-\d{2}-\d{2}T[\d:.]+", body) and not started:
+                head["date"] = body                                     # 第二行是时间戳，不是"键: 值"
             elif ":" in body and not started:
                 key, value = body.split(":", 1)
                 head[key.strip()] = value.strip()
@@ -139,12 +141,15 @@ def acquisition(params):
 
 
 def saved_folder(params):
-    """参数快照里记的保存路径的最后一级文件夹名（Scan_414 的是 "08_c2.79K_20nm_50uW"；温度写在这里）。没有就返回 None。
-    只取最后一级：完整的路径里有实验室电脑的用户名，不往下传。"""
+    """参数快照里记的保存位置的文件夹名（Scan_414 的是 "08_c2.79K_20nm_50uW"；温度写在这里）。没有就返回 None。
+    "Written to" 记的是参数文件自己的完整路径，所以取倒数第二级（最后一级是文件名）；最后一级不像文件名时就取它。
+    只取这一级：完整的路径里有实验室电脑的用户名，不往下传。"""
     written = params.get("Written to")
     if not written:
         return None
     parts = [p for p in re.split(r"[\\/]", written) if p]
+    if len(parts) >= 2 and re.search(r"\.[A-Za-z0-9]{1,5}$", parts[-1]) and PARAMETER_NAME.match(parts[-1]):
+        return parts[-2]
     return parts[-1] if parts else None
 
 

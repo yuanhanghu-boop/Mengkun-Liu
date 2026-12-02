@@ -55,7 +55,7 @@ def test_asc_round_trip_and_header(tmp_path):
 
 def test_parameters_and_units(tmp_path):
     daisy.write_parameters(tmp_path / "Scan_7-Parameters.txt", {
-        "Written to": "C:\\somewhere\\run\\08_c2.79K_20nm_50uW", "Scan Lines": "300 ", "Scan Columns": "200 ", "Pixel Size": "20 nm", "Scan Range X": "4000 nm",
+        "Written to": "C:\\somewhere\\run\\08_c2.79K_20nm_50uW\\Scan_7-Parameters.txt", "Scan Lines": "300 ", "Scan Columns": "200 ", "Pixel Size": "20 nm", "Scan Range X": "4000 nm",
         "Scan Range Y": "6000 nm", "Scan Offset X": "1.229e+04 nm", "Scan Rotation": "355.5 deg", "Sample Time": "2e+04 us", "Scan Speed": "1000 nm/s",
         "Excitation Frequency": "49.550921 kHz", "Odd": "3 furlongs"})
     p = daisy.read_parameters(tmp_path / "Scan_7-Parameters.txt")
@@ -64,7 +64,8 @@ def test_parameters_and_units(tmp_path):
     assert np.isclose(acq["pixel_m"], 20e-9) and np.isclose(acq["range_y_m"], 6e-6) and np.isclose(acq["sample_time_s"], 0.02)
     assert np.isclose(acq["scan_speed_m_per_s"], 1e-6) and np.isclose(acq["excitation_frequency_Hz"], 49550.921) and acq["rotation_deg"] == 355.5
     assert acq["offset_y_m"] is None                                              # 没写的项是 None，不猜
-    assert daisy.saved_folder(p) == "08_c2.79K_20nm_50uW"                         # 只取最后一级文件夹名
+    assert daisy.saved_folder(p) == "08_c2.79K_20nm_50uW"                         # 记的是参数文件的完整路径：取它所在的文件夹名
+    assert daisy.saved_folder({"Written to": "D:/data/run/05_c3.10K"}) == "05_c3.10K"       # 最后一级不是文件名时就取它
     assert daisy.folder_temperature(daisy.saved_folder(p), r"c([0-9.]+)K") == 2.79
     assert np.isclose(ms.calibrate_temperature(2.79), 6.70, atol=0.005)           # 论文的校准：2.79 K 的读数是 6.70 K
     with pytest.raises(ValueError, match="单位"):
@@ -107,6 +108,32 @@ def test_import_refuses_inconsistent_scans(sim, tmp_path):
         imp.import_folder(tmp_path / "lab", tmp_path / "out2", cfg, log=lambda s: None)
 
 
+def test_import_backward_missing_channel_and_duplicate_temperature(sim, tmp_path):
+    imp = _importer()
+    names = labsim.write_daisy(tmp_path / "lab", sim)
+    cfg = {"signal": "PC2X", "topography": "Z", "temperature": {"pattern": r"c([0-9.]+)K", "calibrated": False}, "unit": "V",
+           "device": {"design": DESIGN, "angle": 90.0, "topography": {"kind": "trench"}}}
+    back = {}
+    for k, (folder, stem) in enumerate(names):                                    # 给每幅补一个回程的文件
+        fwd, head = daisy.read_asc(tmp_path / "lab" / folder / f"{stem}-PC2X-fwd.asc")
+        back[k] = fwd[:, ::-1] * 0.5
+        daisy.write_asc(tmp_path / "lab" / folder / f"{stem}-PC2X-bwd.asc", back[k], "PC2X", "bwd", 3e-6, 4e-6)
+    imp.import_folder(tmp_path / "lab", tmp_path / "out", cfg, log=lambda s: None)
+    scan = ms.load_scan(tmp_path / "out")
+    assert scan.retrace is not None and all(np.allclose(scan.retrace[k], back[k], rtol=1e-8, atol=1e-15) for k in back)      # 回程原样交给分析
+    imp.import_folder(tmp_path / "lab", tmp_path / "out_no_back", {**cfg, "backward": "ignore"}, log=lambda s: None)
+    assert ms.load_scan(tmp_path / "out_no_back").retrace is None
+    folder, stem = names[2]
+    (tmp_path / "lab" / folder / f"{stem}-Z-fwd.asc").unlink()                    # 有一幅没有形貌
+    with pytest.raises(SystemExit, match="只有一部分扫描有 topography"):
+        imp.import_folder(tmp_path / "lab", tmp_path / "out2", cfg, log=lambda s: None)
+    del cfg["topography"]
+    extra = tmp_path / "lab" / names[0][0]                                        # 同一个文件夹里再放一幅：同一个温度两幅
+    daisy.write_asc(extra / "Scan_999-PC2X-fwd.asc", np.zeros((80, 60)), "PC2X", "fwd", 3e-6, 4e-6)
+    with pytest.raises(SystemExit, match="同一个温度"):
+        imp.import_folder(tmp_path / "lab", tmp_path / "out3", cfg, log=lambda s: None)
+
+
 def test_length_scale_in_setup(sim, tmp_path):
     labsim.write_folder(tmp_path / "a", sim)
     setup = yaml.safe_load((tmp_path / "a" / "setup.yaml").read_text())
@@ -144,7 +171,7 @@ def test_fit_recovers_position_scale_angle(sign):
     shape, pixel = (100, 70), (50e-9, 50e-9)
     true = dict(centre=(1.86e-6, 2.37e-6), angle=92.0, scale=(1.45, 1.6), width=2.2e-7, shear=0.02)
     rng = np.random.default_rng(1)
-    t = lg.trench_template(shape, pixel, DESIGN, sub=8, blur=0.6, **true)
+    t = lg.trench_template(shape, pixel, DESIGN, sub=8, blur=30e-9, **true)
     z = sign * 60e-9 * t + 1e-9 * rng.standard_normal(shape) + 3e-9 * np.linspace(-1, 1, 70)[None, :] + 1e-9 * rng.standard_normal((100, 1))
     f = lg.fit_trench(z, pixel, DESIGN, 90.0)
     assert np.abs(np.array(f["centre"]) - true["centre"]).max() < 0.1 * 50e-9
@@ -154,12 +181,13 @@ def test_fit_recovers_position_scale_angle(sign):
 
 
 def test_align_recovers_shifts_and_scale(sim):
-    """实验室条件的合成扫描：各幅图的位移到 0.1 个像素，比例到 2%，转角到 0.5°；窗口太小时报出展宽段不够。"""
+    """实验室条件的合成扫描：各幅图的位移到 0.1 个像素，比例到 2%；窗口太小时报出展宽段不够。
+    转角只要求到 1.5°：窄桥沿慢轴时，一幅图之内的剪切与转角几乎分不开，公共的转角里混着各幅图剪切的中位数。"""
     topo = np.array([sim["arrays"][item["topography"]] for item in sim["setup"]["images"]])
     truth = sim["truth"]
     r = lg.align(topo, (50e-9, 50e-9), sim["setup"]["device"]["design"], 90.0)
     assert np.abs(np.array(r["shifts_px"]) - np.array(truth["shifts_px"])).max() < 0.1
-    assert np.abs(np.array(r["scale"]) / truth["scale"] - 1).max() < 0.02 and abs(r["angle"] - 92.0) < 0.5
+    assert np.abs(np.array(r["scale"]) / truth["scale"] - 1).max() < 0.02 and abs(r["angle"] - 92.0) < 1.5
     assert abs(r["width"] - 3.0e-7) < 25e-9 and r["amplitude"] < 0 and all(f["good"] for f in r["frames"])
     assert np.all(np.array(r["scale_sigma_with_tolerance"]) >= 0.05 * np.array(r["scale"]))       # 不确定度里有加工的公差
     assert any("展宽段" in f for f in r["flags"]) == (min(r["taper_m"]) < 0.5e-6)
@@ -179,6 +207,25 @@ def test_apply_gives_square_pixels_and_shifts(sim, tmp_path):
     assert np.allclose(new.device["centre"], np.array(r["centre_m"][0]) / mean) and new.device["angle"] == r["angle"]
     assert abs(new.meta["alignment"]["anisotropy"] - (r["scale"][0] / r["scale"][1] - 1)) < 1e-12
     ms.prepare(new, shifts=shifts)                                                # 现有的准备步骤接得上（位移由调用者给）
+
+
+def test_alignment_puts_the_mask_on_the_film_end_to_end(tmp_path):
+    """从文件夹到 measured.prepare 的整条链：位移的符号、行列的次序、比例都对的话，各幅图对齐以后薄膜的掩模正好盖在信号上。
+    （无噪声的信号在薄膜里是 1；各幅图漂了十几个像素，符号或行列弄反会差出许多像素。）"""
+    cfg = synth.SynthConfig()
+    mask = cfg.geometry().mask
+    sample = {"stack": np.broadcast_to(mask.astype(float), (len(cfg.temperatures), *mask.shape)).copy(), "tc": np.where(mask, 8.2, np.nan)}
+    sim = labsim.lab_scan(sample, cfg, pixel=50e-9, window=(3e-6, 4e-6), scale=(1.5, 1.5), angle=93.0, frames=(2, 9, 16), seed=11, snr=1e12,
+                          drift_size=0.6e-6, shear_size=0.0, stretch_size=0.0)
+    assert np.abs(np.array(sim["truth"]["shifts_px"])[1:]).max() > 5                # 漂移确实有好几个像素
+    labsim.write_folder(tmp_path / "a", sim)
+    scan = ms.load_scan(tmp_path / "a")
+    new, shifts = lg.apply(scan, lg.align_scan(scan))
+    p = ms.prepare(new, shifts=shifts)
+    for k in range(3):
+        film = (p.stack[k] > 0.5) & p.valid[k]
+        both = p.mask & p.valid[k]
+        assert (film & both).sum() / max((film | both).sum(), 1) > 0.8           # 掩模与信号重合
 
 
 # ---------------------------------------------------------------- 合成的扫描

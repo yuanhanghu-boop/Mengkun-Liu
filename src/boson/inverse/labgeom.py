@@ -24,6 +24,8 @@ from scipy.ndimage import gaussian_filter
 from scipy.optimize import least_squares
 
 FABRICATION_TOLERANCE = 0.05          # 器件实际尺寸相对设计的偏差（一个标准差）；ASSUMED，算进长度比例的不确定度
+TIP_BLUR = 20e-9                      # 模板的边缘被针尖抹开多少（高斯的标准差，实际长度）的初值；ASSUMED，取项目里一直用的针尖半径。拟合时它是自由参数
+BLUR_MAX = 120e-9                     # 抹开的上限
 
 
 # ---------------------------------------------------------------- 模板
@@ -57,12 +59,16 @@ def trench_indicator(U, V, design, width, soft=0.0):
     return np.clip(d / soft + 0.5, 0.0, 1.0) * np.clip((width - d) / soft + 0.5, 0.0, 1.0)
 
 
-def trench_template(shape, pixel, design, centre, angle, scale=(1.0, 1.0), width=2.5e-7, shear=0.0, sub=4, blur=0.5):
-    """各像素被沟槽占的比例（0–1），再按 blur 个像素做高斯平滑（针尖和像素把边缘抹开；也让它随参数连续地变）。"""
+def trench_template(shape, pixel, design, centre, angle, scale=(1.0, 1.0), width=2.5e-7, shear=0.0, sub=4, blur=TIP_BLUR, blur_floor=0.25):
+    """各像素被沟槽占的比例（0–1）。像素的平均由 sub × sub 的子像素完成；另按 blur（实际长度，m：针尖把边缘抹开多少）做高斯平滑，
+    换成像素以后不小于 blur_floor 个像素（太小时模板随参数变得不够平滑，拟合的差分求导不稳）。blur = 0 就不平滑。"""
+    if blur > 1e-6:
+        raise ValueError(f"blur = {blur} m：它是实际长度（针尖的大小，几十纳米），不是像素数")
     U, V = sample_coordinates(shape, pixel, centre, angle, scale, shear, sub)
     t = trench_indicator(U, V, design, width, soft=float(np.sqrt(pixel[0] * pixel[1] / (scale[0] * scale[1]))) / sub)
     if blur:
-        t = gaussian_filter(t, blur * sub, mode="nearest")
+        sigma = [max(blur * scale[i] / pixel[i], blur_floor) * sub for i in (1, 0)]              # (行, 列)，子像素
+        t = gaussian_filter(t, sigma, mode="nearest")
     return t.reshape(shape[0], sub, shape[1], sub).mean(axis=(1, 3))
 
 
@@ -98,16 +104,18 @@ def _best_shift(z, t, valid):
     return (j if j < ny else j - 2 * ny), (i if i < nx else i - 2 * nx)
 
 
-def fit_trench(topo, pixel, design, angle, valid=None, centre=None, scale=None, width=2.5e-7, shear=0.0, free=("centre", "scale", "angle", "width", "shear"),
-               scale_range=(0.9, 2.1), sub=4, blur=0.5, search=True):
+def fit_trench(topo, pixel, design, angle, valid=None, centre=None, scale=None, width=2.5e-7, shear=0.0, free=("centre", "scale", "angle", "width", "shear", "blur"),
+               scale_range=(0.9, 2.1), sub=4, blur=TIP_BLUR, search=True):
     """把沟槽的模板拟合到一幅形貌上。
 
-    centre、scale 不给时先搜索：scale 在 scale_range 里取 13 个各向同性的值，每个值用互相关定位置，取残差最小的；
+    centre、scale 不给时先搜索：scale 在 scale_range 里取 13 个值，两个方向的比 sy/sx 取 0.8、1、1.25，转角取给的值和 ±4°，
+    每一组用互相关定位置，取残差最小的；
     给了 centre 而 search 为真时，仍用互相关在整幅图上重新定位置（大位移）。然后对 free 里列的参数做最小二乘（"stretch" 只动慢轴方向的比例）
     （soft-L1 的损失，对形貌上的颗粒不敏感），其余的固定在给的值上。
-    返回字典：centre（名义 m）、scale、angle、width、shear、amplitude（a，m：负的表示沟槽在这个通道里是凹的）、
+    "blur"（模板的边缘被抹开多少）也可以放开：针尖有多大事先不知道，抹开给错 10 nm，比例会偏 1%–2%。
+    返回字典：centre（名义 m）、scale、angle、width、shear、blur、amplitude（a，m：负的表示沟槽在这个通道里是凹的）、
     r2（模板解释掉的方差比例，平面不算）、residual_rms、noise（残差的稳健标准差）、sigma（各参数的形式误差，
-    键与 free 相同；不计像素之间的相关，偏小）、inside（窄桥中心是否在图里）。
+    键与 free 相同；不计像素之间的相关，偏小）、inside（窄桥中心是否在图里）、at_bound（哪些参数停在了界限上：这样的结果不可信）。
     """
     z0 = np.asarray(topo, float)
     valid = np.isfinite(z0) if valid is None else (np.asarray(valid, bool) & np.isfinite(z0))
@@ -117,24 +125,29 @@ def fit_trench(topo, pixel, design, angle, valid=None, centre=None, scale=None, 
     xn, yn = np.meshgrid(np.linspace(-1, 1, nx), np.linspace(-1, 1, ny))
     z = level_rows(np.where(valid, z0, 0.0), valid)
     mid = np.array([nx * pixel[0] / 2, ny * pixel[1] / 2])
-    make = lambda c, s, a, w, k: trench_template((ny, nx), pixel, design, c, a, s, w, k, sub, blur)
+    make = lambda c, s, a, w, k, b=blur: trench_template((ny, nx), pixel, design, c, a, s, w, k, sub, b)
     cost = lambda t: float(np.sum(_linear(z, t, valid, (xn, yn))[0] ** 2))
 
-    def locate(s, start):
-        t = make(start, s, angle, width, shear)
+    def locate(s, start, a_deg):
+        t = make(start, s, a_deg, width, shear)
         dy, dx = _best_shift(z, t, valid)
         c = np.array(start, float) + np.array([dx * pixel[0], dy * pixel[1]])
-        return c, cost(make(c, s, angle, width, shear))
+        return c, cost(make(c, s, a_deg, width, shear))
 
     if scale is None:
         best = None
         for s in np.linspace(*scale_range, 13):
-            c, val = locate((s, s), mid if centre is None else centre)
-            if best is None or val < best[0]:
-                best = (val, c, (s, s))
-        _, centre, scale = best
+            for ratio in (0.8, 1.0, 1.25):                              # sy / sx
+                pair = (s / np.sqrt(ratio), s * np.sqrt(ratio))
+                if not (scale_range[0] <= min(pair) and max(pair) <= scale_range[1]):
+                    continue
+                for da in ((-4.0, 0.0, 4.0) if "angle" in free else (0.0,)):
+                    c, val = locate(pair, mid if centre is None else centre, angle + da)
+                    if best is None or val < best[0]:
+                        best = (val, c, pair, angle + da)
+        _, centre, scale, angle = best
     elif centre is None or search:
-        centre, _ = locate(tuple(scale), mid if centre is None else centre)
+        centre, _ = locate(tuple(scale), mid if centre is None else centre, angle)
     centre, scale = np.array(centre, float), np.array(scale, float)
 
     z = level_rows(np.where(valid, z0, 0.0), valid, exclude=make(centre, scale, angle, width, shear) > 0.05)
@@ -142,12 +155,13 @@ def fit_trench(topo, pixel, design, angle, valid=None, centre=None, scale=None, 
     reach = 0.5 * float(np.hypot(nx * pixel[0], ny * pixel[1]))
     px = float(np.sqrt(pixel[0] * pixel[1]))
     units = {"centre": (pixel[0], pixel[1]), "scale": (px / reach, px / reach), "stretch": (px / reach,), "angle": (np.rad2deg(px / reach),), "width": (px,),
-             "shear": (px / reach,)}
-    lo = {"centre": (-np.inf, -np.inf), "scale": (np.log(0.7), np.log(0.7)), "stretch": (np.log(0.85),), "angle": (-10.0,), "width": (0.2 * width - width,),
-          "shear": (-0.3,)}
-    hi = {"centre": (np.inf, np.inf), "scale": (np.log(1.4), np.log(1.4)), "stretch": (np.log(1.15),), "angle": (10.0,), "width": (3.0 * width - width,),
-          "shear": (0.3,)}
-    names = [n for n in ("centre", "scale", "stretch", "angle", "width", "shear") if n in free]
+             "shear": (px / reach,), "blur": (px / float(np.sqrt(scale[0] * scale[1])),)}
+    # 界限：比例是绝对的范围（比 scale_range 各放宽 10%），不随起点变；其余的是相对起点的增量
+    lo = {"centre": (-np.inf, -np.inf), "scale": tuple(np.minimum(np.log(0.9 * scale_range[0] / scale), -1e-3)), "stretch": (np.log(0.85),), "angle": (-10.0,),
+          "width": (0.2 * width - width,), "shear": (-0.3,), "blur": (-blur,)}
+    hi = {"centre": (np.inf, np.inf), "scale": tuple(np.maximum(np.log(1.1 * scale_range[1] / scale), 1e-3)), "stretch": (np.log(1.15),), "angle": (10.0,),
+          "width": (3.0 * width - width,), "shear": (0.3,), "blur": (max(BLUR_MAX - blur, 1e-12),)}
+    names = [n for n in ("centre", "scale", "stretch", "angle", "width", "shear", "blur") if n in free]
     index, n_var = {}, 0
     for n in names:
         index[n] = slice(n_var, n_var + len(units[n]))
@@ -159,7 +173,8 @@ def fit_trench(topo, pixel, design, angle, valid=None, centre=None, scale=None, 
         get = lambda n, default: q[index[n]] if n in index else default
         c = centre + get("centre", np.zeros(2))
         s = scale * np.exp(get("scale", np.zeros(2))) * np.exp(np.array([0.0, float(get("stretch", np.zeros(1))[0])]))
-        return c, s, angle + float(get("angle", np.zeros(1))[0]), width + float(get("width", np.zeros(1))[0]), shear + float(get("shear", np.zeros(1))[0])
+        return (c, s, angle + float(get("angle", np.zeros(1))[0]), width + float(get("width", np.zeros(1))[0]), shear + float(get("shear", np.zeros(1))[0]),
+                max(blur + float(get("blur", np.zeros(1))[0]), 0.0))
 
     p = np.zeros(n_var)
     jac, noise0 = None, 1.0
@@ -183,8 +198,13 @@ def fit_trench(topo, pixel, design, angle, valid=None, centre=None, scale=None, 
 
         sol = least_squares(residual, p, jac=jacobian, bounds=bounds, loss="soft_l1", f_scale=3.0, x_scale=1.0, max_nfev=30)
         p, jac = sol.x, sol.jac
-    c, s, a_deg, w, k = unpack(p)
-    t = make(c, s, a_deg, w, k)
+    at_bound = []
+    if n_var:
+        for name in names:
+            if name not in ("centre", "blur") and np.any((p[index[name]] <= bounds[0][index[name]] + 1e-6) | (p[index[name]] >= bounds[1][index[name]] - 1e-6)):
+                at_bound.append(name)
+    c, s, a_deg, w, k, b = unpack(p)
+    t = make(c, s, a_deg, w, k, b)
     r, amp, coef = _linear(z, t, valid, (xn, yn))
     plane_only = z[valid] - np.c_[np.ones(valid.sum()), xn[valid], yn[valid]] @ np.linalg.lstsq(np.c_[np.ones(valid.sum()), xn[valid], yn[valid]], z[valid], rcond=None)[0]
     rv = r[valid]
@@ -197,9 +217,9 @@ def fit_trench(topo, pixel, design, angle, valid=None, centre=None, scale=None, 
         for n in names:
             v = std[index[n]]
             sigma[n] = (v * s if n == "scale" else v).tolist() if len(v) > 1 else float(v[0])
-    return {"centre": [float(c[0]), float(c[1])], "scale": [float(s[0]), float(s[1])], "angle": float(a_deg), "width": float(w), "shear": float(k),
+    return {"centre": [float(c[0]), float(c[1])], "scale": [float(s[0]), float(s[1])], "angle": float(a_deg), "width": float(w), "shear": float(k), "blur": float(b),
             "amplitude": amp, "r2": float(1.0 - np.sum(rv**2) / max(np.sum(plane_only**2), 1e-300)), "residual_rms": float(np.sqrt(np.mean(rv**2))),
-            "noise": noise, "sigma": sigma, "inside": bool(0 <= c[0] <= nx * pixel[0] and 0 <= c[1] <= ny * pixel[1])}
+            "noise": noise, "sigma": sigma, "inside": bool(0 <= c[0] <= nx * pixel[0] and 0 <= c[1] <= ny * pixel[1]), "at_bound": at_bound}
 
 
 # ---------------------------------------------------------------- 多幅图：位置、比例、诊断
@@ -221,7 +241,7 @@ def align(topo, pixel, design, angle, valid=None, scale=None, width=2.5e-7, min_
     """多幅形貌（N, ny, nx）→ 器件在各幅图里的位置、长度的比例、转角、沟槽的宽度、各幅图的变形和报警。
 
     做两遍。第一遍每幅图各自拟合全部参数（第 0 幅先搜索比例；其余的从第 0 幅的结果出发，位置用互相关在整幅图上重新找，
-    所以位移可以很大）。比例、转角、宽度取各幅"好"图的中位数。第二遍把这三样固定，每幅图只拟合位置、剪切和慢轴方向的
+    所以位移可以很大）。比例、转角、宽度、抹开取各幅"好"图的中位数。第二遍把这几样固定，每幅图只拟合位置、剪切和慢轴方向的
     伸缩，位移用这一遍的位置。scale 给了（课题组的校准值）就不估，直接用。
     返回字典：
       centre_m      (N, 2) 各幅图里窄桥中心的名义坐标 (x, y)
@@ -238,19 +258,20 @@ def align(topo, pixel, design, angle, valid=None, scale=None, width=2.5e-7, min_
     n, shape = len(topo), topo.shape[1:]
     valid = np.isfinite(topo) if valid is None else (np.asarray(valid, bool) & np.isfinite(topo))
     given = scale is not None
-    free1 = ("centre", "angle", "width", "shear") if given else ("centre", "scale", "angle", "width", "shear")
+    free1 = ("centre", "angle", "width", "shear", "blur") if given else ("centre", "scale", "angle", "width", "shear", "blur")
     first = [fit_trench(topo[0], pixel, design, angle, valid[0], scale=scale, width=width, free=free1, sub=sub)]
     for k in range(1, n):
         first.append(fit_trench(topo[k], pixel, design, angle, valid[k], centre=first[0]["centre"], scale=first[0]["scale"], width=first[0]["width"],
                                 free=free1, sub=sub))
-    good = np.array([f["r2"] >= r2_min and f["inside"] for f in first])
+    good = np.array([f["r2"] >= r2_min and f["inside"] and not f["at_bound"] for f in first])
     use = good if good.any() else np.ones(n, bool)
     med = lambda key: np.median(np.array([f[key] for f in first])[use], axis=0)
-    s, a_deg, w = (np.array(scale, float) if given else med("scale")), float(med("angle")), float(med("width"))
-    second = [fit_trench(topo[k], pixel, design, a_deg, valid[k], centre=first[k]["centre"], scale=s, width=w, shear=first[k]["shear"],
+    s, a_deg, w, blur = (np.array(scale, float) if given else med("scale")), float(med("angle")), float(med("width")), float(med("blur"))
+    second = [fit_trench(topo[k], pixel, design, a_deg, valid[k], centre=first[k]["centre"], scale=s, width=w, shear=first[k]["shear"], blur=blur,
                          free=("centre", "stretch", "shear"), sub=sub, search=False) for k in range(n)]
-    for f in second:                                                    # 慢轴方向相对公共比例多出来的伸缩
+    for k, f in enumerate(second):                                      # 慢轴方向相对公共比例多出来的伸缩；第二遍停在界限上的也不算好
         f["stretch"] = f["scale"][1] / s[1] - 1.0
+        good[k] &= not f["at_bound"]
     centre = np.array([f["centre"] for f in second])
     shifts = np.c_[(centre[:, 1] - centre[0, 1]) / pixel[1], (centre[:, 0] - centre[0, 0]) / pixel[0]]
     size = np.array([shape[1] * pixel[0], shape[0] * pixel[1]])
@@ -269,7 +290,7 @@ def align(topo, pixel, design, angle, valid=None, scale=None, width=2.5e-7, min_
                        "shear_across_frame_m": float(f2["shear"] * size[1] / s[1]), "stretch_across_frame_m": float(f2["stretch"] * size[1] / s[1]),
                        "centre_sigma_px": [float(v / p) for v, p in zip(np.atleast_1d(f2["sigma"].get("centre", [0.0, 0.0])), pixel)]})
     if not good.all():
-        flags.append(f"{int((~good).sum())} 幅图的形貌上沟槽不清楚或者窄桥中心不在图里（第 {', '.join(str(k) for k in np.nonzero(~good)[0])} 幅）：这几幅的位置不可靠")
+        flags.append(f"{int((~good).sum())} 幅图的形貌上沟槽不清楚、窄桥中心不在图里或者拟合停在了参数的界限上（第 {', '.join(str(k) for k in np.nonzero(~good)[0])} 幅）：这几幅的位置不可靠")
     amp = float(np.median([f["amplitude"] for f in second]))
     if amp > 0:
         notes.append("沟槽在这个通道里是凸的（拟合出的高度差为正）：多半是 Z 通道的正方向朝下，不影响定位")
@@ -277,7 +298,7 @@ def align(topo, pixel, design, angle, valid=None, scale=None, width=2.5e-7, min_
     if far.any():
         kinds["half_window"] = [int(k) for k in np.nonzero(far.any(axis=1))[0]]
         flags.append(f"第 {', '.join(str(k) for k in np.nonzero(far.any(axis=1))[0])} 幅相对第 0 幅的位移超过了半个窗口")
-    cover = np.array([axis_coverage(shape, pixel, centre[k], a_deg, s) for k in range(n)])
+    cover = np.array([axis_coverage(shape, pixel, centre[k], a_deg, second[k]["scale"]) for k in range(n)])   # 各幅图自己的比例（含慢轴的伸缩）
     half = design["bridge_length"] / 2
     taper = [float(-cover[:, 0].max() - half), float(cover[:, 1].min() - half)]
     if min(taper) < min_taper:
@@ -294,8 +315,8 @@ def align(topo, pixel, design, angle, valid=None, scale=None, width=2.5e-7, min_
     tol = FABRICATION_TOLERANCE
     return {"centre_m": centre.tolist(), "shifts_px": shifts.tolist(), "scale": s.tolist(), "scale_sigma": np.asarray(s_sigma, float).tolist(),
             "scale_sigma_with_tolerance": (np.hypot(np.asarray(s_sigma, float), tol * s)).tolist(), "scale_given": given,
-            "angle": a_deg, "width": w, "amplitude": amp, "frames": frames, "taper_m": taper, "flags": flags, "kinds": kinds, "notes": notes,
-            "first_pass": [{k: f[k] for k in ("centre", "scale", "angle", "width", "shear", "r2")} for f in first]}
+            "angle": a_deg, "width": w, "blur": blur, "amplitude": amp, "frames": frames, "taper_m": taper, "flags": flags, "kinds": kinds, "notes": notes,
+            "first_pass": [{k: f[k] for k in ("centre", "scale", "angle", "width", "shear", "r2", "at_bound")} for f in first]}
 
 
 def apply(scan, result, isotropic=True):

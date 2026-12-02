@@ -15,7 +15,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import numpy as np
-from scipy.ndimage import gaussian_filter, map_coordinates
+from scipy.ndimage import distance_transform_edt, gaussian_filter, map_coordinates
 
 from . import daisy
 from . import labgeom as lg
@@ -38,7 +38,7 @@ def _sample(field, U, V, h, origin, sub):
 
 def lab_scan(sample, cfg, pixel=50e-9, window=(4e-6, 6e-6), scale=(1.5, 1.5), angle=90.0, frames=FRAMES, snr=30.0, seed=0,
              topography="trench", trench_width=2.5e-7, trench_depth=60e-9, tip_blur=20e-9, roughness=1.0e-9, tilt=3e-9, row_jump=1.0e-9, height_noise=0.5e-9,
-             drift="independent", drift_size=1.0e-6, shear_size=300e-9, stretch_size=300e-9, offset_size=0.3e-6, design_error=0.0, sub=3):
+             drift="independent", drift_size=1.0e-6, shear_size=300e-9, stretch_size=300e-9, offset_size=0.3e-6, design_error=0.0, corner=50e-9, sub=3):
     """把一个合成样本做成实验室条件的扫描。返回字典 {"setup", "arrays", "truth"}（没有写文件；写文件用 write_folder、write_daisy）。
 
     sample：synth.make_sample 的结果，或者 {"stack": (N_T, ny, nx), "tc": (ny, nx)}，在 cfg 的细网格上（窄桥沿 x）。
@@ -47,9 +47,15 @@ def lab_scan(sample, cfg, pixel=50e-9, window=(4e-6, 6e-6), scale=(1.5, 1.5), an
     drift："independent"（各幅图独立，每个方向在 ±drift_size 里均匀取）、"walk"（随机游走，每步的标准差是 drift_size / 2，
     限制在 ±半个窗口以内）或 None。第 0 幅的位置在窗口中心附近 ±offset_size。长度都是名义的。
     shear_size、stretch_size：一幅图之内沿 x 的漂移（实际长度）和慢轴方向的伸缩（名义长度），换算成整幅图上的位移，各自在 ± 这个数里均匀取。
+    tilt：每幅图一个平面，两个方向各在半个窗口上到 ±tilt（角上到 ±2·tilt）。roughness：样品上固定的起伏的标准差（高斯滤波 σ = 2 个细格）。
     design_error：见 design_of。快轴沿 x（数组的行），与 Daisy 的文件一致。
+    corner：沟槽形貌的轮廓拐角被抹圆多少（高斯的标准差，实际长度）。生成时的沟槽是"抹圆以后的轮廓外侧、距离不超过沟槽宽度的一圈"
+    （用距离变换算），与 labgeom 拟合用的模板（尖角、沿法向量距离的公式）不是同一种写法。
+
+    随机数分两路：几何（第 0 幅的位置、漂移、剪切、伸缩、倾斜）一路，噪声（信号和形貌的噪声、逐行跳变、样品的起伏）一路；
+    几何那一路不管选了什么都按固定的顺序抽，所以同一个 seed 下换像素、窗口、漂移的大小时，各幅图漂到哪里是成比例的同一组数。
     """
-    rng = np.random.default_rng(seed)
+    rg, rng = np.random.default_rng([int(seed), 1]), np.random.default_rng([int(seed), 2])
     g = cfg.geometry()
     h = cfg.h
     origin = (float(g.x.mean()), float(g.y.mean()))                    # 窄桥中心在细网格里的位置
@@ -63,22 +69,23 @@ def lab_scan(sample, cfg, pixel=50e-9, window=(4e-6, 6e-6), scale=(1.5, 1.5), an
     n_r = int(np.ceil(2 * reach / h))
     rough = gaussian_filter(rng.standard_normal((n_r, n_r)), 2.0)
     rough *= roughness / max(rough.std(), 1e-30)
-    c0 = size / 2 + rng.uniform(-offset_size, offset_size, 2)
+    if drift not in ("independent", "walk", None):
+        raise ValueError("drift 应当是 independent、walk 或 None")
+    c0 = size / 2 + offset_size * rg.uniform(-1, 1, 2)
     centres, shears, stretches, arrays, images = [], [], [], {}, []
     walk = np.zeros(2)
     for n, k in enumerate(frames):
+        u_drift, g_drift, u_shear, u_stretch, u_tilt = rg.uniform(-1, 1, 2), rg.standard_normal(2), rg.uniform(-1, 1), rg.uniform(-1, 1), rg.uniform(-1, 1, 2)
         if drift == "independent":
-            d = rng.uniform(-drift_size, drift_size, 2) if n else np.zeros(2)
+            d = drift_size * u_drift if n else np.zeros(2)
         elif drift == "walk":
-            walk = np.clip(walk + (rng.normal(0.0, drift_size / 2, 2) if n else 0.0), -size / 2, size / 2)
+            walk = np.clip(walk + (drift_size / 2 * g_drift if n else 0.0), -size / 2, size / 2)
             d = walk.copy()
-        elif drift is None:
-            d = np.zeros(2)
         else:
-            raise ValueError("drift 应当是 independent、walk 或 None")
+            d = np.zeros(2)
         centre = c0 + d
-        shear = float(rng.uniform(-shear_size, shear_size)) / (size[1] / scale[1]) if shear_size else 0.0       # 沿慢轴每走单位实际长度，x 漂多少
-        stretch = float(rng.uniform(-stretch_size, stretch_size)) / size[1] if stretch_size else 0.0
+        shear = float(shear_size * u_shear) / (size[1] / scale[1])                                   # 沿慢轴每走单位实际长度，x 漂多少（实际长度）
+        stretch = float(stretch_size * u_stretch) / size[1]                                          # 慢轴方向的比例多出多少（名义长度上的位移 / 窗口高度）
         s_k = (scale[0], scale[1] * (1 + stretch))
         U, V = lg.sample_coordinates((ny, nx), (pixel, pixel), centre, angle, s_k, shear, sub)
         T = float(cfg.temperatures[k])
@@ -89,7 +96,11 @@ def lab_scan(sample, cfg, pixel=50e-9, window=(4e-6, 6e-6), scale=(1.5, 1.5), an
         if topography:
             blur = tip_blur * float(np.sqrt(scale[0] * scale[1])) / pixel * sub                 # 针尖的抹开，换成子像素
             if topography == "trench":
-                z = -trench_depth * lg.trench_indicator(U, V, design_true, trench_width).astype(float)
+                inside = (np.abs(V) < lg.outline_half_width(U, design_true)).astype(float)
+                step = (pixel / (sub * s_k[1]), pixel / (sub * s_k[0]))                              # 子像素在实际长度上的间距（行, 列）
+                rounded = gaussian_filter(inside, [corner / step[0], corner / step[1]], mode="nearest") > 0.5 if corner else inside > 0.5
+                dist = distance_transform_edt(~rounded, sampling=step)                              # 到（抹圆以后的）轮廓的距离，轮廓内是 0
+                z = -trench_depth * ((dist > 0) & (dist < trench_width)).astype(float)
             elif topography == "film":
                 z = 50e-9 * (np.abs(V) < lg.outline_half_width(U, design_true)).astype(float)
             else:
@@ -97,7 +108,7 @@ def lab_scan(sample, cfg, pixel=50e-9, window=(4e-6, 6e-6), scale=(1.5, 1.5), an
             z = gaussian_filter(z, blur, mode="nearest").reshape(ny, sub, nx, sub).mean(axis=(1, 3))
             z = z + map_coordinates(rough, [(V[sub // 2::sub, sub // 2::sub] + reach) / h, (U[sub // 2::sub, sub // 2::sub] + reach) / h], order=1, mode="nearest")
             xn, yn = np.meshgrid(np.linspace(-1, 1, nx), np.linspace(-1, 1, ny))
-            z = z + tilt * (rng.uniform(-1, 1) * xn + rng.uniform(-1, 1) * yn) + row_jump * rng.standard_normal((ny, 1)) + height_noise * rng.standard_normal((ny, nx))
+            z = z + tilt * (u_tilt[0] * xn + u_tilt[1] * yn) + row_jump * rng.standard_normal((ny, 1)) + height_noise * rng.standard_normal((ny, nx))
             arrays[f"topography_{n:02d}_{T:.2f}K.npy"] = z
             item["topography"] = f"topography_{n:02d}_{T:.2f}K.npy"
         images.append(item)
@@ -142,7 +153,7 @@ def write_daisy(root, sim, signal="PC2X", topography="Z", first_number=500, samp
         if item.get("topography"):
             daisy.write_asc(sub / f"{stem}-{topography}-fwd.asc", sim["arrays"][item["topography"]], topography, "fwd", z_unit="m", **common)
         daisy.write_parameters(sub / f"{stem}-Parameters.txt", {
-            "Date": common["date"], "Written to": f"C:\\synthetic\\run\\{sub.name}", "Daisy Version": "synthetic", "Use Sensor Position": "off",
+            "Date": common["date"], "Written to": f"C:\\synthetic\\run\\{sub.name}\\{stem}-Parameters.txt", "Daisy Version": "synthetic", "Use Sensor Position": "off",
             "Scan Lines": f"{nx_ny[1]}", "Scan Columns": f"{nx_ny[0]}", "Pixel Size": f"{pixel * 1e9:.6g} nm",
             "Scan Range X": f"{truth['window'][0] * 1e9:.6g} nm", "Scan Range Y": f"{truth['window'][1] * 1e9:.6g} nm",
             "Scan Offset X": "1e+04 nm", "Scan Offset Y": "1e+04 nm", "Scan Rotation": "0 deg", "Sample Time": f"{sample_time * 1e6:.6g} us",

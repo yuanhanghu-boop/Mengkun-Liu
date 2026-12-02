@@ -48,7 +48,9 @@ OUT_FIG = (m6.DATA / "quick") if QUICK else (ROOT / "figures" / "phase4")
 CACHE = m6.DATA / ("quick" if QUICK else "") / "m13_cache"
 RESULTS = OUT_REP / "m13_results.json"
 SEED0, N = (1_290_000, 4) if QUICK else (1_200_000, 40)
-SCAN_SEED0, PARAM_SEED0 = 15_000_000, 15_500_000      # 扫描（漂移、形貌、噪声）和每个样本的参数（比例、转角、沟槽宽度）的随机数
+# 扫描（漂移、形貌、噪声）和每个样本的参数（比例、转角、沟槽宽度）的随机数。几何的结果只由这两组种子决定，与基础样本无关，
+# 所以 --quick 另用一组（15,000,000 和 15,500,000 起的前 4 个在写代码时用过，不再用）
+SCAN_SEED0, PARAM_SEED0 = (15_900_000, 15_950_000) if QUICK else (15_100_000, 15_600_000)
 SCALE_RANGE, ANGLE_RANGE, WIDTH_RANGE = (1.3, 1.7), (-5.0, 5.0), (150e-9, 350e-9)
 DESIGN_ERROR = 0.05                                    # "器件尺寸偏离设计"那一种条件：每个样本的偏差取正态分布，标准差 5%
 MIN_TAPER = 0.5e-6                                     # 共有的区域里窄桥每端至少要有这么长的展宽段
@@ -56,6 +58,7 @@ SHIFT_LIMIT, SHIFT_SHARE, SCALE_LIMIT = 0.2, 0.90, 0.03
 # 条件：名字 → lab_scan 的参数（没写的用基准）。基准：名义像素 50 nm，窗口 4 × 6 μm，各幅图独立漂 ±1 μm，一幅图之内的剪切和伸缩 ±300 nm
 CONDITIONS = {
     "baseline": {},
+    "pixel 25 nm": {"pixel": 25e-9},
     "pixel 100 nm": {"pixel": 100e-9},
     "pixel 200 nm": {"pixel": 200e-9},
     "window 8 x 8 um": {"window": (8e-6, 8e-6)},
@@ -89,8 +92,7 @@ def simulate(i, name):
     kw = {**BASE, **CONDITIONS[name]}
     kw["design_error"] = par["design_error"] if kw.get("design_error") == "random" else 0.0
     sample = {"stack": d["stack"][i], "tc": d["tc"][i]}
-    return labsim.lab_scan(sample, cfg, scale=par["scale"], angle=par["angle"], trench_width=par["trench_width"],
-                           seed=SCAN_SEED0 + 1000 * list(CONDITIONS).index(name) + i, **kw)
+    return labsim.lab_scan(sample, cfg, scale=par["scale"], angle=par["angle"], trench_width=par["trench_width"], seed=SCAN_SEED0 + i, **kw)   # 各种条件同一个种子
 
 
 def _init():
@@ -106,11 +108,15 @@ def _job(job):
     topo = np.array([sim["arrays"][item["topography"]] for item in setup["images"]])
     r = lg.align(topo, (pixel, pixel), setup["device"]["design"], setup["device"]["angle"], min_taper=MIN_TAPER)
     shape, s_true = topo.shape[1:], np.array(truth["scale"])
-    cover = np.array([lg.axis_coverage(shape, (pixel, pixel), c, truth["angle"], s_true) for c in truth["centre_m"]])
+    # 真值里各幅图共有的区域：按各幅图自己的比例（含一幅图之内慢轴的伸缩）算
+    cover = np.array([lg.axis_coverage(shape, (pixel, pixel), c, truth["angle"], (s_true[0], s_true[1] * (1 + e))) for c, e in zip(truth["centre_m"], truth["stretch"])])
     half = _W["cfg"].bridge_length / 2
     taper_true = [float(-cover[:, 0].max() - half), float(cover[:, 1].min() - half)]
     size_y = shape[0] * pixel
+    sy_mean = s_true[1] * (1 + float(np.mean(truth["stretch"])))          # 各幅图实际的慢轴比例的平均（含伸缩）
     return {"i": i, "scale_error": (np.array(r["scale"]) / s_true - 1).tolist(), "scale_sigma": r["scale_sigma"],
+            "scale_sigma_with_tolerance": r["scale_sigma_with_tolerance"], "scale_estimate": r["scale"], "sy_error_against_frame_mean": float(r["scale"][1] / sy_mean - 1),
+            "pixel_actual_m": float(pixel / np.sqrt(s_true[0] * s_true[1])),
             "shift_error_px": np.abs(np.array(r["shifts_px"]) - np.array(truth["shifts_px"])).max(axis=1).tolist(),
             "true_shift_px": np.abs(np.array(truth["shifts_px"])).max(axis=1).tolist(),
             "taper_true_m": taper_true, "taper_m": r["taper_m"], "kinds": r["kinds"], "angle_error_deg": r["angle"] - truth["angle"],
@@ -128,6 +134,11 @@ def summarise(rows):
     frames = [(r, k, e) for r, ok in zip(rows, enough) if ok for k, e in enumerate(r["shift_error_px"]) if k]
     bad = [(r, k) for r, k, e in frames if e > SHIFT_LIMIT]
     reported = [bool(r["kinds"]["taper"] or k in r["kinds"]["unclear"] or k in r["kinds"]["half_window"]) for r, k in bad]
+    by_frame = [bool(k in r["kinds"]["unclear"] or k in r["kinds"]["half_window"]) for r, k in bad]      # 只算这一幅自己的报警
+    est = np.array([r["scale_estimate"] for r in rows])
+    cover = lambda key: [r4(float(np.mean(np.abs(se[:, a]) * est[:, a] <= 2 * np.array([r[key][a] for r in rows])))) for a in (0, 1)]
+    deform_true = np.array([max(r["deformation_true_m"]) > 2 * r["pixel_actual_m"] for r in rows])
+    deform_flag = np.array([r["kinds"]["deformation"] for r in rows])
     flag_t = np.array([r["kinds"]["taper"] for r in rows])
     q = lambda v, p: float(np.percentile(v, p)) if len(v) else None
     err = np.array([e for _, _, e in frames])
@@ -137,7 +148,11 @@ def summarise(rows):
            "shift_share_within_limit": r4(float((err <= SHIFT_LIMIT).mean())) if len(err) else None,
            "shift_error_px_median": r4(q(err, 50)) if len(err) else None, "shift_error_px_p90": r4(q(err, 90)) if len(err) else None,
            "shift_error_px_max": r4(float(err.max())) if len(err) else None,
-           "frames_over_limit": len(bad), "frames_over_limit_reported": int(sum(reported)),
+           "frames_over_limit": len(bad), "frames_over_limit_reported": int(sum(reported)), "frames_over_limit_reported_by_frame_flag": int(sum(by_frame)),
+           "sy_error_against_frame_mean_median": r4(float(np.median(np.abs([r["sy_error_against_frame_mean"] for r in rows])))),
+           "scale_within_2_sigma": cover("scale_sigma"), "scale_within_2_sigma_with_tolerance": cover("scale_sigma_with_tolerance"),
+           "deformation_true": int(deform_true.sum()), "deformation_flag_and_true": int((deform_flag & deform_true).sum()),
+           "deformation_flag_but_not_true": int((deform_flag & ~deform_true).sum()), "deformation_true_but_no_flag": int((~deform_flag & deform_true).sum()),
            "scans_without_enough_taper": int((~enough).sum()), "of_which_flagged": int((flag_t & ~enough).sum()), "taper_flag_but_enough": int((flag_t & enough).sum()),
            "scans_with_unclear_frames": int(sum(bool(r["kinds"]["unclear"]) for r in rows)), "scans_with_half_window_flag": int(sum(bool(r["kinds"]["half_window"]) for r in rows)),
            "scans_with_anisotropy_flag": int(sum(r["kinds"]["anisotropy"] for r in rows)), "scans_with_deformation_flag": int(sum(r["kinds"]["deformation"] for r in rows)),
@@ -222,12 +237,13 @@ def stage_import(log=print):
             rows.append({"i": i, "signal_identical": same, "topography_identical": same_topo, "text_rounding_relative": text_error,
                          "pixel_ok": bool(np.allclose(scan.pixel, (truth["pixel"],) * 2, rtol=1e-9, atol=0)),
                          "temperature_error_K": float(np.abs(scan.temps - np.array(truth["temperatures_K"])).max()),
-                         "scans": len(names), "notes": len(notes), "sample_time_ok": bool(np.isclose(setup["acquisition"][0]["sample_time_s"], 0.02)),
+                         "scans": len(names), "notes": len(notes), "sample_time_ok": bool(all(np.isclose(a["sample_time_s"], 0.02) for a in setup["acquisition"])),
                          "alignment_shift_difference_px": float(np.abs(np.array(r_file["shifts_px"]) - np.array(r_mem["shifts_px"])).max()),
                          "alignment_scale_difference": float(np.abs(np.array(r_file["scale"]) - np.array(r_mem["scale"])).max())})
     out = read_results()
     out["import"] = {"what": "合成的 Daisy 文件夹（labsim.write_daisy）经 scripts/import_daisy.py 导入再读回", "rows": rows,
-                     "passed": bool(all(r["signal_identical"] and r["topography_identical"] and r["pixel_ok"] and r["sample_time_ok"] and r["temperature_error_K"] < 2e-3 for r in rows))}
+                     "passed": bool(all(r["signal_identical"] and r["topography_identical"] and r["pixel_ok"] and r["sample_time_ok"] and r["temperature_error_K"] < 2e-3
+                                        and r["text_rounding_relative"] < 1e-8 for r in rows))}
     write_results(out)
     log(json.dumps(out["import"], ensure_ascii=False)[:600])
 
@@ -301,7 +317,7 @@ def stage_scan414(log=print):
 
 
 # ---------------------------------------------------------------- 表格和图
-NAMES = {"baseline": "基准（50 nm，4 × 6 μm）", "pixel 100 nm": "像素 100 nm", "pixel 200 nm": "像素 200 nm", "window 8 x 8 um": "窗口 8 × 8 μm",
+NAMES = {"baseline": "基准（50 nm，4 × 6 μm）", "pixel 25 nm": "像素 25 nm", "pixel 100 nm": "像素 100 nm", "pixel 200 nm": "像素 200 nm", "window 8 x 8 um": "窗口 8 × 8 μm",
          "drift: random walk": "漂移：随机游走", "drift up to half the window": "漂移到半个窗口（±2 μm）", "no in-frame drift": "一幅图之内没有漂移",
          "device size off by 5%": "器件尺寸偏离设计（标准差 5%）", "raised-film topography (M8 style)": "形貌是凸起的领结（对照）"}
 
@@ -317,22 +333,27 @@ def stage_tables():
         print(f"每种条件 {s['n']} 个样本（种子 {s['seeds'][0]}–{s['seeds'][1]}），每个 7 幅图。比例 sx、sy 各自在 {s['scale_range'][0]}–{s['scale_range'][1]} 里取，"
               f"转角 90° ± 5°，沟槽宽 {s['trench_width_range_nm'][0]:.0f}–{s['trench_width_range_nm'][1]:.0f} nm。\n")
         print("## 表 1 长度的比例：估计值 / 真值 − 1 的绝对值\n")
-        print("| 条件 | sx：中位数 | 90% 分位 | sy：中位数 | 90% 分位 | 带符号的中位数 (sx / sy) | 报\"两个方向的比例不同\"的样本 |\n| --- | --- | --- | --- | --- | --- | --- |")
+        print("sy 的真值是不含一幅图之内伸缩的那个；\"对各幅图的平均\"一列是与各幅图实际的慢轴比例的平均相比。覆盖率：误差不超过两倍不确定度的样本比例（不含 / 含加工的公差）。\n")
+        print("| 条件 | sx：中位数 | 90% 分位 | sy：中位数 | 90% 分位 | sy 对各幅图的平均：中位数 | 带符号的中位数 (sx / sy) | 覆盖率 sx | 覆盖率 sy | 报\"两个方向的比例不同\"的样本 |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")
+        pc = lambda v: "—" if v is None else f"{100 * v:.0f}%"
         for name, c in G["conditions"].items():
             print(f"| {NAMES[name]} | {100 * c['scale_error_median'][0]:.2f}% | {100 * c['scale_error_p90'][0]:.2f}% | {100 * c['scale_error_median'][1]:.2f}% | "
-                  f"{100 * c['scale_error_p90'][1]:.2f}% | {100 * c['scale_error_signed_median'][0]:+.2f}% / {100 * c['scale_error_signed_median'][1]:+.2f}% | {c['scans_with_anisotropy_flag']} / {c['n']} |")
+                  f"{100 * c['scale_error_p90'][1]:.2f}% | {100 * c['sy_error_against_frame_mean_median']:.2f}% | {100 * c['scale_error_signed_median'][0]:+.2f}% / {100 * c['scale_error_signed_median'][1]:+.2f}% | "
+                  f"{pc(c['scale_within_2_sigma'][0])} / {pc(c['scale_within_2_sigma_with_tolerance'][0])} | {pc(c['scale_within_2_sigma'][1])} / {pc(c['scale_within_2_sigma_with_tolerance'][1])} | "
+                  f"{c['scans_with_anisotropy_flag']} / {c['n']} |")
         print("\n## 表 2 各幅图相对第 0 幅的位移（名义像素）\n")
         print("只算真值里\"共有的区域够\"（窄桥每端有 0.5 μm 以上的展宽段）的样本，第 1–6 幅。\n")
-        print("| 条件 | 够的样本 | 帧数 | 误差在 0.2 个像素以内的 | 中位数 | 90% 分位 | 最大 | 超过 0.2 的帧 | 其中被报出的 | 真的位移最大（像素） |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")
+        print("| 条件 | 够的样本 | 帧数 | 误差在 0.2 个像素以内的 | 中位数 | 90% 分位 | 最大 | 超过 0.2 的帧 | 其中被报出的（靠这一幅自己的报警） | 真的位移最大（像素） |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")
         for name, c in G["conditions"].items():
             share = "—" if c["shift_share_within_limit"] is None else f"{100 * c['shift_share_within_limit']:.1f}%"
             print(f"| {NAMES[name]} | {c['scans_with_enough_taper']} / {c['n']} | {c['frames_checked']} | {share} | {f(c['shift_error_px_median'], 3)} | "
-                  f"{f(c['shift_error_px_p90'], 3)} | {f(c['shift_error_px_max'], 2)} | {c['frames_over_limit']} | {c['frames_over_limit_reported']} | {c['true_shift_px_max']:.0f} |")
+                  f"{f(c['shift_error_px_p90'], 3)} | {f(c['shift_error_px_max'], 2)} | {c['frames_over_limit']} | {c['frames_over_limit_reported']}（{c['frames_over_limit_reported_by_frame_flag']}） | {c['true_shift_px_max']:.0f} |")
         print("\n## 表 3 报警\n")
-        print("| 条件 | 共有区域不够的样本 | 其中报出\"展宽段不够\"的 | 够的样本里误报的 | 有\"沟槽不清楚\"的帧的样本 | 报\"位移过半个窗口\"的 | 报\"一幅图之内的变形超过两个像素\"的 |\n| --- | --- | --- | --- | --- | --- | --- |")
+        print("变形的报警：真值里一幅图之内的剪切或伸缩超过两个（实际）像素的样本数；报对的 / 误报的 / 漏报的。\n")
+        print("| 条件 | 共有区域不够的样本 | 其中报出\"展宽段不够\"的 | 够的样本里误报的 | 有\"沟槽不清楚\"的帧的样本 | 报\"位移过半个窗口\"的 | 变形：真的超过的样本 | 报对 / 误报 / 漏报 |\n| --- | --- | --- | --- | --- | --- | --- | --- |")
         for name, c in G["conditions"].items():
             print(f"| {NAMES[name]} | {c['scans_without_enough_taper']} | {c['of_which_flagged']} | {c['taper_flag_but_enough']} | {c['scans_with_unclear_frames']} | "
-                  f"{c['scans_with_half_window_flag']} | {c['scans_with_deformation_flag']} |")
+                  f"{c['scans_with_half_window_flag']} | {c['deformation_true']} | {c['deformation_flag_and_true']} / {c['deformation_flag_but_not_true']} / {c['deformation_true_but_no_flag']} |")
         print("\n## 表 4 别的量（绝对误差的中位数）\n")
         print("| 条件 | 转角 (°) | 沟槽宽度 (nm) | 一幅图之内的剪切 (nm，实际) | 慢轴的伸缩 (nm，实际) | 沟槽的高度差 (nm，中位数；真值 −60) | 各幅图 r² 最小值的中位数 | 每个样本的时间 (s) |\n| --- | --- | --- | --- | --- | --- | --- | --- |")
         for name, c in G["conditions"].items():
@@ -344,8 +365,13 @@ def stage_tables():
         print("| 条 | 内容 | 结果 |\n| --- | --- | --- |")
         print("| 1 | 长度的比例：两个系数误差的中位数都不超过 3% | " + "；".join(f"{NAMES[n]} {yes(v)}" for n, v in a["scale"].items()) + " |")
         print("| 2 | 位移：共有区域够的样本里，90% 以上的帧在 0.2 个像素以内 | " + "；".join(f"{NAMES[n]} {yes(v)}" for n, v in a["shift_share"].items()) + " |")
-        print("| 3 | 其余的帧全部被报出 | " + "；".join(f"{NAMES[n]} {yes(v)}" for n, v in a["shift_rest_reported"].items()) + " |")
-        print("| 4 | 共有区域不够的样本全部被报出（全部九种条件） | " + ("通过" if all(a["insufficient_all_flagged"].values()) else "没通过：" + "、".join(NAMES[n] for n, v in a["insufficient_all_flagged"].items() if not v)) + " |")
+        C = G["conditions"]
+        print("| 3 | 其余的帧全部被报出 | " + "；".join(f"{NAMES[n]} {yes(v)}（{C[n]['frames_over_limit']} 帧" + ("，无从检验" if C[n]["frames_over_limit"] == 0 else "") + "）"
+                                                 for n, v in a["shift_rest_reported"].items()) + " |")
+        n_bad = sum(C[n]["scans_without_enough_taper"] for n in C)
+        empty = [NAMES[n] for n in C if C[n]["scans_without_enough_taper"] == 0]
+        print("| 4 | 共有区域不够的样本全部被报出（全部条件） | " + ("通过" if all(a["insufficient_all_flagged"].values()) else "没通过：" + "、".join(NAMES[n] for n, v in a["insufficient_all_flagged"].items() if not v))
+              + f"（共 {n_bad} 个这样的样本" + (f"；{'、'.join(empty)} 里一个也没有，无从检验" if empty else "") + "） |")
     if "import" in out:
         I = out["import"]
         print("\n## 表 5 导入的往返（合成的 Daisy 文件夹）\n")
@@ -394,7 +420,7 @@ def stage_figure():
         ax.set_ylabel("y, nominal (um)")
         ax.legend(fontsize=8, loc="lower right")
     names = list(G)
-    short = ["baseline", "100 nm", "200 nm", "8x8 um", "walk", "half window", "no in-frame", "size 5%", "raised film"]
+    short = ["baseline", "25 nm", "100 nm", "200 nm", "8x8 um", "walk", "half window", "no in-frame", "size 5%", "raised film"]
     x = np.arange(len(names))
     ax = axes[1][0]
     ax.bar(x - 0.2, [100 * G[n]["scale_error_median"][0] for n in names], 0.4, label="sx (across the bridge), median |error|")
