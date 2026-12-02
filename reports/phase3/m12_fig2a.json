@@ -1,0 +1,74 @@
+{
+ "label": "digitized + SYNTHETIC",
+ "note": "由 scripts/run_m12_fig2a.py 生成。数字化的 Fig. 2(a) 上的定性检验（digitized，不是原始数据）；仿真是 SYNTHETIC。论文图片和二维数组不入库。",
+ "truths": {
+  "what": "仿真的真值（SYNTHETIC）：M9 的两区真值，正向用带沟槽和轮廓外的膜的模型（沟槽 0.25 μm、氧化层 285 nm 是课题组的说法；其余 ASSUMED）。model_error_inside_over_signal：同一个真值用带和不带轮廓外的膜的正向模型各算一遍，轮廓内的差的方均根 / 信号的方均根（D92 说的模型误差）",
+  "settings": {
+   "trench_um": 0.25,
+   "oxide_nm": 285.0,
+   "outer_factor": 1.0,
+   "film": "M6-M8 film",
+   "kappa_ox": 0.1,
+   "defect_length_um": 0.19999999999999998,
+   "absorption_coefficient": 0.5,
+   "tc_shift_K": 0.3
+  },
+  "trench_sheet_ratio": 0.006655,
+  "trench_loss_ratio": 0.3082,
+  "outer_seconds": 0.5903,
+  "model_error_inside_over_signal": 0.1133,
+  "outside_far_mean_nA": [
+   0.04363,
+   0.07945,
+   0.1187,
+   0.1043,
+   0.2439,
+   0.06033,
+   0.00184
+  ],
+  "bridge_peak_nA": [
+   10.0,
+   18.21,
+   27.21,
+   14.11,
+   19.89,
+   3.659,
+   0.1209
+  ],
+  "zone_amplitudes": [
+   [
+    26.82,
+    0.0
+   ],
+   [
+    48.84,
+    0.0
+   ],
+   [
+    72.97,
+    0.0
+   ],
+   [
+    31.09,
+    211.1
+   ],
+   [
+    25.47,
+    796.4
+   ],
+   [
+    0.5581,
+    233.7
+   ],
+   [
+    0.0593,
+    6.858
+   ]
+  ],
+  "positions_um": [
+   -0.4236,
+   0.4145
+  ],
+  "peak_memory_GB": 1.81
+ }
+}
