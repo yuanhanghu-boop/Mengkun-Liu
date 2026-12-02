@@ -10,6 +10,8 @@ U-Net）各给一张 Tc 图和一组检出的缺陷；反卷积另做带吸收�
   python scripts/run_m12.py synth     评估，写 reports/phase3/m12_results.json
   python scripts/run_m12.py tables    把结果排成表格（Markdown，打印到屏幕）
   python scripts/run_m12.py figure    画 figures/phase3/m12_defects.png
+  python scripts/run_m12.py diag      事后的诊断（Markdown，打印到屏幕；看了结果以后加的，不参加验收）：读 data/wp4/m12_cache/ 里的逐样本结果，
+                                      另把"原样"那一份在只估窄桥、不估展宽段的分组下重算一遍（约 3 分钟）
   加 --quick：8 个样本，结果写到 data/wp4/quick/，只为走通流程和量时间（种子另取，不碰正式的样本）。
   加 --resume：每个信噪比算完都存在 data/wp4/m12_cache/ 里；中途断了，加这个选项重跑时已算完的直接读（代码改过就不要用）。
 只用本机 CPU；U-Net 用入库的 models/wp4_unet.pt，不重新训练。默认的权重和入库的 M1–M11 结果都不动。
@@ -18,7 +20,7 @@ import os
 import sys
 
 STAGE = sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].startswith("-") else "synth"
-if STAGE in ("data", "synth"):                        # 按样本并行，每个进程只用一个线程
+if STAGE in ("data", "synth", "diag"):                # 按样本并行，每个进程只用一个线程
     os.environ.setdefault("OMP_NUM_THREADS", "1")
     os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 
@@ -462,6 +464,60 @@ def stage_tables():
             print(f"| {kn} | {qn} | {yes(a['detects'])} | {yes(a['no_false_alarm'])} | {yes(a['not_dead'])} | {yes(a['not_tc'])} | {yes(a['tc_not_worse'])} | {yes(a['all_passed'])} |")
 
 
+def _diag_job(job):
+    """事后的诊断：原样那一份，|j|²，只估窄桥各截面的系数（展宽段固定为 1），带图的 Tc 误差与不带的比。"""
+    d, j, snr = _W["d"], job["j"], job["snr"]
+    bench, cols = _W["bench"], _W["cols"]
+    d1 = {"tc": d["tc"][j][None], "defect_mask": d["defect_mask"][j][None], "defects": np.array(json.dumps([json.loads(str(d["defects"]))[j]]))}
+    truth, info = bench.truth(d1, 0), sample_info(d, j)
+    clean = variants(d, j, bench.mask.shape, _W["X"])
+    S = noisy(clean["base"], snr, j, float(np.abs(clean["base"]).max()))
+    nz = sc.estimate_noise(S, bench.mask, fast_axis=1)
+    dec = _W["decs"]["q2"]
+    curve, maps = sc.stability_curve(dec, S, bench.temps, CUT, nz, np.random.default_rng(RULE_SEED0 + j), region=bench.reg["roi"], n_draws=N_DRAWS, whiten=True, fast_axis=1)
+    k = int(sc.choose_cutoff(CUT, curve, TOL))
+    only_bridge = np.where(_W["groups"] < len(cols), _W["groups"], -1)
+    r = ab.estimate(dec, S, CUT[k], only_bridge, _W["pin"][:len(cols)], rounds=ROUNDS, row_fraction=nz.get("row_fraction") or 0.0, fast_axis=1, sigma=nz["sigma"], max_error=MAX_ERROR)
+    est = bl.fill_missing(bl.peak_temperature(r["w"], bench.temps, bench.mask, floor=0.0), bench.mask)
+    return {"plain": score(maps[k], [], truth, info), "bridge_only": score(est, [], truth, info)}
+
+
+def stage_diag():
+    """事后的诊断（不参加验收）。"""
+    d = dataset()
+    print("# M12 的事后诊断（由 `python scripts/run_m12.py diag` 生成；合成数据 SYNTHETIC）\n")
+    print("看了结果以后做的，只为解释，不参加验收。\n")
+    print("## 1 \"不灵敏\"的一段在吸收图上是什么样子\n")
+    print("系数比参照低多少（各样本的中位数）；按新缺陷的长度分两半看被报出的比例（带最小深度的读法）。\n")
+    print("| 信噪比 | 权重 | 深度：吸收少（真值的中位数） | 不灵敏 | 原样 | 不灵敏被报出：短于 0.25 μm 的 | 不短于 0.25 μm 的 | 规则选的截止长度的中位数 (nm) |\n| --- | --- | --- | --- | --- | --- | --- | --- |")
+    for snr in SNRS:
+        recs = pickle.loads((CACHE / f"synth_snr{snr:g}.pkl").read_bytes())
+        half, coeff = np.array([r["half"] for r in recs]), np.array([r["coeff"] for r in recs])
+        for q, qn in (("q2", "\\|j\\|²"), ("q1", "\\|j\\|")):
+            key = f"deconv_{q}_abs"
+            z = lambda v: np.array([r[v][key]["z"] for r in recs])
+            dp = lambda v: np.array([r[v][key]["depth"] for r in recs])
+            flag = (z("dead") >= Z_LIMIT) & (dp("dead") >= DEPTH_LIMIT)
+            short = half < 0.125e-6
+            cut = np.median([CUT[r["dead"]["deconv_" + q]["cutoff"]] for r in recs]) * 1e9
+            print(f"| {snr:g} | {qn} | {np.median(dp('absorb')):.2f}（{np.median(1 - coeff):.2f}） | {np.median(dp('dead')):.3f} | {np.median(dp('base')):.3f} | "
+                  f"{100 * flag[short].mean():.0f}%（{short.sum()} 个） | {100 * flag[~short].mean():.0f}%（{(~short).sum()} 个） | {cut:.0f} |")
+    print("\n## 2 带吸收图以后评估窗口的 Tc 误差变差，是展宽段逐像素的系数造成的吗（\\|j\\|²，原样）\n")
+    print("| 信噪比 | 展宽段估了的比例（中位数） | 全部分组：带图减不带 (mK)，90% 区间 | 变差超过 5 mK 的样本数 | 只估窄桥：带图减不带 | 变差超过 5 mK 的样本数 |\n| --- | --- | --- | --- | --- | --- |")
+    err = lambda rows: 1e3 * np.array([np.sqrt(r["sq_roi_background"] / r["n_roi_background"]) for r in rows])
+    with Pool(4, initializer=_init) as pool:
+        for snr in SNRS:
+            recs = pickle.loads((CACHE / f"synth_snr{snr:g}.pkl").read_bytes())
+            full, plain = [r["base"]["deconv_q2_abs"] for r in recs], [r["base"]["deconv_q2"] for r in recs]
+            new = pool.map(_diag_job, [{"j": j, "snr": snr} for j in range(len(d["tc"]))], chunksize=2)
+            ci = lambda v: f"{v[1]:+.1f} ({v[2]:+.1f}, {v[3]:+.1f})"
+            a = rmse_pair(full, plain, "sq_roi_background", "n_roi_background")
+            b = rmse_pair([r["bridge_only"] for r in new], [r["plain"] for r in new], "sq_roi_background", "n_roi_background")
+            check = np.abs(err([r["plain"] for r in new]) - err(plain)).max()
+            print(f"| {snr:g} | {100 * np.median([r['taper_estimated'] for r in full]):.0f}% | {ci(a)} | {(err(full) - err(plain) > 5).sum()} | {ci(b)} | "
+                  f"{(err([r['bridge_only'] for r in new]) - err([r['plain'] for r in new]) > 5).sum()} |" + ("" if check < 1e-6 else f" （重算的不带图的误差与缓存的差 {check:.2g} mK）"))
+
+
 def stage_figure():
     out = json.loads((OUT_REP / "m12_results.json").read_text())
     S = out["by_snr"]
@@ -531,6 +587,8 @@ if __name__ == "__main__":
         stage_tables()
     elif STAGE == "figure":
         stage_figure()
+    elif STAGE == "diag":
+        stage_diag()
     else:
         raise SystemExit(f"不认识的阶段：{STAGE}")
     if STAGE in ("data", "synth"):
