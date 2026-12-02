@@ -72,6 +72,7 @@ FAR_PX = 4                                             # 展宽段里离薄膜�
 ROUNDS, MAX_ERROR = 5, 0.1
 Z_LIMIT, DEPTH_LIMIT = 3.0, 0.1
 FALSE_LIMIT, TC_WORSE_LIMIT = 0.05, 1.0                # 验收：误报的比例；带吸收图以后 Tc 误差变差的上限 (mK)
+DETECT_LIMIT = 0.5                                     # 验收：有"吸收少"时至少这么多的样本报出
 CUT = m7.CUT
 TOL = float(m7.SELF["tolerance"])
 N_DRAWS = m7.N_DRAWS
@@ -178,7 +179,8 @@ def score(est, found, truth, info):
 def _init():
     bench = m6.Bench()
     X = np.broadcast_to(np.round(bench.geom.x - bench.xc, 12), bench.mask.shape)
-    groups, pin, cols = ab.bridge_groups(bench.mask, X, distance_transform_edt(bench.mask), bench.cfg.bridge_length / 2, FAR_PX)
+    edge = distance_transform_edt(np.pad(bench.mask, 1))[1:-1, 1:-1]            # 到薄膜边缘的距离（像素）；计算域的边也当边缘
+    groups, pin, cols = ab.bridge_groups(bench.mask, X, edge, bench.cfg.bridge_length / 2, FAR_PX)
     _W.update(d=dataset(), bench=bench, X=X, groups=groups, pin=pin, cols=cols, chosen=json.loads((ROOT / "reports" / "m6_results.json").read_text())["chosen_parameters"],
               decs={"q2": bench.dec, "q1": bl.ThermalDeconvolver(bench.geom, bench.dec.healing, bench.cfg.tip_radius, prior_power=1.0)})
 
@@ -282,9 +284,12 @@ def rmse_pair(rows_a, rows_b, sq, n):
     f = lambda rows, key: np.array([r[key] for r in rows], float)
     sa, na, sb, nb = f(rows_a, sq), f(rows_a, n), f(rows_b, sq), f(rows_b, n)
     idx = boot_indices(len(rows_a))
-    rm = lambda s, m, i=slice(None): np.sqrt(s[i].sum(axis=-1) / np.maximum(m[i].sum(axis=-1), 1))
-    lo, hi = np.percentile(1e3 * (rm(sa, na, idx) - rm(sb, nb, idx)), [5, 95])
-    return [r4(1e3 * rm(sa, na)), r4(1e3 * (rm(sa, na) - rm(sb, nb))), r4(lo), r4(hi)]
+    def rm(s, m, i=slice(None)):
+        with np.errstate(divide="ignore", invalid="ignore"):
+            return np.where(m[i].sum(axis=-1) > 0, np.sqrt(s[i].sum(axis=-1) / m[i].sum(axis=-1)), np.nan)
+    diff = 1e3 * (rm(sa, na, idx) - rm(sb, nb, idx))
+    lo, hi = np.nanpercentile(diff, [5, 95]) if np.isfinite(diff).any() else (np.nan, np.nan)
+    return [r4(1e3 * float(rm(sa, na))), r4(1e3 * float(rm(sa, na) - rm(sb, nb))), r4(lo), r4(hi)]
 
 
 def rate_pair(a, b):
@@ -335,8 +340,10 @@ def summarise(recs):
         coeff = np.array([r["coeff"] for r in recs])
         a = {"z": {v: quartiles(z[v]) for v in VARIANTS}, "flag_rate": {v: r4(flag[v].mean()) for v in VARIANTS},
              "flag_rate_with_depth": {v: r4(flag_d[v].mean()) for v in VARIANTS},
-             "tc_defects_in_bridge": int(np.isfinite(z_tc).sum()), "flag_rate_tc_defects": r4(np.mean(z_tc[np.isfinite(z_tc)] >= Z_LIMIT)) if np.isfinite(z_tc).any() else None,
-             "flag_rate_tc_defects_with_depth": r4(np.mean((z_tc >= Z_LIMIT) & (d_tc >= DEPTH_LIMIT))) if np.isfinite(z_tc).any() else None,
+             "z_not_available": {v: int((~np.isfinite(z[v])).sum()) for v in VARIANTS},
+             "tc_defects_in_bridge": int(len(z_tc)), "tc_defects_z_not_available": int((~np.isfinite(z_tc)).sum()),
+             "flag_rate_tc_defects": r4(np.mean(z_tc >= Z_LIMIT)) if len(z_tc) else None,
+             "flag_rate_tc_defects_with_depth": r4(np.mean((z_tc >= Z_LIMIT) & (d_tc >= DEPTH_LIMIT))) if len(z_tc) else None,
              "recovered_coefficient_minus_true": quartiles([r["a_min"] - c for r, c in zip(rows["absorb"], coeff)]),
              "a_min": {v: quartiles([r["a_min"] for r in rows[v]]) for v in VARIANTS},
              "reference_spread": quartiles([r["spread"] for r in rows["base"]]),
@@ -345,11 +352,10 @@ def summarise(recs):
              "absorb_with_map_minus_plain_near_mK": rmse_pair(rows["absorb"], [r["absorb"]["deconv_" + q] for r in recs], "sq_near", "n_near"),
              "detection_by_coefficient": {f"{lo:.1f}-{hi:.1f}": r4(flag["absorb"][(coeff >= lo) & (coeff < hi)].mean()) if ((coeff >= lo) & (coeff < hi)).any() else None
                                           for lo, hi in ((0.4, 0.5), (0.5, 0.6), (0.6, 0.7), (0.7, 0.8))}}
-        a["passed"] = {"detects": bool(a["z"]["absorb"][0] is not None and a["z"]["absorb"][0] >= Z_LIMIT),
-                       "no_false_alarm": bool(a["flag_rate"]["base"] <= FALSE_LIMIT),
-                       "not_dead": bool(a["flag_rate"]["dead"] <= FALSE_LIMIT),
-                       "not_tc": bool(a["flag_rate_tc_defects"] is not None and a["flag_rate_tc_defects"] <= FALSE_LIMIT),
-                       "tc_not_worse": bool(worse["bridge_core"][3] <= TC_WORSE_LIMIT and worse["roi"][3] <= TC_WORSE_LIMIT)}
+        tc_ok = bool(worse["bridge_core"][3] <= TC_WORSE_LIMIT and worse["roi"][3] <= TC_WORSE_LIMIT)
+        for name, fr, ft in (("passed", a["flag_rate"], a["flag_rate_tc_defects"]), ("passed_with_depth", a["flag_rate_with_depth"], a["flag_rate_tc_defects_with_depth"])):
+            a[name] = {"detects": bool(fr["absorb"] >= DETECT_LIMIT), "no_false_alarm": bool(fr["base"] <= FALSE_LIMIT), "not_dead": bool(fr["dead"] <= FALSE_LIMIT),
+                       "not_tc": bool(ft is not None and ft <= FALSE_LIMIT), "tc_not_worse": tc_ok}
         out["absorption"][q] = a
     out["noise_sigma_ratio_median"] = r4(np.median([r["base"]["noise_sigma_ratio"] for r in recs]))
     out["cutoff_counts"] = {q: np.bincount([r["base"]["deconv_" + q]["cutoff"] for r in recs], minlength=len(CUT)).tolist() for q in ("q2", "q1")}
@@ -360,8 +366,9 @@ def stage_synth():
     d = dataset()
     t0 = time.time()
     by_snr = {f"{snr:g}": summarise(run(d, snr)) for snr in SNRS}
-    acc = {q: {k: bool(all(by_snr[s]["absorption"][q]["passed"][k] for s in by_snr)) for k in ("detects", "no_false_alarm", "not_dead", "not_tc", "tc_not_worse")}
-           for q in ("q2", "q1")}
+    keys = ("detects", "no_false_alarm", "not_dead", "not_tc", "tc_not_worse")
+    acc = {q: {k: bool(all(by_snr[s]["absorption"][q]["passed"][k] for s in by_snr)) for k in keys} for q in ("q2", "q1")}
+    acc_d = {q: {k: bool(all(by_snr[s]["absorption"][q]["passed_with_depth"][k] for s in by_snr)) for k in keys} for q in ("q2", "q1")}
     out = {"note": "合成数据（SYNTHETIC）。新缺陷的大小、位置和系数是 ASSUMED。每个基础样本三份（base 原样、absorb 吸收少、dead 不灵敏），同一份噪声。"
                    "误差是背景 Tc 的方均根误差 (mK)。*_minus_base 是与原样那一份配对的差：[这一份的数值, 差, 90% 区间下端, 上端]；"
                    "false_near_vs_base 是 [这一份的比例, 原样的比例, 差, 下端, 上端]；z、a_min 等是各样本的 [中位数, 25%, 75%]",
@@ -369,10 +376,12 @@ def stage_synth():
                         "half_length_um": [r4(x * 1e6) for x in HALF_RANGE], "coefficient": list(COEFF_RANGE), "near_nm": r4(NEAR * 1e9),
                         "rounds": ROUNDS, "max_error": MAX_ERROR, "z_limit": Z_LIMIT, "depth_limit": DEPTH_LIMIT, "false_limit": FALSE_LIMIT,
                         "tc_worse_limit_mK": TC_WORSE_LIMIT, "cutoffs_nm": [r4(c * 1e9) for c in CUT], "seconds": r4(time.time() - t0)},
-           "by_snr": by_snr, "absorption_acceptance": {q: {**acc[q], "all_passed": bool(all(acc[q].values()))} for q in acc}}
+           "by_snr": by_snr, "absorption_acceptance": {q: {**acc[q], "all_passed": bool(all(acc[q].values()))} for q in acc},
+           "absorption_acceptance_with_depth": {q: {**acc_d[q], "all_passed": bool(all(acc_d[q].values()))} for q in acc_d}}
     OUT_REP.mkdir(parents=True, exist_ok=True)
     (OUT_REP / "m12_results.json").write_text(m7.dump(out) + "\n", encoding="utf-8")
-    print("吸收图的验收：", out["absorption_acceptance"])
+    print("吸收图的验收（只看 z）：", out["absorption_acceptance"])
+    print("吸收图的验收（带最小深度）：", out["absorption_acceptance_with_depth"])
 
 
 # ---------------------------------------------------------------- 表格和图
@@ -384,7 +393,8 @@ VNAMES = {"base": "原样", "absorb": "吸收少", "dead": "不灵敏"}
 def stage_tables():
     out = json.loads((OUT_REP / "m12_results.json").read_text())
     S = out["by_snr"]
-    ci = lambda v: f"{v[1]:+.1f} ({v[2]:+.1f}, {v[3]:+.1f})"
+    num = lambda x, spec: "—" if x is None else format(x, spec)
+    ci = lambda v: f"{num(v[1], '+.1f')} ({num(v[2], '+.1f')}, {num(v[3], '+.1f')})"
     pct = lambda x: "—" if x is None else f"{100 * x:.0f}%"
     print("# M12 的表格：两类新缺陷和吸收图（由 `python scripts/run_m12.py tables` 生成；合成数据 SYNTHETIC）\n")
     print(f"{out['settings']['n_base']} 个基础样本，每个三份（原样、吸收少、不灵敏），同一份噪声。新缺陷的大小、位置和系数是 ASSUMED。\n")
@@ -402,7 +412,7 @@ def stage_tables():
     for m in METHODS:
         for s in S:
             e = S[s]["methods"][m]
-            g = lambda v: "{:+.0f} ({:+.0f} – {:+.0f})".format(*e[v]["segment_bias_minus_base_mK"])
+            g = lambda v: "{} ({} – {})".format(*(num(x, "+.0f") for x in e[v]["segment_bias_minus_base_mK"]))
             print(f"| {NAMES[m]} | {s} | {g('absorb')} | {g('dead')} |")
     print("\n## 表 3 背景的 Tc 误差，与\"原样\"配对的差 (mK)，括号里是 90% 区间\n")
     print("远处：沿桥离新缺陷中心\"半长 + 0.86 μm\"以外（评估窗口 / 展宽段）。附近：这个范围以内、不含缺陷那一段。\n")
@@ -413,13 +423,13 @@ def stage_tables():
             for v in ("absorb", "dead"):
                 b = e["base"]["tc_rmse_mK"]
                 print(f"| {NAMES[m]} | {s} | {VNAMES[v]} | {ci(e[v]['far_background_minus_base_mK']['roi'])} | {ci(e[v]['far_background_minus_base_mK']['taper'])} | "
-                      f"{ci(e[v]['near_minus_base_mK'])} | {b['roi']:.1f} / {b['bridge_core']:.1f} |")
+                      f"{ci(e[v]['near_minus_base_mK'])} | {num(b['roi'], '.1f')} / {num(b['bridge_core'], '.1f')} |")
     print("\n## 表 4 真的 Tc 缺陷的检出（精确率 / 召回率），三份各自的\n")
     print("| 方法 | 信噪比 | 原样 | 吸收少 | 不灵敏 |\n| --- | --- | --- | --- | --- |")
     for m in METHODS:
         for s in S:
             e = S[s]["methods"][m]
-            h = lambda v: f"{e[v]['precision']:.2f} / {e[v]['recall']:.2f}" if e[v]["precision"] is not None else f"— / {e[v]['recall']}"
+            h = lambda v: f"{num(e[v]['precision'], '.2f')} / {num(e[v]['recall'], '.2f')}"
             print(f"| {NAMES[m]} | {s} | {h('base')} | {h('absorb')} | {h('dead')} |")
     print("\n## 表 5 吸收图：判据的量 z（各样本的中位数，25%–75%）和报出的比例\n")
     print("z ≥ 3 算报出。\"带深度\"是另报的判据：z ≥ 3 而且系数比参照低 0.1 以上。\n")
@@ -430,7 +440,7 @@ def stage_tables():
             a = S[s]["absorption"][q]
             fd = a["flag_rate_with_depth"]
             print(f"| {qn} | {s} | {zq(a['z']['absorb'])} | {zq(a['z']['base'])} | {zq(a['z']['dead'])} | {pct(a['flag_rate']['absorb'])} | {pct(a['flag_rate']['base'])} | "
-                  f"{pct(a['flag_rate']['dead'])} | {pct(a['flag_rate_tc_defects'])}（{a['tc_defects_in_bridge']} 个） | "
+                  f"{pct(a['flag_rate']['dead'])} | {pct(a['flag_rate_tc_defects'])}（{a['tc_defects_in_bridge']} 个，{a['tc_defects_z_not_available']} 个算不出 z） | "
                   f"{pct(fd['absorb'])} / {pct(fd['base'])} / {pct(fd['dead'])} / {pct(a['flag_rate_tc_defects_with_depth'])} |")
     print("\n## 表 6 吸收图：系数还原得怎样，带吸收图以后 Tc 误差变了多少\n")
     print("| 权重 | 信噪比 | 还原的系数减真值 | 参照截面的稳健标准差 | 轮数 | 展宽段估了的比例 | 原样：带图减不带，窄桥内部 (mK) | 评估窗口 | 吸收少：带图减不带，缺陷附近 | 按系数分的报出比例 0.4–0.5 / 0.5–0.6 / 0.6–0.7 / 0.7–0.8 |")
@@ -438,16 +448,18 @@ def stage_tables():
     for q, qn in (("q2", "\\|j\\|²"), ("q1", "\\|j\\|")):
         for s in S:
             a = S[s]["absorption"][q]
-            m3 = lambda v: "—" if v[0] is None else f"{v[0]:+.2f} ({v[1]:+.2f} – {v[2]:+.2f})"
+            m3 = lambda v: f"{num(v[0], '+.2f')} ({num(v[1], '+.2f')} – {num(v[2], '+.2f')})"
             w = a["base_with_map_minus_plain_mK"]
-            print(f"| {qn} | {s} | {m3(a['recovered_coefficient_minus_true'])} | {a['reference_spread'][0]:.3f} | {a['rounds'][0]:.0f} | {pct(a['taper_estimated_fraction'][0])} | "
+            print(f"| {qn} | {s} | {m3(a['recovered_coefficient_minus_true'])} | {num(a['reference_spread'][0], '.4f')} | {num(a['rounds'][0], '.0f')} | {pct(a['taper_estimated_fraction'][0])} | "
                   f"{ci(w['bridge_core'])} | {ci(w['roi'])} | {ci(a['absorb_with_map_minus_plain_near_mK'])} | " + " / ".join(pct(x) for x in a["detection_by_coefficient"].values()) + " |")
     print("\n## 吸收图的验收（设计稿的四条，各信噪比都要满足）\n")
-    print("| 权重 | 吸收少能报出（z 的中位数 ≥ 3） | 原样不误报（≤ 5%） | 不灵敏不被认成吸收（≤ 5%） | Tc 缺陷不被认成吸收（≤ 5%） | Tc 误差不变差（≤ 1 mK） | 全部 |\n| --- | --- | --- | --- | --- | --- | --- |")
+    print("两种读法都是跑之前定的：\"只看 z\"是设计稿的字面读法；\"带最小深度\"另要求系数比参照低 0.1 以上。\n")
+    print("| 读法 | 权重 | 吸收少能报出（≥ 50% 的样本） | 原样不误报（≤ 5%） | 不灵敏不被认成吸收（≤ 5%） | Tc 缺陷不被认成吸收（≤ 5%） | Tc 误差不变差（≤ 1 mK） | 全部 |\n| --- | --- | --- | --- | --- | --- | --- | --- |")
     yes = lambda b: "通过" if b else "没通过"
-    for q, qn in (("q2", "\\|j\\|²"), ("q1", "\\|j\\|")):
-        a = out["absorption_acceptance"][q]
-        print(f"| {qn} | {yes(a['detects'])} | {yes(a['no_false_alarm'])} | {yes(a['not_dead'])} | {yes(a['not_tc'])} | {yes(a['tc_not_worse'])} | {yes(a['all_passed'])} |")
+    for key, kn in (("absorption_acceptance", "只看 z"), ("absorption_acceptance_with_depth", "带最小深度")):
+        for q, qn in (("q2", "\\|j\\|²"), ("q1", "\\|j\\|")):
+            a = out[key][q]
+            print(f"| {kn} | {qn} | {yes(a['detects'])} | {yes(a['no_false_alarm'])} | {yes(a['not_dead'])} | {yes(a['not_tc'])} | {yes(a['tc_not_worse'])} | {yes(a['all_passed'])} |")
 
 
 def stage_figure():
@@ -495,7 +507,8 @@ def stage_figure():
     for q, style in (("q2", "-"), ("q1", "--")):
         for key, v, c in (("flag_rate", "absorb", "#2ca02c"), ("flag_rate", "base", "#444444"), ("flag_rate", "dead", "#ff7f0e")):
             ax.plot(x, [100 * S[s]["absorption"][q][key][v] for s in snrs], color=c, ls=style, marker="o", ms=4)
-        ax.plot(x, [100 * (S[s]["absorption"][q]["flag_rate_tc_defects"] or 0) for s in snrs], color="#9467bd", ls=style, marker="s", ms=4,
+        tcr = [S[s]["absorption"][q]["flag_rate_tc_defects"] for s in snrs]
+        ax.plot(x, [np.nan if v is None else 100 * v for v in tcr], color="#9467bd", ls=style, marker="s", ms=4,
                 label=f"true Tc defects, {'|j|^2' if q == 'q2' else '|j|'}")
     ax.axhline(100 * FALSE_LIMIT, color="k", lw=0.8, ls=":")
     ax.set_xticks(x, [f"SNR {s}" for s in snrs])

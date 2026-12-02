@@ -9,7 +9,8 @@ a 与单元灵敏度 w̃ 的区别：w̃ 随温度变，被热扩散抹宽（热
 做法：交替求解。给定 a，把数据换成 S/a、权重换成 a²（‖S − a·K·u‖² = Σ a²·(S/a − K·u)²），
 就是原来的加权反卷积；给定 w̃（即不含 a 的预测 P_k = K·M̃⁻¹·w̃_k），每个系数是各温度上的最小二乘
   a_g = Σ S·P / Σ P²（对组 g 里的像素和全部温度求和）。
-逐行偏移的白化照原样用在 S/a 上：a 偏离 1 的像素不多，这是近似。
+逐行偏移的白化照原样用在 S/a 上：a 偏离 1 的像素不多，这是近似。更新系数的那一步是不加权的最小二乘，没有白化；
+系数的统计误差按每个像素的方差 σ²·(1 + ρ²) 算（ρ 是逐行偏移与白噪声的标准差之比），不计同一行的像素之间的相关。
 
 a 和 w̃ 之间有一个整体的比例定不下来（a 乘 c、w̃ 除以 c，信号不变），所以把一部分组（窄桥）的中位数钉为 1。
 比热化长度还平缓的 a 的变化同样分不出来：交替求解从 a = 1 出发，只把反卷积拟合不了的那一部分给 a。
@@ -28,11 +29,12 @@ def estimate(dec, stack, cutoff, groups, pin, rounds=5, row_fraction=0.0, fast_a
     stack：(N, ny, nx) 的数据（数据网格）。groups：(ny, nx) 的整数图，≥ 0 的像素参加估计，标号相同的像素共用一个系数，
     −1 的像素 a 固定为 1。pin：长度等于组数的布尔数组，这些组的系数的中位数钉为 1。
     weights：逐像素的权重，(ny, nx) 或 (N, ny, nx)，0 表示没有数据。sigma：白噪声的标准差；给了以后，
-    系数的统计误差 σ/√(Σ P²) 超过 max_error 的组不估（a 留在 1）。limits：系数的上下限。最多 rounds 轮，
+    系数的统计误差 σ·√(1 + ρ²)/√(Σ P²) 超过 max_error 的组不估（a 留在 1）。limits：系数的上下限。最多 rounds 轮，
     一轮里系数的最大变化小于 tol 就停。
 
     返回字典：a（系数图）、coeff（各组的系数，没估的是 1）、estimated（各组有没有估）、error（各组系数的统计误差，
-    没给 sigma 时是相对值 1/√(Σ P²)）、w（与最后的 a 相配的单元灵敏度）、model（不含 a 的预测 P）、rounds、change。
+    没给 sigma 时是相对值 1/√(Σ P²)）、w（与最后的 a 相配的单元灵敏度）、model（不含 a 的预测 P）、
+    w_plain（第一轮、a = 1 时的单元灵敏度，就是不带吸收图的反卷积）、rounds、change。
     """
     stack = np.asarray(stack, float)
     groups = np.asarray(groups)
@@ -41,23 +43,26 @@ def estimate(dec, stack, cutoff, groups, pin, rounds=5, row_fraction=0.0, fast_a
     if n_groups == 0:                                                   # 没有要估的：就是原来的反卷积
         w = plain(stack, weights)
         return {"a": np.ones(groups.shape), "coeff": np.ones(0), "estimated": np.zeros(0, bool), "error": np.zeros(0), "w": w,
-                "model": dec.blur(w), "rounds": 0, "change": 0.0}
+                "model": dec.blur(w), "w_plain": w, "rounds": 0, "change": 0.0}
     pin = np.asarray(pin, bool)
     sel = groups >= 0
     gid = groups[sel]
     om = np.ones(stack.shape) if weights is None else np.broadcast_to(np.asarray(weights, float), stack.shape)
     coeff = np.ones(n_groups)
     a = np.ones(groups.shape)
-    change, used = np.inf, 0
+    change, used, w_plain = np.inf, 0, None
+    scale = 1.0 if sigma is None else float(sigma) * np.sqrt(1.0 + float(row_fraction) ** 2)
     for used in range(1, rounds + 1):
         w = plain(stack / a, a**2 if weights is None else np.asarray(weights, float) * a**2)
+        if w_plain is None:
+            w_plain = w
         P = dec.blur(w)
         ok = np.isfinite(P) & np.isfinite(stack) & (om > 0)
         Pz, Sz = np.where(ok, P, 0.0), np.where(ok, stack, 0.0)
         num = np.bincount(gid, (Sz * Pz * om)[:, sel].sum(axis=0), minlength=n_groups)
         den = np.bincount(gid, (Pz * Pz * om)[:, sel].sum(axis=0), minlength=n_groups)
         with np.errstate(divide="ignore", invalid="ignore"):
-            error = (1.0 if sigma is None else float(sigma)) / np.sqrt(den)
+            error = scale / np.sqrt(den)
             new = np.where(den > 0, num / den, 1.0)
         estimated = den > 0 if sigma is None else (den > 0) & (error <= max_error)
         new = np.where(estimated, new, 1.0)
@@ -70,7 +75,7 @@ def estimate(dec, stack, cutoff, groups, pin, rounds=5, row_fraction=0.0, fast_a
         if change < tol:
             break
     w = plain(stack / a, a**2 if weights is None else np.asarray(weights, float) * a**2)
-    return {"a": a, "coeff": coeff, "estimated": estimated, "error": error, "w": w, "model": dec.blur(w), "rounds": used, "change": change}
+    return {"a": a, "coeff": coeff, "estimated": estimated, "error": error, "w": w, "model": dec.blur(w), "w_plain": w_plain, "rounds": used, "change": change}
 
 
 def dip_score(coeff, at, reference):
