@@ -18,6 +18,7 @@
 | M10 沟槽和轮廓外的膜能解释多少（第三阶段，设计见 `docs/phase3_plan.md`） | 见 `reports/wp1_trench.md`（模型参数全部 ASSUMED；与数字化的论文图比，只作定性判断） |
 | M11 正则化的权重（第三阶段） | 见 `reports/wp4_regulariser.md`（合成数据；没有候选通过全部验收，默认的权重仍是 \|j\|²；第三阶段的结果都在 `reports/phase3/`、`figures/phase3/`） |
 | M12 两类新缺陷、吸收图、在 Fig. 2(a) 上重看（第三阶段） | 见 `reports/wp4_fig2a_recheck.md` 和阶段总结 `reports/phase3_summary.md`（合成数据和数字化的论文图，只作定性判断；吸收图没有通过验收，不采用，只能显式调用；Fig. 2(a) 上事先定的两类判断在仿真上读不对，没有给） |
+| M13 把实验室的文件读进来并摆正（第四阶段，设计见 `docs/phase4_plan.md`） | 见 `reports/wp4_lab_import.md`（合成数据；导入脚本另用 Henry 上传的一幅原始扫描对过读入；第四阶段的结果都在 `reports/phase4/`、`figures/phase4/`） |
 
 M1 的材料参数和 R(T) 都是 `ASSUMED`。M2 改用论文图数字化的 R(T) 和器件轮廓（`data/digitized/`，不是原始数据），热学参数仍是 `ASSUMED`。结果只能看趋势，不能当作定量预测。出处见 `docs/assumptions.md`，文献清单见 `docs/references.md`。WP3 的数字用的是占位的针尖模型，并以论文的红外实验为锚点，不确定度是量级的。2026-11-21 按 Henry 的决定改了三处参数并重跑（`docs/decisions.md` D82）：Fig. 2 器件的窄桥长 1.2 → 1.30 μm（M2–M8）；整片膜用桥区台阶校准的方块电阻 1.29 Ω，不再用拟合出的 0.26 Ω（它在文献范围之外）；M2–M5 的薄膜到衬底传热系数取文献经验值的上限 1×10⁵ W/(m²·K)。改动前的版本在提交 `2290549`。M5 的电路寄生参数（回路电感、引线电感和电阻）都是 `ASSUMED` 的量级；台架分析脚本附带的演示用的是模型生成的数据，不是测量结果。M6 的反演全部在 WP1 模型生成的合成数据上评估，随机 Tc 图和噪声的分布都是 `ASSUMED`，指标不能当作真实数据上的预期。
 
@@ -221,6 +222,16 @@ python scripts/run_m12.py diag > reports/phase3/m12_diag.md
 python scripts/run_m12.py diag_variants >> reports/phase3/m12_diag.md
 python scripts/run_m12_fig2a.py converge | sed -n '/^## 4/,$p' >> reports/phase3/m12_diag.md
 python scripts/run_m12.py diag_converge >> reports/phase3/m12_diag.md
+```
+
+M13：把实验室（Daisy）导出的文件夹变成分析用的数据文件夹，并用形貌定器件的位置和长度的比例；验收在合成数据上（`geometry` 约 1.5–2 小时，`--quick` 约 10 分钟）：
+
+```bash
+python scripts/import_daisy.py 实验室的文件夹 输出的文件夹 --config import.yaml --align
+python scripts/run_m13.py geometry
+python scripts/run_m13.py import
+python scripts/run_m13.py tables > reports/phase4/m13_tables.md
+python scripts/run_m13.py figure
 ```
 
 分析 PTC 台架数据（步骤和数据格式见 `reports/wp2_bench_test_plan.md`）。`--demo` 用模型生成的数据走一遍流程，不留文件；加 `--keep 目录` 把示例文件、图和结果留下来看格式：

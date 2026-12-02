@@ -250,6 +250,7 @@ def align(topo, pixel, design, angle, valid=None, scale=None, width=2.5e-7, min_
                     与形式误差取大；后一个另按 FABRICATION_TOLERANCE 加上加工的公差）
       angle、width、amplitude   转角（度）、沟槽宽度 (m)、沟槽的高度差 (m，负的是凹)
       frames        每幅图的 r2、噪声、剪切和伸缩换算成整幅图上的位移 (m)、窄桥中心是否在图里、是否"好"
+      usable        至少有一幅"好"图（一幅也没有时比例和位置都不可信，apply 会拒绝）
       taper_m       各幅图共有的区域里，窄桥两端各有多长的展宽段（实际长度；负的表示窄桥的那一端不在共有区域里）
       flags         报警（中文的句子）；kinds 是同样的报警按种类记（哪几幅不清楚、哪几幅位移过半个窗口、展宽段不够、
                     两个方向的比例不同、一幅图之内的变形超过两个像素）；notes 说明
@@ -315,7 +316,7 @@ def align(topo, pixel, design, angle, valid=None, scale=None, width=2.5e-7, min_
     tol = FABRICATION_TOLERANCE
     return {"centre_m": centre.tolist(), "shifts_px": shifts.tolist(), "scale": s.tolist(), "scale_sigma": np.asarray(s_sigma, float).tolist(),
             "scale_sigma_with_tolerance": (np.hypot(np.asarray(s_sigma, float), tol * s)).tolist(), "scale_given": given,
-            "angle": a_deg, "width": w, "blur": blur, "amplitude": amp, "frames": frames, "taper_m": taper, "flags": flags, "kinds": kinds, "notes": notes,
+            "angle": a_deg, "width": w, "blur": blur, "amplitude": amp, "usable": bool(good.any()), "frames": frames, "taper_m": taper, "flags": flags, "kinds": kinds, "notes": notes,
             "first_pass": [{k: f[k] for k in ("centre", "scale", "angle", "width", "shear", "r2", "at_bound")} for f in first]}
 
 
@@ -325,6 +326,9 @@ def apply(scan, result, isotropic=True):
 
     现在的分析要求像素是正方形的，所以两个方向的比例取几何平均（isotropic=True）；相差多少记在 meta 里。
     """
+    if not result.get("usable", True):
+        raise ValueError("没有一幅图的形貌上认得出沟槽（或者拟合都停在了参数的界限上）：器件的位置和长度的比例定不出来，不能据此分析。"
+                         "请核对形貌的通道、设计尺寸和转角，或者由课题组给校准系数和各幅图的位移")
     s = np.array(result["scale"], float)
     if not isotropic:
         raise NotImplementedError("两个方向用不同的比例要改取样的算子，这一版没有做")

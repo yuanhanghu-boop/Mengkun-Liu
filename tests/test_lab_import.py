@@ -207,6 +207,8 @@ def test_apply_gives_square_pixels_and_shifts(sim, tmp_path):
     assert np.allclose(new.device["centre"], np.array(r["centre_m"][0]) / mean) and new.device["angle"] == r["angle"]
     assert abs(new.meta["alignment"]["anisotropy"] - (r["scale"][0] / r["scale"][1] - 1)) < 1e-12
     ms.prepare(new, shifts=shifts)                                                # 现有的准备步骤接得上（位移由调用者给）
+    with pytest.raises(ValueError, match="认得出沟槽"):                            # 一幅好图也没有时不让往下用
+        lg.apply(scan, {**r, "usable": False})
 
 
 def test_alignment_puts_the_mask_on_the_film_end_to_end(tmp_path):
