@@ -12,6 +12,8 @@ U-Net）各给一张 Tc 图和一组检出的缺陷；反卷积另做带吸收�
   python scripts/run_m12.py figure    画 figures/phase3/m12_defects.png
   python scripts/run_m12.py diag      事后的诊断（Markdown，打印到屏幕；看了结果以后加的，不参加验收）：读 data/wp4/m12_cache/ 里的逐样本结果，
                                       另把"原样"那一份在只估窄桥、不估展宽段的分组下重算一遍（约 3 分钟）
+  python scripts/run_m12.py diag_variants   事后的诊断，接在 diag 的输出后面：信噪比 30、100 下带新缺陷的两份、两种权重，
+                                      只估窄桥的分组与全部分组比（截止长度用缓存里正式那一遍选的）
   加 --quick：8 个样本，结果写到 data/wp4/quick/，只为走通流程和量时间（种子另取，不碰正式的样本）。
   加 --resume：每个信噪比算完都存在 data/wp4/m12_cache/ 里；中途断了，加这个选项重跑时已算完的直接读（代码改过就不要用）。
 只用本机 CPU；U-Net 用入库的 models/wp4_unet.pt，不重新训练。默认的权重和入库的 M1–M11 结果都不动。
@@ -20,7 +22,7 @@ import os
 import sys
 
 STAGE = sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].startswith("-") else "synth"
-if STAGE in ("data", "synth", "diag"):                # 按样本并行，每个进程只用一个线程
+if STAGE in ("data", "synth", "diag", "diag_variants"):                # 按样本并行，每个进程只用一个线程
     os.environ.setdefault("OMP_NUM_THREADS", "1")
     os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 
@@ -482,6 +484,42 @@ def _diag_job(job):
     return {"plain": score(maps[k], [], truth, info), "bridge_only": score(est, [], truth, info)}
 
 
+def _diag_variant_job(job):
+    """事后的诊断：带新缺陷的一份，只估窄桥各截面的系数（展宽段固定为 1）；截止长度用正式那一遍规则选的。"""
+    d, j, snr = _W["d"], job["j"], job["snr"]
+    bench, cols = _W["bench"], _W["cols"]
+    d1 = {"tc": d["tc"][j][None], "defect_mask": d["defect_mask"][j][None], "defects": np.array(json.dumps([json.loads(str(d["defects"]))[j]]))}
+    truth, info = bench.truth(d1, 0), sample_info(d, j)
+    clean = variants(d, j, bench.mask.shape, _W["X"])
+    S = noisy(clean[job["v"]], snr, j, float(np.abs(clean["base"]).max()))
+    nz = sc.estimate_noise(S, bench.mask, fast_axis=1)
+    only_bridge = np.where(_W["groups"] < len(cols), _W["groups"], -1)
+    r = ab.estimate(_W["decs"][job["q"]], S, CUT[job["k"]], only_bridge, _W["pin"][:len(cols)], rounds=ROUNDS, row_fraction=nz.get("row_fraction") or 0.0, fast_axis=1,
+                    sigma=nz["sigma"], max_error=MAX_ERROR)
+    est = bl.fill_missing(bl.peak_temperature(r["w"], bench.temps, bench.mask, floor=0.0), bench.mask)
+    return score(est, [], truth, info)
+
+
+def stage_diag_variants():
+    """事后的诊断（不参加验收）：带新缺陷的两份上，带吸收图以后远处的 Tc 误差变差，是展宽段逐像素的系数造成的吗。"""
+    d = dataset()
+    print("\n## 3 带新缺陷的两份：带吸收图以后远处（评估窗口）的 Tc 误差，全部分组与只估窄桥的比较\n")
+    print("由 `python scripts/run_m12.py diag_variants` 生成。每一格是同一份数据上\"带图减不带\"的配对差 (mK) 和 90% 区间，后面是变差超过 5 mK 的样本数。\n")
+    print("| 信噪比 | 权重 | 份 | 展宽段估了的比例（中位数） | 全部分组 | 变差超过 5 mK | 只估窄桥 | 变差超过 5 mK |\n| --- | --- | --- | --- | --- | --- | --- | --- |")
+    err = lambda rows: 1e3 * np.array([np.sqrt(r["sq_far_roi"] / r["n_far_roi"]) if r["n_far_roi"] else np.nan for r in rows])
+    ci = lambda v: f"{v[1]:+.1f} ({v[2]:+.1f}, {v[3]:+.1f})"
+    count = lambda a, b: int(np.nansum(err(a) - err(b) > 5))
+    with Pool(4, initializer=_init) as pool:
+        for snr in SNRS[1:]:
+            recs = pickle.loads((CACHE / f"synth_snr{snr:g}.pkl").read_bytes())
+            for q, qn in (("q2", "\\|j\\|²"), ("q1", "\\|j\\|")):
+                for v in ("absorb", "dead"):
+                    plain, full = [r[v]["deconv_" + q] for r in recs], [r[v][f"deconv_{q}_abs"] for r in recs]
+                    new = pool.map(_diag_variant_job, [{"j": r["j"], "snr": snr, "v": v, "q": q, "k": r[v]["deconv_" + q]["cutoff"]} for r in recs], chunksize=2)
+                    print(f"| {snr:g} | {qn} | {VNAMES[v]} | {100 * np.median([r['taper_estimated'] for r in full]):.0f}% | {ci(rmse_pair(full, plain, 'sq_far_roi', 'n_far_roi'))} | "
+                          f"{count(full, plain)} | {ci(rmse_pair(new, plain, 'sq_far_roi', 'n_far_roi'))} | {count(new, plain)} |", flush=True)
+
+
 def stage_diag():
     """事后的诊断（不参加验收）。"""
     d = dataset()
@@ -589,6 +627,8 @@ if __name__ == "__main__":
         stage_figure()
     elif STAGE == "diag":
         stage_diag()
+    elif STAGE == "diag_variants":
+        stage_diag_variants()
     else:
         raise SystemExit(f"不认识的阶段：{STAGE}")
     if STAGE in ("data", "synth"):
