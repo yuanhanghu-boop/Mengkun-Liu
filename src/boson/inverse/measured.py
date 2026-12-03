@@ -731,6 +731,7 @@ class SampledDeconvolver:
         q = quantum / self.r
         self.shifts = np.round(np.atleast_2d(np.asarray(shifts, float)) / q) * q            # 数据像素
         self._ops, self._solvers, self._cache = {}, OrderedDict(), int(cache)
+        self.phi = 0.0                                                  # 噪声沿快轴相邻像素的相关系数（M14，显式的选项）；0 是原来的做法
 
     def operator(self, k):
         """第 k 幅图的 (位移的键, A_k·K（用到的数据像素 × 薄膜单元）, 用到的数据像素)。用到的像素：盖住至少一点薄膜的。"""
@@ -743,7 +744,55 @@ class SampledDeconvolver:
             self._ops[key] = ((A[used] @ self.Kfull).tocsr(), used.reshape(ny, nx))
         return (key, *self._ops[key])
 
+    def _solver_correlated(self, key, Keff, used, om, cutoff, fast_axis):
+        """同 _solver，但噪声沿快轴是一阶自回归的（相邻像素的相关系数 self.phi）：协方差 σ²(C + ρ²RRᵀ)，C 在每条线内是 φ^|距离|。
+        C⁻¹ = WᵀW，W 是每条线上"减去前一个有数据的像素的 φ^间隔 倍、再归一"的双对角矩阵（缺数据的像素跳过去）。
+        算式与 _solver 相同，只是对角的权重 Ω 换成 Q = WᵀW；RᵀQR 仍是对角的（各条线互不相关）。"""
+        ckey = (key, om.tobytes(), cutoff, fast_axis, "ar1", float(self.phi))
+        if ckey in self._solvers:
+            self._solvers.move_to_end(ckey)
+            return self._solvers[ckey]
+        if np.any((om != 0) & (om != 1)):
+            raise ValueError("沿快轴相关的噪声模型只支持 0 / 1 的权重")
+        n_u = Keff.shape[0]
+        jj, ii = np.nonzero(used)
+        line_id, pos = (jj, ii) if fast_axis == 1 else (ii, jj)
+        good = om > 0
+        idx = np.nonzero(good)[0]
+        order = idx[np.lexsort((pos[idx], line_id[idx]))]
+        same = np.r_[False, line_id[order][1:] == line_id[order][:-1]]
+        rr = np.where(same, self.phi ** np.r_[1.0, np.diff(pos[order]).astype(float)], 0.0)
+        ss = 1.0 / np.sqrt(1.0 - rr**2)
+        rows = np.arange(len(order))
+        W = sp.csr_matrix((np.r_[ss, (-rr * ss)[1:]], (np.r_[rows, rows[1:]], np.r_[order, order[:-1]])), shape=(len(order), n_u))
+        Q = (W.T @ W).tocsr()
+        lu = spla.splu((Keff.T @ Q @ Keff + self.lam(cutoff) * (self.M @ sp.diags(self.p**-2) @ self.M)).tocsc())
+        line = np.unique(line_id, return_inverse=True)[1]
+        R = sp.csr_matrix((np.ones(n_u), (np.arange(n_u), line)), shape=(n_u, int(line.max()) + 1))
+        QR = (Q @ R).tocsr()
+        B = (Keff.T @ QR).toarray()
+        Y = lu.solve(B)
+        G, s = B.T @ Y, np.asarray((R.T @ QR).diagonal()).ravel()
+
+        def solve(v, rho):
+            wv = Q @ np.where(good & np.isfinite(v), v, 0.0)
+            if rho > 0:
+                d = 1.0 / (rho**-2 + s)
+                wv = wv - QR @ (d * (R.T @ wv))
+            x = lu.solve(Keff.T @ wv)
+            if rho > 0:
+                rd = np.sqrt(d)
+                x = x + Y @ (rd * np.linalg.solve(np.eye(len(d)) - rd[:, None] * G * rd[None, :], rd * (B.T @ x)))
+            return self.M @ x
+
+        self._solvers[ckey] = solve
+        if len(self._solvers) > self._cache:
+            self._solvers.popitem(last=False)
+        return solve
+
     def _solver(self, key, Keff, used, om, cutoff, fast_axis):
+        if self.phi:
+            return self._solver_correlated(key, Keff, used, om, cutoff, fast_axis)
         ckey = (key, om.tobytes(), cutoff, fast_axis)
         if ckey in self._solvers:
             self._solvers.move_to_end(ckey)
@@ -860,6 +909,10 @@ def analyze(scan: Scan, healing=None, cutoff=None, mode="auto", whiten=True, set
     用 "tc"，否则用 "frames"。whiten：按逐行偏移白化（要知道快轴）。
     refine（参数，不在 settings 里）：模型网格比数据细几倍；默认取使模型间距不超过 settings["model_pixel"] 的最小整数。
     refine=1 再加 settings={"quantum": 很大的数}（各幅图的亚像素位移当成零）就退回"只按整数像素对齐"的做法。
+    settings 里另有三个显式的选项（M14；不给就是原来的做法，DEFAULTS 里没有它们）：
+      "fast_correlation"：给 "estimate" 时噪声按"沿快轴一阶自回归 + 逐行偏移"来估和白化（相关系数从衬底像素估）；给一个数就用这个数；
+      "whiten_min_row_fraction"：快轴垂直于窄桥时，估出的逐行偏移（/σ）不到这个数就不白化；
+      "quiet_distance"：估噪声用的衬底像素要离薄膜再远这么多（m）；轮廓外不远处有模型里没有的信号时用。
     shifts：没有形貌通道时由调用者给的各幅图的位移，见 prepare。
     keep：True 时结果里多一项 "internal"（反卷积算符、模型网格上的器件坐标、数据、噪声等），给事后的检查用（scripts/run_m9.py）；
     这些都在"窄桥沿 x"的取向下，占内存，summary 不读它。
@@ -893,13 +946,26 @@ def analyze(scan: Scan, healing=None, cutoff=None, mode="auto", whiten=True, set
     margin = len(tip_kernel(h_d, cfg["tip_radius"])) // 2 + 1 + max(int(np.ceil(np.abs(rest - rest.mean(axis=0)).max() - 0.5)), 0)   # 针尖核够得着的范围，再加各幅图的错位
     fa = p.fast_axis
     # 噪声：数据网格上离薄膜足够远的衬底像素
-    noise = sc.estimate_noise(p.stack, p.mask, fast_axis=1 if fa is None else fa, margin_px=margin, valid=p.common)
+    quiet_px = margin + (int(np.ceil(float(cfg["quiet_distance"]) / h_d)) if cfg.get("quiet_distance") else 0)
+    noise = sc.estimate_noise(p.stack, p.mask, fast_axis=1 if fa is None else fa, margin_px=quiet_px, valid=p.common)
+    phi = 0.0
+    if cfg.get("fast_correlation") is not None and fa is not None:      # M14：噪声沿快轴相关
+        noise = sc.estimate_noise_correlated(p.stack, p.mask, fast_axis=fa, margin_px=quiet_px, valid=p.common)
+        if cfg["fast_correlation"] != "estimate":
+            noise["lag1"] = float(cfg["fast_correlation"])
+        phi = float(noise.get("lag1") or 0.0)
+        notes.append(f"噪声按沿快轴相关来处理：相邻像素的相关系数 {phi:.2f}（{'从衬底像素估的' if cfg['fast_correlation'] == 'estimate' else '指定的'}）")
+    if cfg.get("quiet_distance"):
+        notes.append(f"估噪声用的衬底像素离薄膜至少 {quiet_px} 个像素（指定了 quiet_distance）")
     if fa is None:
         noise["row_fraction"] = None
         notes.append("不知道快轴的方向：没有估逐行偏移，也没有白化")
     elif noise["row_fraction"] is None:
         notes.append("衬底像素不够，估不出逐行偏移：没有白化")
     use_whitening = bool(whiten and noise["row_fraction"] is not None)
+    if use_whitening and fa == 0 and cfg.get("whiten_min_row_fraction") is not None and noise["row_fraction"] < float(cfg["whiten_min_row_fraction"]):
+        use_whitening = False                                           # M14：快轴垂直于窄桥、逐行偏移又小，就不白化
+        notes.append(f"快轴垂直于窄桥，估出的逐行偏移（{noise['row_fraction']:.2f}σ）不到 {float(cfg['whiten_min_row_fraction']):g}σ：没有白化")
     rho = noise["row_fraction"] if use_whitening else 0.0
     fa_fit = 1 if fa is None else fa
     if use_whitening and fa == 0:
@@ -916,8 +982,12 @@ def analyze(scan: Scan, healing=None, cutoff=None, mode="auto", whiten=True, set
         prior = prior ** (0.5 * float(cfg["prior_power"]))
         prior_from = f"{prior_from}, |j|^{float(cfg['prior_power']):g}"
     patterns = len({(tuple(rq[k]), p.valid[k].tobytes()) for k in range(n)})
-    make = lambda L: SampledDeconvolver(_deconvolver(geom, L, cfg["tip_radius"], prior), geom, cfg["tip_radius"], (ny, nx), r, origin, rq,
-                                        quantum=cfg["quantum"], cache=min(max(10, patterns + 1), 32))
+    def make(L):
+        d = SampledDeconvolver(_deconvolver(geom, L, cfg["tip_radius"], prior), geom, cfg["tip_radius"], (ny, nx), r, origin, rq,
+                               quantum=cfg["quantum"], cache=min(max(10, patterns + 1), 32))
+        d.phi = phi
+        return d
+
     probe = make(float(cfg["healing_default"]))
     est = None
     if bridge is not None and bridge.any():
@@ -944,7 +1014,8 @@ def analyze(scan: Scan, healing=None, cutoff=None, mode="auto", whiten=True, set
     if mode == "tc":
         tol = cfg["tolerance_over_step"] * step
         if cutoff is None:
-            curve, maps = sc.stability_curve(dec, data, temps, cutoffs, {"sigma": noise["sigma"], "row_fraction": noise["row_fraction"] if use_whitening else None},
+            curve, maps = sc.stability_curve(dec, data, temps, cutoffs, {"sigma": noise["sigma"], "row_fraction": noise["row_fraction"] if use_whitening else None,
+                                                                         **({"lag1": phi} if phi else {})},
                                              rng, region=roi, n_draws=int(cfg["n_draws"]), whiten=use_whitening, fast_axis=fa_fit, weights=weights)
             k = sc.choose_cutoff(cutoffs, curve, tol)
             cut, tc = float(cutoffs[k]), maps[k]
@@ -968,7 +1039,7 @@ def analyze(scan: Scan, healing=None, cutoff=None, mode="auto", whiten=True, set
         # 灵敏度的峰不到噪声的 3 倍的格点不给区间：噪声的大小由一份按估计水平生成的纯噪声反卷积以后逐格点的方均根估。
         kmax = np.argmax(w, axis=0)
         peak = np.take_along_axis(w, kmax[None], 0)[0]
-        pure = sc.draw_noise(data.shape, noise["sigma"], noise["row_fraction"] if use_whitening else None, rng, fa_fit)
+        pure = sc.draw_noise(data.shape, noise["sigma"], noise["row_fraction"] if use_whitening else None, rng, fa_fit, lag1=phi)
         w_noise = np.sqrt(np.mean(dec.deconvolve(pure, cut, row_fraction=rho, fast_axis=fa_fit, weights=weights) ** 2, axis=0))
         clear = geom.mask & (peak > 3 * w_noise)
         lo = np.where(clear & (kmax > 0), temps[np.clip(kmax - 1, 0, n - 1)], np.nan)

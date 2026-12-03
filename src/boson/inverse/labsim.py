@@ -1,4 +1,5 @@
-"""M13：实验室条件的合成扫描（SYNTHETIC），用来检验导入和 labgeom 的对齐。M14 再往里加信号链（锁相的滤波、相位、增益）。
+"""M13：实验室条件的合成扫描（SYNTHETIC），用来检验导入和 labgeom 的对齐。M14 加了信号链（lab_scan 的 chain 参数：
+锁相的低通、去程和回程、Y 分量、逐幅的增益、慢漂移、按经验加的负带；不给 chain 时与 M13 逐位相同）。
 
 与 measured.demo_scan 的区别（那个函数不动）：
   - 形貌是"一片膜上两条沟槽"，不是凸起的领结；另有样品上固定的起伏、平面的倾斜、逐行的高度跳变；
@@ -16,6 +17,7 @@ from pathlib import Path
 
 import numpy as np
 from scipy.ndimage import distance_transform_edt, gaussian_filter, map_coordinates
+from scipy.signal import lfilter
 
 from . import daisy
 from . import labgeom as lg
@@ -36,9 +38,104 @@ def _sample(field, U, V, h, origin, sub):
     return out.reshape(out.shape[0] // sub, sub, out.shape[1] // sub, sub).mean(axis=(1, 3))
 
 
+# ---------------------------------------------------------------- M14：信号链
+# 全部是 ASSUMED 的写法（docs/assumptions.md 第 12 节）。时间以"每像素的时间"为单位，所以 tau 就是信号被拖开多少个名义像素。
+CHAIN = {
+    "tau": 0.0,            # 锁相低通的时间常数 / 每像素的时间；0 是不滤波
+    "order": 1,            # 低通的阶数（几个相同的一阶环节串起来）
+    "slow": "line",        # 慢轴怎么取样："line" 每个像素只取中间的一条线；"mean" 像 M13 那样在像素里平均
+    "retrace": True,       # 给不给回程
+    "phase": None,         # None：只有 X。给一个角度（度）：信号在 X、Y 两个分量里是 S·cosθ、S·sinθ，各有各的噪声
+    "phase_spread": 0.0,   # 各幅图的相位角相对 phase 的偏差的标准差（度）
+    "gain_sd": 0.0,        # 逐幅的增益 exp(gain_sd·z)
+    "line_offset": 0.0,    # 每条线（去程、回程各算一条）一个随机的偏移，标准差 / σ
+    "baseline": 0.0,       # 慢漂移：沿时间的随机游走，一幅图走完时的标准差 / σ
+    "band": 0.0,           # 负带的深度（相对窄桥轴线上同一位置、同一幅图的信号）；只在 +v 一侧；按经验加，不作物理解释
+    "band_offset": 0.35e-6, "band_width": 0.12e-6,   # 负带中心离窄桥轴线多远、高斯的标准差（实际长度）
+}
+
+
+def lockin_response(tau, order=1, sub=3):
+    """信号链对白噪声和对信号的作用（按 lab_scan 里的离散写法算）。返回 {"noise_gain": 每像素的标准差 / 子样本白噪声的标准差,
+    "lag1": 相邻像素的噪声的相关系数, "delay_px": 信号的平均延迟（像素）}。tau = 0 时是纯的像素内平均。"""
+    n_h = int(sub * max(2.0, 14.0 * tau * order)) + 2 * sub
+    h = np.zeros(n_h)
+    h[0] = 1.0
+    if tau > 0:
+        a = float(np.exp(-1.0 / (tau * sub)))
+        for _ in range(int(order)):
+            h = lfilter([1.0 - a], [1.0, -a], h)
+        h = 0.5 * (h + np.r_[0.0, h[:-1]])                             # 输出取每个子区间起点和终点的平均（见 _lockin）
+    c = np.cumsum(h)                                                   # c[m] = Σ_{i≤m} h[i]
+    w = np.zeros(n_h + sub)                                            # 第 0 个像素（子样本 0…sub−1 的输出的平均）对输入子样本 j 的权重，j = sub−1 … −n_h
+    for j in range(sub - 1, -n_h - 1, -1):                             # 权重 = (1/sub)·Σ_{m=max(j,0)}^{sub−1} h[m − j]
+        lo, hi = max(j, 0) - j, sub - 1 - j
+        w[sub - 1 - j] = (c[min(hi, n_h - 1)] - (c[lo - 1] if lo > 0 else 0.0)) / sub
+    var, cov = float(w @ w), float(w[:-sub] @ w[sub:])
+    delay = float(np.arange(n_h) @ h) / max(float(h.sum()), 1e-300) / sub if tau > 0 else 0.0
+    return {"noise_gain": float(np.sqrt(var)), "lag1": float(cov / var), "delay_px": float(delay)}
+
+
+def tau_for_lag1(lag1, order=1, sub=3):
+    """相邻像素的噪声相关系数是 lag1 时的时间常数（每像素的时间为单位）；二分法。"""
+    lo, hi = 0.0, 20.0
+    if not lockin_response(lo, order, sub)["lag1"] < lag1 < lockin_response(hi, order, sub)["lag1"]:
+        raise ValueError("这个相关系数在 tau = 0–20 的范围里达不到")
+    for _ in range(50):
+        mid = 0.5 * (lo + hi)
+        lo, hi = (mid, hi) if lockin_response(mid, order, sub)["lag1"] < lag1 else (lo, mid)
+    return 0.5 * (lo + hi)
+
+
+def _lockin(x, tau, order, sub):
+    """x：(ny, 2, nx·sub)，每条线的去程和回程按时间的先后排（回程那一条已经倒过来）。整幅图当成一条连续的时间序列通过低通，
+    再在每个像素里平均。返回 (去程, 回程)，都是 (ny, nx)，按空间的顺序。
+    离散的写法：输入在每个子区间里当作常数，一阶低通按这个假设精确地递推（给出各子区间终点的输出），
+    再取每个子区间起点和终点的平均，当作这个子区间里的输出。这样信号的平均延迟就是 tau·order（差在千分之几以内）。"""
+    ny, _, n = x.shape
+    y = x.reshape(-1)
+    if tau > 0:
+        a = float(np.exp(-1.0 / (tau * sub)))
+        for _ in range(int(order)):
+            y = lfilter([1.0 - a], [1.0, -a], y, zi=[a * y[0]])[0]              # 起始状态取成第一个值的稳态
+        y = 0.5 * (y + np.r_[y[:1], y[:-1]])
+    y = y.reshape(ny, 2, n // sub, sub).mean(axis=3)
+    return y[:, 0], y[:, 1, ::-1]
+
+
+def _chain(clean, axis, sigma, opt, rs, sub):
+    """一幅图过信号链。clean：(ny, nx·sub) 的无噪声信号（子像素沿快轴，慢轴已经取好）；axis：同样形状，窄桥轴线上同一位置的信号
+    和各子像素到轴线的距离 (S_axis, V)，造负带用。返回 ({通道名: 数组}, {增益, 相位})。随机数按固定的顺序抽，与选了什么无关。"""
+    ny, n = clean.shape
+    z_gain, z_phase = rs.standard_normal(), rs.standard_normal()
+    white = rs.standard_normal((2, ny, 2, n))                          # X、Y 两个分量；去程、回程
+    z_line, z_walk = rs.standard_normal((2, ny, 2)), rs.standard_normal((2, ny, 2))
+    gain = float(np.exp(opt["gain_sd"] * z_gain))
+    theta = None if opt["phase"] is None else float(opt["phase"] + opt["phase_spread"] * z_phase)
+    s = clean
+    if opt["band"]:
+        s_axis, v = axis
+        s = s - opt["band"] * s_axis * np.exp(-0.5 * ((v - opt["band_offset"]) / opt["band_width"]) ** 2)
+    s = gain * s
+    resp = lockin_response(opt["tau"], opt["order"], sub)
+    out = {}
+    for c, name in enumerate(("x", "y")):
+        if name == "y" and theta is None:
+            continue
+        part = s if theta is None else s * (np.cos(np.deg2rad(theta)) if name == "x" else np.sin(np.deg2rad(theta)))
+        fwd, bwd = _lockin(np.stack([part, part[:, ::-1]], axis=1), opt["tau"], opt["order"], sub)
+        nf, nb = _lockin(white[c].copy(), opt["tau"], opt["order"], sub)
+        walk = np.cumsum(z_walk[c].reshape(-1)).reshape(ny, 2) / np.sqrt(2.0 * ny)
+        extra = sigma * (opt["line_offset"] * z_line[c] + opt["baseline"] * walk)                   # (ny, 2)：每条线一个数
+        out[name + "_fwd"] = fwd + sigma * nf / resp["noise_gain"] + extra[:, :1]
+        out[name + "_bwd"] = bwd + sigma * nb / resp["noise_gain"] + extra[:, 1:]
+    return out, {"gain": gain, "phase_deg": theta}
+
+
 def lab_scan(sample, cfg, pixel=50e-9, window=(4e-6, 6e-6), scale=(1.5, 1.5), angle=90.0, frames=FRAMES, snr=30.0, seed=0,
              topography="trench", trench_width=2.5e-7, trench_depth=60e-9, tip_blur=20e-9, roughness=1.0e-9, tilt=3e-9, row_jump=1.0e-9, height_noise=0.5e-9,
-             drift="independent", drift_size=1.0e-6, shear_size=300e-9, stretch_size=300e-9, offset_size=0.3e-6, design_error=0.0, corner=50e-9, sub=3):
+             drift="independent", drift_size=1.0e-6, shear_size=300e-9, stretch_size=300e-9, offset_size=0.3e-6, design_error=0.0, corner=50e-9, sub=3,
+             chain=None):
     """把一个合成样本做成实验室条件的扫描。返回字典 {"setup", "arrays", "truth"}（没有写文件；写文件用 write_folder、write_daisy）。
 
     sample：synth.make_sample 的结果，或者 {"stack": (N_T, ny, nx), "tc": (ny, nx)}，在 cfg 的细网格上（窄桥沿 x）。
@@ -54,8 +151,23 @@ def lab_scan(sample, cfg, pixel=50e-9, window=(4e-6, 6e-6), scale=(1.5, 1.5), an
 
     随机数分两路：几何（第 0 幅的位置、漂移、剪切、伸缩、倾斜）一路，噪声（信号和形貌的噪声、逐行跳变、样品的起伏）一路；
     几何那一路不管选了什么都按固定的顺序抽，所以同一个 seed 下换像素、窗口、漂移的大小时，各幅图漂到哪里是成比例的同一组数。
+
+    chain（M14）：None 时信号就是取样以后加白噪声（M13 的做法，逐位不变）。给一个字典（键见 CHAIN，没给的用那里的值）时信号走
+    信号链：沿快轴按子像素取样，乘增益、加负带，分到 X、Y，各自加白噪声，按时间的先后（每条线先去程后回程）通过低通，
+    像素内平均，再加每条线的偏移和慢漂移。snr 仍然是无噪声图叠的最大值 / 每个名义像素上噪声的标准差（滤波以后的）。
+    这时 arrays 里信号的文件是 X 的去程，另有回程（setup 里的 retrace）和 Y 的两幅（setup 里的 quadrature、quadrature_retrace）。
+    信号链的随机数是第三路，形貌和几何与不给 chain 时相同。
     """
     rg, rng = np.random.default_rng([int(seed), 1]), np.random.default_rng([int(seed), 2])
+    opt = None
+    if chain is not None:
+        unknown = set(chain) - set(CHAIN)
+        if unknown:
+            raise ValueError(f"chain 里不认识的键：{sorted(unknown)}")
+        opt = {**CHAIN, **chain}
+        if opt["slow"] not in ("line", "mean"):
+            raise ValueError("chain['slow'] 应当是 line 或 mean")
+        rs, chain_frames = np.random.default_rng([int(seed), 3]), []
     g = cfg.geometry()
     h = cfg.h
     origin = (float(g.x.mean()), float(g.y.mean()))                    # 窄桥中心在细网格里的位置
@@ -89,10 +201,22 @@ def lab_scan(sample, cfg, pixel=50e-9, window=(4e-6, 6e-6), scale=(1.5, 1.5), an
         s_k = (scale[0], scale[1] * (1 + stretch))
         U, V = lg.sample_coordinates((ny, nx), (pixel, pixel), centre, angle, s_k, shear, sub)
         T = float(cfg.temperatures[k])
-        signal = _sample(stack[k], U, V, h, origin, sub) + sigma * rng.standard_normal((ny, nx))
+        white = sigma * rng.standard_normal((ny, nx))                    # 给了 chain 也照样抽，形貌的随机数才不变
         name = f"signal_{n:02d}_{T:.2f}K.npy"
-        arrays[name] = signal
         item = {"temperature": float(ms.raw_temperature(T)), "file": name}
+        if opt is None:
+            arrays[name] = _sample(stack[k], U, V, h, origin, sub) + white
+        else:
+            fine = map_coordinates(stack[k], [(V + origin[1]) / h - 0.5, (U + origin[0]) / h - 0.5], order=1, mode="constant", cval=0.0)
+            on_axis = map_coordinates(stack[k], [(0 * V + origin[1]) / h - 0.5, (U + origin[0]) / h - 0.5], order=1, mode="constant", cval=0.0)
+            rows = (lambda a: a[sub // 2::sub]) if opt["slow"] == "line" else (lambda a: a.reshape(ny, sub, -1).mean(axis=1))
+            chans, info = _chain(rows(fine), (rows(on_axis), rows(V)), sigma, opt, rs, sub)
+            chain_frames.append(info)
+            arrays[name] = chans["x_fwd"]
+            for key, tag in (("x_bwd", "retrace"), ("y_fwd", "quadrature"), ("y_bwd", "quadrature_retrace")):
+                if key in chans and (opt["retrace"] or not key.endswith("bwd")):
+                    item[tag] = f"{tag}_{n:02d}_{T:.2f}K.npy"
+                    arrays[item[tag]] = chans[key]
         if topography:
             blur = tip_blur * float(np.sqrt(scale[0] * scale[1])) / pixel * sub                 # 针尖的抹开，换成子像素
             if topography == "trench":
@@ -127,7 +251,28 @@ def lab_scan(sample, cfg, pixel=50e-9, window=(4e-6, 6e-6), scale=(1.5, 1.5), an
              "design_error": float(design_error), "frames": [int(k) for k in frames], "temperatures_K": [float(cfg.temperatures[k]) for k in frames],
              "sigma": sigma, "pixel": float(pixel), "window": [float(size[0]), float(size[1])], "origin_fine_m": list(origin), "h_fine": float(h),
              "sub": int(sub), "seed": int(seed), "drift": drift}
+    if opt is not None:
+        truth["chain"] = {**opt, **lockin_response(opt["tau"], opt["order"], sub), "gain": [f["gain"] for f in chain_frames],
+                          "phase_deg": [f["phase_deg"] for f in chain_frames]}
+        setup["notes"] += "; signal chain (lock-in low-pass, retrace, phase, gain): see truth['chain']"
     return {"setup": setup, "arrays": arrays, "truth": truth}
+
+
+def truth_on_grid(field, cfg, res, fill=np.nan):
+    """细网格上的真值（Tc 图、缺陷影响区之类，窄桥沿 x）取到分析结果的模型网格上：每个模型格点按它的器件坐标取最近的细格点。
+    细网格以外、或者 field 在那里不是有限数的地方填 fill。模型网格可以是任何间距（M8 的 demo_truth 要求整数倍）。
+    分析时整体转置过的数据（窄桥接近竖直），结果里的 V 与生成数据时的 V 反号，这里换回来。"""
+    U, V = np.asarray(res["grid"]["U"], float), np.asarray(res["grid"]["V"], float)
+    if res["prepared"].transposed:
+        V = -V
+    g = cfg.geometry()
+    j = np.round((V + float(g.y.mean())) / cfg.h - 0.5).astype(int)
+    i = np.round((U + float(g.x.mean())) / cfg.h - 0.5).astype(int)
+    field = np.asarray(field)
+    ok = (j >= 0) & (j < field.shape[0]) & (i >= 0) & (i < field.shape[1])
+    out = np.full(U.shape, fill, dtype=float if field.dtype != bool else bool)
+    out[ok] = field[j[ok], i[ok]]
+    return out
 
 
 def write_folder(folder, sim):

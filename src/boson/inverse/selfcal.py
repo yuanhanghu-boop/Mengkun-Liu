@@ -67,9 +67,62 @@ def estimate_noise(stack, mask, fast_axis=1, margin_px=6, min_pixels=8, valid=No
     return {"sigma": float(1.4826 * mad / np.sqrt(6.0)), "row_fraction": None, "source": "second difference", "n_lines": 0}
 
 
-def draw_noise(shape, sigma, row_fraction, rng, fast_axis=1):
-    """按给定的水平生成一份噪声 (N_T, ny, nx)：白噪声加逐行偏移（每幅图、每一行一个随机常数）。"""
+def estimate_noise_correlated(stack, mask, fast_axis=1, margin_px=6, min_pixels=8, valid=None):
+    """同 estimate_noise，但允许噪声沿快轴相关（M14，显式的选项）：按一阶自回归来估，多给一项 "lag1"（相邻像素的相关系数）。
+
+    衬底像素上同一条线内的起伏给 σ 和 lag1：相邻像素的乘积的平均 / 方差，再按"减过平均的短序列会把相关系数估低 (1 + 3φ)/m"修正。
+    线平均的方差里噪声占 σ²·f/m，f = (1 + φ)/(1 − φ)，减掉它才是逐行偏移的方差；σ² 也按 m − f 个自由度算。
+    不相关的噪声下它与 estimate_noise 给出的 σ、row_fraction 在统计误差内相同。衬底像素不够时退回 estimate_noise，lag1 给 None。
+    """
+    stack = np.asarray(stack, float)
+    valid = np.ones(mask.shape, bool) if valid is None else np.asarray(valid, bool)
+    if fast_axis == 0:
+        stack, mask, valid = stack.transpose(0, 2, 1), mask.T, valid.T
+    quiet = quiet_pixels(mask, margin_px) & valid
+    m = quiet.sum(axis=1)
+    lines = np.nonzero(m >= min_pixels)[0]
+    if len(lines) < 4:
+        return {**estimate_noise(stack, mask, 1, margin_px, min_pixels, valid), "lag1": None}
+    ss, c1, n1, means, counts = 0.0, 0.0, 0, [], []
+    for j in lines:
+        pos = np.nonzero(quiet[j])[0]
+        v = stack[:, j, pos]
+        mu = v.mean(axis=1)
+        dev = v - mu[:, None]
+        ss += float((dev**2).sum())
+        adj = np.nonzero(np.diff(pos) == 1)[0]
+        c1 += float((dev[:, adj] * dev[:, adj + 1]).sum())
+        n1 += dev.shape[0] * len(adj)
+        means.append(mu)
+        counts.append(len(pos))
+    counts = np.array(counts, float)
+    n_t = stack.shape[0]
+    raw2 = ss / (n_t * (counts - 1).sum())
+    if raw2 <= 0:
+        raise ValueError("衬底像素上的数完全相同，估不出噪声：背景是不是被填成了常数或被截断了？")
+    phi = (c1 / max(n1, 1)) / raw2
+    phi = float(np.clip(phi + (1 + 3 * phi) / counts.mean(), 0.0, 0.95))
+    f = (1 + phi) / (1 - phi)
+    sigma2 = ss / (n_t * np.maximum(counts - f, 1.0).sum())
+    means = np.array(means)
+    means = means - means.mean(axis=0, keepdims=True)
+    var_lines = float((means**2).sum() / ((len(lines) - 1) * means.shape[1]))
+    tau2 = max(var_lines - sigma2 * float(np.mean(np.minimum(f / counts, 1.0))), 0.0)
+    return {"sigma": float(np.sqrt(sigma2)), "row_fraction": float(np.sqrt(tau2 / sigma2)), "lag1": phi, "source": "substrate, AR(1) along the fast axis",
+            "n_lines": int(len(lines))}
+
+
+def draw_noise(shape, sigma, row_fraction, rng, fast_axis=1, lag1=0.0):
+    """按给定的水平生成一份噪声 (N_T, ny, nx)：白噪声加逐行偏移（每幅图、每一行一个随机常数）。
+    lag1（M14，显式的选项）不是零时，"白噪声"那一部分换成沿快轴一阶自回归的噪声（标准差仍是 σ，相邻像素的相关系数 lag1）。"""
     noise = sigma * rng.standard_normal(shape)
+    if lag1:
+        from scipy.signal import lfilter
+        axis = 2 if fast_axis == 1 else 1
+        first = [slice(None)] * 3
+        first[axis] = slice(0, 1)
+        noise[tuple(first)] /= np.sqrt(1.0 - lag1**2)                    # 第一个点直接取平稳分布
+        noise = lfilter([np.sqrt(1.0 - lag1**2)], [1.0, -lag1], noise, axis=axis)
     line = (shape[0], shape[1], 1) if fast_axis == 1 else (shape[0], 1, shape[2])
     return noise + (row_fraction or 0.0) * sigma * rng.standard_normal(line)
 
@@ -96,7 +149,7 @@ def stability_curve(dec, stack, temps, cutoffs, noise, rng, region=None, n_draws
     """
     rho = (noise.get("row_fraction") or 0.0) if whiten else 0.0
     region = dec.mask if region is None else region
-    extra = [draw_noise(np.shape(stack), noise["sigma"], noise.get("row_fraction"), rng, fast_axis) for _ in range(n_draws)]
+    extra = [draw_noise(np.shape(stack), noise["sigma"], noise.get("row_fraction"), rng, fast_axis, lag1=noise.get("lag1") or 0.0) for _ in range(n_draws)]
     curve, maps = [], []
     for c in cutoffs:
         base = tc_map(dec, stack, temps, c, rho, fast_axis, weights)

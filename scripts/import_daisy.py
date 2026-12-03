@@ -9,7 +9,8 @@
 文件里没有的东西写在 import.yaml 里：
 
   signal: PC2X                       信号的通道名（必填）
-  quadrature: PC2Y                   可选：另一个分量的通道名；原样存下来，M13 不处理
+  quadrature: PC2Y                   可选：另一个分量的通道名；原样存下来（setup.yaml 的 images 里记成 quadrature、quadrature_retrace），
+                                     读入时不用它；相位的处理见 boson.inverse.labsignal（M14）
   topography: Z                      可选：形貌的通道名
   backward: retrace | ignore         回程（bwd）当作 retrace 交给分析（现在的做法是与去程取平均），还是不用；默认 retrace
   temperature:
@@ -129,6 +130,7 @@ def import_folder(source, out, cfg, log=print):
                 name = other(cfg["quadrature"], direction, "quadrature")
                 if name:
                     extra[f"quadrature_{direction}"] = name
+                    item["quadrature" if direction == "fwd" else "quadrature_retrace"] = name
         images.append(item)
         infos.append(info)
         records.append({"scan": scan["stem"], "folder": scan["folder"].name, "temperature_from": t_from, "channels": sorted(f"{c} {d}" for c, d in scan["frames"]),
