@@ -43,7 +43,8 @@ def phases(X, Y, limit_deg=PHASE_LIMIT_DEG, fast_axis=1):
 
     per_frame_deg     各幅图自己的相位角：每条扫描线各自减去平均以后，(X, Y) 散点的主方向。X、Y 的噪声一样大、互不相关时，
                       噪声不使主方向偏；每条线上各自加的偏移和慢漂移在减平均时去掉了
-    per_frame_sd_deg  它的误差的估计：σ / sqrt(信号的平方和)，σ² 取较小的本征值 / 像素数（含转完以后剩下的正交分量，所以偏保守）
+    per_frame_sd_deg  它的误差的估计：σ / sqrt(信号的平方和)，σ² 取较小的本征值 / 像素数（含转完以后剩下的正交分量，所以偏保守）；
+                      噪声沿快轴相关时再乘 sqrt((1 + φ)/(1 − φ))，φ 是这幅图的正交分量沿快轴相邻像素的相关系数
     common_deg        把各幅图的二阶矩加起来以后的主方向；180° 的任意性按"同相分量的总和是正的"定
     spread_deg        各幅图的角度相对共用的角的方均根（只算信号够强的图）
     quadrature_over_inphase  用共用的角转完以后，正交分量的方均根 / 同相分量的方均根（整叠图）；纯噪声时是 噪声 / 信号
@@ -65,12 +66,16 @@ def phases(X, Y, limit_deg=PHASE_LIMIT_DEG, fast_axis=1):
     if np.nansum(i_all) < 0:
         theta_c += np.pi if theta_c <= 0 else -np.pi
     per, sd = [], []
-    for sxx, syy, sxy, n in mom:
+    for (sxx, syy, sxy, n), xc, yc in zip(mom, Xc, Yc):
         th, big, small = _axis(sxx, syy, sxy)
         d = (th - theta_c + np.pi / 2) % np.pi - np.pi / 2             # 归到离共用的角最近的一支
         per.append(np.rad2deg(theta_c + d))
         signal2 = max(big - small, 0.0)
-        sd.append(np.rad2deg(np.sqrt(small / n / signal2)) if signal2 > 0 else np.inf)
+        q = -xc * np.sin(th) + yc * np.cos(th)                        # 按这幅图自己的角转完以后的正交分量：只剩噪声
+        q = q if fast_axis == 1 else q.T
+        pair = np.isfinite(q[:, 1:]) & np.isfinite(q[:, :-1])
+        phi = float(np.clip(np.sum((q[:, 1:] * q[:, :-1])[pair]) / max(np.nansum(q**2), 1e-300), 0.0, 0.95))
+        sd.append(np.rad2deg(np.sqrt(small / n / signal2 * (1 + phi) / (1 - phi))) if signal2 > 0 else np.inf)
     per, sd = np.array(per), np.array(sd)
     common = float(np.rad2deg(theta_c))
     strong = sd < limit_deg / PHASE_MIN_SNR
