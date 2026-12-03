@@ -129,14 +129,25 @@ def parameter(params, key, required=True):
 
 
 def acquisition(params):
-    """分析要用的采集参数（SI 单位）。读不到的项是 None；像素数和尺寸必须有。"""
-    get = lambda key: parameter(params, key, required=False)
+    """分析要用的采集参数（SI 单位）。读不到的项是 None；像素数和尺寸必须有。可选的项读不成数或者单位不认识时也是 None，
+    键名记在 "not_parsed" 里（不因为一个用不上的参数让整个导入停下）。"""
+    bad = []
+
+    def get(key):
+        try:
+            return parameter(params, key, required=False)
+        except ValueError:
+            bad.append(key)
+            return None
+
     out = {"columns": int(parameter(params, "Scan Columns")), "lines": int(parameter(params, "Scan Lines")),
            "range_x_m": parameter(params, "Scan Range X"), "range_y_m": parameter(params, "Scan Range Y"),
            "pixel_m": get("Pixel Size"), "offset_x_m": get("Scan Offset X"), "offset_y_m": get("Scan Offset Y"), "rotation_deg": get("Scan Rotation"),
            "sample_time_s": get("Sample Time"), "line_frequency_Hz": get("Line Frequency"), "frame_time_s": get("Frame Time"), "scan_speed_m_per_s": get("Scan Speed"),
            "excitation_frequency_Hz": get("Excitation Frequency"), "piezo_temperature_K": get("Piezo Temperature"),
            "use_sensor_position": params.get("Use Sensor Position"), "date": params.get("Date"), "software_version": params.get("Daisy Version")}
+    if bad:
+        out["not_parsed"] = bad
     return out
 
 

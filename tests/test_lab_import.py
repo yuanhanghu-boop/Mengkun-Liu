@@ -1,5 +1,6 @@
 """M13：Daisy 文件的读写和导入，沟槽形貌上的定位（boson.inverse.daisy、labgeom、labsim，scripts/import_daisy.py）。"""
 import importlib.util
+import json
 import sys
 from pathlib import Path
 
@@ -134,6 +135,25 @@ def test_import_backward_missing_channel_and_duplicate_temperature(sim, tmp_path
         imp.import_folder(tmp_path / "lab", tmp_path / "out3", cfg, log=lambda s: None)
 
 
+def test_import_with_listed_temperatures_and_windows_line_endings(sim, tmp_path):
+    """温度逐个文件夹写；.asc 是 Windows 换行、带 BOM 也能读；参数文件里单位不认识的可选项不让导入停下。"""
+    imp = _importer()
+    names = labsim.write_daisy(tmp_path / "lab", sim)
+    for folder, stem in names:
+        path = tmp_path / "lab" / folder / f"{stem}-PC2X-fwd.asc"
+        path.write_bytes(b"\xef\xbb\xbf" + path.read_text().replace("\n", "\r\n").encode())
+    folder, stem = names[0]
+    par = tmp_path / "lab" / folder / f"{stem}-Parameters.txt"
+    par.write_text(par.read_text().replace("Scan Rotation:                  0 deg", "Scan Rotation:                  0 deg\nLine Frequency:                 3 furlongs"))
+    cfg = {"signal": "PC2X", "temperature": {"values": {f: 3.0 + 0.5 * k for k, (f, _) in enumerate(names)}, "calibrated": False}, "unit": "V",
+           "device": {"design": DESIGN, "angle": 90.0, "centre": [1.5e-6, 2.0e-6]}}
+    setup, notes = imp.import_folder(tmp_path / "lab", tmp_path / "out", cfg, log=lambda s: None)
+    scan = ms.load_scan(tmp_path / "out")
+    assert np.allclose(scan.temps, ms.calibrate_temperature([3.0, 3.5, 4.0])) and scan.stack.shape == (3, 80, 60)
+    assert np.allclose(scan.stack[1], sim["arrays"][sim["setup"]["images"][1]["file"]], rtol=1e-8, atol=1e-12)
+    assert any("Line Frequency" in n for n in notes) and "line_frequency_Hz" not in setup["acquisition"][0]
+
+
 def test_length_scale_in_setup(sim, tmp_path):
     labsim.write_folder(tmp_path / "a", sim)
     setup = yaml.safe_load((tmp_path / "a" / "setup.yaml").read_text())
@@ -190,7 +210,12 @@ def test_align_recovers_shifts_and_scale(sim):
     assert np.abs(np.array(r["scale"]) / truth["scale"] - 1).max() < 0.02 and abs(r["angle"] - 92.0) < 1.5
     assert abs(r["width"] - 3.0e-7) < 25e-9 and r["amplitude"] < 0 and all(f["good"] for f in r["frames"])
     assert np.all(np.array(r["scale_sigma_with_tolerance"]) >= 0.05 * np.array(r["scale"]))       # 不确定度里有加工的公差
-    assert any("展宽段" in f for f in r["flags"]) == (min(r["taper_m"]) < 0.5e-6)
+    cover = np.array([lg.axis_coverage(topo.shape[1:], (50e-9, 50e-9), c, truth["angle"], (truth["scale"][0], truth["scale"][1] * (1 + e)))
+                      for c, e in zip(truth["centre_m"], truth["stretch"])])
+    taper_true = min(-cover[:, 0].max() - 0.65e-6, cover[:, 1].min() - 0.65e-6)     # 按真值算的展宽段（窄桥半长 0.65 μm）
+    assert abs(min(r["taper_m"]) - taper_true) < 0.05e-6 and abs(taper_true - 0.5e-6) > 0.05e-6
+    assert any("展宽段" in f for f in r["flags"]) == (taper_true < 0.5e-6) and r["kinds"]["taper"] == (taper_true < 0.5e-6)
+    json.dumps(r)                                                                 # 结果能直接写成 JSON（import_daisy --align 要用）
     cut = lg.align(topo[:, 22:58], (50e-9, 50e-9), sim["setup"]["device"]["design"], 90.0)        # 沿桥只留 1.8 μm（名义）：展宽段几乎没有了
     assert any("展宽段" in f for f in cut["flags"])
     given = lg.align(topo, (50e-9, 50e-9), sim["setup"]["device"]["design"], 90.0, scale=truth["scale"])
@@ -207,8 +232,45 @@ def test_apply_gives_square_pixels_and_shifts(sim, tmp_path):
     assert np.allclose(new.device["centre"], np.array(r["centre_m"][0]) / mean) and new.device["angle"] == r["angle"]
     assert abs(new.meta["alignment"]["anisotropy"] - (r["scale"][0] / r["scale"][1] - 1)) < 1e-12
     ms.prepare(new, shifts=shifts)                                                # 现有的准备步骤接得上（位移由调用者给）
-    with pytest.raises(ValueError, match="认得出沟槽"):                            # 一幅好图也没有时不让往下用
+    assert new.meta["length_scale"] == [mean, mean]
+    with pytest.raises(ValueError, match="认不出沟槽"):                            # 参照的那幅不好时不让往下用
         lg.apply(scan, {**r, "usable": False})
+
+
+def test_dead_topography_channel_is_flagged(sim):
+    """形貌通道没有数据（常数）的那一幅算"不清楚"；它要是参照的第 0 幅，就不让往下用。"""
+    topo = np.array([sim["arrays"][item["topography"]] for item in sim["setup"]["images"]])
+    dead_last = topo.copy()
+    dead_last[2] = 0.0
+    r = lg.align(dead_last, (50e-9, 50e-9), sim["setup"]["device"]["design"], 90.0)
+    assert r["kinds"]["unclear"] == [2] and not r["frames"][2]["good"] and r["usable"] and not r["kinds"]["reference_unclear"]
+    dead_first = topo.copy()
+    dead_first[0] = 0.0
+    r = lg.align(dead_first, (50e-9, 50e-9), sim["setup"]["device"]["design"], 90.0)
+    assert 0 in r["kinds"]["unclear"] and r["kinds"]["reference_unclear"] and not r["usable"] and any("参照" in f for f in r["flags"])
+
+
+def test_analysis_refuses_an_undetermined_length_scale(sim, tmp_path):
+    """length_scale 写 auto 的文件夹不能直接分析；对齐以后可以。给了两个数时，像素和 device.centre 一并换成实际长度，align_scan 不再估比例。"""
+    labsim.write_folder(tmp_path / "a", sim)
+    setup = yaml.safe_load((tmp_path / "a" / "setup.yaml").read_text())
+    setup["length_scale"] = "auto"
+    (tmp_path / "a" / "setup.yaml").write_text(yaml.safe_dump(setup))
+    scan = ms.load_scan(tmp_path / "a")
+    with pytest.raises(ValueError, match="length_scale"):
+        ms.prepare(scan)
+    new, shifts = lg.apply(scan, lg.align_scan(scan))
+    ms.prepare(new, shifts=shifts)
+    truth = sim["truth"]
+    setup["length_scale"] = [float(v) for v in truth["scale"]]
+    setup["device"]["centre"] = [float(v) for v in truth["centre_m"][0]]          # 名义坐标，图上量到的
+    (tmp_path / "a" / "setup.yaml").write_text(yaml.safe_dump(setup))
+    scan = ms.load_scan(tmp_path / "a")
+    assert np.allclose(scan.device["centre"], np.array(truth["centre_m"][0]) / truth["scale"]) and np.allclose(scan.pixel, 50e-9 / np.array(truth["scale"]))
+    r = lg.align_scan(scan)                                                       # 这时像素已经是实际的：比例固定为 1，不再估
+    assert r["scale_given"] and r["scale"] == [1.0, 1.0]
+    shifts_nominal_px = np.array(r["shifts_px"])                                  # 位移以像素计，与名义、实际无关
+    assert np.abs(shifts_nominal_px - np.array(truth["shifts_px"])).max() < 0.15
 
 
 def test_alignment_puts_the_mask_on_the_film_end_to_end(tmp_path):

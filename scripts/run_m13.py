@@ -136,7 +136,8 @@ def summarise(rows):
     reported = [bool(r["kinds"]["taper"] or k in r["kinds"]["unclear"] or k in r["kinds"]["half_window"]) for r, k in bad]
     by_frame = [bool(k in r["kinds"]["unclear"] or k in r["kinds"]["half_window"]) for r, k in bad]      # 只算这一幅自己的报警
     est = np.array([r["scale_estimate"] for r in rows])
-    cover = lambda key: [r4(float(np.mean(np.abs(se[:, a]) * est[:, a] <= 2 * np.array([r[key][a] for r in rows])))) for a in (0, 1)]
+    true = est / (1 + np.array([r["scale_error"] for r in rows]))
+    cover = lambda key: [r4(float(np.mean(np.abs(est[:, a] - true[:, a]) <= 2 * np.array([r[key][a] for r in rows])))) for a in (0, 1)]
     deform_true = np.array([max(r["deformation_true_m"]) > 2 * r["pixel_actual_m"] for r in rows])
     deform_flag = np.array([r["kinds"]["deformation"] for r in rows])
     flag_t = np.array([r["kinds"]["taper"] for r in rows])
@@ -178,7 +179,7 @@ def write_results(out):
 def stage_geometry(log=print):
     CACHE.mkdir(parents=True, exist_ok=True)
     dataset()
-    by, t0 = {}, time.time()
+    by, t0, computed = {}, time.time(), 0
     with Pool(4, initializer=_init) as pool:
         for name in CONDITIONS:
             path = CACHE / (name.replace(" ", "_").replace(":", "").replace("%", "pct").replace("(", "").replace(")", "") + ".pkl")
@@ -187,6 +188,7 @@ def stage_geometry(log=print):
             else:
                 rows = pool.map(_job, [(i, name) for i in range(N)], chunksize=1)
                 path.write_bytes(pickle.dumps(rows))
+                computed += 1
             by[name] = summarise(rows)
             log(f"{name}：比例误差的中位数 {by[name]['scale_error_median']}，位移在 {SHIFT_LIMIT} 个像素以内的帧 {by[name]['shift_share_within_limit']}（累计 {time.time() - t0:.0f} s）")
     acc = {"scale": {n: bool(max(by[n]["scale_error_median"]) <= SCALE_LIMIT) for n in ACCEPT_SCALE},
@@ -195,10 +197,13 @@ def stage_geometry(log=print):
            "insufficient_all_flagged": {n: bool(by[n]["scans_without_enough_taper"] == by[n]["of_which_flagged"]) for n in CONDITIONS}}
     acc["all_passed"] = bool(all(all(v.values()) for v in acc.values()))
     out = read_results()
+    seconds = r4(time.time() - t0)
+    if not computed:                                                    # 全部是从缓存读的（只是重新汇总）：留着原来的计算时间
+        seconds = out.get("geometry", {}).get("settings", {}).get("seconds", seconds)
     out["geometry"] = {"settings": {"n": N, "seeds": [SEED0, SEED0 + N - 1], "scan_seed0": SCAN_SEED0, "parameter_seed0": PARAM_SEED0, "scale_range": SCALE_RANGE,
                                     "angle_range_deg": ANGLE_RANGE, "trench_width_range_nm": [w * 1e9 for w in WIDTH_RANGE], "base": {k: (list(v) if isinstance(v, tuple) else v) for k, v in BASE.items()},
                                     "limits": {"shift_px": SHIFT_LIMIT, "shift_share": SHIFT_SHARE, "scale": SCALE_LIMIT, "min_taper_um": MIN_TAPER * 1e6},
-                                    "seconds": r4(time.time() - t0)},
+                                    "seconds": seconds},
                        "conditions": by, "acceptance": acc}
     write_results(out)
     log(f"验收：{acc}")

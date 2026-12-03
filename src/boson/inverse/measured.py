@@ -143,7 +143,8 @@ def load_scan(folder) -> Scan:
       unit: nA                                     乘上 scale 以后的单位
       scale: 1.0                                   可选，存的数乘它得到 unit（比如前放增益的倒数）
       length_scale: [sx, sy] | auto                可选（M13）：名义长度 / 实际长度（开环的扫描器）。给两个数时像素换成实际的大小
-                                                   （pixel 除以它）；写 auto 表示还不知道，要用 labgeom 从形貌估
+                                                   （pixel 除以它），device.centre 写的若是数，也当作名义坐标一并换算；
+                                                   写 auto 表示还不知道：要先用 labgeom 从形貌估（align_scan、apply），直接分析会报错
       temperature: {calibrated: true | false}      false 时按论文 SI 4 的公式换成样品温度
       images:                                      每个温度一项
         - {temperature: 7.80, file: a.npy, topography: t.npy, retrace: r.npy, valid: v.npy, variable: 名字}
@@ -269,6 +270,8 @@ def load_scan(folder) -> Scan:
                 raise ValueError("length_scale 应当写 auto，或者两个数 [sx, sy]（名义长度 / 实际长度，一般在 1 上下）")
             extra["nominal_pixel"] = list(pixel)
             pixel = (pixel[0] / ls[0], pixel[1] / ls[1])
+            if isinstance(device.get("centre"), list):                 # 图上量到的位置是名义坐标
+                device["centre"] = [device["centre"][0] / ls[0], device["centre"][1] / ls[1]]
         extra["length_scale"] = ls
     temps = np.array([f[0] for f in frames])
     if not calibrated:
@@ -576,6 +579,9 @@ def prepare(scan: Scan, binning=None, shifts=None) -> Prepared:
     器件的位置：setup.yaml 里给的 device.centre 指的是参考图（温度最低的那幅）里窄桥中心的位置；写 auto 或不写时，
     在对齐以后各幅图平均的形貌上定位，再减去各幅图位移的平均，换算到参考图上。
     """
+    if scan.meta.get("length_scale") == "auto":                       # M13：比例还没有定，不能按名义长度分析
+        raise ValueError("setup.yaml 里 length_scale 写的是 auto：长度的比例还没有定。请先用 boson.inverse.labgeom 的 align_scan 和 apply 从形貌估，"
+                         "或者写上课题组给的校准系数 [sx, sy]")
     notes = []
     stack, valid, topo = scan.stack, scan.valid, scan.topo
     if scan.retrace is not None:                                      # 有回程：去程和回程取平均
