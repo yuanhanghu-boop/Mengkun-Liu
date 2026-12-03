@@ -11,6 +11,7 @@
   python scripts/run_m14.py select     选择集：可能要改的几处、给错输入时的报警；写 m14_selection.json（界限和哪几处合起来）
   python scripts/run_m14.py report     报告集：全部条件，只跑一次
   python scripts/run_m14.py m8check    在 A 格过了的几处，在 M8 的演示数据上再比一次
+  python scripts/run_m14.py alarms     第 4 处：报警的界限按估出的噪声现算（选择集说要做才做；--force 照样跑）
   python scripts/run_m14.py tables     表格（Markdown，打印到屏幕）
   python scripts/run_m14.py figure     画 figures/phase4/m14_conditions.png
   加 --quick：每组 3 个样本（种子另取），结果写到 data/wp4/quick/，只为走通流程和量时间。
@@ -80,7 +81,8 @@ def conditions(which, choice=None):
     out = {"reference": (dict(snr=1e9, chain=None), {}), "A0": ({}, {})}
     wrong = {"wrong: mask shifted 50 nm": ({}, dict(shift_m=50e-9)), "wrong: mask rotated 3 deg": ({}, dict(rotate=3.0)),
              "wrong: bridge width 0.3 um": ({}, dict(width=0.3e-6)), "wrong: healing 0.5 um": ({}, dict(healing=0.5e-6)),
-             "wrong: healing 1.5 um": ({}, dict(healing=1.5e-6)), "A0, true healing": ({}, dict(healing=HEALING_TRUE))}
+             "wrong: healing 1.5 um": ({}, dict(healing=1.5e-6)), "wrong: scale +3%": ({}, dict(scale=1.03)), "wrong: scale +10%": ({}, dict(scale=1.10)),
+             "A0, true healing": ({}, dict(healing=HEALING_TRUE))}
     changes = {
         "tau 1.5": (_c(tau=1.5), {}), "line offset 0.5": (_c(line_offset=0.5), {}), "band 15%": (_c(band=0.15), {}),
         "forward + shift": ({}, dict(retrace="forward")), "tau 1.5, forward + shift": (_c(tau=1.5), dict(retrace="forward")),
@@ -95,18 +97,26 @@ def conditions(which, choice=None):
             changes[f"line offset 0.5, C3 {v:g}"] = (_c(line_offset=0.5), dict(settings={"whiten_min_row_fraction": v}, modes=("T",)))
         return {**out, **changes, **wrong}
     c3 = {"whiten_min_row_fraction": wmin}
-    changes.update({"C3": ({}, dict(settings=c3)), "line offset 0.5, C3": (_c(line_offset=0.5), dict(settings=c3)),
-                    "C2+C3": ({}, dict(settings={**c2, **c3})), "line offset 0.5, C2+C3": (_c(line_offset=0.5), dict(settings={**c2, **c3})),
-                    "tau 1.5, C2+C3": (_c(tau=1.5), dict(settings={**c2, **c3}))})
+    changes.update({"C3": ({}, dict(settings=c3)), "line offset 0.5, C3": (_c(line_offset=0.5), dict(settings=c3))})
+    if set((choice or {}).get("combine") or []) >= {"C2", "C3"}:        # 合起来的一格：两处在选择集上都过了才做（12.4）
+        changes.update({"C2+C3": ({}, dict(settings={**c2, **c3})), "line offset 0.5, C2+C3": (_c(line_offset=0.5), dict(settings={**c2, **c3})),
+                        "tau 1.5, C2+C3": (_c(tau=1.5), dict(settings={**c2, **c3}))})
     degrade = {
         "A0, G1": (dict(level="G1"), {}), "A0, G2": (dict(level="G2"), {}),
         "gain 5%": (_c(gain_sd=0.05), {}), "gain 20%": (_c(gain_sd=0.20), {}),
-        "scale +3%": ({}, dict(scale=1.03)), "scale +10%": ({}, dict(scale=1.10)),
         "tau 0": (_c(tau=0.0), {}), "tau 0.15": (_c(tau=0.15), {}), "tau 0.5": (_c(tau=0.5), {}),
         "forward only": ({}, dict(retrace="forward, no shift")), "tau 1.5, forward only": (_c(tau=1.5), dict(retrace="forward, no shift")),
         "band 5%": (_c(band=0.05), {}), "snr 15": (dict(snr=15.0), {}),
     }
     return {**out, **degrade, **changes, **wrong}
+
+
+def base_of(name, names):
+    """配对差相对谁算。名字是“某个条件, 某处改动”的，相对那个条件（它得在这一批里）；别的相对 A0。A0 和参照没有。"""
+    if name in ("A0", "reference"):
+        return None
+    head = name.split(", ")[0]
+    return head if head != name and head in names else "A0"
 
 
 _W = {}
@@ -165,7 +175,10 @@ def geometry(i, sim, scan_b, level, b):
     path = CACHE / f"align_{_W['group']}_{level}_b{b}_{i:03d}.pkl"
     if path.exists():
         return pickle.loads(path.read_bytes())
-    r = lg.align_scan(scan_b)
+    try:
+        r = lg.align_scan(scan_b)
+    except Exception as exc:                                             # noqa: BLE001  对齐自己出错也算“认不出器件”，原因记在 flags 里
+        r = {"usable": False, "flags": [f"align_scan 出错：{type(exc).__name__}: {exc}"[:200]]}
     keep = {k: r[k] for k in ("usable", "scale", "centre_m", "angle", "width", "flags", "shifts_px", "kinds", "taper_m", "scale_sigma") if k in r}
     keep["truth"] = {"scale": tr["scale"], "shifts_px": (np.array(tr["shifts_px"]) / b).tolist(), "centre_m": tr["centre_m"]}
     path.write_bytes(pickle.dumps(keep))
@@ -273,13 +286,13 @@ def _run(i, width, name, g, a):
         views.append((bin_scan(sc_h, b), extra / b))
     geo = geometry(i, sim, views[0][0], g["level"], b)
     out["alignment_flags"] = len(geo.get("flags", []))
+    if not geo.get("usable", True):
+        out["failed"] = "alignment refused: reference frame not usable"
+        return out
     if g["level"] != "G0":
         tr = geo["truth"]
         out["scale_error"] = (np.array(geo["scale"]) / np.array(tr["scale"]) - 1).tolist()
         out["shift_error_px"] = float(np.abs(np.array(geo["shifts_px"]) - np.array(tr["shifts_px"])).max())
-    if not geo.get("usable", True):
-        out["failed"] = "alignment refused: reference frame not usable"
-        return out
     geo = {**geo, "scale": [s * a["scale"] for s in geo["scale"]]}
     done = {}
     for mode in a["modes"]:
@@ -306,7 +319,8 @@ def _run(i, width, name, g, a):
                 raise RuntimeError(f"mode auto 给出的是 {res['mode']}，不是 frames")
             out["F"] = {"err": errors_F(res, i, width), **_info(res)}
             done["w"] = res
-    if "w" in done:                                                     # 逐幅的灵敏度图与参照的差（窄桥内部）
+    if "w" in done:                                                     # 逐幅的灵敏度图与参照的差（窄桥内部）。参照存两份：
+        # w 是参照这一行自己的结果（默认设置，热化长度从信号估；12.2 说的“同样的两种读法”）；w_true 是参照改用真的热化长度
         res = done["w"]
         ref_path = CACHE / f"ref_{_W['group']}_w{width:g}_{i:03d}.npz"
         truth, zone = _truth(res, i, width)
@@ -314,12 +328,13 @@ def _run(i, width, name, g, a):
         if name == "reference":
             scan2, shifts = lg.apply(views[0][0], geo)
             ref = ms.analyze(scan2, mode="frames", healing=HEALING_TRUE, shifts=shifts)
-            np.savez_compressed(ref_path, w=ref["w"].astype(np.float32), U=ref["grid"]["U"].astype(np.float32))
+            np.savez_compressed(ref_path, w=res["w"].astype(np.float32), w_true=ref["w"].astype(np.float32), U=res["grid"]["U"].astype(np.float32))
         elif ref_path.exists():
             ref = np.load(ref_path)
             if ref["w"].shape == res["w"].shape and np.allclose(ref["U"], res["grid"]["U"], atol=1e-9):
-                dw = np.where(core, res["w"] - ref["w"], 0.0)
-                out["w_rel"] = (float(np.nansum(dw**2)), float(np.nansum(np.where(core, ref["w"], 0.0) ** 2)))
+                for key, tag in (("w", "w_rel"), ("w_true", "w_rel_true")):
+                    dw = np.where(core, res["w"] - ref[key], 0.0)
+                    out[tag] = (float(np.nansum(dw**2)), float(np.nansum(np.where(core, ref[key], 0.0) ** 2)))
     return out
 
 
@@ -345,9 +360,11 @@ def paired(rows, base, region="bridge_core", mode="T"):
     return {"diff_mK": r4(1e3 * (rmse(A) - rmse(B))), "lo_mK": r4(1e3 * np.percentile(boot, 5)), "hi_mK": r4(1e3 * np.percentile(boot, 95)), "n": len(ids)}
 
 
-def summarise(rows, base=None):
+def summarise(rows, base=None, base_name=None, a0=None):
+    """一种条件、一种宽度的汇总。base：配对差相对它算的那种条件的各样本结果（名字 base_name）；a0：A 格的（基准不是 A0 时另给一个相对 A0 的差）。"""
     ok = [r for r in rows if "failed" not in r]
     out = {"n": len(rows), "failed": len(rows) - len(ok), "failures": sorted({r["failed"][:80] for r in rows if "failed" in r}),
+           "alignment_refused": int(sum(r.get("failed", "").startswith("alignment refused") for r in rows)),
            "seconds_per_sample": r4(float(np.median([r["seconds"] for r in rows])))}
     if any("delay_px" in r for r in ok):
         out["delay_px_median"] = r4(float(np.median([r["delay_px"] for r in ok if "delay_px" in r])))
@@ -376,7 +393,10 @@ def summarise(rows, base=None):
             if any("err_plain" in r["T"] for r in have):
                 m["rmse_plain_mK"] = {k: r4(1e3 * pooled(have, "T", k, "err_plain")) for k in REG if pooled(have, "T", k, "err_plain") is not None}
             if base is not None:
+                m["base"] = base_name
                 m["paired_vs_base"] = {k: paired(have, base, k) for k in REG}
+                if a0 is not None and base_name != "A0":
+                    m["paired_vs_A0"] = {"bridge_core": paired(have, a0, "bridge_core")}
         else:
             tot = lambda k, f: sum(r["F"]["err"][k][f] for r in have)
             m["clear_share"] = {k: r4(tot(k, "clear") / max(tot(k, "cells"), 1)) for k in REG}
@@ -384,9 +404,10 @@ def summarise(rows, base=None):
             m["peak_frame_rmse_mK"] = {k: (r4(1e3 * np.sqrt(tot(k, "peak_sq") / tot(k, "clear"))) if tot(k, "clear") else None) for k in REG}
             m["nearest_frame_floor_mK"] = {k: (r4(1e3 * np.sqrt(tot(k, "floor_sq") / tot(k, "clear"))) if tot(k, "clear") else None) for k in REG}
         out[mode] = m
-    rel = [r["w_rel"] for r in ok if "w_rel" in r]
-    if rel:
-        out["w_relative_difference"] = r4(float(np.sqrt(sum(a for a, _ in rel) / max(sum(b for _, b in rel), 1e-300))))
+    for key, tag in (("w_rel", "w_relative_difference"), ("w_rel_true", "w_relative_difference_true_healing_reference")):
+        rel = [r[key] for r in ok if key in r]
+        if rel:
+            out[tag] = r4(float(np.sqrt(sum(a for a, _ in rel) / max(sum(b for _, b in rel), 1e-300))))
     return out
 
 
@@ -412,6 +433,9 @@ def run_conditions(group, conds, log=print):
     for w in WIDTHS:
         dataset(group, w)
     rows, t0 = {w: {} for w in WIDTHS}, time.time()
+    if not RESUME:                                                      # 不接着上次跑时，上次留下的参照图不用（参照这次失败的话就没有可比的）
+        for f in CACHE.glob(f"ref_{group}_*.npz"):
+            f.unlink()
     with Pool(4, initializer=_init, initargs=(group,), maxtasksperchild=12) as pool:
         for name, (gen, ana) in conds.items():
             for w in WIDTHS:
@@ -428,7 +452,11 @@ def run_conditions(group, conds, log=print):
 
 
 def summary_table(rows):
-    return {f"{w:g}": {name: summarise(r, base=rows[w].get("A0") if name not in ("A0", "reference") else None) for name, r in rows[w].items()} for w in WIDTHS}
+    out = {}
+    for w in WIDTHS:
+        names = rows[w]
+        out[f"{w:g}"] = {name: summarise(r, base=names.get(base_of(name, names)), base_name=base_of(name, names), a0=names.get("A0")) for name, r in names.items()}
+    return out
 
 
 # ---------------------------------------------------------------- 处理的验收（12.3）
@@ -481,6 +509,7 @@ def stage_handling(log=print):
             res[f"{w:g}"] = {
                 "n": n, "phase_error_median_deg": r4(float(np.median([abs(r["common"]["error_deg"]) for r in rows]))),
                 "phase_error_max_deg": r4(float(np.max([abs(r["common"]["error_deg"]) for r in rows]))),
+                "phase_flips": int(sum(abs(r["common"]["error_deg"]) > 90 for r in rows)) + int(sum(abs(r["spread"]["error_deg"]) > 90 for r in rows)),
                 "phase_false_alarm_share": r4(float(np.mean([r["common"]["flagged"] for r in rows]))),
                 "phase_spread_flagged_share": r4(float(np.mean([r["spread"]["flagged"] for r in rows]))),
                 "phase_error_with_spread_median_deg": r4(float(np.median([abs(r["spread"]["error_deg"]) for r in rows]))),
@@ -518,6 +547,9 @@ def stage_align(log=print):
     n = SETS["report"][1]
     for w in WIDTHS:
         dataset("report", w)
+    if not RESUME:                                                      # 不接着上次跑时重新对齐（geometry 见到缓存就直接读）
+        for f in CACHE.glob("align_report_*.pkl"):
+            f.unlink()
     with Pool(4, initializer=_init, initargs=("report",)) as pool:
         rows = pool.map(_align_job, [(i, level) for level in ("G1", "G2") for i in range(n)], chunksize=1)
     for level in ("G1", "G2"):
@@ -547,18 +579,23 @@ def stage_select(log=print):
                     if "T" in r:
                         sq, n = sq + r["T"]["err"]["bridge_core"][0], n + r["T"]["err"]["bridge_core"][1]
         score[f"{v:g}"] = r4(1e3 * float(np.sqrt(sq / max(n, 1))))
-    wmin = float(min(score, key=score.get))
-    # 第 4 处做不做：输入正确时误报超过 10%，或者某一种给错的输入漏报超过一半
-    alarm = {}
+    best = [k for k, v in score.items() if v == min(score.values())]
+    wmin = float(max(best, key=float))                                  # 并列时取最大的界限，并记下是并列（12.7）
+    # 第 4 处做不做：输入正确时（A 格、时间常数 1.5、逐行偏移 0.5σ）误报超过 10%，或者某一种给错的输入漏报超过一半
+    alarm, correct = {}, ("A0", "tau 1.5", "line offset 0.5")
     for w in WIDTHS:
         t = table[f"{w:g}"]
-        alarm[f"{w:g}"] = {name: t[name]["F"]["flagged_share"] for name in t if name == "A0" or name.startswith("wrong") or name == "A0, true healing"}
-    false_alarm = max(a["A0"] for a in alarm.values())
-    worst_miss = min(v for a in alarm.values() for k, v in a.items() if k.startswith("wrong"))
-    choice = {"whiten_min_row_fraction": wmin, "whiten_min_row_fraction_scores_mK": score,
-              "passes_on_selection_set": {name: passes(table, name) for name in ("C2", "forward + shift", "pair", f"C3 {wmin:g}")},
-              "fixed_alarms": alarm, "change_4_needed": bool(false_alarm > 0.10 or worst_miss < 0.5),
-              "change_4_reason": {"false_alarm_share_max": false_alarm, "detection_share_min": worst_miss}}
+        alarm[f"{w:g}"] = {name: (t[name].get("F") or {}).get("flagged_share") for name in t if name in correct or name.startswith("wrong") or name == "A0, true healing"}
+    fa = [a[k] for a in alarm.values() for k in correct if a.get(k) is not None]
+    det = [v for a in alarm.values() for k, v in a.items() if k.startswith("wrong") and v is not None]
+    false_alarm, worst_miss = (max(fa) if fa else None), (min(det) if det else None)
+    passed = {name: passes(table, name) for name in ("C2", "forward + shift", "pair", f"C3 {wmin:g}")}
+    combine = ["C2", "C3"] if passed["C2"] and passed[f"C3 {wmin:g}"] else []
+    choice = {"whiten_min_row_fraction": wmin, "whiten_min_row_fraction_scores_mK": score, "whiten_min_row_fraction_tie": len(best) > 1,
+              "passes_on_selection_set": passed, "combine": combine,
+              "fixed_alarms": alarm, "change_4_needed": bool((false_alarm is not None and false_alarm > 0.10) or (worst_miss is not None and worst_miss < 0.5)),
+              "change_4_reason": {"false_alarm_share_max": false_alarm, "detection_share_min": worst_miss,
+                                  "not_evaluated": sorted({k for a in alarm.values() for k, v in a.items() if v is None})}}
     OUT_REP.mkdir(parents=True, exist_ok=True)
     SELECTION.write_text(json.dumps(choice, ensure_ascii=False, indent=1), encoding="utf-8")
     write_results("select", {"settings": {"n": SETS["select"][1], "seeds": [SETS["select"][0], SETS["select"][0] + SETS["select"][1] - 1], "scan_seed0": SETS["select"][2]},
@@ -573,7 +610,7 @@ def stage_report(log=print):
     t0 = time.time()
     rows = run_conditions("report", conditions("report", choice), log)
     table = summary_table(rows)
-    adopt = {name: passes(table, name) for name in ("C2", "C3", "C2+C3", "forward + shift", "pair", "P100, C1")}
+    adopt = {name: passes(table, name) for name in ("C2", "C3", "C2+C3", "forward + shift", "pair") if name in table["0.3"]}
     out = read_json(RESULTS, {}).get("report", {})
     seconds = r4(time.time() - t0) if not RESUME else out.get("settings", {}).get("seconds", r4(time.time() - t0))
     write_results("report", {"settings": {"n": SETS["report"][1], "seeds": [SETS["report"][0], SETS["report"][0] + SETS["report"][1] - 1], "scan_seed0": SETS["report"][2],
@@ -624,6 +661,91 @@ def stage_m8check(log=print):
                               "not_run": sorted(set(cand) - set(todo))})
 
 
+# ---------------------------------------------------------------- 第 4 处：报警的界限按估出的噪声现算
+ALARM_CASES = ("A0", "tau 1.5", "line offset 0.5", "band 15%", "wrong: mask shifted 50 nm", "wrong: mask rotated 3 deg", "wrong: bridge width 0.3 um",
+               "wrong: scale +3%", "wrong: scale +10%", "wrong: healing 0.5 um", "wrong: healing 1.5 um")
+NULL_KIND = {"misfit_over_signal": "misfit", "centroid_offset_over_width": "centroid", "centroid_tilt_deg": "tilt", "quiet_excess": "substrate"}
+
+
+def _alarm_job(job):
+    i, width, name, gen, ana = job
+    g, a = {**GEN0, **gen}, {**ANA0, **ana, "modes": ("F",), "keep": True}
+    row = {"i": i}
+    try:
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", RuntimeWarning)
+            sim = simulate(i, width, g)
+            scan, _, _ = load(sim)
+            sc_h, extra, _ = ls.combine(scan, how="average", binning=g["bin"])
+            scan_b = bin_scan(sc_h, g["bin"])
+            geo = geometry(i, sim, scan_b, "G0", g["bin"])
+            scan2, shifts = lg.apply(scan_b, {**geo, "scale": [s * a["scale"] for s in geo["scale"]]})
+            dev = dict(scan2.device)
+            if a["shift_m"]:
+                dev["centre"] = [dev["centre"][0] + a["shift_m"], dev["centre"][1]]
+            if a["rotate"]:
+                dev["angle"] = dev["angle"] + a["rotate"]
+            if a["width"]:
+                dev["design"] = {**dev["design"], "bridge_width": a["width"]}
+            res = _analyse(dataclasses.replace(scan2, device=dev), shifts + extra / g["bin"], "auto", a, None)
+            lim = ls.null_limits(res, n=20, seed=i)
+            fixed = [k for k in _kinds(res["flags"]) if k in NULL_KIND.values()]
+            null = sorted(NULL_KIND[k] for k in lim["flags"])
+            row.update(fixed=fixed, null=null, both=sorted(set(fixed) & set(null)), healing="healing" in _kinds(res["flags"]),
+                       observed=lim["observed"], limits=lim["limits"], noise_model=lim["noise_model"])
+    except Exception as exc:                                             # noqa: BLE001
+        row["failed"] = f"{type(exc).__name__}: {exc}"[:300]
+    gc.collect()
+    return row
+
+
+def stage_alarms(log=print):
+    choice = read_json(SELECTION, {})
+    if not choice.get("change_4_needed") and "--force" not in sys.argv:
+        raise SystemExit("选择集上固定的界限没有触发“要做第 4 处”的条件（12.4）；要照样跑就加 --force")
+    conds = conditions("report", choice)
+    CACHE.mkdir(parents=True, exist_ok=True)
+    n, out, t0 = SETS["report"][1], {}, time.time()
+    with Pool(4, initializer=_init, initargs=("report",), maxtasksperchild=12) as pool:
+        for name in ALARM_CASES:
+            for w in WIDTHS:
+                path = CACHE / f"alarms_w{w:g}_{_slug(name)}.pkl"
+                if RESUME and path.exists():
+                    rows = pickle.loads(path.read_bytes())
+                else:
+                    rows = pool.map(_alarm_job, [(i, w, name, *conds[name]) for i in range(n)], chunksize=1)
+                    path.write_bytes(pickle.dumps(rows))
+                ok = [r for r in rows if "failed" not in r]
+                share = lambda key: r4(float(np.mean([bool(r[key]) for r in ok]))) if ok else None
+                kinds = lambda key: {k: int(sum(k in r[key] for r in ok)) for k in sorted({k for r in ok for k in r[key]})}
+                out.setdefault(name, {})[f"{w:g}"] = {"n": len(ok), "failed": len(rows) - len(ok), "fixed_flagged": share("fixed"), "null_flagged": share("null"),
+                                                        "both_flagged": share("both"), "fixed_kinds": kinds("fixed"), "null_kinds": kinds("null"),
+                                                        "both_kinds": kinds("both"), "healing_flagged": share("healing"),
+                                                        "lag1_median": r4(float(np.median([r["noise_model"]["lag1"] or 0.0 for r in ok]))) if ok else None,
+                                                        # 各量的中位数：量到的值、现算的界限的下端和上端（只作说明用）
+                                                        "medians": {k: [r4(float(np.median([r["observed"][k] for r in ok if k in r["observed"]]))),
+                                                                        r4(float(np.median([r["limits"][k][0] for r in ok if k in r["limits"]]))),
+                                                                        r4(float(np.median([r["limits"][k][1] for r in ok if k in r["limits"]])))]
+                                                                    for k in NULL_KIND if any(k in r["observed"] for r in ok)}}
+            log(f"{name}：固定的 / 现算的 / 两者都超 报警的比例 " + "；".join(
+                f"{out[name][f'{w:g}']['fixed_flagged']} / {out[name][f'{w:g}']['null_flagged']} / {out[name][f'{w:g}']['both_flagged']}" for w in WIDTHS)
+                + f"（累计 {time.time() - t0:.0f} s）")
+    correct = ("A0", "tau 1.5", "line offset 0.5")
+    wrong = [c for c in ALARM_CASES if c.startswith("wrong")]
+    acc = {}
+    for variant in ("null", "both"):                                    # null：12.4 原来写的；both：12.7 补的“只放宽、不收紧”
+        key = variant + "_flagged"
+        fa = {c: bool(all(v[key] is not None and v[key] <= 0.10 for v in out[c].values())) for c in correct}
+        miss = {c: bool(all(v[key] is not None and v[key] >= v["fixed_flagged"] for v in out[c].values())) for c in wrong}
+        acc[variant] = {"false_alarms_at_most_10pct": fa, "misses_not_worse_than_fixed": miss, "passes": bool(all(fa.values()) and all(miss.values()))}
+    acc["fixed"] = {"false_alarms_at_most_10pct": {c: bool(all(v["fixed_flagged"] is not None and v["fixed_flagged"] <= 0.10 for v in out[c].values())) for c in correct}}
+    write_results("alarms", {"what": "报告集，G0，F 读法；四个诊断量（没解释掉的信号、横向重心、倾斜、衬底上的起伏）的界限：fixed 是固定的（M8）；null 是按估出的噪声模型"
+                                     "现算的（20 份，平均 ± 4 个标准差）；both 是两个界限都超出才报（只放宽、不收紧）。热化长度的报警不在现算之列，另列。"
+                                     "band 15% 是模型里没有的信号，报不报都列出来，不算在采用条件里",
+                             "cases": out, "acceptance": acc})
+    log(f"第 4 处：{acc}")
+
+
 # ---------------------------------------------------------------- 表格
 def _fmt(v, nd=1):
     return "—" if v is None else f"{v:.{nd}f}"
@@ -650,7 +772,8 @@ def stage_tables():
         t = res[key]["conditions"]
         P(f"## {title}（{res[key]['settings']['n']} 个样本）\n")
         a0 = {w: (t[f"{w:g}"].get("A0") or {}).get("T", {}).get("truth_spread_mK") for w in WIDTHS}
-        P("### T 读法（强制出 Tc 图）：方均根误差 (mK)，窄桥内部 / 两端 / 展宽段；括号里是窄桥内部相对 A0 的配对差和 90% 区间\n")
+        P("### T 读法（强制出 Tc 图）：方均根误差 (mK)，窄桥内部 / 两端 / 展宽段；括号里是窄桥内部的配对差和 90% 区间"
+          "（名字是“某条件, 某处改动”的相对那个条件，别的相对 A0）\n")
         P("对照：真的 Tc 在各区域里本身的起伏（相对每个样本、每个区域的平均，mK）：" + "；".join(
             f"宽度 {w:g} K " + " / ".join(_fmt(a0[w][k]) for k in REG) for w in WIDTHS if a0[w]) + "\n")
         P("| 条件 | " + " | ".join(f"宽度 {w:g} K" for w in WIDTHS) + " |")
@@ -666,7 +789,8 @@ def stage_tables():
                 pd = (m.get("paired_vs_base") or {}).get("bridge_core")
                 cells.append(c + (f"（{pd['diff_mK']:+.1f}，{pd['lo_mK']:+.1f} 到 {pd['hi_mK']:+.1f}）" if pd else ""))
             P(f"| {name} | " + " | ".join(cells) + " |")
-        P("\n### F 读法（逐幅反卷积）：窄桥内部——有区间的格点 / 区间盖住真值 / 最大那幅的温度的误差 (mK)（下限）/ 灵敏度图与参照的相对差\n")
+        P("\n### F 读法（逐幅反卷积）：窄桥内部——有区间的格点 / 区间盖住真值 / 最大那幅的温度的误差 (mK)（下限）/ 灵敏度图与参照的相对差"
+          "（括号里：参照改用真的热化长度）\n")
         P("| 条件 | " + " | ".join(f"宽度 {w:g} K" for w in WIDTHS) + " |")
         P("| --- | --- | --- | --- |")
         for name in t["0.3"]:
@@ -680,7 +804,7 @@ def stage_tables():
                 k = "bridge_core"
                 cov = m["interval_covers_truth"][k]
                 cells.append(f"{100 * m['clear_share'][k]:.0f}% / {'—' if cov is None else f'{100 * cov:.0f}%'} / {_fmt(m['peak_frame_rmse_mK'][k], 0)}（{_fmt(m['nearest_frame_floor_mK'][k], 0)}）/ "
-                             + _fmt(s.get("w_relative_difference"), 2))
+                             + _fmt(s.get("w_relative_difference"), 2) + f"（{_fmt(s.get('w_relative_difference_true_healing_reference'), 2)}）")
             P(f"| {name} | " + " | ".join(cells) + " |")
         P("\n### 用的截止长度（nm，T）/ 热化长度（μm，T；括号里是从信号估出来的样本比例）/ 估出的逐行偏移 / 报警的样本比例（F；不算“达不到容差”）和种类\n")
         P("| 条件 | " + " | ".join(f"宽度 {w:g} K" for w in WIDTHS) + " |")
@@ -695,7 +819,8 @@ def stage_tables():
                     continue
                 a = m or f
                 cells.append((f"{a['cutoff_nm_median']:.0f}" if m else "—") + f" / {a['healing_um_median']:.2f}（{100 * a['healing_estimated_share']:.0f}%）/ {_fmt(a['row_fraction_median'], 2)} / "
-                             + (f"{100 * f['flagged_share']:.0f}% {f['flag_kinds']}" if f else "—") + (f"；失败 {s['failed']}" if s.get("failed") else ""))
+                             + (f"{100 * f['flagged_share']:.0f}% {f['flag_kinds']}" if f else "—")
+                             + (f"；失败 {s['failed']}（其中对齐认不出器件 {s.get('alignment_refused', 0)}）" if s.get("failed") else ""))
             P(f"| {name} | " + " | ".join(cells) + " |")
         P("")
         if key == "select":
@@ -705,7 +830,18 @@ def stage_tables():
     if "m8check" in res:
         P(f"## M8 的演示数据上再比一次\n\n{res['m8check']}\n")
     if "alarms" in res:
-        P(f"## 报警的界限按估出的噪声现算（第 4 处）\n\n{res['alarms']}\n")
+        al = res["alarms"]
+        P("## 报警的界限按估出的噪声现算（第 4 处）\n")
+        P(al["what"] + "\n")
+        P("报警的样本比例：固定的 / 现算的 / 两者都超（括号里：现算的界限下报出的种类）\n")
+        P("| 情形 | " + " | ".join(f"宽度 {w:g} K" for w in WIDTHS) + " |")
+        P("| --- | --- | --- | --- |")
+        for name, by in al["cases"].items():
+            P(f"| {name} | " + " | ".join(
+                "—" if by[f"{w:g}"]["fixed_flagged"] is None else
+                f"{100 * by[f'{w:g}']['fixed_flagged']:.0f}% / {100 * by[f'{w:g}']['null_flagged']:.0f}% / {100 * by[f'{w:g}']['both_flagged']:.0f}%（{by[f'{w:g}']['null_kinds']}）"
+                for w in WIDTHS) + " |")
+        P(f"\n验收：{al['acceptance']}\n")
 
 
 def stage_figure():
@@ -727,7 +863,8 @@ def stage_figure():
     ax.set_title("Forced Tc map from 7 temperatures (SYNTHETIC)")
     ax.legend(fontsize=7)
     ax = axes[1]
-    names = [n for n in t["0.3"] if n not in ("reference", "A0") and not n.startswith("wrong") and "P100" not in n and (t["0.3"][n].get("T") or {}).get("paired_vs_base")]
+    names = [n for n in t["0.3"] if n not in ("reference", "A0") and not n.startswith("wrong") and "P100" not in n
+             and all((((t[f"{w:g}"].get(n) or {}).get("T") or {}).get("paired_vs_base") or {}).get("bridge_core") for w in WIDTHS)]
     for j, w in enumerate(WIDTHS):
         d = [t[f"{w:g}"][n]["T"]["paired_vs_base"]["bridge_core"] for n in names]
         y = np.arange(len(names)) + (j - 1) * 0.25
@@ -735,7 +872,7 @@ def stage_figure():
     ax.axvline(0, color="k", lw=0.5)
     ax.set_yticks(np.arange(len(names)), names, fontsize=6)
     ax.invert_yaxis()
-    ax.set_xlabel("paired difference vs cell A (mK), 90% interval")
+    ax.set_xlabel("paired difference (mK), 90% interval; 'X, change' is relative to X, others to cell A")
     ax.set_title("One change at a time (bridge interior)")
     ax.set_xscale("symlog", linthresh=5)
     ax.legend(fontsize=7)
@@ -766,6 +903,7 @@ def stage_data(log=print):
 
 if __name__ == "__main__":
     stages = {"data": stage_data, "handling": stage_handling, "align": stage_align, "select": stage_select, "report": stage_report, "m8check": stage_m8check,
+              "alarms": stage_alarms,
               "tables": stage_tables, "figure": stage_figure}
     if STAGE not in stages:
         raise SystemExit(f"不认识的阶段 {STAGE!r}；可用的：{'、'.join(stages)}")

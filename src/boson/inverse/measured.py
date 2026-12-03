@@ -950,9 +950,8 @@ def analyze(scan: Scan, healing=None, cutoff=None, mode="auto", whiten=True, set
     noise = sc.estimate_noise(p.stack, p.mask, fast_axis=1 if fa is None else fa, margin_px=quiet_px, valid=p.common)
     phi = 0.0
     if cfg.get("fast_correlation") is not None and fa is not None:      # M14：噪声沿快轴相关
-        noise = sc.estimate_noise_correlated(p.stack, p.mask, fast_axis=fa, margin_px=quiet_px, valid=p.common)
-        if cfg["fast_correlation"] != "estimate":
-            noise["lag1"] = float(cfg["fast_correlation"])
+        given = None if cfg["fast_correlation"] == "estimate" else float(cfg["fast_correlation"])
+        noise = sc.estimate_noise_correlated(p.stack, p.mask, fast_axis=fa, margin_px=quiet_px, valid=p.common, phi=given)
         phi = float(noise.get("lag1") or 0.0)
         notes.append(f"噪声按沿快轴相关来处理：相邻像素的相关系数 {phi:.2f}（{'从衬底像素估的' if cfg['fast_correlation'] == 'estimate' else '指定的'}）")
     if cfg.get("quiet_distance"):
@@ -1057,7 +1056,7 @@ def analyze(scan: Scan, healing=None, cutoff=None, mode="auto", whiten=True, set
     out["w"] = back(np.where(geom.mask, w, np.nan))
     if keep:
         out["internal"] = {"dec": dec, "w": w, "data": data, "weights": weights, "rho": rho, "fast_axis": fa_fit, "cutoff": cut, "Uc": Uc, "Vc": Vc,
-                           "bridge": bridge, "lengths": lengths, "origin": origin, "margin": margin, "noise_for_fit": noise if use_whitening else None,
+                           "bridge": bridge, "lengths": lengths, "origin": origin, "margin": margin, "quiet_margin": quiet_px, "noise_for_fit": noise if use_whitening else None,
                            "prior_current": prior_current}
     out["diagnostics"] = diagnostics(p, dec, data, w, noise, fa_fit, est, L, healing is not None, device, margin, rq, centre)
     flags += out["diagnostics"].pop("flags")

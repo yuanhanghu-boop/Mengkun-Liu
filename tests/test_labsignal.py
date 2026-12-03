@@ -86,6 +86,21 @@ def test_chain_noise_level_gain_and_band(sample):
 
 
 # ---------------------------------------------------------------- 相位
+def test_phase_sign_does_not_depend_on_dc_offset():
+    """180° 取哪一支由信号（正的峰）定，不由整幅图的直流偏移定：偏移是峰值的 −5% 时也不翻转。"""
+    rng = np.random.default_rng(31)
+    y, x = np.mgrid[:60, :90]
+    peak = np.exp(-0.5 * ((x - 45) / 4.0) ** 2) * (np.abs(y - 30) < 20)
+    amp = np.array([0.0, 0.0, 0.3, 1.0, 0.6, 0.1, 0.0])
+    th = np.deg2rad(50.0)
+    for offset in (0.0, -0.05, +0.05):
+        S = amp[:, None, None] * peak + offset
+        X = S * np.cos(th) + rng.standard_normal(S.shape) / 30
+        Y = S * np.sin(th) + rng.standard_normal(S.shape) / 30
+        assert ls.phases(X, Y)["common_deg"] == pytest.approx(50.0, abs=1.5), offset
+        assert ls.phases(-X, -Y)["common_deg"] == pytest.approx(50.0 - 180.0, abs=1.5), offset     # 整体反号的数据：角度差 180°
+
+
 def test_phase_estimate_and_alarm(sample, tmp_path):
     cfg, s = sample
     sim = labsim.lab_scan(s, cfg, seed=11, snr=30.0, chain=dict(tau=0.8, phase=-37.0, baseline=1.0, line_offset=0.5), **BASE)
@@ -96,9 +111,12 @@ def test_phase_estimate_and_alarm(sample, tmp_path):
     clean = labsim.lab_scan(s, cfg, seed=11, snr=1e12, chain=dict(tau=0.8), **BASE)
     k = 2
     ref = clean["arrays"][clean["setup"]["images"][k]["file"]]
-    # 转完以后同相分量就是信号（差只有噪声和基线）；X 自己只有 cos(37°) 那么多
-    assert np.sum(scan_i.stack[k] * ref) / np.sum(ref**2) == pytest.approx(1.0, abs=0.05)
-    assert np.sum(scan.stack[k] * ref) / np.sum(ref**2) == pytest.approx(np.cos(np.deg2rad(37.0)), abs=0.05)
+    # 转完以后同相分量就是信号（差只有噪声和基线）；X 自己只有 cos(37°) 那么多。每条线先减掉自己的平均，基线和逐线的偏移就不进来
+    def onto(a):
+        a0, r0 = a - a.mean(axis=1, keepdims=True), ref - ref.mean(axis=1, keepdims=True)
+        return np.sum(a0 * r0) / np.sum(r0**2)
+    assert onto(scan_i.stack[k]) == pytest.approx(1.0, abs=0.05)
+    assert onto(scan.stack[k]) == pytest.approx(np.cos(np.deg2rad(37.0)), abs=0.05)
     assert scan_i.retrace is not None and scan_i.meta["phase"]["common_deg"] == info["common_deg"]
     sim2 = labsim.lab_scan(s, cfg, seed=11, snr=30.0, chain=dict(tau=0.8, phase=-37.0, phase_spread=10.0), **BASE)
     scan2, (Y2, _) = scan_of(sim2, tmp_path / "b")
@@ -175,8 +193,13 @@ def test_correlated_noise_estimate_and_draw():
     a = sc.draw_noise((2, 5, 7), 1.0, 0.5, np.random.default_rng(1))
     b = sc.draw_noise((2, 5, 7), 1.0, 0.5, np.random.default_rng(1), lag1=0.0)
     assert np.array_equal(a, b)                                                  # 默认的那条路逐位不变
-    white = sc.estimate_noise(sc.draw_noise((6, 60, 90), 2.0, 0.0, rng, lag1=0.6), mask, margin_px=4)
+    e = sc.draw_noise((6, 60, 90), 2.0, 0.0, rng, lag1=0.6)
+    white = sc.estimate_noise(e, mask, margin_px=4)
     assert white["row_fraction"] > 0.15                                          # 不考虑相关时，相关的噪声被认成逐行偏移
+    given = sc.estimate_noise_correlated(e, mask, margin_px=4, phi=0.6)          # 指定相关系数：σ 和逐行偏移的修正也按它算
+    assert given["lag1"] == 0.6 and given["sigma"] == pytest.approx(2.0, rel=0.05) and given["row_fraction"] < 0.12
+    zero = sc.estimate_noise_correlated(e, mask, margin_px=4, phi=0.0)
+    assert zero["lag1"] == 0.0 and zero["row_fraction"] == pytest.approx(white["row_fraction"], abs=0.02)
 
 
 def test_correlated_solver_equals_dense_gls(sample, tmp_path):
@@ -186,6 +209,9 @@ def test_correlated_solver_equals_dense_gls(sample, tmp_path):
     tr = sim["truth"]
     geo = {"usable": True, "scale": tr["scale"], "centre_m": tr["centre_m"], "angle": tr["angle"], "width": tr["trench_width"], "flags": [], "shifts_px": tr["shifts_px"]}
     scan2, shifts = lg.apply(scan, geo)
+    # 每条扫描线加一个偏移（2σ），这样逐行偏移的那一半（Woodbury）也用得上：指定了相关系数以后，白噪声的数据估出的逐行偏移是 0
+    offsets = np.random.default_rng(23).standard_normal(scan2.stack.shape[:2])[:, :, None] * 2.0 * np.nanmax(scan2.stack) / 30.0
+    scan2 = dataclasses.replace(scan2, stack=scan2.stack + offsets)
     scan2 = dataclasses.replace(scan2, stack=np.where(np.arange(scan2.stack.shape[2])[None, None, :] == 30, np.nan, scan2.stack), valid=scan2.valid & (np.arange(scan2.stack.shape[2])[None, None, :] != 30))
     res = ms.analyze(scan2, mode="frames", healing=0.86e-6, refine=1, shifts=shifts, settings={"fast_correlation": 0.6}, keep=True)
     it = res["internal"]

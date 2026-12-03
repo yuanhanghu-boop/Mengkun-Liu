@@ -45,7 +45,8 @@ def phases(X, Y, limit_deg=PHASE_LIMIT_DEG, fast_axis=1):
                       噪声不使主方向偏；每条线上各自加的偏移和慢漂移在减平均时去掉了
     per_frame_sd_deg  它的误差的估计：σ / sqrt(信号的平方和)，σ² 取较小的本征值 / 像素数（含转完以后剩下的正交分量，所以偏保守）；
                       噪声沿快轴相关时再乘 sqrt((1 + φ)/(1 − φ))，φ 是这幅图的正交分量沿快轴相邻像素的相关系数
-    common_deg        把各幅图的二阶矩加起来以后的主方向；180° 的任意性按"同相分量的总和是正的"定
+    common_deg        把各幅图的二阶矩加起来以后的主方向；180° 的任意性按"信号是正的峰"定：每条线减去平均以后，
+                      同相分量的三次方的总和取正（不用总和本身：总和由整幅图的直流偏移和慢漂移决定，与信号无关）
     spread_deg        各幅图的角度相对共用的角的方均根（只算信号够强的图）
     quadrature_over_inphase  用共用的角转完以后，正交分量的方均根 / 同相分量的方均根（整叠图）；纯噪声时是 噪声 / 信号
     quadrature_excess 正交分量在信号强的像素（|同相| 最大的 10%）上的方均根 / 在信号弱的一半像素上的方均根；相位对的时候接近 1
@@ -62,8 +63,8 @@ def phases(X, Y, limit_deg=PHASE_LIMIT_DEG, fast_axis=1):
         Xc, Yc = X - np.nanmean(X, axis=ax, keepdims=True), Y - np.nanmean(Y, axis=ax, keepdims=True)
     mom = np.array([_moments(x, y) for x, y in zip(Xc, Yc)])
     theta_c, _, _ = _axis(*mom[:, :3].sum(axis=0))
-    i_all, _ = rotate(X, Y, np.rad2deg(theta_c))
-    if np.nansum(i_all) < 0:
+    i_c, _ = rotate(Xc, Yc, np.rad2deg(theta_c))
+    if np.nansum(i_c**3) < 0:
         theta_c += np.pi if theta_c <= 0 else -np.pi
     per, sd = [], []
     for (sxx, syy, sxy, n), xc, yc in zip(mom, Xc, Yc):
@@ -238,8 +239,11 @@ def combine(scan: ms.Scan, how="auto", binning=1, delay=None):
 NULL_KEYS = ("misfit_over_signal", "centroid_offset_over_width", "centroid_tilt_deg", "quiet_excess")
 
 
-def null_limits(res, n=20, seed=0, k_sigma=4.0):
+def null_limits(res, n=20, seed=0, k_sigma=4.0, correlated=True):
     """analyze(..., keep=True) 的结果 → 几个诊断量在"模型没错、噪声就是估出来的那样"时的分布，和由它定的界限。
+
+    correlated=True（默认）：分析时没有按相关的噪声来估（结果的 noise 里没有 lag1）的话，这里另按"沿快轴一阶自回归 + 逐行偏移"
+    重估一遍噪声，只用来生成数据；分析本身（白化不白化、截止长度、热化长度）照 res 里用的不变。
 
     做法（参数自助法）：拿拟合出的无噪声信号 dec.blur(w)，加上按估出的噪声模型（σ、逐行偏移、沿快轴的相关）生成的噪声，
     用同样的设置重新反卷积、重新算诊断量；重复 n 次。界限取 平均 ± k_sigma 个标准差（misfit、quiet_excess 只看上侧）。
@@ -250,11 +254,16 @@ def null_limits(res, n=20, seed=0, k_sigma=4.0):
     dec, w, data, noise = it["dec"], it["w"], it["data"], res["noise"]
     rng = np.random.default_rng(int(seed))
     clean = dec.blur(w)
-    lag1 = noise.get("lag1") or 0.0
+    gen = dict(noise)                                                   # 生成数据用的噪声模型
+    if correlated and gen.get("lag1") is None and p.fast_axis is not None:
+        est = sc.estimate_noise_correlated(p.stack, p.mask, fast_axis=p.fast_axis, margin_px=it.get("quiet_margin", it["margin"]), valid=p.common)
+        if est.get("lag1") is not None:
+            gen = est
+    lag1 = gen.get("lag1") or 0.0
     null = {k: [] for k in NULL_KEYS}
     centre = tuple(res["grid"]["centre_m"][::-1] if p.transposed else res["grid"]["centre_m"])
     for _ in range(int(n)):
-        e = sc.draw_noise(data.shape, noise["sigma"], noise.get("row_fraction") if res["whitened"] else None, rng, it["fast_axis"], lag1=lag1)
+        e = sc.draw_noise(data.shape, gen["sigma"], gen.get("row_fraction"), rng, it["fast_axis"], lag1=lag1)
         fake = np.where(np.isfinite(data), np.where(np.isfinite(clean), clean, 0.0) + e, np.nan)
         wb = dec.deconvolve(fake, it["cutoff"], row_fraction=it["rho"], fast_axis=it["fast_axis"], weights=it["weights"])
         pb = dataclasses.replace(p, stack=np.where(p.valid, fake, 0.0))
@@ -274,4 +283,5 @@ def null_limits(res, n=20, seed=0, k_sigma=4.0):
         limits[k], observed[k] = (lo, hi), float(res["diagnostics"][k])
         if not lo <= observed[k] <= hi:
             flags.append(k)
-    return {"null": null, "limits": limits, "observed": observed, "flags": flags, "n": int(n), "k_sigma": float(k_sigma)}
+    return {"null": null, "limits": limits, "observed": observed, "flags": flags, "n": int(n), "k_sigma": float(k_sigma),
+            "noise_model": {k: gen.get(k) for k in ("sigma", "row_fraction", "lag1")}}

@@ -50,7 +50,8 @@ CHAIN = {
     "gain_sd": 0.0,        # 逐幅的增益 exp(gain_sd·z)
     "line_offset": 0.0,    # 每条线（去程、回程各算一条）一个随机的偏移，标准差 / σ
     "baseline": 0.0,       # 慢漂移：沿时间的随机游走，一幅图走完时的标准差 / σ
-    "band": 0.0,           # 负带的深度（相对窄桥轴线上同一位置、同一幅图的信号）；只在 +v 一侧；按经验加，不作物理解释
+    "band": 0.0,           # 负带的深度（相对窄桥轴线上同一位置、同一幅图的信号）；只在 +v 一侧；按经验加，不作物理解释。
+                           # 窄桥竖着放（angle = 90）时 +v 是图上的 −x 一侧，与 Scan_414（负的在 +x 一侧）左右相反
     "band_offset": 0.35e-6, "band_width": 0.12e-6,   # 负带中心离窄桥轴线多远、高斯的标准差（实际长度）
 }
 
@@ -87,18 +88,23 @@ def tau_for_lag1(lag1, order=1, sub=3):
     return 0.5 * (lo + hi)
 
 
-def _lockin(x, tau, order, sub):
+def _lockin(x, tau, order, sub, lead=None):
     """x：(ny, 2, nx·sub)，每条线的去程和回程按时间的先后排（回程那一条已经倒过来）。整幅图当成一条连续的时间序列通过低通，
     再在每个像素里平均。返回 (去程, 回程)，都是 (ny, nx)，按空间的顺序。
     离散的写法：输入在每个子区间里当作常数，一阶低通按这个假设精确地递推（给出各子区间终点的输出），
-    再取每个子区间起点和终点的平均，当作这个子区间里的输出。这样信号的平均延迟就是 tau·order（差在千分之几以内）。"""
+    再取每个子区间起点和终点的平均，当作这个子区间里的输出。信号的平均延迟是 lockin_response(...)["delay_px"]：
+    一阶、tau 不太小时与 tau 相差千分之几（tau = 0.825 时 0.836）；tau 小或者阶数高时比 tau·order 短（离散得粗）。
+    lead：接在最前面的一段输入（噪声用：让滤波器在第一个像素之前到稳态，不然每幅图的头一个像素噪声偏大），输出里不带它。"""
     ny, _, n = x.shape
     y = x.reshape(-1)
     if tau > 0:
         a = float(np.exp(-1.0 / (tau * sub)))
+        k = 0 if lead is None else int(lead.size)
+        if k:
+            y = np.r_[lead, y]
         for _ in range(int(order)):
             y = lfilter([1.0 - a], [1.0, -a], y, zi=[a * y[0]])[0]              # 起始状态取成第一个值的稳态
-        y = 0.5 * (y + np.r_[y[:1], y[:-1]])
+        y = 0.5 * (y + np.r_[y[:1], y[:-1]])[k:]
     y = y.reshape(ny, 2, n // sub, sub).mean(axis=3)
     return y[:, 0], y[:, 1, ::-1]
 
@@ -110,6 +116,7 @@ def _chain(clean, axis, sigma, opt, rs, sub):
     z_gain, z_phase = rs.standard_normal(), rs.standard_normal()
     white = rs.standard_normal((2, ny, 2, n))                          # X、Y 两个分量；去程、回程
     z_line, z_walk = rs.standard_normal((2, ny, 2)), rs.standard_normal((2, ny, 2))
+    lead = rs.standard_normal((2, 64 * sub))                           # 每幅图开头之前的 64 个像素的噪声（只为让滤波器到稳态）
     gain = float(np.exp(opt["gain_sd"] * z_gain))
     theta = None if opt["phase"] is None else float(opt["phase"] + opt["phase_spread"] * z_phase)
     s = clean
@@ -124,7 +131,7 @@ def _chain(clean, axis, sigma, opt, rs, sub):
             continue
         part = s if theta is None else s * (np.cos(np.deg2rad(theta)) if name == "x" else np.sin(np.deg2rad(theta)))
         fwd, bwd = _lockin(np.stack([part, part[:, ::-1]], axis=1), opt["tau"], opt["order"], sub)
-        nf, nb = _lockin(white[c].copy(), opt["tau"], opt["order"], sub)
+        nf, nb = _lockin(white[c].copy(), opt["tau"], opt["order"], sub, lead=lead[c])
         walk = np.cumsum(z_walk[c].reshape(-1)).reshape(ny, 2) / np.sqrt(2.0 * ny)
         extra = sigma * (opt["line_offset"] * z_line[c] + opt["baseline"] * walk)                   # (ny, 2)：每条线一个数
         out[name + "_fwd"] = fwd + sigma * nf / resp["noise_gain"] + extra[:, :1]

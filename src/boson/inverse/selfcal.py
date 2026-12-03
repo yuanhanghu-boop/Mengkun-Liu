@@ -67,12 +67,13 @@ def estimate_noise(stack, mask, fast_axis=1, margin_px=6, min_pixels=8, valid=No
     return {"sigma": float(1.4826 * mad / np.sqrt(6.0)), "row_fraction": None, "source": "second difference", "n_lines": 0}
 
 
-def estimate_noise_correlated(stack, mask, fast_axis=1, margin_px=6, min_pixels=8, valid=None):
+def estimate_noise_correlated(stack, mask, fast_axis=1, margin_px=6, min_pixels=8, valid=None, phi=None):
     """同 estimate_noise，但允许噪声沿快轴相关（M14，显式的选项）：按一阶自回归来估，多给一项 "lag1"（相邻像素的相关系数）。
 
     衬底像素上同一条线内的起伏给 σ 和 lag1：相邻像素的乘积的平均 / 方差，再按"减过平均的短序列会把相关系数估低 (1 + 3φ)/m"修正。
     线平均的方差里噪声占 σ²·f/m，f = (1 + φ)/(1 − φ)，减掉它才是逐行偏移的方差；σ² 也按 m − f 个自由度算。
     不相关的噪声下它与 estimate_noise 给出的 σ、row_fraction 在统计误差内相同。衬底像素不够时退回 estimate_noise，lag1 给 None。
+    phi：给一个数时相关系数不估，就用它（σ 和逐行偏移的修正也按它算）。
     """
     stack = np.asarray(stack, float)
     valid = np.ones(mask.shape, bool) if valid is None else np.asarray(valid, bool)
@@ -82,7 +83,7 @@ def estimate_noise_correlated(stack, mask, fast_axis=1, margin_px=6, min_pixels=
     m = quiet.sum(axis=1)
     lines = np.nonzero(m >= min_pixels)[0]
     if len(lines) < 4:
-        return {**estimate_noise(stack, mask, 1, margin_px, min_pixels, valid), "lag1": None}
+        return {**estimate_noise(stack, mask, 1, margin_px, min_pixels, valid), "lag1": None if phi is None else float(np.clip(phi, 0.0, 0.95))}
     ss, c1, n1, means, counts = 0.0, 0.0, 0, [], []
     for j in lines:
         pos = np.nonzero(quiet[j])[0]
@@ -100,8 +101,11 @@ def estimate_noise_correlated(stack, mask, fast_axis=1, margin_px=6, min_pixels=
     raw2 = ss / (n_t * (counts - 1).sum())
     if raw2 <= 0:
         raise ValueError("衬底像素上的数完全相同，估不出噪声：背景是不是被填成了常数或被截断了？")
-    phi = (c1 / max(n1, 1)) / raw2
-    phi = float(np.clip(phi + (1 + 3 * phi) / counts.mean(), 0.0, 0.95))
+    if phi is None:
+        phi = (c1 / max(n1, 1)) / raw2
+        phi = float(np.clip(phi + (1 + 3 * phi) / counts.mean(), 0.0, 0.95))
+    else:
+        phi = float(np.clip(phi, 0.0, 0.95))
     f = (1 + phi) / (1 - phi)
     sigma2 = ss / (n_t * np.maximum(counts - f, 1.0).sum())
     means = np.array(means)
