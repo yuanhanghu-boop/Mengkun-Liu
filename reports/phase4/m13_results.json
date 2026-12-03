@@ -1,0 +1,669 @@
+{
+ "note": "由 scripts/run_m13.py 生成。合成数据（SYNTHETIC）；生成扫描用的参数范围是 ASSUMED（docs/assumptions.md 第 11 节）。",
+ "geometry": {
+  "settings": {
+   "n": 40,
+   "seeds": [
+    1200000,
+    1200039
+   ],
+   "scan_seed0": 15100000,
+   "parameter_seed0": 15600000,
+   "scale_range": [
+    1.3,
+    1.7
+   ],
+   "angle_range_deg": [
+    -5.0,
+    5.0
+   ],
+   "trench_width_range_nm": [
+    150.0,
+    350.0
+   ],
+   "base": {
+    "pixel": 5e-08,
+    "window": [
+     4e-06,
+     6e-06
+    ],
+    "drift": "independent",
+    "drift_size": 1e-06,
+    "shear_size": 3e-07,
+    "stretch_size": 3e-07,
+    "snr": 30.0
+   },
+   "limits": {
+    "shift_px": 0.2,
+    "shift_share": 0.9,
+    "scale": 0.03,
+    "min_taper_um": 0.5
+   },
+   "seconds": 5095.0
+  },
+  "conditions": {
+   "baseline": {
+    "n": 40,
+    "scale_error_median": [
+     0.009076,
+     0.01491
+    ],
+    "scale_error_p90": [
+     0.01909,
+     0.02906
+    ],
+    "scale_error_signed_median": [
+     -0.009076,
+     -0.007726
+    ],
+    "scans_with_enough_taper": 37,
+    "frames_checked": 222,
+    "shift_share_within_limit": 1.0,
+    "shift_error_px_median": 0.02089,
+    "shift_error_px_p90": 0.05603,
+    "shift_error_px_max": 0.1104,
+    "frames_over_limit": 0,
+    "frames_over_limit_reported": 0,
+    "frames_over_limit_reported_by_frame_flag": 0,
+    "sy_error_against_frame_mean_median": 0.009669,
+    "scale_within_2_sigma": [
+     0.175,
+     0.65
+    ],
+    "scale_within_2_sigma_with_tolerance": [
+     1.0,
+     1.0
+    ],
+    "deformation_true": 40,
+    "deformation_flag_and_true": 40,
+    "deformation_flag_but_not_true": 0,
+    "deformation_true_but_no_flag": 0,
+    "scans_without_enough_taper": 3,
+    "of_which_flagged": 3,
+    "taper_flag_but_enough": 0,
+    "scans_with_unclear_frames": 0,
+    "scans_with_half_window_flag": 0,
+    "scans_with_anisotropy_flag": 33,
+    "scans_with_deformation_flag": 40,
+    "angle_error_deg_median_abs": 0.6199,
+    "width_error_nm_median_abs": 1.039,
+    "shear_error_nm_median_abs": 48.63,
+    "stretch_error_nm_median_abs": 65.06,
+    "amplitude_nm_median": -59.94,
+    "r2_min_median": 0.9954,
+    "true_shift_px_max": 19.99,
+    "seconds_per_scan": 27.99
+   },
+   "pixel 25 nm": {
+    "n": 40,
+    "scale_error_median": [
+     0.00493,
+     0.0145
+    ],
+    "scale_error_p90": [
+     0.01053,
+     0.02769
+    ],
+    "scale_error_signed_median": [
+     -0.00493,
+     -0.00259
+    ],
+    "scans_with_enough_taper": 37,
+    "frames_checked": 222,
+    "shift_share_within_limit": 1.0,
+    "shift_error_px_median": 0.02744,
+    "shift_error_px_p90": 0.06187,
+    "shift_error_px_max": 0.1592,
+    "frames_over_limit": 0,
+    "frames_over_limit_reported": 0,
+    "frames_over_limit_reported_by_frame_flag": 0,
+    "sy_error_against_frame_mean_median": 0.006898,
+    "scale_within_2_sigma": [
+     0.075,
+     0.725
+    ],
+    "scale_within_2_sigma_with_tolerance": [
+     1.0,
+     1.0
+    ],
+    "deformation_true": 40,
+    "deformation_flag_and_true": 40,
+    "deformation_flag_but_not_true": 0,
+    "deformation_true_but_no_flag": 0,
+    "scans_without_enough_taper": 3,
+    "of_which_flagged": 3,
+    "taper_flag_but_enough": 0,
+    "scans_with_unclear_frames": 0,
+    "scans_with_half_window_flag": 0,
+    "scans_with_anisotropy_flag": 34,
+    "scans_with_deformation_flag": 40,
+    "angle_error_deg_median_abs": 0.495,
+    "width_error_nm_median_abs": 0.5438,
+    "shear_error_nm_median_abs": 37.15,
+    "stretch_error_nm_median_abs": 57.32,
+    "amplitude_nm_median": -59.99,
+    "r2_min_median": 0.9959,
+    "true_shift_px_max": 39.97,
+    "seconds_per_scan": 172.8
+   },
+   "pixel 100 nm": {
+    "n": 40,
+    "scale_error_median": [
+     0.01335,
+     0.016
+    ],
+    "scale_error_p90": [
+     0.03675,
+     0.03126
+    ],
+    "scale_error_signed_median": [
+     -0.01335,
+     -0.0128
+    ],
+    "scans_with_enough_taper": 37,
+    "frames_checked": 222,
+    "shift_share_within_limit": 1.0,
+    "shift_error_px_median": 0.0166,
+    "shift_error_px_p90": 0.03351,
+    "shift_error_px_max": 0.07333,
+    "frames_over_limit": 0,
+    "frames_over_limit_reported": 0,
+    "frames_over_limit_reported_by_frame_flag": 0,
+    "sy_error_against_frame_mean_median": 0.01495,
+    "scale_within_2_sigma": [
+     0.25,
+     0.825
+    ],
+    "scale_within_2_sigma_with_tolerance": [
+     1.0,
+     1.0
+    ],
+    "deformation_true": 40,
+    "deformation_flag_and_true": 40,
+    "deformation_flag_but_not_true": 0,
+    "deformation_true_but_no_flag": 0,
+    "scans_without_enough_taper": 3,
+    "of_which_flagged": 3,
+    "taper_flag_but_enough": 0,
+    "scans_with_unclear_frames": 0,
+    "scans_with_half_window_flag": 0,
+    "scans_with_anisotropy_flag": 35,
+    "scans_with_deformation_flag": 40,
+    "angle_error_deg_median_abs": 0.598,
+    "width_error_nm_median_abs": 2.312,
+    "shear_error_nm_median_abs": 44.54,
+    "stretch_error_nm_median_abs": 55.05,
+    "amplitude_nm_median": -59.95,
+    "r2_min_median": 0.9936,
+    "true_shift_px_max": 9.993,
+    "seconds_per_scan": 6.67
+   },
+   "pixel 200 nm": {
+    "n": 40,
+    "scale_error_median": [
+     0.01994,
+     0.01935
+    ],
+    "scale_error_p90": [
+     0.05155,
+     0.05639
+    ],
+    "scale_error_signed_median": [
+     0.004784,
+     -0.003797
+    ],
+    "scans_with_enough_taper": 37,
+    "frames_checked": 222,
+    "shift_share_within_limit": 1.0,
+    "shift_error_px_median": 0.02305,
+    "shift_error_px_p90": 0.05259,
+    "shift_error_px_max": 0.128,
+    "frames_over_limit": 0,
+    "frames_over_limit_reported": 0,
+    "frames_over_limit_reported_by_frame_flag": 0,
+    "sy_error_against_frame_mean_median": 0.01263,
+    "scale_within_2_sigma": [
+     0.475,
+     0.625
+    ],
+    "scale_within_2_sigma_with_tolerance": [
+     1.0,
+     1.0
+    ],
+    "deformation_true": 24,
+    "deformation_flag_and_true": 22,
+    "deformation_flag_but_not_true": 11,
+    "deformation_true_but_no_flag": 2,
+    "scans_without_enough_taper": 3,
+    "of_which_flagged": 3,
+    "taper_flag_but_enough": 0,
+    "scans_with_unclear_frames": 0,
+    "scans_with_half_window_flag": 0,
+    "scans_with_anisotropy_flag": 33,
+    "scans_with_deformation_flag": 33,
+    "angle_error_deg_median_abs": 1.219,
+    "width_error_nm_median_abs": 17.93,
+    "shear_error_nm_median_abs": 91.24,
+    "stretch_error_nm_median_abs": 50.7,
+    "amplitude_nm_median": -63.54,
+    "r2_min_median": 0.9849,
+    "true_shift_px_max": 4.996,
+    "seconds_per_scan": 2.16
+   },
+   "window 8 x 8 um": {
+    "n": 40,
+    "scale_error_median": [
+     0.007903,
+     0.01302
+    ],
+    "scale_error_p90": [
+     0.0177,
+     0.02379
+    ],
+    "scale_error_signed_median": [
+     -0.007903,
+     -0.009786
+    ],
+    "scans_with_enough_taper": 40,
+    "frames_checked": 240,
+    "shift_share_within_limit": 1.0,
+    "shift_error_px_median": 0.01091,
+    "shift_error_px_p90": 0.0274,
+    "shift_error_px_max": 0.05324,
+    "frames_over_limit": 0,
+    "frames_over_limit_reported": 0,
+    "frames_over_limit_reported_by_frame_flag": 0,
+    "sy_error_against_frame_mean_median": 0.007829,
+    "scale_within_2_sigma": [
+     0.15,
+     0.7
+    ],
+    "scale_within_2_sigma_with_tolerance": [
+     1.0,
+     1.0
+    ],
+    "deformation_true": 40,
+    "deformation_flag_and_true": 40,
+    "deformation_flag_but_not_true": 0,
+    "deformation_true_but_no_flag": 0,
+    "scans_without_enough_taper": 0,
+    "of_which_flagged": 0,
+    "taper_flag_but_enough": 0,
+    "scans_with_unclear_frames": 0,
+    "scans_with_half_window_flag": 0,
+    "scans_with_anisotropy_flag": 33,
+    "scans_with_deformation_flag": 40,
+    "angle_error_deg_median_abs": 0.4163,
+    "width_error_nm_median_abs": 1.024,
+    "shear_error_nm_median_abs": 40.71,
+    "stretch_error_nm_median_abs": 52.99,
+    "amplitude_nm_median": -59.93,
+    "r2_min_median": 0.9946,
+    "true_shift_px_max": 19.99,
+    "seconds_per_scan": 83.74
+   },
+   "drift: random walk": {
+    "n": 40,
+    "scale_error_median": [
+     0.01026,
+     0.01665
+    ],
+    "scale_error_p90": [
+     0.01873,
+     0.02854
+    ],
+    "scale_error_signed_median": [
+     -0.009243,
+     -0.008315
+    ],
+    "scans_with_enough_taper": 21,
+    "frames_checked": 126,
+    "shift_share_within_limit": 0.9841,
+    "shift_error_px_median": 0.0178,
+    "shift_error_px_p90": 0.06515,
+    "shift_error_px_max": 0.732,
+    "frames_over_limit": 2,
+    "frames_over_limit_reported": 1,
+    "frames_over_limit_reported_by_frame_flag": 1,
+    "sy_error_against_frame_mean_median": 0.009204,
+    "scale_within_2_sigma": [
+     0.175,
+     0.625
+    ],
+    "scale_within_2_sigma_with_tolerance": [
+     1.0,
+     1.0
+    ],
+    "deformation_true": 40,
+    "deformation_flag_and_true": 40,
+    "deformation_flag_but_not_true": 0,
+    "deformation_true_but_no_flag": 0,
+    "scans_without_enough_taper": 19,
+    "of_which_flagged": 18,
+    "taper_flag_but_enough": 0,
+    "scans_with_unclear_frames": 4,
+    "scans_with_half_window_flag": 4,
+    "scans_with_anisotropy_flag": 33,
+    "scans_with_deformation_flag": 40,
+    "angle_error_deg_median_abs": 0.5816,
+    "width_error_nm_median_abs": 1.261,
+    "shear_error_nm_median_abs": 42.26,
+    "stretch_error_nm_median_abs": 63.48,
+    "amplitude_nm_median": -59.95,
+    "r2_min_median": 0.9951,
+    "true_shift_px_max": 60.0,
+    "seconds_per_scan": 29.59
+   },
+   "drift up to half the window": {
+    "n": 40,
+    "scale_error_median": [
+     0.007635,
+     0.01508
+    ],
+    "scale_error_p90": [
+     0.01604,
+     0.02714
+    ],
+    "scale_error_signed_median": [
+     -0.006572,
+     -0.003705
+    ],
+    "scans_with_enough_taper": 2,
+    "frames_checked": 12,
+    "shift_share_within_limit": 0.9167,
+    "shift_error_px_median": 0.0469,
+    "shift_error_px_p90": 0.1957,
+    "shift_error_px_max": 0.2683,
+    "frames_over_limit": 1,
+    "frames_over_limit_reported": 0,
+    "frames_over_limit_reported_by_frame_flag": 0,
+    "sy_error_against_frame_mean_median": 0.007658,
+    "scale_within_2_sigma": [
+     0.35,
+     0.775
+    ],
+    "scale_within_2_sigma_with_tolerance": [
+     1.0,
+     1.0
+    ],
+    "deformation_true": 40,
+    "deformation_flag_and_true": 40,
+    "deformation_flag_but_not_true": 0,
+    "deformation_true_but_no_flag": 0,
+    "scans_without_enough_taper": 38,
+    "of_which_flagged": 38,
+    "taper_flag_but_enough": 0,
+    "scans_with_unclear_frames": 7,
+    "scans_with_half_window_flag": 3,
+    "scans_with_anisotropy_flag": 35,
+    "scans_with_deformation_flag": 40,
+    "angle_error_deg_median_abs": 0.6144,
+    "width_error_nm_median_abs": 1.121,
+    "shear_error_nm_median_abs": 43.53,
+    "stretch_error_nm_median_abs": 60.9,
+    "amplitude_nm_median": -59.96,
+    "r2_min_median": 0.994,
+    "true_shift_px_max": 39.97,
+    "seconds_per_scan": 29.01
+   },
+   "no in-frame drift": {
+    "n": 40,
+    "scale_error_median": [
+     0.0113,
+     0.009037
+    ],
+    "scale_error_p90": [
+     0.02082,
+     0.01766
+    ],
+    "scale_error_signed_median": [
+     -0.0113,
+     -0.009037
+    ],
+    "scans_with_enough_taper": 37,
+    "frames_checked": 222,
+    "shift_share_within_limit": 1.0,
+    "shift_error_px_median": 0.01694,
+    "shift_error_px_p90": 0.03664,
+    "shift_error_px_max": 0.0724,
+    "frames_over_limit": 0,
+    "frames_over_limit_reported": 0,
+    "frames_over_limit_reported_by_frame_flag": 0,
+    "sy_error_against_frame_mean_median": 0.009037,
+    "scale_within_2_sigma": [
+     0.075,
+     0.075
+    ],
+    "scale_within_2_sigma_with_tolerance": [
+     1.0,
+     1.0
+    ],
+    "deformation_true": 0,
+    "deformation_flag_and_true": 0,
+    "deformation_flag_but_not_true": 2,
+    "deformation_true_but_no_flag": 0,
+    "scans_without_enough_taper": 3,
+    "of_which_flagged": 3,
+    "taper_flag_but_enough": 0,
+    "scans_with_unclear_frames": 0,
+    "scans_with_half_window_flag": 0,
+    "scans_with_anisotropy_flag": 32,
+    "scans_with_deformation_flag": 2,
+    "angle_error_deg_median_abs": 0.2021,
+    "width_error_nm_median_abs": 1.531,
+    "shear_error_nm_median_abs": 16.91,
+    "stretch_error_nm_median_abs": 1.176,
+    "amplitude_nm_median": -59.95,
+    "r2_min_median": 0.996,
+    "true_shift_px_max": 19.99,
+    "seconds_per_scan": 25.79
+   },
+   "device size off by 5%": {
+    "n": 40,
+    "scale_error_median": [
+     0.02778,
+     0.02894
+    ],
+    "scale_error_p90": [
+     0.06895,
+     0.07593
+    ],
+    "scale_error_signed_median": [
+     -0.008921,
+     -0.02263
+    ],
+    "scans_with_enough_taper": 37,
+    "frames_checked": 222,
+    "shift_share_within_limit": 1.0,
+    "shift_error_px_median": 0.02128,
+    "shift_error_px_p90": 0.05506,
+    "shift_error_px_max": 0.09695,
+    "frames_over_limit": 0,
+    "frames_over_limit_reported": 0,
+    "frames_over_limit_reported_by_frame_flag": 0,
+    "sy_error_against_frame_mean_median": 0.02797,
+    "scale_within_2_sigma": [
+     0.125,
+     0.325
+    ],
+    "scale_within_2_sigma_with_tolerance": [
+     0.975,
+     1.0
+    ],
+    "deformation_true": 40,
+    "deformation_flag_and_true": 40,
+    "deformation_flag_but_not_true": 0,
+    "deformation_true_but_no_flag": 0,
+    "scans_without_enough_taper": 3,
+    "of_which_flagged": 3,
+    "taper_flag_but_enough": 0,
+    "scans_with_unclear_frames": 0,
+    "scans_with_half_window_flag": 0,
+    "scans_with_anisotropy_flag": 33,
+    "scans_with_deformation_flag": 40,
+    "angle_error_deg_median_abs": 0.618,
+    "width_error_nm_median_abs": 5.812,
+    "shear_error_nm_median_abs": 45.37,
+    "stretch_error_nm_median_abs": 63.42,
+    "amplitude_nm_median": -59.94,
+    "r2_min_median": 0.9954,
+    "true_shift_px_max": 19.99,
+    "seconds_per_scan": 27.67
+   },
+   "raised-film topography (M8 style)": {
+    "n": 40,
+    "scale_error_median": [
+     0.1738,
+     0.4578
+    ],
+    "scale_error_p90": [
+     0.3798,
+     0.6138
+    ],
+    "scale_error_signed_median": [
+     -0.1164,
+     0.4462
+    ],
+    "scans_with_enough_taper": 37,
+    "frames_checked": 222,
+    "shift_share_within_limit": 0.03153,
+    "shift_error_px_median": 26.9,
+    "shift_error_px_p90": 103.0,
+    "shift_error_px_max": 285.4,
+    "frames_over_limit": 215,
+    "frames_over_limit_reported": 215,
+    "frames_over_limit_reported_by_frame_flag": 79,
+    "sy_error_against_frame_mean_median": 0.4446,
+    "scale_within_2_sigma": [
+     0.225,
+     0.075
+    ],
+    "scale_within_2_sigma_with_tolerance": [
+     0.325,
+     0.1
+    ],
+    "deformation_true": 40,
+    "deformation_flag_and_true": 40,
+    "deformation_flag_but_not_true": 0,
+    "deformation_true_but_no_flag": 0,
+    "scans_without_enough_taper": 3,
+    "of_which_flagged": 3,
+    "taper_flag_but_enough": 37,
+    "scans_with_unclear_frames": 27,
+    "scans_with_half_window_flag": 12,
+    "scans_with_anisotropy_flag": 40,
+    "scans_with_deformation_flag": 40,
+    "angle_error_deg_median_abs": 2.127,
+    "width_error_nm_median_abs": 233.4,
+    "shear_error_nm_median_abs": 201.6,
+    "stretch_error_nm_median_abs": 198.1,
+    "amplitude_nm_median": 713.0,
+    "r2_min_median": 0.3774,
+    "true_shift_px_max": 19.99,
+    "seconds_per_scan": 77.82
+   }
+  },
+  "acceptance": {
+   "scale": {
+    "baseline": true,
+    "pixel 100 nm": true
+   },
+   "shift_share": {
+    "baseline": true,
+    "pixel 100 nm": true,
+    "window 8 x 8 um": true,
+    "drift: random walk": true
+   },
+   "shift_rest_reported": {
+    "baseline": true,
+    "pixel 100 nm": true,
+    "window 8 x 8 um": true,
+    "drift: random walk": false
+   },
+   "insufficient_all_flagged": {
+    "baseline": true,
+    "pixel 25 nm": true,
+    "pixel 100 nm": true,
+    "pixel 200 nm": true,
+    "window 8 x 8 um": true,
+    "drift: random walk": false,
+    "drift up to half the window": true,
+    "no in-frame drift": true,
+    "device size off by 5%": true,
+    "raised-film topography (M8 style)": true
+   },
+   "all_passed": false
+  }
+ },
+ "import": {
+  "what": "合成的 Daisy 文件夹（labsim.write_daisy）经 scripts/import_daisy.py 导入再读回",
+  "rows": [
+   {
+    "i": 0,
+    "signal_identical": true,
+    "topography_identical": true,
+    "text_rounding_relative": 3.582780112265563e-09,
+    "pixel_ok": true,
+    "temperature_error_K": 0.0003944980807943921,
+    "scans": 7,
+    "notes": 0,
+    "sample_time_ok": true,
+    "alignment_shift_difference_px": 9.479954599100893e-10,
+    "alignment_scale_difference": 3.5698555223007133e-11
+   },
+   {
+    "i": 1,
+    "signal_identical": true,
+    "topography_identical": true,
+    "text_rounding_relative": 2.16826340638614e-09,
+    "pixel_ok": true,
+    "temperature_error_K": 0.0003944980807943921,
+    "scans": 7,
+    "notes": 0,
+    "sample_time_ok": true,
+    "alignment_shift_difference_px": 2.935314213914353e-10,
+    "alignment_scale_difference": 4.7904791244945955e-11
+   },
+   {
+    "i": 2,
+    "signal_identical": true,
+    "topography_identical": true,
+    "text_rounding_relative": 3.5343297159509614e-09,
+    "pixel_ok": true,
+    "temperature_error_K": 0.0003944980807943921,
+    "scans": 7,
+    "notes": 0,
+    "sample_time_ok": true,
+    "alignment_shift_difference_px": 5.975042682848652e-10,
+    "alignment_scale_difference": 3.3112401709445294e-11
+   },
+   {
+    "i": 3,
+    "signal_identical": true,
+    "topography_identical": true,
+    "text_rounding_relative": 4.651214165479651e-09,
+    "pixel_ok": true,
+    "temperature_error_K": 0.0003944980807943921,
+    "scans": 7,
+    "notes": 0,
+    "sample_time_ok": true,
+    "alignment_shift_difference_px": 4.2935344168881784e-10,
+    "alignment_scale_difference": 2.2597479443220436e-11
+   },
+   {
+    "i": 4,
+    "signal_identical": true,
+    "topography_identical": true,
+    "text_rounding_relative": 4.266338282946603e-09,
+    "pixel_ok": true,
+    "temperature_error_K": 0.0003944980807943921,
+    "scans": 7,
+    "notes": 0,
+    "sample_time_ok": true,
+    "alignment_shift_difference_px": 2.335012183607432e-10,
+    "alignment_scale_difference": 1.1301404256869318e-11
+   }
+  ],
+  "passed": true
+ }
+}
