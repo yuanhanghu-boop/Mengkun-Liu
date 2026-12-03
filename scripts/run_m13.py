@@ -52,7 +52,7 @@ SEED0, N = (1_290_000, 4) if QUICK else (1_200_000, 40)
 # 所以 --quick 另用一组（15,000,000 和 15,500,000 起的前 4 个在写代码时用过，不再用）
 SCAN_SEED0, PARAM_SEED0 = (15_900_000, 15_950_000) if QUICK else (15_100_000, 15_600_000)
 SCALE_RANGE, ANGLE_RANGE, WIDTH_RANGE = (1.3, 1.7), (-5.0, 5.0), (150e-9, 350e-9)
-DESIGN_ERROR = 0.05                                    # "器件尺寸偏离设计"那一种条件：每个样本的偏差取正态分布，标准差 5%
+DESIGN_ERROR = 0.05                                    # "器件尺寸整体偏离"那一种条件：每个样本的偏差取正态分布，标准差 5%
 MIN_TAPER = 0.5e-6                                     # 共有的区域里窄桥每端至少要有这么长的展宽段
 SHIFT_LIMIT, SHIFT_SHARE, SCALE_LIMIT = 0.2, 0.90, 0.03
 # 条件：名字 → lab_scan 的参数（没写的用基准）。基准：名义像素 50 nm，窗口 4 × 6 μm，各幅图独立漂 ±1 μm，一幅图之内的剪切和伸缩 ±300 nm
@@ -324,7 +324,7 @@ def stage_scan414(log=print):
 # ---------------------------------------------------------------- 表格和图
 NAMES = {"baseline": "基准（50 nm，4 × 6 μm）", "pixel 25 nm": "像素 25 nm", "pixel 100 nm": "像素 100 nm", "pixel 200 nm": "像素 200 nm", "window 8 x 8 um": "窗口 8 × 8 μm",
          "drift: random walk": "漂移：随机游走", "drift up to half the window": "漂移到半个窗口（±2 μm）", "no in-frame drift": "一幅图之内没有漂移",
-         "device size off by 5%": "器件尺寸偏离设计（标准差 5%）", "raised-film topography (M8 style)": "形貌是凸起的领结（对照）"}
+         "device size off by 5%": "器件尺寸整体偏离（标准差 5%）", "raised-film topography (M8 style)": "形貌是凸起的领结（对照）"}
 
 
 def stage_tables():

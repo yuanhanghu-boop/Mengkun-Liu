@@ -224,7 +224,7 @@ python scripts/run_m12_fig2a.py converge | sed -n '/^## 4/,$p' >> reports/phase3
 python scripts/run_m12.py diag_converge >> reports/phase3/m12_diag.md
 ```
 
-M13：把实验室（Daisy）导出的文件夹变成分析用的数据文件夹，并用形貌定器件的位置和长度的比例；验收在合成数据上（`geometry` 约 1.5–2 小时，`--quick` 约 10 分钟）：
+M13：把实验室（Daisy）导出的文件夹变成分析用的数据文件夹，并用形貌定器件的位置和长度的比例；验收在合成数据上（`geometry` 约 1.5 小时，`--quick` 约 10 分钟）：
 
 ```bash
 python scripts/import_daisy.py 实验室的文件夹 输出的文件夹 --config import.yaml --align

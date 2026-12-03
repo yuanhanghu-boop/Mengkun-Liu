@@ -12,8 +12,10 @@
   shear   一幅图之内的漂移：沿慢轴（y）每走单位实际长度，样品沿 x 漂了多少（无量纲）。
 a 和平面是线性的，每次直接解出来。a 的符号不事先规定（Z 通道的正方向各家软件不一样），拟合以后报出来。
 
-长度的比例靠的是器件的设计尺寸：沿桥方向靠窄桥两端的拐点（窄桥的长度），横向与沿桥的比靠展宽段的斜率。所以
-估出来的比例里混着加工的偏差（器件实际尺寸与设计的差），不确定度里要把它算上；沟槽的宽度只影响沟槽有多宽，不影响比例。
+长度的比例靠的是交给它的器件尺寸（design）：沿桥方向靠窄桥两端的拐点（窄桥的长度），横向主要靠窄桥的宽度（两条沟槽的
+内沿相距多远），两个方向的比还靠展宽段的斜率。所以估出来的比例里混着器件实际尺寸与交给它的尺寸之差（加工的偏差、
+尺寸本身给得不准），不确定度里要把它算上；线宽错 20 nm，横向的比例就差百分之五上下（reports/wp4_lab_import.md）。
+沟槽的宽度是另一个自由参数，只决定沟槽看起来多宽。
 """
 from __future__ import annotations
 
@@ -23,7 +25,7 @@ import numpy as np
 from scipy.ndimage import gaussian_filter
 from scipy.optimize import least_squares
 
-FABRICATION_TOLERANCE = 0.05          # 器件实际尺寸相对设计的偏差（一个标准差）；ASSUMED，算进长度比例的不确定度
+FABRICATION_TOLERANCE = 0.05          # 器件实际尺寸相对交给分析的尺寸的偏差（一个标准差）；ASSUMED，算进长度比例的不确定度
 TIP_BLUR = 20e-9                      # 模板的边缘被针尖抹开多少（高斯的标准差，实际长度）的初值；ASSUMED，取项目里一直用的针尖半径。拟合时它是自由参数
 BLUR_MAX = 120e-9                     # 抹开的上限
 
@@ -336,7 +338,7 @@ def apply(scan, result, isotropic=True):
     """
     if not result.get("usable", True):
         raise ValueError("参照的那幅图（第 0 幅）的形貌上认不出沟槽（或者拟合停在了参数的界限上）：器件的位置和长度的比例定不出来，不能据此分析。"
-                         "请核对形貌的通道、设计尺寸和转角，或者由课题组给校准系数和各幅图的位移")
+                         "请核对形貌的通道、器件尺寸（device.design）和转角，或者由课题组给校准系数和各幅图的位移")
     s = np.array(result["scale"], float)
     if not isotropic:
         raise NotImplementedError("两个方向用不同的比例要改取样的算子，这一版没有做")
@@ -350,7 +352,7 @@ def apply(scan, result, isotropic=True):
 
 
 def align_scan(scan, scale=None, width=None, **options):
-    """对一个 measured.Scan 做 align：形貌、名义像素、设计尺寸、转角都从 scan 里取。返回 align 的结果。
+    """对一个 measured.Scan 做 align：形貌、名义像素、器件尺寸（device.design）、转角都从 scan 里取。返回 align 的结果。
 
     scan.device 里可以写 topography: {kind: trench, trench_width: 2.5e-7}；kind 不是 trench 时报错（凸起的薄膜用 M8 原来的定位）。
     setup.yaml 里给了 length_scale（两个数）时，load_scan 已经把像素换成了实际的大小，这里就不再估比例。
@@ -358,7 +360,7 @@ def align_scan(scan, scale=None, width=None, **options):
     if scan.topo is None:
         raise ValueError("没有形貌通道，定不了器件的位置和长度的比例：请给形貌，或者由课题组给校准系数和各幅图的位移")
     if "design" not in scan.device:
-        raise ValueError("沟槽的模板只支持领结形的设计尺寸（device.design）")
+        raise ValueError("沟槽的模板只支持领结形的器件尺寸（device.design）")
     kind = (scan.device.get("topography") or {}).get("kind", "trench")
     if kind != "trench":
         raise ValueError(f"device.topography.kind = {kind!r}：这里只做沟槽的形貌；凸起的薄膜用 measured.analyze 原来的定位")
