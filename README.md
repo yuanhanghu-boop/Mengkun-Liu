@@ -230,6 +230,7 @@ M13：把实验室（Daisy）导出的文件夹变成分析用的数据文件夹
 python scripts/import_daisy.py 实验室的文件夹 输出的文件夹 --config import.yaml --align
 python scripts/run_m13.py geometry
 python scripts/run_m13.py import
+python scripts/run_m13.py scan414 --source 放着那两个文件的目录   # 要 Henry 上传的 Scan_414 的两个文件（不在库里）
 python scripts/run_m13.py tables > reports/phase4/m13_tables.md
 python scripts/run_m13.py figure
 ```
