@@ -411,11 +411,13 @@ def stage_figure():
     for ax, k in zip(axes[0], (0, 3)):
         z = lg.level_rows(topo[k], np.ones(topo[k].shape, bool))
         ax.imshow(z * 1e9, cmap="gray", origin="upper", extent=(0, topo.shape[2] * pixel * 1e6, topo.shape[1] * pixel * 1e6, 0))
-        t = lg.trench_template(topo.shape[1:], (pixel, pixel), setup["device"]["design"], r["centre_m"][k], r["angle"], r["scale"], r["width"])
+        fr = r["frames"][k]                                             # 这一幅自己的剪切和慢轴的伸缩也画进去
+        t = lg.trench_template(topo.shape[1:], (pixel, pixel), setup["device"]["design"], r["centre_m"][k], r["angle"],
+                               (r["scale"][0], r["scale"][1] * (1 + fr["stretch"])), r["width"], fr["shear"], blur=r["blur"])
         ax.contour((np.arange(topo.shape[2]) + 0.5) * pixel * 1e6, (np.arange(topo.shape[1]) + 0.5) * pixel * 1e6, t, levels=[0.5], colors="tab:red", linewidths=0.8)
         ax.plot(*np.array(truth["centre_m"][k]) * 1e6, "+", color="tab:blue", ms=12, label="true bridge centre")
         ax.plot(*np.array(r["centre_m"][k]) * 1e6, "x", color="tab:red", ms=8, label="fitted")
-        ax.set_title(f"SYNTHETIC topography, frame {k} (nominal 50 nm pixels)\nred: fitted trench outline", fontsize=10)
+        ax.set_title(f"SYNTHETIC topography, frame {k} (nominal 50 nm pixels)\nred: fitted trench (this frame's shear and stretch included)", fontsize=10)
         ax.set_xlabel("x, nominal (um)")
         ax.set_ylabel("y, nominal (um)")
         ax.legend(fontsize=8, loc="lower right")
@@ -440,7 +442,7 @@ def stage_figure():
     ax.set_xticks(x, short, rotation=30, ha="right")
     ax.set_ylabel("frames with shift error <= 0.2 px (%)")
     ax.set_title("frame shifts (scans whose common region is sufficient; count shown in the bars)", fontsize=10)
-    ax.legend(fontsize=8, loc="lower left")
+    ax.legend(fontsize=8, loc="center right")
     OUT_FIG.mkdir(parents=True, exist_ok=True)
     fig.savefig(OUT_FIG / "m13_geometry.png", dpi=120)
     print(OUT_FIG / "m13_geometry.png")

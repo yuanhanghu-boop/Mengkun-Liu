@@ -249,7 +249,7 @@ def align(topo, pixel, design, angle, valid=None, scale=None, width=2.5e-7, min_
       scale、scale_sigma、scale_sigma_with_tolerance   (sx, sy) 和它的不确定度（由各幅图之间的离散算出的中位数的误差，
                     与形式误差取大；后一个另按 FABRICATION_TOLERANCE 加上加工的公差）
       angle、width、amplitude   转角（度）、沟槽宽度 (m)、沟槽的高度差 (m，负的是凹)
-      frames        每幅图的 r2、噪声、剪切和伸缩换算成整幅图上的位移 (m)、窄桥中心是否在图里、是否"好"
+      frames        每幅图的 r2、噪声、剪切和慢轴的伸缩（原值，以及换算成整幅图上的位移，m）、窄桥中心是否在图里、是否"好"
       usable        至少有一幅"好"图（一幅也没有时比例和位置都不可信，apply 会拒绝）
       taper_m       各幅图共有的区域里，窄桥两端各有多长的展宽段（实际长度；负的表示窄桥的那一端不在共有区域里）
       flags         报警（中文的句子）；kinds 是同样的报警按种类记（哪几幅不清楚、哪几幅位移过半个窗口、展宽段不够、
@@ -288,6 +288,7 @@ def align(topo, pixel, design, angle, valid=None, scale=None, width=2.5e-7, min_
     frames = []
     for k, (f1, f2) in enumerate(zip(first, second)):
         frames.append({"r2": f2["r2"], "noise_m": f2["noise"], "amplitude_m": f2["amplitude"], "good": bool(good[k]), "inside": f2["inside"],
+                       "shear": float(f2["shear"]), "stretch": float(f2["stretch"]),
                        "shear_across_frame_m": float(f2["shear"] * size[1] / s[1]), "stretch_across_frame_m": float(f2["stretch"] * size[1] / s[1]),
                        "centre_sigma_px": [float(v / p) for v, p in zip(np.atleast_1d(f2["sigma"].get("centre", [0.0, 0.0])), pixel)]})
     if not good.all():
