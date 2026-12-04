@@ -1,0 +1,63 @@
+{
+ "whiten_min_row_fraction": 0.3,
+ "whiten_min_row_fraction_scores_mK": {
+  "0.1": 229.4,
+  "0.2": 229.4,
+  "0.3": 229.4
+ },
+ "whiten_min_row_fraction_tie": true,
+ "passes_on_selection_set": {
+  "C2": false,
+  "forward + shift": false,
+  "pair": false,
+  "C3 0.3": false
+ },
+ "combine": [],
+ "fixed_alarms": {
+  "0.02": {
+   "A0": 0.0,
+   "tau 1.5": 1.0,
+   "line offset 0.5": 0.0,
+   "wrong: mask shifted 50 nm": 1.0,
+   "wrong: mask rotated 3 deg": 1.0,
+   "wrong: bridge width 0.3 um": 1.0,
+   "wrong: healing 0.5 um": 0.1,
+   "wrong: healing 1.5 um": 0.0,
+   "wrong: scale +3%": 0.2,
+   "wrong: scale +10%": 0.25,
+   "A0, true healing": 0.0
+  },
+  "0.3": {
+   "A0": 0.0,
+   "tau 1.5": 1.0,
+   "line offset 0.5": 0.0,
+   "wrong: mask shifted 50 nm": 1.0,
+   "wrong: mask rotated 3 deg": 1.0,
+   "wrong: bridge width 0.3 um": 1.0,
+   "wrong: healing 0.5 um": 1.0,
+   "wrong: healing 1.5 um": 0.05,
+   "wrong: scale +3%": 0.05,
+   "wrong: scale +10%": 0.15,
+   "A0, true healing": 0.95
+  },
+  "1": {
+   "A0": 0.0,
+   "tau 1.5": 1.0,
+   "line offset 0.5": 0.0,
+   "wrong: mask shifted 50 nm": 1.0,
+   "wrong: mask rotated 3 deg": 1.0,
+   "wrong: bridge width 0.3 um": 1.0,
+   "wrong: healing 0.5 um": 1.0,
+   "wrong: healing 1.5 um": 0.0,
+   "wrong: scale +3%": 0.1,
+   "wrong: scale +10%": 0.15,
+   "A0, true healing": 1.0
+  }
+ },
+ "change_4_needed": true,
+ "change_4_reason": {
+  "false_alarm_share_max": 1.0,
+  "detection_share_min": 0.0,
+  "not_evaluated": []
+ }
+}
