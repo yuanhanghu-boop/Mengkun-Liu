@@ -18804,5 +18804,45 @@
    "C2+C3",
    "C3"
   ]
+ },
+ "align": {
+  "settings": {
+   "n": 40,
+   "width_K": 0.3,
+   "bin": 2,
+   "what": "报告集；对齐只用形貌，与信号无关。误差的算法照 M13：比例 |估计 / 真值 − 1|；位移取两个方向里大的一个，不算第一幅"
+  },
+  "G1": {
+   "n": 40,
+   "usable": 40,
+   "flagged": 0,
+   "scale_error_median": [
+    0.001881,
+    0.001229
+   ],
+   "scale_error_p90": [
+    0.004685,
+    0.003478
+   ],
+   "shift_error_px_median": 0.0234,
+   "shift_error_px_p90": 0.04354,
+   "shift_error_px_max": 0.06692
+  },
+  "G2": {
+   "n": 40,
+   "usable": 40,
+   "flagged": 40,
+   "scale_error_median": [
+    0.001993,
+    0.01309
+   ],
+   "scale_error_p90": [
+    0.005007,
+    0.03141
+   ],
+   "shift_error_px_median": 0.01795,
+   "shift_error_px_p90": 0.03936,
+   "shift_error_px_max": 0.0741
+  }
  }
 }

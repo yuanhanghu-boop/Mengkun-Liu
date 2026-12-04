@@ -550,11 +550,29 @@ def stage_align(log=print):
     if not RESUME:                                                      # 不接着上次跑时重新对齐（geometry 见到缓存就直接读）
         for f in CACHE.glob("align_report_*.pkl"):
             f.unlink()
-    with Pool(4, initializer=_init, initargs=("report",)) as pool:
-        rows = pool.map(_align_job, [(i, level) for level in ("G1", "G2") for i in range(n)], chunksize=1)
+    b = GEN0["bin"]
+    cached = lambda level, i: CACHE / f"align_report_{level}_b{b}_{i:03d}.pkl"
+    if RESUME and all(cached(level, i).exists() for level in ("G1", "G2") for i in range(n)):
+        rows = None                                                     # 对齐的结果都在缓存里：只重新汇总
+    else:
+        with Pool(4, initializer=_init, initargs=("report",)) as pool:
+            rows = pool.map(_align_job, [(i, level) for level in ("G1", "G2") for i in range(n)], chunksize=1)
+    out = {"settings": {"n": n, "width_K": WIDTHS[1], "bin": b, "what": "报告集；对齐只用形貌，与信号无关。误差的算法照 M13：比例 |估计 / 真值 − 1|；位移取两个方向里大的一个，不算第一幅"}}
     for level in ("G1", "G2"):
-        sel = [r for r in rows if r["level"] == level]
-        log(f"{level}：{sum(r['usable'] for r in sel)} / {len(sel)} 个样本认得出器件；有报警的 {sum(r['flags'] > 0 for r in sel)} 个；每个 {np.median([r['seconds'] for r in sel]):.0f} s")
+        geos = [pickle.loads(cached(level, i).read_bytes()) for i in range(n)]
+        ok = [g for g in geos if g.get("usable", True)]
+        scale = np.array([np.abs(np.array(g["scale"]) / np.array(g["truth"]["scale"]) - 1) for g in ok])
+        shift = np.concatenate([np.abs(np.array(g["shifts_px"]) - np.array(g["truth"]["shifts_px"])).max(axis=1)[1:] for g in ok]) if ok else np.array([])
+        out[level] = {"n": n, "usable": len(ok), "flagged": int(sum(len(g.get("flags", [])) > 0 for g in geos)),
+                      "scale_error_median": [r4(float(v)) for v in np.median(scale, axis=0)] if ok else None,
+                      "scale_error_p90": [r4(float(v)) for v in np.percentile(scale, 90, axis=0)] if ok else None,
+                      "shift_error_px_median": r4(float(np.median(shift))) if len(shift) else None,
+                      "shift_error_px_p90": r4(float(np.percentile(shift, 90))) if len(shift) else None,
+                      "shift_error_px_max": r4(float(shift.max())) if len(shift) else None}
+        if rows is not None:
+            out[level]["seconds_per_scan"] = r4(float(np.median([r["seconds"] for r in rows if r["level"] == level])))
+        log(f"{level}：{out[level]}")
+    write_results("align", out)
 
 
 # ---------------------------------------------------------------- 选择集、报告集
@@ -766,6 +784,16 @@ def stage_tables():
               f"{v['per_frame_phase_error_rms_deg']:.2f} | " + " / ".join(f"{100 * x:.1f}%" for x in v["delay_relative_error_median"].values())
               + f" | {100 * v['delay_order2']['relative_error_median']:.1f}% |")
         P(f"\n验收：{h['acceptance']}\n")
+    if "align" in res:
+        g = res["align"]
+        P(f"## 对齐（报告集，{g['settings']['n']} 个样本；只用形貌；G1 各幅图漂移，G2 再加一幅图之内的变形）\n")
+        P("| 档 | 认得出器件 | 有报警 | 比例的误差：中位数（sx / sy） | 90% 分位 | 位移的误差（合并后的像素）：中位数 / 90% 分位 / 最大 |")
+        P("| --- | --- | --- | --- | --- | --- |")
+        for level in ("G1", "G2"):
+            v = g[level]
+            P(f"| {level} | {v['usable']} / {v['n']} | {v['flagged']} | " + " / ".join(f"{100 * x:.2f}%" for x in v["scale_error_median"]) + " | "
+              + " / ".join(f"{100 * x:.2f}%" for x in v["scale_error_p90"]) + f" | {v['shift_error_px_median']:.3f} / {v['shift_error_px_p90']:.3f} / {v['shift_error_px_max']:.3f} |")
+        P("")
     for key, title in (("report", "报告集"), ("select", "选择集")):
         if key not in res:
             continue
@@ -857,11 +885,15 @@ def stage_figure():
                                        ("A0, G2", "G2: + in-frame deformation"), ("A0, true healing", "G0, true healing length"))):
         y = [((t[f"{w:g}"].get(name) or {}).get("T") or {}).get("rmse_mK", {}).get("bridge_core") or np.nan for w in WIDTHS]
         ax.bar(x + (k - 2) * 0.16, y, 0.16, label=label)
+    spread = (t["0.3"].get("A0") or {}).get("T", {}).get("truth_spread_mK", {}).get("bridge_core")
+    if spread:
+        ax.axhline(spread, color="k", ls="--", lw=0.8, label=f"spread of the true Tc itself ({spread:.0f} mK)")
     ax.set_xticks(x, [f"{w:g} K" for w in WIDTHS])
     ax.set_xlabel("local transition width")
     ax.set_ylabel("Tc RMSE, bridge interior (mK)")
     ax.set_title("Forced Tc map from 7 temperatures (SYNTHETIC)")
-    ax.legend(fontsize=7)
+    ax.set_ylim(0, 1.45 * ax.get_ylim()[1])
+    ax.legend(fontsize=7, loc="upper left")
     ax = axes[1]
     names = [n for n in t["0.3"] if n not in ("reference", "A0") and not n.startswith("wrong") and "P100" not in n
              and all((((t[f"{w:g}"].get(n) or {}).get("T") or {}).get("paired_vs_base") or {}).get("bridge_core") for w in WIDTHS)]
@@ -874,18 +906,21 @@ def stage_figure():
     ax.invert_yaxis()
     ax.set_xlabel("paired difference (mK), 90% interval; 'X, change' is relative to X, others to cell A")
     ax.set_title("One change at a time (bridge interior)")
-    ax.set_xscale("symlog", linthresh=5)
-    ax.legend(fontsize=7)
+    ax.set_xscale("symlog", linthresh=10)
+    ax.set_xticks([-100, -10, 0, 10, 100], ["-100", "-10", "0", "10", "100"])
+    ax.legend(fontsize=7, loc="lower right")
     ax = axes[2]
-    for k, (name, label) in enumerate((("reference", "noise-free reference"), ("A0", "cell A (G0)"), ("A0, G2", "G2"))):
+    for k, (name, label) in enumerate((("reference", "noise-free reference"), ("A0", "cell A (G0)"), ("A0, G2", "G2: drift + in-frame deformation"),
+                                       ("gain 20%", "frame-to-frame gain 20%"))):
         y = [100 * (((t[f"{w:g}"].get(name) or {}).get("F") or {}).get("interval_covers_truth", {}).get("bridge_core") or np.nan) for w in WIDTHS]
-        ax.bar(x + (k - 1) * 0.25, y, 0.25, label=label)
+        ax.bar(x + (k - 1.5) * 0.2, y, 0.2, label=label)
     ax.set_xticks(x, [f"{w:g} K" for w in WIDTHS])
-    ax.set_ylim(0, 100)
+    ax.set_ylim(0, 140)
+    ax.set_yticks([0, 20, 40, 60, 80, 100])
     ax.set_xlabel("local transition width")
     ax.set_ylabel("cells whose interval contains the true Tc (%)")
     ax.set_title("Frame-by-frame reading: bracketing interval")
-    ax.legend(fontsize=7)
+    ax.legend(fontsize=7, loc="upper right")
     fig.suptitle("M14: what the existing method reads under the conditions of the incoming data (SYNTHETIC; parameters ASSUMED)", fontsize=10)
     fig.tight_layout()
     OUT_FIG.mkdir(parents=True, exist_ok=True)
