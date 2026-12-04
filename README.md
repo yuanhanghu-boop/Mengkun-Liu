@@ -41,7 +41,7 @@ pip install torch
 sudo apt-get install -y ngspice
 ```
 
-运行测试（约 40 秒）：
+运行测试（约 3 分钟）：
 
 ```bash
 pytest
