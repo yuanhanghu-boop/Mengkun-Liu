@@ -17351,5 +17351,1458 @@
    "forward + shift": false,
    "pair": true
   }
+ },
+ "alarms": {
+  "what": "报告集，G0，F 读法；四个诊断量（没解释掉的信号、横向重心、倾斜、衬底上的起伏）的界限：fixed 是固定的（M8）；null 是按估出的噪声模型现算的（20 份，平均 ± 4 个标准差）；both 是两个界限都超出才报（只放宽、不收紧）。热化长度的报警不在现算之列，另列。band 15% 是模型里没有的信号，报不报都列出来，不算在采用条件里",
+  "cases": {
+   "A0": {
+    "0.02": {
+     "n": 40,
+     "failed": 0,
+     "fixed_flagged": 0.05,
+     "null_flagged": 1.0,
+     "both_flagged": 0.025,
+     "fixed_kinds": {
+      "centroid": 1,
+      "tilt": 2
+     },
+     "null_kinds": {
+      "centroid": 23,
+      "misfit": 40,
+      "substrate": 4
+     },
+     "both_kinds": {
+      "centroid": 1
+     },
+     "healing_flagged": 0.0,
+     "lag1_median": 0.2847,
+     "medians": {
+      "misfit_over_signal": [
+       0.06854,
+       null,
+       0.0
+      ],
+      "centroid_offset_over_width": [
+       -0.0008783,
+       -0.02631,
+       0.00356
+      ],
+      "centroid_tilt_deg": [
+       -0.01093,
+       -0.2979,
+       0.3227
+      ],
+      "quiet_excess": [
+       1.216,
+       null,
+       1.226
+      ]
+     }
+    },
+    "0.3": {
+     "n": 40,
+     "failed": 0,
+     "fixed_flagged": 0.0,
+     "null_flagged": 1.0,
+     "both_flagged": 0.0,
+     "fixed_kinds": {},
+     "null_kinds": {
+      "centroid": 38,
+      "misfit": 40
+     },
+     "both_kinds": {},
+     "healing_flagged": 0.0,
+     "lag1_median": 0.2847,
+     "medians": {
+      "misfit_over_signal": [
+       0.04737,
+       null,
+       0.0
+      ],
+      "centroid_offset_over_width": [
+       -9.898e-05,
+       -0.01518,
+       -0.01271
+      ],
+      "centroid_tilt_deg": [
+       0.00134,
+       -0.04578,
+       0.04704
+      ],
+      "quiet_excess": [
+       1.158,
+       null,
+       1.184
+      ]
+     }
+    },
+    "1": {
+     "n": 40,
+     "failed": 0,
+     "fixed_flagged": 0.0,
+     "null_flagged": 1.0,
+     "both_flagged": 0.0,
+     "fixed_kinds": {},
+     "null_kinds": {
+      "centroid": 38,
+      "misfit": 40
+     },
+     "both_kinds": {},
+     "healing_flagged": 0.0,
+     "lag1_median": 0.2847,
+     "medians": {
+      "misfit_over_signal": [
+       0.04713,
+       null,
+       0.0
+      ],
+      "centroid_offset_over_width": [
+       -0.0002364,
+       -0.01527,
+       -0.01269
+      ],
+      "centroid_tilt_deg": [
+       0.0004343,
+       -0.043,
+       0.04328
+      ],
+      "quiet_excess": [
+       1.126,
+       null,
+       1.168
+      ]
+     }
+    }
+   },
+   "tau 1.5": {
+    "0.02": {
+     "n": 40,
+     "failed": 0,
+     "fixed_flagged": 1.0,
+     "null_flagged": 1.0,
+     "both_flagged": 0.85,
+     "fixed_kinds": {
+      "centroid": 1,
+      "misfit": 1,
+      "substrate": 40,
+      "tilt": 3
+     },
+     "null_kinds": {
+      "centroid": 20,
+      "misfit": 40,
+      "substrate": 34
+     },
+     "both_kinds": {
+      "misfit": 1,
+      "substrate": 34
+     },
+     "healing_flagged": 0.0,
+     "lag1_median": 0.4655,
+     "medians": {
+      "misfit_over_signal": [
+       0.07726,
+       null,
+       0.0
+      ],
+      "centroid_offset_over_width": [
+       -0.001045,
+       -0.02789,
+       0.00541
+      ],
+      "centroid_tilt_deg": [
+       -0.02194,
+       -0.3632,
+       0.4041
+      ],
+      "quiet_excess": [
+       1.47,
+       null,
+       1.46
+      ]
+     }
+    },
+    "0.3": {
+     "n": 40,
+     "failed": 0,
+     "fixed_flagged": 1.0,
+     "null_flagged": 1.0,
+     "both_flagged": 0.05,
+     "fixed_kinds": {
+      "misfit": 1,
+      "substrate": 40
+     },
+     "null_kinds": {
+      "centroid": 38,
+      "misfit": 40,
+      "substrate": 1
+     },
+     "both_kinds": {
+      "misfit": 1,
+      "substrate": 1
+     },
+     "healing_flagged": 0.0,
+     "lag1_median": 0.4655,
+     "medians": {
+      "misfit_over_signal": [
+       0.05797,
+       null,
+       0.0
+      ],
+      "centroid_offset_over_width": [
+       -0.000108,
+       -0.01548,
+       -0.01239
+      ],
+      "centroid_tilt_deg": [
+       -0.0007107,
+       -0.05919,
+       0.05973
+      ],
+      "quiet_excess": [
+       1.395,
+       null,
+       1.409
+      ]
+     }
+    },
+    "1": {
+     "n": 40,
+     "failed": 0,
+     "fixed_flagged": 1.0,
+     "null_flagged": 1.0,
+     "both_flagged": 0.0,
+     "fixed_kinds": {
+      "substrate": 40
+     },
+     "null_kinds": {
+      "centroid": 37,
+      "misfit": 40
+     },
+     "both_kinds": {},
+     "healing_flagged": 0.0,
+     "lag1_median": 0.4655,
+     "medians": {
+      "misfit_over_signal": [
+       0.05779,
+       null,
+       0.0
+      ],
+      "centroid_offset_over_width": [
+       -0.0003259,
+       -0.01552,
+       -0.01235
+      ],
+      "centroid_tilt_deg": [
+       -0.0009588,
+       -0.05411,
+       0.05328
+      ],
+      "quiet_excess": [
+       1.351,
+       null,
+       1.392
+      ]
+     }
+    }
+   },
+   "line offset 0.5": {
+    "0.02": {
+     "n": 40,
+     "failed": 0,
+     "fixed_flagged": 0.05,
+     "null_flagged": 1.0,
+     "both_flagged": 0.025,
+     "fixed_kinds": {
+      "centroid": 1,
+      "tilt": 2
+     },
+     "null_kinds": {
+      "centroid": 22,
+      "misfit": 40,
+      "substrate": 4,
+      "tilt": 1
+     },
+     "both_kinds": {
+      "centroid": 1,
+      "tilt": 1
+     },
+     "healing_flagged": 0.0,
+     "lag1_median": 0.2847,
+     "medians": {
+      "misfit_over_signal": [
+       0.07064,
+       null,
+       0.0
+      ],
+      "centroid_offset_over_width": [
+       -0.0009525,
+       -0.0264,
+       0.003689
+      ],
+      "centroid_tilt_deg": [
+       -0.02121,
+       -0.2961,
+       0.3196
+      ],
+      "quiet_excess": [
+       1.216,
+       null,
+       1.227
+      ]
+     }
+    },
+    "0.3": {
+     "n": 40,
+     "failed": 0,
+     "fixed_flagged": 0.0,
+     "null_flagged": 1.0,
+     "both_flagged": 0.0,
+     "fixed_kinds": {},
+     "null_kinds": {
+      "centroid": 37,
+      "misfit": 40
+     },
+     "both_kinds": {},
+     "healing_flagged": 0.0,
+     "lag1_median": 0.2847,
+     "medians": {
+      "misfit_over_signal": [
+       0.04784,
+       null,
+       0.0
+      ],
+      "centroid_offset_over_width": [
+       -8.055e-05,
+       -0.01515,
+       -0.01277
+      ],
+      "centroid_tilt_deg": [
+       0.00113,
+       -0.04665,
+       0.04726
+      ],
+      "quiet_excess": [
+       1.158,
+       null,
+       1.184
+      ]
+     }
+    },
+    "1": {
+     "n": 40,
+     "failed": 0,
+     "fixed_flagged": 0.0,
+     "null_flagged": 1.0,
+     "both_flagged": 0.0,
+     "fixed_kinds": {},
+     "null_kinds": {
+      "centroid": 38,
+      "misfit": 40
+     },
+     "both_kinds": {},
+     "healing_flagged": 0.0,
+     "lag1_median": 0.2847,
+     "medians": {
+      "misfit_over_signal": [
+       0.04727,
+       null,
+       0.0
+      ],
+      "centroid_offset_over_width": [
+       -0.0002735,
+       -0.0152,
+       -0.01275
+      ],
+      "centroid_tilt_deg": [
+       -0.0003606,
+       -0.04344,
+       0.04322
+      ],
+      "quiet_excess": [
+       1.126,
+       null,
+       1.168
+      ]
+     }
+    }
+   },
+   "band 15%": {
+    "0.02": {
+     "n": 40,
+     "failed": 0,
+     "fixed_flagged": 1.0,
+     "null_flagged": 0.9,
+     "both_flagged": 0.0,
+     "fixed_kinds": {
+      "centroid": 1,
+      "substrate": 40,
+      "tilt": 2
+     },
+     "null_kinds": {
+      "centroid": 18,
+      "misfit": 36
+     },
+     "both_kinds": {},
+     "healing_flagged": 0.0,
+     "lag1_median": 0.6811,
+     "medians": {
+      "misfit_over_signal": [
+       0.06881,
+       null,
+       0.0
+      ],
+      "centroid_offset_over_width": [
+       0.008507,
+       -0.03388,
+       0.01534
+      ],
+      "centroid_tilt_deg": [
+       -0.01012,
+       -0.5817,
+       0.6764
+      ],
+      "quiet_excess": [
+       1.821,
+       null,
+       1.948
+      ]
+     }
+    },
+    "0.3": {
+     "n": 40,
+     "failed": 0,
+     "fixed_flagged": 1.0,
+     "null_flagged": 0.975,
+     "both_flagged": 0.0,
+     "fixed_kinds": {
+      "substrate": 40
+     },
+     "null_kinds": {
+      "centroid": 35,
+      "misfit": 19
+     },
+     "both_kinds": {},
+     "healing_flagged": 0.0,
+     "lag1_median": 0.8668,
+     "medians": {
+      "misfit_over_signal": [
+       0.0,
+       null,
+       0.0
+      ],
+      "centroid_offset_over_width": [
+       0.008697,
+       -0.01657,
+       -0.01086
+      ],
+      "centroid_tilt_deg": [
+       0.008316,
+       -0.1609,
+       0.1612
+      ],
+      "quiet_excess": [
+       2.569,
+       null,
+       2.922
+      ]
+     }
+    },
+    "1": {
+     "n": 40,
+     "failed": 0,
+     "fixed_flagged": 1.0,
+     "null_flagged": 0.975,
+     "both_flagged": 0.0,
+     "fixed_kinds": {
+      "substrate": 40
+     },
+     "null_kinds": {
+      "centroid": 34,
+      "misfit": 19
+     },
+     "both_kinds": {},
+     "healing_flagged": 0.0,
+     "lag1_median": 0.9099,
+     "medians": {
+      "misfit_over_signal": [
+       0.0,
+       null,
+       0.0
+      ],
+      "centroid_offset_over_width": [
+       0.009563,
+       -0.01697,
+       -0.01008
+      ],
+      "centroid_tilt_deg": [
+       0.007942,
+       -0.1893,
+       0.1765
+      ],
+      "quiet_excess": [
+       2.955,
+       null,
+       3.424
+      ]
+     }
+    }
+   },
+   "wrong: mask shifted 50 nm": {
+    "0.02": {
+     "n": 40,
+     "failed": 0,
+     "fixed_flagged": 1.0,
+     "null_flagged": 1.0,
+     "both_flagged": 1.0,
+     "fixed_kinds": {
+      "centroid": 40,
+      "misfit": 40,
+      "tilt": 2
+     },
+     "null_kinds": {
+      "centroid": 39,
+      "misfit": 40,
+      "substrate": 3,
+      "tilt": 1
+     },
+     "both_kinds": {
+      "centroid": 39,
+      "misfit": 40
+     },
+     "healing_flagged": 0.0,
+     "lag1_median": 0.2846,
+     "medians": {
+      "misfit_over_signal": [
+       0.3098,
+       null,
+       0.0
+      ],
+      "centroid_offset_over_width": [
+       -0.2371,
+       -0.01997,
+       0.01342
+      ],
+      "centroid_tilt_deg": [
+       0.01142,
+       -0.3131,
+       0.3362
+      ],
+      "quiet_excess": [
+       1.215,
+       null,
+       1.225
+      ]
+     }
+    },
+    "0.3": {
+     "n": 40,
+     "failed": 0,
+     "fixed_flagged": 1.0,
+     "null_flagged": 1.0,
+     "both_flagged": 1.0,
+     "fixed_kinds": {
+      "centroid": 40,
+      "misfit": 40
+     },
+     "null_kinds": {
+      "centroid": 40,
+      "misfit": 40,
+      "tilt": 4
+     },
+     "both_kinds": {
+      "centroid": 40,
+      "misfit": 40
+     },
+     "healing_flagged": 0.0,
+     "lag1_median": 0.2846,
+     "medians": {
+      "misfit_over_signal": [
+       0.3255,
+       null,
+       0.001476
+      ],
+      "centroid_offset_over_width": [
+       -0.2456,
+       -0.008639,
+       -0.006095
+      ],
+      "centroid_tilt_deg": [
+       0.01046,
+       -0.05072,
+       0.05164
+      ],
+      "quiet_excess": [
+       1.158,
+       null,
+       1.185
+      ]
+     }
+    },
+    "1": {
+     "n": 40,
+     "failed": 0,
+     "fixed_flagged": 1.0,
+     "null_flagged": 1.0,
+     "both_flagged": 1.0,
+     "fixed_kinds": {
+      "centroid": 40,
+      "misfit": 40
+     },
+     "null_kinds": {
+      "centroid": 40,
+      "misfit": 40,
+      "tilt": 5
+     },
+     "both_kinds": {
+      "centroid": 40,
+      "misfit": 40
+     },
+     "healing_flagged": 0.0,
+     "lag1_median": 0.2846,
+     "medians": {
+      "misfit_over_signal": [
+       0.3263,
+       null,
+       0.007608
+      ],
+      "centroid_offset_over_width": [
+       -0.2445,
+       -0.008586,
+       -0.006167
+      ],
+      "centroid_tilt_deg": [
+       0.01182,
+       -0.04689,
+       0.04944
+      ],
+      "quiet_excess": [
+       1.127,
+       null,
+       1.169
+      ]
+     }
+    }
+   },
+   "wrong: mask rotated 3 deg": {
+    "0.02": {
+     "n": 40,
+     "failed": 0,
+     "fixed_flagged": 1.0,
+     "null_flagged": 1.0,
+     "both_flagged": 1.0,
+     "fixed_kinds": {
+      "centroid": 1,
+      "misfit": 40,
+      "tilt": 40
+     },
+     "null_kinds": {
+      "centroid": 3,
+      "misfit": 40,
+      "substrate": 4,
+      "tilt": 30
+     },
+     "both_kinds": {
+      "centroid": 1,
+      "misfit": 40,
+      "tilt": 30
+     },
+     "healing_flagged": 0.0,
+     "lag1_median": 0.2846,
+     "medians": {
+      "misfit_over_signal": [
+       0.2504,
+       null,
+       0.0
+      ],
+      "centroid_offset_over_width": [
+       -0.001092,
+       -0.01192,
+       0.01325
+      ],
+      "centroid_tilt_deg": [
+       2.47,
+       -1.223,
+       1.424
+      ],
+      "quiet_excess": [
+       1.216,
+       null,
+       1.226
+      ]
+     }
+    },
+    "0.3": {
+     "n": 40,
+     "failed": 0,
+     "fixed_flagged": 1.0,
+     "null_flagged": 1.0,
+     "both_flagged": 1.0,
+     "fixed_kinds": {
+      "misfit": 40,
+      "tilt": 40
+     },
+     "null_kinds": {
+      "centroid": 16,
+      "misfit": 40,
+      "tilt": 37
+     },
+     "both_kinds": {
+      "misfit": 40,
+      "tilt": 37
+     },
+     "healing_flagged": 0.0,
+     "lag1_median": 0.2846,
+     "medians": {
+      "misfit_over_signal": [
+       0.228,
+       null,
+       0.0
+      ],
+      "centroid_offset_over_width": [
+       -0.000783,
+       -0.004194,
+       0.004045
+      ],
+      "centroid_tilt_deg": [
+       2.642,
+       -0.9992,
+       1.315
+      ],
+      "quiet_excess": [
+       1.159,
+       null,
+       1.187
+      ]
+     }
+    },
+    "1": {
+     "n": 40,
+     "failed": 0,
+     "fixed_flagged": 1.0,
+     "null_flagged": 1.0,
+     "both_flagged": 1.0,
+     "fixed_kinds": {
+      "misfit": 40,
+      "tilt": 40
+     },
+     "null_kinds": {
+      "centroid": 19,
+      "misfit": 40,
+      "tilt": 38
+     },
+     "both_kinds": {
+      "misfit": 40,
+      "tilt": 38
+     },
+     "healing_flagged": 0.0,
+     "lag1_median": 0.2845,
+     "medians": {
+      "misfit_over_signal": [
+       0.228,
+       null,
+       0.0
+      ],
+      "centroid_offset_over_width": [
+       -0.001533,
+       -0.004224,
+       0.003975
+      ],
+      "centroid_tilt_deg": [
+       2.352,
+       -1.016,
+       1.258
+      ],
+      "quiet_excess": [
+       1.127,
+       null,
+       1.17
+      ]
+     }
+    }
+   },
+   "wrong: bridge width 0.3 um": {
+    "0.02": {
+     "n": 40,
+     "failed": 0,
+     "fixed_flagged": 1.0,
+     "null_flagged": 1.0,
+     "both_flagged": 1.0,
+     "fixed_kinds": {
+      "misfit": 40,
+      "tilt": 2
+     },
+     "null_kinds": {
+      "centroid": 19,
+      "misfit": 40,
+      "substrate": 5
+     },
+     "both_kinds": {
+      "misfit": 40
+     },
+     "healing_flagged": 0.0,
+     "lag1_median": 0.2847,
+     "medians": {
+      "misfit_over_signal": [
+       0.3475,
+       null,
+       0.0
+      ],
+      "centroid_offset_over_width": [
+       0.0003127,
+       -0.009993,
+       0.01753
+      ],
+      "centroid_tilt_deg": [
+       -0.01415,
+       -0.3443,
+       0.3642
+      ],
+      "quiet_excess": [
+       1.215,
+       null,
+       1.226
+      ]
+     }
+    },
+    "0.3": {
+     "n": 40,
+     "failed": 0,
+     "fixed_flagged": 1.0,
+     "null_flagged": 1.0,
+     "both_flagged": 1.0,
+     "fixed_kinds": {
+      "misfit": 40
+     },
+     "null_kinds": {
+      "centroid": 38,
+      "misfit": 40
+     },
+     "both_kinds": {
+      "misfit": 40
+     },
+     "healing_flagged": 0.0,
+     "lag1_median": 0.2847,
+     "medians": {
+      "misfit_over_signal": [
+       0.3581,
+       null,
+       0.0
+      ],
+      "centroid_offset_over_width": [
+       2.042e-05,
+       0.003204,
+       0.005834
+      ],
+      "centroid_tilt_deg": [
+       0.0004588,
+       -0.04649,
+       0.04964
+      ],
+      "quiet_excess": [
+       1.158,
+       null,
+       1.185
+      ]
+     }
+    },
+    "1": {
+     "n": 40,
+     "failed": 0,
+     "fixed_flagged": 1.0,
+     "null_flagged": 1.0,
+     "both_flagged": 1.0,
+     "fixed_kinds": {
+      "misfit": 40
+     },
+     "null_kinds": {
+      "centroid": 38,
+      "misfit": 40
+     },
+     "both_kinds": {
+      "misfit": 40
+     },
+     "healing_flagged": 0.0,
+     "lag1_median": 0.2847,
+     "medians": {
+      "misfit_over_signal": [
+       0.3575,
+       null,
+       0.0
+      ],
+      "centroid_offset_over_width": [
+       5.462e-05,
+       0.003343,
+       0.005721
+      ],
+      "centroid_tilt_deg": [
+       -0.006185,
+       -0.04478,
+       0.04515
+      ],
+      "quiet_excess": [
+       1.126,
+       null,
+       1.168
+      ]
+     }
+    }
+   },
+   "wrong: scale +3%": {
+    "0.02": {
+     "n": 40,
+     "failed": 0,
+     "fixed_flagged": 0.125,
+     "null_flagged": 1.0,
+     "both_flagged": 0.075,
+     "fixed_kinds": {
+      "centroid": 1,
+      "misfit": 2,
+      "tilt": 3
+     },
+     "null_kinds": {
+      "centroid": 25,
+      "misfit": 40,
+      "substrate": 4,
+      "tilt": 1
+     },
+     "both_kinds": {
+      "centroid": 1,
+      "misfit": 2
+     },
+     "healing_flagged": 0.0,
+     "lag1_median": 0.2847,
+     "medians": {
+      "misfit_over_signal": [
+       0.07813,
+       null,
+       0.0
+      ],
+      "centroid_offset_over_width": [
+       -0.001077,
+       -0.01566,
+       0.01535
+      ],
+      "centroid_tilt_deg": [
+       -0.02437,
+       -0.3194,
+       0.354
+      ],
+      "quiet_excess": [
+       1.215,
+       null,
+       1.226
+      ]
+     }
+    },
+    "0.3": {
+     "n": 40,
+     "failed": 0,
+     "fixed_flagged": 0.025,
+     "null_flagged": 1.0,
+     "both_flagged": 0.025,
+     "fixed_kinds": {
+      "misfit": 1
+     },
+     "null_kinds": {
+      "centroid": 38,
+      "misfit": 40
+     },
+     "both_kinds": {
+      "misfit": 1
+     },
+     "healing_flagged": 0.0,
+     "lag1_median": 0.2847,
+     "medians": {
+      "misfit_over_signal": [
+       0.07974,
+       null,
+       0.0
+      ],
+      "centroid_offset_over_width": [
+       -0.0001833,
+       -0.001529,
+       0.0007772
+      ],
+      "centroid_tilt_deg": [
+       -0.001279,
+       -0.04498,
+       0.04848
+      ],
+      "quiet_excess": [
+       1.158,
+       null,
+       1.184
+      ]
+     }
+    },
+    "1": {
+     "n": 40,
+     "failed": 0,
+     "fixed_flagged": 0.0,
+     "null_flagged": 1.0,
+     "both_flagged": 0.0,
+     "fixed_kinds": {},
+     "null_kinds": {
+      "centroid": 38,
+      "misfit": 40
+     },
+     "both_kinds": {},
+     "healing_flagged": 0.0,
+     "lag1_median": 0.2847,
+     "medians": {
+      "misfit_over_signal": [
+       0.07956,
+       null,
+       0.0
+      ],
+      "centroid_offset_over_width": [
+       -0.0002266,
+       -0.001472,
+       0.0007321
+      ],
+      "centroid_tilt_deg": [
+       0.0001214,
+       -0.04959,
+       0.04592
+      ],
+      "quiet_excess": [
+       1.126,
+       null,
+       1.167
+      ]
+     }
+    }
+   },
+   "wrong: scale +10%": {
+    "0.02": {
+     "n": 40,
+     "failed": 0,
+     "fixed_flagged": 0.2,
+     "null_flagged": 1.0,
+     "both_flagged": 0.15,
+     "fixed_kinds": {
+      "centroid": 1,
+      "misfit": 5,
+      "tilt": 3
+     },
+     "null_kinds": {
+      "centroid": 23,
+      "misfit": 40,
+      "substrate": 3,
+      "tilt": 2
+     },
+     "both_kinds": {
+      "centroid": 1,
+      "misfit": 5
+     },
+     "healing_flagged": 0.0,
+     "lag1_median": 0.2847,
+     "medians": {
+      "misfit_over_signal": [
+       0.07804,
+       null,
+       0.0
+      ],
+      "centroid_offset_over_width": [
+       -0.0004488,
+       -0.01433,
+       0.01379
+      ],
+      "centroid_tilt_deg": [
+       -0.002872,
+       -0.2732,
+       0.3073
+      ],
+      "quiet_excess": [
+       1.215,
+       null,
+       1.225
+      ]
+     }
+    },
+    "0.3": {
+     "n": 40,
+     "failed": 0,
+     "fixed_flagged": 0.2,
+     "null_flagged": 1.0,
+     "both_flagged": 0.2,
+     "fixed_kinds": {
+      "misfit": 8
+     },
+     "null_kinds": {
+      "centroid": 38,
+      "misfit": 40
+     },
+     "both_kinds": {
+      "misfit": 8
+     },
+     "healing_flagged": 0.0,
+     "lag1_median": 0.2847,
+     "medians": {
+      "misfit_over_signal": [
+       0.08363,
+       null,
+       0.0
+      ],
+      "centroid_offset_over_width": [
+       -0.0001162,
+       -0.001345,
+       0.000645
+      ],
+      "centroid_tilt_deg": [
+       0.001394,
+       -0.04379,
+       0.04416
+      ],
+      "quiet_excess": [
+       1.158,
+       null,
+       1.183
+      ]
+     }
+    },
+    "1": {
+     "n": 40,
+     "failed": 0,
+     "fixed_flagged": 0.2,
+     "null_flagged": 1.0,
+     "both_flagged": 0.2,
+     "fixed_kinds": {
+      "misfit": 8
+     },
+     "null_kinds": {
+      "centroid": 38,
+      "misfit": 40
+     },
+     "both_kinds": {
+      "misfit": 8
+     },
+     "healing_flagged": 0.0,
+     "lag1_median": 0.2847,
+     "medians": {
+      "misfit_over_signal": [
+       0.08408,
+       null,
+       0.0
+      ],
+      "centroid_offset_over_width": [
+       -0.0001237,
+       -0.001223,
+       0.0006046
+      ],
+      "centroid_tilt_deg": [
+       -0.001052,
+       -0.0433,
+       0.04162
+      ],
+      "quiet_excess": [
+       1.126,
+       null,
+       1.167
+      ]
+     }
+    }
+   },
+   "wrong: healing 0.5 um": {
+    "0.02": {
+     "n": 40,
+     "failed": 0,
+     "fixed_flagged": 0.125,
+     "null_flagged": 1.0,
+     "both_flagged": 0.1,
+     "fixed_kinds": {
+      "centroid": 1,
+      "misfit": 3,
+      "tilt": 2
+     },
+     "null_kinds": {
+      "centroid": 23,
+      "misfit": 40,
+      "substrate": 2
+     },
+     "both_kinds": {
+      "centroid": 1,
+      "misfit": 3
+     },
+     "healing_flagged": 0.1,
+     "lag1_median": 0.2847,
+     "medians": {
+      "misfit_over_signal": [
+       0.08055,
+       null,
+       0.0
+      ],
+      "centroid_offset_over_width": [
+       -0.0008783,
+       -0.02697,
+       0.003927
+      ],
+      "centroid_tilt_deg": [
+       -0.01093,
+       -0.326,
+       0.3556
+      ],
+      "quiet_excess": [
+       1.216,
+       null,
+       1.232
+      ]
+     }
+    },
+    "0.3": {
+     "n": 40,
+     "failed": 0,
+     "fixed_flagged": 0.05,
+     "null_flagged": 1.0,
+     "both_flagged": 0.05,
+     "fixed_kinds": {
+      "misfit": 2
+     },
+     "null_kinds": {
+      "centroid": 37,
+      "misfit": 40
+     },
+     "both_kinds": {
+      "misfit": 2
+     },
+     "healing_flagged": 0.95,
+     "lag1_median": 0.2847,
+     "medians": {
+      "misfit_over_signal": [
+       0.06278,
+       null,
+       0.01169
+      ],
+      "centroid_offset_over_width": [
+       -9.898e-05,
+       -0.01526,
+       -0.01257
+      ],
+      "centroid_tilt_deg": [
+       0.00134,
+       -0.0518,
+       0.05127
+      ],
+      "quiet_excess": [
+       1.158,
+       null,
+       1.199
+      ]
+     }
+    },
+    "1": {
+     "n": 40,
+     "failed": 0,
+     "fixed_flagged": 0.05,
+     "null_flagged": 1.0,
+     "both_flagged": 0.05,
+     "fixed_kinds": {
+      "misfit": 2
+     },
+     "null_kinds": {
+      "centroid": 38,
+      "misfit": 40
+     },
+     "both_kinds": {
+      "misfit": 2
+     },
+     "healing_flagged": 1.0,
+     "lag1_median": 0.2847,
+     "medians": {
+      "misfit_over_signal": [
+       0.06272,
+       null,
+       0.01132
+      ],
+      "centroid_offset_over_width": [
+       -0.0002364,
+       -0.01532,
+       -0.01262
+      ],
+      "centroid_tilt_deg": [
+       0.0004343,
+       -0.04674,
+       0.04703
+      ],
+      "quiet_excess": [
+       1.126,
+       null,
+       1.186
+      ]
+     }
+    }
+   },
+   "wrong: healing 1.5 um": {
+    "0.02": {
+     "n": 40,
+     "failed": 0,
+     "fixed_flagged": 0.05,
+     "null_flagged": 1.0,
+     "both_flagged": 0.025,
+     "fixed_kinds": {
+      "centroid": 1,
+      "tilt": 2
+     },
+     "null_kinds": {
+      "centroid": 23,
+      "misfit": 40,
+      "substrate": 9
+     },
+     "both_kinds": {
+      "centroid": 1
+     },
+     "healing_flagged": 0.075,
+     "lag1_median": 0.2847,
+     "medians": {
+      "misfit_over_signal": [
+       0.06051,
+       null,
+       0.0
+      ],
+      "centroid_offset_over_width": [
+       -0.0008783,
+       -0.02635,
+       0.004006
+      ],
+      "centroid_tilt_deg": [
+       -0.01093,
+       -0.3023,
+       0.3263
+      ],
+      "quiet_excess": [
+       1.216,
+       null,
+       1.223
+      ]
+     }
+    },
+    "0.3": {
+     "n": 40,
+     "failed": 0,
+     "fixed_flagged": 0.0,
+     "null_flagged": 1.0,
+     "both_flagged": 0.0,
+     "fixed_kinds": {},
+     "null_kinds": {
+      "centroid": 37,
+      "misfit": 40
+     },
+     "both_kinds": {},
+     "healing_flagged": 0.1,
+     "lag1_median": 0.2847,
+     "medians": {
+      "misfit_over_signal": [
+       0.04603,
+       null,
+       0.0
+      ],
+      "centroid_offset_over_width": [
+       -9.898e-05,
+       -0.01519,
+       -0.01271
+      ],
+      "centroid_tilt_deg": [
+       0.00134,
+       -0.04616,
+       0.04743
+      ],
+      "quiet_excess": [
+       1.158,
+       null,
+       1.182
+      ]
+     }
+    },
+    "1": {
+     "n": 40,
+     "failed": 0,
+     "fixed_flagged": 0.0,
+     "null_flagged": 1.0,
+     "both_flagged": 0.0,
+     "fixed_kinds": {},
+     "null_kinds": {
+      "centroid": 38,
+      "misfit": 40
+     },
+     "both_kinds": {},
+     "healing_flagged": 0.0,
+     "lag1_median": 0.2847,
+     "medians": {
+      "misfit_over_signal": [
+       0.0467,
+       null,
+       0.0
+      ],
+      "centroid_offset_over_width": [
+       -0.0002364,
+       -0.01528,
+       -0.01269
+      ],
+      "centroid_tilt_deg": [
+       0.0004343,
+       -0.04324,
+       0.04349
+      ],
+      "quiet_excess": [
+       1.126,
+       null,
+       1.167
+      ]
+     }
+    }
+   }
+  },
+  "acceptance": {
+   "null": {
+    "false_alarms_at_most_10pct": {
+     "A0": false,
+     "tau 1.5": false,
+     "line offset 0.5": false
+    },
+    "misses_not_worse_than_fixed": {
+     "wrong: mask shifted 50 nm": true,
+     "wrong: mask rotated 3 deg": true,
+     "wrong: bridge width 0.3 um": true,
+     "wrong: scale +3%": true,
+     "wrong: scale +10%": true,
+     "wrong: healing 0.5 um": true,
+     "wrong: healing 1.5 um": true
+    },
+    "passes": false
+   },
+   "both": {
+    "false_alarms_at_most_10pct": {
+     "A0": true,
+     "tau 1.5": false,
+     "line offset 0.5": true
+    },
+    "misses_not_worse_than_fixed": {
+     "wrong: mask shifted 50 nm": true,
+     "wrong: mask rotated 3 deg": true,
+     "wrong: bridge width 0.3 um": true,
+     "wrong: scale +3%": false,
+     "wrong: scale +10%": false,
+     "wrong: healing 0.5 um": false,
+     "wrong: healing 1.5 um": false
+    },
+    "passes": false
+   },
+   "fixed": {
+    "false_alarms_at_most_10pct": {
+     "A0": true,
+     "tau 1.5": false,
+     "line offset 0.5": true
+    }
+   }
+  }
+ },
+ "m8check": {
+  "what": "M8 的演示数据（确认集前 40 个样本，信噪比 30，默认的 demo 设置；快轴沿窄桥），改了的减原样的，窄桥内部",
+  "candidates": {},
+  "not_run": [
+   "C2",
+   "C2+C3",
+   "C3"
+  ]
  }
 }
