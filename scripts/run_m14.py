@@ -14,6 +14,7 @@
   python scripts/run_m14.py alarms     第 4 处：报警的界限按估出的噪声现算（选择集说要做才做；--force 照样跑）
   python scripts/run_m14.py tables     表格（Markdown，打印到屏幕）
   python scripts/run_m14.py figure     画 figures/phase4/m14_conditions.png
+  python scripts/run_m14.py all        上面除 tables 以外的各阶段按顺序跑一遍
   加 --quick：每组 3 个样本（种子另取），结果写到 data/wp4/quick/，只为走通流程和量时间。
   加 --resume：每种条件、每种宽度算完都存在 data/wp4/m14_cache/ 里；中途断了，加这个选项重跑时已算完的直接读（代码改过就不要用）。
 只用本机 CPU。默认的分析流程和入库的 M1–M13 结果都不动。
@@ -22,7 +23,7 @@ import os
 import sys
 
 STAGE = next((a for a in sys.argv[1:] if not a.startswith("-")), "tables")
-if STAGE in ("data", "handling", "align", "select", "report", "m8check", "alarms"):      # 按样本并行，每个进程只用一个线程
+if STAGE in ("all", "data", "handling", "align", "select", "report", "m8check", "alarms"):      # 按样本并行，每个进程只用一个线程
     for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
         os.environ.setdefault(_v, "1")
 
@@ -557,7 +558,7 @@ def stage_align(log=print):
     else:
         with Pool(4, initializer=_init, initargs=("report",)) as pool:
             rows = pool.map(_align_job, [(i, level) for level in ("G1", "G2") for i in range(n)], chunksize=1)
-    out = {"settings": {"n": n, "width_K": WIDTHS[1], "bin": b, "what": "报告集；对齐只用形貌，与信号无关。误差的算法照 M13：比例 |估计 / 真值 − 1|；位移取两个方向里大的一个，不算第一幅"}}
+    out = {"settings": {"n": n, "width_K": WIDTHS[1], "bin": b, "what": "报告集；对齐只用形貌，与信号无关。误差的算法照 M13：比例 |估计 / 真值 − 1|；位移取两个方向里大的一个，不算第一幅。位移的单位是合并以后的像素（2 × 2 合并；M13 用的是名义像素，要乘 2 才能比）"}}
     for level in ("G1", "G2"):
         geos = [pickle.loads(cached(level, i).read_bytes()) for i in range(n)]
         ok = [g for g in geos if g.get("usable", True)]
@@ -940,6 +941,11 @@ if __name__ == "__main__":
     stages = {"data": stage_data, "handling": stage_handling, "align": stage_align, "select": stage_select, "report": stage_report, "m8check": stage_m8check,
               "alarms": stage_alarms,
               "tables": stage_tables, "figure": stage_figure}
-    if STAGE not in stages:
-        raise SystemExit(f"不认识的阶段 {STAGE!r}；可用的：{'、'.join(stages)}")
-    stages[STAGE]()
+    if STAGE == "all":                                                  # 按顺序跑全部的计算和图；表格要重定向，另外跑 tables
+        for _name in ("data", "handling", "align", "select", "report", "m8check", "alarms", "figure"):
+            print(f"=== {_name}", flush=True)
+            stages[_name]()
+    elif STAGE not in stages:
+        raise SystemExit(f"不认识的阶段 {STAGE!r}；可用的：all、{'、'.join(stages)}")
+    else:
+        stages[STAGE]()
