@@ -12,11 +12,13 @@
   python scripts/run_m14b.py step2     第二步：信噪比 15–135 在 6 种排法上；另外几样（时间常数、像素、逐幅的增益、漂移、图内变形）只在各宽度的门槛排法上
   python scripts/run_m14b.py cutoffs   事后的诊断（13.10）：U0.04 上把固定的截止长度换成 85–400 nm，带噪声的和无噪声的参照各一遍
   python scripts/run_m14b.py widths    事后加的（13.10）：局部转变宽度 0.05、0.1 K，只在 U0.04、U0.08 上
+  python scripts/run_m14b.py pixelwidth  评审以后加的（只作描述）：合成样本上窄桥中心一个像素的信号–温度曲线的半高全宽（无噪声），几秒钟
   python scripts/run_m14b.py tables    表格（Markdown，打印到屏幕）
   python scripts/run_m14b.py figure    画 figures/phase4/m14b_temperatures.png
   python scripts/run_m14b.py all       data、step1、step2、figure 按顺序跑
   加 --quick：3 个样本（种子另取），结果写到 data/wp4/quick/。加 --pilot：6 个开发用的样本（定规程之前量时间、看量级用，结果不进报告）。
   加 --resume：每格算完都存在缓存里；中途断了，加这个选项重跑时已算完的直接读（代码改过就不要用）。加 --only=名字,名字：只跑这几种排法（只能与 --quick 或 --pilot 一起用）。
+  加 --no-compute（与 --resume 一起）：只从缓存重算汇总，缺缓存就报错退出，不重跑任何格子。
 只用本机 CPU。默认的分析流程和入库的结果都不动。
 """
 import os
@@ -26,6 +28,7 @@ for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):       
     os.environ.setdefault(_v, "1")
 
 import dataclasses
+import hashlib
 import json
 import pickle
 import time
@@ -44,6 +47,7 @@ from boson.inverse import labgeom as lg, labsignal as ls, labsim, measured as ms
 m6, r4 = m14.m6, m14.r4
 STAGE = next((a for a in sys.argv[1:] if not a.startswith("-")), "tables")
 QUICK, PILOT, RESUME = m14.QUICK, "--pilot" in sys.argv, "--resume" in sys.argv
+NO_COMPUTE = "--no-compute" in sys.argv               # 只从缓存重算汇总：缺缓存就报错，不重跑
 if QUICK and PILOT:
     raise SystemExit("--quick 和 --pilot 只能给一个")
 TAG = "quick_" if QUICK else "pilot_" if PILOT else ""
@@ -244,10 +248,18 @@ def _job(job):
     return row
 
 
+def _fingerprint(gen, ana):
+    """一格的设置的短指纹（生成和分析的参数、样本数、种子）。分析代码（src/boson）改没改不在里面：代码改了要清缓存。"""
+    return hashlib.sha1(repr(({**GEN0, **gen}, {**ANA0, **ana}, min(N, gen.get("n", N)), SEED0, SCAN_SEED0)).encode()).hexdigest()[:12]
+
+
 def run_cells(cells, log=print):
-    """cells：[(排法, 条件的名字, gen, ana, 宽度的元组)]。返回 {(排法, 条件, 宽度): 各样本的结果}。"""
+    """cells：[(排法, 条件的名字, gen, ana, 宽度的元组)]。返回 {(排法, 条件, 宽度): 各样本的结果}。
+    缓存的文件名只有排法、宽度和条件的名字；manifest.json 另记每个文件算的时候的设置的指纹，读缓存时核对，对不上就停下
+    （评审以后加的；加之前算的缓存第一次被读到时按当时的设置补记）。"""
     global _LOAD
     CACHE.mkdir(parents=True, exist_ok=True)
+    manifest = read_json(CACHE / "manifest.json", {})
     _LOAD = tuple(sorted({w for c in cells for w in c[4]}))
     for w in _LOAD:
         dataset(w)
@@ -256,11 +268,18 @@ def run_cells(cells, log=print):
         for arr, name, gen, ana, widths in cells:
             for w in widths:
                 path = CACHE / f"{arr}_w{w:g}_{m14._slug(name)}.pkl"
+                fp = _fingerprint(gen, ana)
                 if RESUME and path.exists():
+                    if manifest.setdefault(path.name, fp) != fp:
+                        raise SystemExit(f"缓存 {path.name} 是用别的设置算的（指纹 {manifest[path.name]}，现在 {fp}）：删掉它再跑")
                     rows[arr, name, w] = pickle.loads(path.read_bytes())
+                elif NO_COMPUTE:
+                    raise SystemExit(f"--no-compute：缺缓存 {path.name}")
                 else:
                     rows[arr, name, w] = pool.map(_job, [(i, w, arr, gen, ana) for i in range(min(N, gen.get("n", N)))], chunksize=1)
                     path.write_bytes(pickle.dumps(rows[arr, name, w]))
+                    manifest[path.name] = fp
+                (CACHE / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=1, sort_keys=True), encoding="utf-8")
             log(f"{arr}（{len(ARR[arr])} 幅），{name}：窄桥内部 去偏移的误差/起伏 " + " / ".join(_show(rows[arr, name, w]) for w in widths) + f"（累计 {time.time() - t0:.0f} s）")
     return rows
 
@@ -313,8 +332,12 @@ def summarise(rows, base=None, base_name=None):
         t["tolerance_mK"] = r4(1e3 * float(np.median(tol))) if tol else None
         t["edge_share"] = {k: (r4(sum(r["T"]["err"][k + "|edge"][0] for r in ok) / max(sum(r["T"]["err"][k + "|edge"][1] for r in ok), 1))) for k in REG_ALL}
         t["rule_not_met_share"] = r4(float(np.mean(["stability" in r["T"]["flags"] for r in ok])))      # 规则里没有一档达到容差（退到曲线最低的一档）
+        est = [float(r["T"]["healing_um"]) for r in ok if str(r["T"].get("healing_from", "")).startswith("estimated")]
+        t["healing_um_estimated_only"] = ({"n": len(est), "median": r4(float(np.median(est))), "min": r4(min(est)), "max": r4(max(est))} if est else None)   # 退回假设值的样本不算
         if base is not None:
             t["paired_pattern_vs_base"] = {k: m14.paired(ok, base, k + "|pattern") for k in ("bridge_core", "bridge_core_all")}
+            common = {r["i"] for r in ok}
+            t["base_ratio_common"] = {k: ratio([r for r in base if r.get("i") in common], k, "pattern") for k in ("bridge_core", "bridge_core_all")}   # 基准在同一批样本上的比值
     vis = [r["visible_snr"] for r in rows if r.get("visible_snr") is not None]
     out["visible_snr_median"] = r4(float(np.median(vis))) if vis else None
     return out
@@ -324,7 +347,7 @@ def passes(summary, region="bridge_core", kind="pattern", level=1.0):
     """"Tc 图出得来"（13.2、13.9）：窄桥内部 去掉整体偏移以后的误差 / 起伏 的 90% 区间的上端小于 1；失败的样本超过一成的格子不算通过。"""
     q = (((summary or {}).get("T") or {}).get(kind + "_ratio") or {}).get(region)
     few_failed = (summary or {}).get("n", 0) > 0 and summary.get("failed", 0) <= MAX_FAILED * summary["n"]
-    return bool(q and few_failed and q["hi"] < level)
+    return bool(q and few_failed and (q["hi"] <= level if level == STRICT else q["hi"] < level))     # 判据是"小于 1"；更严的一档是"不超过 0.7"（13.9）
 
 
 def verdicts(summary):
@@ -470,6 +493,8 @@ def stage_step2(log=print):
         v = name.rsplit(", ", 1)[1]
         s = summarise(r, base=base[arr, v, w], base_name=v)
         s["verdict"] = verdicts(s)
+        if name.startswith("G2, ") and (arr, f"G1, {v}", w) in rows and "T" in s:                 # 图内变形本身：G2 − G1（同一批样本；评审以后加的）
+            s["T"]["paired_pattern_vs_g1"] = m14.paired([x for x in r if "failed" not in x and "T" in x], rows[arr, f"G1, {v}", w], "bridge_core|pattern")
         out["nuisance" if name in STEP2_NUISANCE else "snr"].setdefault(arr, {}).setdefault(f"{w:g}", {})[name] = s
     write_results("step2", out)
 
@@ -511,6 +536,49 @@ def stage_widths(log=print):
                 cell[name]["verdict"] = verdicts(cell[name])
             out.setdefault(arr, {})[f"{w:g}"] = cell
     write_results("extra_widths", {"widths_K": list(EXTRA_WIDTHS), "arrangements": list(EXTRA_WIDTH_ARR), "cells": out})
+
+
+# ---------------------------------------------------------------- 评审以后加的：像素级的宽度（只作描述）
+def _fwhm(temps, y):
+    """从最大值向两侧找第一次降到半高以下的位置（线性插值）；有一侧在温度表里找不到就返回 None。"""
+    y = np.asarray(y, float)
+    k, lo, hi = int(np.argmax(y)), None, None
+    half = y[k] / 2
+    for j in range(k, 0, -1):
+        if y[j - 1] < half <= y[j]:
+            lo = temps[j - 1] + (half - y[j - 1]) / (y[j] - y[j - 1]) * (temps[j] - temps[j - 1])
+            break
+    for j in range(k, len(temps) - 1):
+        if y[j + 1] < half <= y[j]:
+            hi = temps[j] + (y[j] - half) / (y[j] - y[j + 1]) * (temps[j + 1] - temps[j])
+            break
+    return None if lo is None or hi is None else float(hi - lo)
+
+
+def stage_pixelwidth(log=print):
+    """针尖在窄桥中心时，无噪声的信号随温度的曲线的半高全宽（主温度表上，线性插值）。实验上"取一个像素、温度密排"量到的是这个量，
+    它比每个点自己的响应宽（约 3.53 w），因为一个像素的信号混着周围热化长度以内各处的响应，而各处的转变温度不同。
+    评审以后加的，只作描述：给对照表添一列"实验上量得到的宽度"。合成的 Tc 分布是 ASSUMED，真实器件上各处的 Tc 差得更多时这个量更宽。"""
+    cfg = cfg_master()
+    bench = m6.Bench(cfg)
+    core = bench.reg["bridge_core"]
+    ny, nx = core.shape
+    x, y = (np.arange(nx) + 0.5) * bench.h, (np.arange(ny) + 0.5) * bench.h
+    idx = np.argwhere(core)
+    iy, ix = idx[int(np.argmin((x[idx[:, 1]] - bench.xc) ** 2 + (y[idx[:, 0]] - bench.yc) ** 2))]
+    out = {}
+    for w in sorted(set(WIDTHS) | set(EXTRA_WIDTHS)):
+        d = dataset(w)
+        temps = np.asarray(d["temperatures"], float)
+        got = [_fwhm(temps, d["stack"][i][:, iy, ix]) for i in range(len(d["tc"]))]
+        ok = np.array([v for v in got if v is not None])
+        out[f"{w:g}"] = {"local_fwhm_K": r4(2 * np.log(3 + 2 * np.sqrt(2)) * w), "n": len(got), "not_measurable": len(got) - len(ok),
+                         **({"median_K": r4(float(np.median(ok))), "q10_K": r4(float(np.percentile(ok, 10))), "q90_K": r4(float(np.percentile(ok, 90))),
+                             "min_K": r4(float(ok.min())), "max_K": r4(float(ok.max()))} if len(ok) else {})}
+        log(f"宽度 {w:g} K：每个点自己的半高全宽 {out[f'{w:g}']['local_fwhm_K']:.3f} K；窄桥中心一个像素 "
+            + (f"中位数 {np.median(ok):.3f} K（{ok.min():.3f}–{ok.max():.3f}）" if len(ok) else "—") + f"；温度表里量不出的 {len(got) - len(ok)}/{len(got)}")
+    write_results("pixel_width", {"note": "评审以后加的，只作描述。无噪声；针尖在窄桥中心（模型格点）；主温度表（6.70–8.63 K，7.79–8.57 K 之间每 0.02 K 一个点）上线性插值",
+                                  "pixel_index_yx": [int(iy), int(ix)], "temperature_range_K": [float(MASTER[0]), float(MASTER[-1])], "per_width": out})
 
 
 # ---------------------------------------------------------------- 表格
@@ -615,9 +683,9 @@ def stage_tables():
     P("\"逐样本的比值\"是每个样本各算一个比值以后的中位数；\"斜率\"是 Tc 图对真值的回归斜率（各样本合起来算；0 是平的图，1 是幅度对）。这两样是跑完以后加的（13.10），不是判据。")
     for n in names:
         P(f"\n### {LABEL[n]}\n")
-        P("| 排法 | 含缺陷影响区的比值 | 不去偏移的比值 | 整体偏移的中位数 (mK) | 偏移在样本间的标准差 (mK) | 相关系数 | 斜率 | 逐样本的比值（中位数） | 截止长度的中位数 (nm) | 热化长度的中位数 (μm) | 热化长度是估出来的样本 "
-          "| 规则没达到容差的样本 | Tc 落在第一幅或最后一幅上的像素 | 有报警的样本 |")
-        P("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
+        P("| 排法 | 含缺陷影响区的比值 | 不去偏移的比值 | 整体偏移的中位数 (mK) | 偏移在样本间的标准差 (mK) | 相关系数 | 斜率 | 逐样本的比值（中位数） | 截止长度的中位数 (nm) | 热化长度的中位数 (μm；含退回假设值的样本) | 热化长度是估出来的样本 "
+          "| 只算估出来的样本的中位数 (μm) | 规则没达到容差的样本 | Tc 落在第一幅或最后一幅上的像素 | 有报警的样本 |")
+        P("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
         for arr in s1:
             c = [s1[arr][w].get(n, {}) for w in wk]
             t = [x.get("T") or {} for x in c]
@@ -628,7 +696,21 @@ def stage_tables():
               + g(lambda x: _num((x.get("correlation") or {}).get("bridge_core"), 2)) + " | " + g(lambda x: _num((x.get("slope") or {}).get("bridge_core"), 2)) + " | "
               + g(lambda x: _num(((x.get("per_sample_ratio") or {}).get("bridge_core") or {}).get("median"), 2)) + " | " + g(lambda x: _num(x.get("cutoff_nm_median"))) + " | "
               + g(lambda x: _num(x.get("healing_um_median"), 2)) + " | " + g(lambda x: _pct(x.get("healing_estimated_share"))) + " | "
+              + g(lambda x: _num((x.get("healing_um_estimated_only") or {}).get("median"), 2)) + " | "
               + g(lambda x: _pct(x.get("rule_not_met_share"))) + " | " + g(lambda x: _pct((x.get("edge_share") or {}).get("bridge_core"))) + " | " + g(lambda x: _pct(x.get("flagged_share"))) + " |")
+    P("\n## 第一步：窄桥两端和展宽段（13.2 要另报的；三种宽度）\n")
+    P("每格：比值；相关系数。这两个区域不是判据。评审以后补进表里的（数在第一步时已经算了）。\n")
+    for region, lab in (("bridge_ends", "窄桥两端"), ("taper", "展宽段")):
+        P(f"\n### {lab}\n")
+        P("| 排法 | " + " | ".join(LABEL[n] for n in names) + " |")
+        P("|---|" + "---|" * len(names))
+        for arr in s1:
+            row = []
+            for n in names:
+                c = [s1[arr][w].get(n, {}) for w in wk]
+                row.append(" / ".join((f"{_q(x, region)['ratio']:.2f}" if _q(x, region) else "—") for x in c) + "；"
+                           + " / ".join(_num((((x.get("T") or {}).get("correlation")) or {}).get(region), 2) for x in c))
+            P(f"| {arr} | " + " | ".join(row) + " |")
     P("\n## 第一步：逐幅读法（照原样的设置，`mode=\"frames\"`；窄桥内部）\n")
     P("区间是\"灵敏度最大的那幅图的前一幅到后一幅\"：排得越密区间越窄，盖住的比例在不同排法之间不能直接比。\n")
     P("| 排法 | 区间盖住真值的比例 | 读得出的像素的比例 | 灵敏度最大那幅图的温度的方均根误差 (mK) | 它的下限：真值到最近一幅的距离 (mK) |")
@@ -686,6 +768,17 @@ def stage_tables():
             for w in sorted([0.02, 0.3] + list(ew["widths_K"])):
                 block = ew["cells"][arr].get(f"{w:g}") or (s1.get(arr) or {}).get(f"{w:g}") or {}
                 P(f"| {arr} | {w:g} | {3.525 * w:.2f} | " + " | ".join(_cell(block.get(n)) for n in names) + " |")
+    pw = res.get("pixel_width")
+    if pw:
+        P("\n## 评审以后加的：窄桥中心一个像素上量到的宽度（只作描述）\n")
+        P("无噪声的信号随温度的曲线的半高全宽，针尖在窄桥中心；40 个样本。实验上\"取一个像素、温度密排\"量到的是这个量，不是每个点自己的宽度。"
+          f"温度表只到 {pw['temperature_range_K'][0]:.2f}–{pw['temperature_range_K'][1]:.2f} K，半高的位置落在表外的样本量不出来。\n")
+        P("| 局部转变宽度 (K) | 每个点自己的半高全宽 (K) | 一个像素上量到的：中位数 (K) | 10%–90% (K) | 最小–最大 (K) | 量不出来的样本 |")
+        P("|---|---|---|---|---|---|")
+        for w, d in sorted(pw["per_width"].items(), key=lambda kv: float(kv[0])):
+            have = "median_K" in d
+            P(f"| {w} | {d['local_fwhm_K']:.2f} | " + (f"{d['median_K']:.2f} | {d['q10_K']:.2f}–{d['q90_K']:.2f} | {d['min_K']:.2f}–{d['max_K']:.2f}" if have else "— | — | —")
+              + f" | {d['not_measurable']}/{d['n']} |")
     cs = res.get("cutoff_scan")
     if cs:
         P(f"\n## 事后的诊断：固定的截止长度换成别的值（{cs['arrangement']}，热化长度给真值；13.10）\n")
@@ -734,6 +827,14 @@ def stage_tables():
         P(f"| {w} | {arr}{note} | （第一步的结果） | " + " | ".join(_cell(s1[arr][w].get(v)) if arr in s1 else "—" for v in VARIANTS) + " |")
         for key, lab in NUISANCE_LABEL.items():
             P(f"| {w} | {arr}{note} | {lab} | " + " | ".join(f"{_cell(block.get(f'{key}, {v}'))}；{_pd(block.get(f'{key}, {v}'))}" for v in VARIANTS) + " |")
+        common = lambda v: ((((block.get(f"G1, {v}") or {}).get("T") or {}).get("base_ratio_common")) or {}).get("bridge_core")
+        if any(common(v) for v in VARIANTS):
+            P(f"| {w} | {arr}{note} | （第一步的结果，只算后两样用的那 {N_ALIGN} 个样本；评审以后加的） | "
+              + " | ".join((f"{common(v)['ratio']:.2f} [{common(v)['lo']:.2f}, {common(v)['hi']:.2f}]" if common(v) else "—") for v in VARIANTS) + " |")
+        g21 = lambda v: (((block.get(f"G2, {v}") or {}).get("T") or {}).get("paired_pattern_vs_g1"))
+        if any(g21(v) for v in VARIANTS):
+            P(f"| {w} | {arr}{note} | （图内变形本身：加了变形的一行减只漂移对齐的一行，配对差 mK；评审以后加的） | "
+              + " | ".join((f"{g21(v)['diff_mK']:+.0f} [{g21(v)['lo_mK']:+.0f}, {g21(v)['hi_mK']:+.0f}]" if g21(v) else "—") for v in VARIANTS) + " |")
     fails = [(arr, w, n, c["failed"], c["n"]) for arr in s1 for w in wk for n, c in s1[arr][w].items() if c.get("failed")]
     fails += [(arr, w, n, c["failed"], c["n"]) for part in ("snr", "nuisance") for arr in s2[part] for w in s2[part][arr] for n, c in s2[part][arr][w].items() if c.get("failed")]
     P("\n失败的样本：" + ("没有。" if not fails else "；".join(f"{arr}、{w} K、{n}：{k}/{tot}" for arr, w, n, k, tot in fails) + "。"))
@@ -784,7 +885,7 @@ def stage_figure():
 
     # 图 1：排法 × 宽度（信噪比 45）
     vals = [q[k] for a in arrs for w in wk for n in SERIES if (q := _q(s1[a][w].get(n))) for k in ("lo", "hi")]
-    lo, hi = max(0.2, 0.8 * min(vals)), min(20.0, 1.25 * max(vals))
+    lo, hi = min(0.45, max(0.2, 0.8 * min(vals))), min(20.0, 1.25 * max(vals))
     fig, axes = plt.subplots(3, 1, figsize=(max(9.2, 0.95 * len(arrs)), 8.8), sharex=True)
     for ax, w in zip(axes, wk):
         _axes(ax)
@@ -801,8 +902,7 @@ def stage_figure():
             if arrs[j][0] != arrs[j - 1][0]:
                 ax.axvline(j - 0.5, color=GRIDC, linewidth=0.8)
         ax.set_title(f"local transition width {w} K", fontsize=9, color=INK, loc="left")
-        ax.set_ylabel("pattern error / true spread", fontsize=8, color=INK2)
-        ax.text(len(arrs) - 0.45, 1.0, " flat map", fontsize=7, color=INK2, va="bottom", ha="right")
+        ax.set_ylabel("pattern error / true spread\n(1 = flat map)", fontsize=8, color=INK2)
     axes[-1].set_xticks(range(len(arrs)))
     axes[-1].set_xticklabels([f"{a}\n{len(ARR[a])} frames" for a in arrs], fontsize=7.5, color=INK2)
     axes[-1].set_xlim(-0.6, len(arrs) - 0.4)
@@ -822,8 +922,8 @@ def stage_figure():
     snrs = SNR_LIST
     cell = lambda a, w, v, key: s1[a][w].get(v) if key is None else ((s2["snr"].get(a) or {}).get(w) or {}).get(f"{key}, {v}")
     vals = [q["ratio"] for a in SNR_ARR if a in s1 for w in wk for v in EXPLICIT for key, _ in snrs if (q := _q(cell(a, w, v, key)))]
-    lo, hi = max(0.2, 0.8 * min(vals)), min(20.0, 1.25 * max(vals))
-    fig, axes = plt.subplots(2, 3, figsize=(10.5, 6.4), sharex=True, sharey=True)
+    lo, hi = min(0.45, max(0.2, 0.8 * min(vals))), min(20.0, 1.25 * max(vals))
+    fig, axes = plt.subplots(2, 3, figsize=(10.5, 6.8), sharex=True, sharey=True)
     for r, v in enumerate(EXPLICIT):
         for c, w in enumerate(wk):
             ax = axes[r][c]
@@ -844,11 +944,12 @@ def stage_figure():
             if r == 1:
                 ax.set_xlabel("signal-to-noise ratio per frame (45 = base cell)", fontsize=8, color=INK2)
             if c == 0:
-                ax.set_ylabel("pattern error / true spread", fontsize=8, color=INK2)
-    axes[0][2].legend(fontsize=7.5, frameon=False, loc="upper right", labelcolor=INK2)
+                ax.set_ylabel("pattern error / true spread\n(1 = flat map)", fontsize=8, color=INK2)
+    handles, labels = axes[0][0].get_legend_handles_labels()
+    fig.legend(handles, labels, fontsize=7.5, frameon=False, ncol=6, loc="upper left", bbox_to_anchor=(0.01, 0.955), labelcolor=INK2)
     fig.suptitle("M14 part B: Tc-map error against per-frame SNR, bridge interior (SYNTHETIC; settings ASSUMED). Below the line = better than a flat map",
                  fontsize=8.5, color=INK, x=0.01, ha="left")
-    fig.tight_layout(rect=(0, 0, 1, 0.96))
+    fig.tight_layout(rect=(0, 0, 1, 0.92))
     fig.savefig(OUT_FIG / f"{TAG}m14b_snr.png", dpi=150)
     plt.close(fig)
     print(f"图：{OUT_FIG / f'{TAG}m14b_snr.png'}")
@@ -862,7 +963,8 @@ def stage_data(log=print):
 
 
 if __name__ == "__main__":
-    stages = {"data": stage_data, "step1": stage_step1, "step2": stage_step2, "cutoffs": stage_cutoffs, "widths": stage_widths, "tables": stage_tables, "figure": stage_figure}
+    stages = {"data": stage_data, "step1": stage_step1, "step2": stage_step2, "cutoffs": stage_cutoffs, "widths": stage_widths, "pixelwidth": stage_pixelwidth,
+              "tables": stage_tables, "figure": stage_figure}
     if STAGE == "all":
         for _name in ("data", "step1", "step2", "figure"):
             print(f"=== {_name}", flush=True)

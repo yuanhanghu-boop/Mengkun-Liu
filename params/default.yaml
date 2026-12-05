@@ -147,7 +147,7 @@ inverse:                          # 所有随机分布的范围都是 ASSUMED（
   temperatures: {start: 7.80, stop: 8.56, step: 0.04}   # K，浴温序列（20 个温度）；ASSUMED（实验设计）
   bias_current: 10.0e-6           # A；论文 Fig. 2
   rho_n: 6.98e-8                  # Ω·m（方块电阻 1.40 Ω）；M2 在桥长 1.2 μm 下的桥区校准值。桥长改成 1.30 μm 后有意不改（D82）：M6–M8 的薄膜参数和热化长度 0.86 μm 保持不变
-  transition_width: 0.02          # K，局部转变的 logistic 宽度；ASSUMED（M3 由 Fig. 4(a) 估 0.01 K，M2 拟合的台阶 0.025–0.08 K）
+  transition_width: 0.02          # K，局部转变的 logistic 宽度；ASSUMED（M3 由 Fig. 4(a) 估 0.01 K，M2 拟合的台阶 0.03–0.16 K，见 reports/m2_results.json）
   tc_lead: [8.30, 8.40]           # K，展宽段的平均 Tc
   bridge_offset: [-0.25, -0.05]   # K，桥区平均 Tc 相对展宽段的偏移
   field_rms: [0.02, 0.06]         # K，平滑随机起伏的方均根
