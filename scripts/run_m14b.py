@@ -10,6 +10,8 @@
   python scripts/run_m14b.py data      生成样本（data/wp4/m14b_w*.npz）
   python scripts/run_m14b.py step1     第一步：12 种温度排法 × 3 种转变宽度，信噪比 45；截止长度的三种定法加无噪声的参照
   python scripts/run_m14b.py step2     第二步：信噪比 15–135 在 6 种排法上；另外几样（时间常数、像素、逐幅的增益、漂移、图内变形）只在各宽度的门槛排法上
+  python scripts/run_m14b.py cutoffs   事后的诊断（13.10）：U0.04 上把固定的截止长度换成 85–400 nm，带噪声的和无噪声的参照各一遍
+  python scripts/run_m14b.py widths    事后加的（13.10）：局部转变宽度 0.05、0.1 K，只在 U0.04、U0.08 上
   python scripts/run_m14b.py tables    表格（Markdown，打印到屏幕）
   python scripts/run_m14b.py figure    画 figures/phase4/m14b_temperatures.png
   python scripts/run_m14b.py all       data、step1、step2、figure 按顺序跑
@@ -144,9 +146,12 @@ def dataset(width):
     return m6.generate(f"{TAG}m14b_w{width:g}", SEED0 + np.arange(N), cfg=cfg_master(), film=m6.wp4_film(transition_width=width))
 
 
+_LOAD = tuple(WIDTHS)                                # 工作进程里要读进来的宽度（run_cells 在开进程池之前定）
+
+
 def _init():
     cfg = cfg_master()
-    m14._W.update(group="acq", cfg=cfg, bench=m6.Bench(cfg), data={w: dataset(w) for w in WIDTHS})
+    m14._W.update(group="acq", cfg=cfg, bench=m6.Bench(cfg), data={w: dataset(w) for w in _LOAD})
 
 
 def auto_mode(temps):
@@ -241,8 +246,10 @@ def _job(job):
 
 def run_cells(cells, log=print):
     """cells：[(排法, 条件的名字, gen, ana, 宽度的元组)]。返回 {(排法, 条件, 宽度): 各样本的结果}。"""
+    global _LOAD
     CACHE.mkdir(parents=True, exist_ok=True)
-    for w in WIDTHS:
+    _LOAD = tuple(sorted({w for c in cells for w in c[4]}))
+    for w in _LOAD:
         dataset(w)
     rows, t0 = {}, time.time()
     with Pool(4, initializer=_init, maxtasksperchild=12) as pool:
@@ -298,6 +305,10 @@ def summarise(rows, base=None, base_name=None):
         t["offset_sd_mK"] = {k: (r4(1e3 * float(np.std(off(k)))) if off(k) else None) for k in REG_ALL}
         cov = lambda k: (sum(r["T"]["err"][k + "|cov"][0] for r in ok), sum(r["T"]["err"][k + "|spread"][0] for r in ok), sum(r["T"]["err"][k + "|cov"][1] for r in ok))
         t["correlation"] = {k: (r4(cov(k)[0] / np.sqrt(cov(k)[1] * cov(k)[2])) if cov(k)[1] > 0 and cov(k)[2] > 0 else None) for k in REG_ALL}
+        t["slope"] = {k: (r4(cov(k)[0] / cov(k)[1]) if cov(k)[1] > 0 else None) for k in REG_ALL}        # Tc 图对真值的回归斜率：0 是平的图，1 是幅度对
+        per = lambda k: [float(np.sqrt(r["T"]["err"][k + "|pattern"][0] / r["T"]["err"][k + "|spread"][0])) for r in ok if r["T"]["err"][k + "|spread"][0] > 0]
+        t["per_sample_ratio"] = {k: ({"median": r4(float(np.median(per(k)))), "q25": r4(float(np.percentile(per(k), 25))), "q75": r4(float(np.percentile(per(k), 75)))}
+                                     if per(k) else None) for k in REG_ALL}                               # 逐样本的比值（合起来的比值会被少数样本带着走）
         tol = [r["T"]["tolerance_K"] for r in ok if r["T"].get("tolerance_K") is not None]
         t["tolerance_mK"] = r4(1e3 * float(np.median(tol))) if tol else None
         t["edge_share"] = {k: (r4(sum(r["T"]["err"][k + "|edge"][0] for r in ok) / max(sum(r["T"]["err"][k + "|edge"][1] for r in ok), 1))) for k in REG_ALL}
@@ -463,6 +474,45 @@ def stage_step2(log=print):
     write_results("step2", out)
 
 
+# ---------------------------------------------------------------- 事后的诊断（13.10；不是事先定的，只作描述）
+SCAN_ARR = "U0.04"
+SCAN_CUTOFFS = (85e-9, 115e-9, 210e-9, 290e-9, 400e-9)                   # 155 nm 在第一步里已经有
+
+
+def stage_cutoffs(log=print):
+    """固定的截止长度换成别的值会不会不同：U0.04、信噪比 45 和无噪声的参照，热化长度给真值。同一批样本，只作描述，不据此挑截止长度。"""
+    cells = [(SCAN_ARR, f"{'reference, ' if ref else ''}cutoff {1e9 * c:.0f} nm", NOISELESS if ref else {}, dict(cutoff=c, **TRUE_HEALING), WIDTHS)
+             for c in SCAN_CUTOFFS for ref in (False, True)]
+    rows = run_cells(cells, log)
+    global RESUME
+    keep, RESUME = RESUME, True                                         # 155 nm 的两格从第一步的缓存里读
+    rows.update(run_cells([(SCAN_ARR, n, *STEP1[n], WIDTHS) for n in ("cutoff 155 nm", "reference, cutoff 155 nm")], log=lambda *_: None))
+    RESUME = keep
+    out = {}
+    for (arr, name, w), r in rows.items():
+        sm = summarise(r)
+        sm["verdict"] = verdicts(sm)
+        out.setdefault(f"{w:g}", {})[name] = sm
+    write_results("cutoff_scan", {"arrangement": SCAN_ARR, "cutoffs_nm": sorted([1e9 * c for c in SCAN_CUTOFFS] + [1e9 * CUTOFF_FIXED]), "cells": out})
+
+
+EXTRA_WIDTHS = (0.05, 0.1)                                               # 事后加的两种局部转变宽度（13.10）
+EXTRA_WIDTH_ARR = ("U0.04", "U0.08")
+
+
+def stage_widths(log=print):
+    """0.02 和 0.3 K 之间补两种宽度，只在 U0.04、U0.08 上做第一步的四格；判据不变（13.2）。同一批种子，所以是同一批 Tc 图。"""
+    rows = run_cells([(arr, name, gen, ana, EXTRA_WIDTHS) for arr in EXTRA_WIDTH_ARR for name, (gen, ana) in STEP1.items()], log)
+    out = {}
+    for arr in EXTRA_WIDTH_ARR:
+        for w in EXTRA_WIDTHS:
+            cell = {name: summarise(rows[arr, name, w], base=rows.get((arr, BASE_OF.get(name), w)), base_name=BASE_OF.get(name)) for name in STEP1}
+            for name in cell:
+                cell[name]["verdict"] = verdicts(cell[name])
+            out.setdefault(arr, {})[f"{w:g}"] = cell
+    write_results("extra_widths", {"widths_K": list(EXTRA_WIDTHS), "arrangements": list(EXTRA_WIDTH_ARR), "cells": out})
+
+
 # ---------------------------------------------------------------- 表格
 LABEL = {"as-is": "照原样", "cutoff 155 nm": "固定 155 nm", "rule 20 mK": "容差 20 mK 的规则", "reference, cutoff 155 nm": "无噪声的参照，固定 155 nm"}
 EXTRA_LABEL = {
@@ -562,11 +612,12 @@ def stage_tables():
             t = thr[w]
             P(f"| {w} | " + " | ".join(t["per_variant"][v] or "没有" for v in VARIANTS) + f" | {t['arrangement']}" + ("" if t["interpretable"] else "（没有门槛：图出不来，只看趋势）") + " |")
     P("\n## 第一步：别的量（三种宽度）\n")
-    for n in names[:3]:
+    P("\"逐样本的比值\"是每个样本各算一个比值以后的中位数；\"斜率\"是 Tc 图对真值的回归斜率（各样本合起来算；0 是平的图，1 是幅度对）。这两样是跑完以后加的（13.10），不是判据。")
+    for n in names:
         P(f"\n### {LABEL[n]}\n")
-        P("| 排法 | 含缺陷影响区的比值 | 不去偏移的比值 | 整体偏移的中位数 (mK) | 偏移在样本间的标准差 (mK) | 相关系数 | 截止长度的中位数 (nm) | 热化长度的中位数 (μm) | 热化长度是估出来的样本 "
+        P("| 排法 | 含缺陷影响区的比值 | 不去偏移的比值 | 整体偏移的中位数 (mK) | 偏移在样本间的标准差 (mK) | 相关系数 | 斜率 | 逐样本的比值（中位数） | 截止长度的中位数 (nm) | 热化长度的中位数 (μm) | 热化长度是估出来的样本 "
           "| 规则没达到容差的样本 | Tc 落在第一幅或最后一幅上的像素 | 有报警的样本 |")
-        P("|---|---|---|---|---|---|---|---|---|---|---|---|")
+        P("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
         for arr in s1:
             c = [s1[arr][w].get(n, {}) for w in wk]
             t = [x.get("T") or {} for x in c]
@@ -574,7 +625,8 @@ def stage_tables():
             P(f"| {arr} | " + " / ".join((f"{_q(x, 'bridge_core_all')['ratio']:.2f}" if _q(x, 'bridge_core_all') else "—") for x in c) + " | "
               + " / ".join((f"{_q(x, kind='total')['ratio']:.2f}" if _q(x, kind='total') else "—") for x in c) + " | "
               + g(lambda x: _num((x.get("offset_median_mK") or {}).get("bridge_core"))) + " | " + g(lambda x: _num((x.get("offset_sd_mK") or {}).get("bridge_core"))) + " | "
-              + g(lambda x: _num((x.get("correlation") or {}).get("bridge_core"), 2)) + " | " + g(lambda x: _num(x.get("cutoff_nm_median"))) + " | "
+              + g(lambda x: _num((x.get("correlation") or {}).get("bridge_core"), 2)) + " | " + g(lambda x: _num((x.get("slope") or {}).get("bridge_core"), 2)) + " | "
+              + g(lambda x: _num(((x.get("per_sample_ratio") or {}).get("bridge_core") or {}).get("median"), 2)) + " | " + g(lambda x: _num(x.get("cutoff_nm_median"))) + " | "
               + g(lambda x: _num(x.get("healing_um_median"), 2)) + " | " + g(lambda x: _pct(x.get("healing_estimated_share"))) + " | "
               + g(lambda x: _pct(x.get("rule_not_met_share"))) + " | " + g(lambda x: _pct((x.get("edge_share") or {}).get("bridge_core"))) + " | " + g(lambda x: _pct(x.get("flagged_share"))) + " |")
     P("\n## 第一步：逐幅读法（照原样的设置，`mode=\"frames\"`；窄桥内部）\n")
@@ -624,6 +676,29 @@ def stage_tables():
         if j.get("self_checks"):
             P("\n自检（应当是同一个计算的两格，逐样本比）：" + "；".join(f"{k}：{'逐位相同' if c['identical'] else '不同，最大相对差 ' + format(c['max_relative_difference'], '.2g')}（{c['n']} 个样本）"
                                                     for k, c in j["self_checks"].items()) + "。")
+    ew = res.get("extra_widths")
+    if ew:
+        P("\n## 事后加的：0.02 和 0.3 K 之间的两种宽度（13.10；信噪比 45，比值）\n")
+        P("跑完第一步以后加的，跑之前写进了规程；判据不变。0.02 和 0.3 K 两行是第一步的结果，抄在这里对照。\n")
+        P("| 排法 | 局部转变宽度 (K) | 响应的半高全宽 (K) | " + " | ".join(LABEL[n] for n in names) + " |")
+        P("|---|---|---|" + "---|" * len(names))
+        for arr in ew["arrangements"]:
+            for w in sorted([0.02, 0.3] + list(ew["widths_K"])):
+                block = ew["cells"][arr].get(f"{w:g}") or (s1.get(arr) or {}).get(f"{w:g}") or {}
+                P(f"| {arr} | {w:g} | {3.525 * w:.2f} | " + " | ".join(_cell(block.get(n)) for n in names) + " |")
+    cs = res.get("cutoff_scan")
+    if cs:
+        P(f"\n## 事后的诊断：固定的截止长度换成别的值（{cs['arrangement']}，热化长度给真值；13.10）\n")
+        P("同一批样本，跑完第一步以后加的，只作描述，不据此挑截止长度。每格：比值 [5%, 95%]；斜率。\n")
+        P("| 截止长度 (nm) | " + " | ".join(f"信噪比 45，{w} K" for w in wk) + " | " + " | ".join(f"无噪声的参照，{w} K" for w in wk) + " |")
+        P("|---|" + "---|" * (2 * len(wk)))
+        for c in cs["cutoffs_nm"]:
+            row = []
+            for ref in ("", "reference, "):
+                for w in wk:
+                    x = cs["cells"][w].get(f"{ref}cutoff {c:.0f} nm")
+                    row.append(f"{_cell(x)}；{_num((((x or {}).get('T') or {}).get('slope') or {}).get('bridge_core'), 2)}")
+            P(f"| {c:.0f} | " + " | ".join(row) + " |")
     s2 = res.get("step2")
     if not s2:
         return
@@ -787,7 +862,7 @@ def stage_data(log=print):
 
 
 if __name__ == "__main__":
-    stages = {"data": stage_data, "step1": stage_step1, "step2": stage_step2, "tables": stage_tables, "figure": stage_figure}
+    stages = {"data": stage_data, "step1": stage_step1, "step2": stage_step2, "cutoffs": stage_cutoffs, "widths": stage_widths, "tables": stage_tables, "figure": stage_figure}
     if STAGE == "all":
         for _name in ("data", "step1", "step2", "figure"):
             print(f"=== {_name}", flush=True)
