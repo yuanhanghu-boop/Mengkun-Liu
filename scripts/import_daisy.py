@@ -26,6 +26,7 @@
     centre: auto
     topography: {kind: trench, trench_width: 2.5e-7}
   bias_current、tip_radius、notes    可选，原样记下来
+  label: measured                    可选：数据的性质，measured（默认）、digitized 或 SYNTHETIC。合成的文件夹（演练用的替身数据）导入时要写 SYNTHETIC
 
 读不懂的地方一律报错，不猜。各幅图的像素数、名义尺寸、扫描转角不一致时不导入（报出哪几幅不同）；只有扫描的偏移不同时，
 把偏移记下来，数组不动（偏移是名义值，不能代替配准）。原始文件不改动；输出的数组存成 .npy，数值与原文件逐位相同。
@@ -59,6 +60,8 @@ def load_config(path):
         raise SystemExit("temperature.calibrated 应当写 true 或 false")
     if cfg.get("backward", "retrace") not in ("retrace", "ignore"):
         raise SystemExit("backward 应当是 retrace 或 ignore")
+    if cfg.get("label", "measured") not in ms.LABELS:
+        raise SystemExit(f"label 应当是 {', '.join(ms.LABELS)} 之一")
     return cfg
 
 
@@ -163,7 +166,7 @@ def import_folder(source, out, cfg, log=print):
     info = infos[0]
     pixel = [info["x_length"] / info["nx"], info["y_length"] / info["ny"]]
     device = dict(cfg["device"])
-    setup = {"label": "measured", "source": f"imported from Daisy files by scripts/import_daisy.py ({len(images)} scans: {', '.join(r['folder'] + '/' + r['scan'] for r in records)})",
+    setup = {"label": str(cfg.get("label", "measured")), "source": f"imported from Daisy files by scripts/import_daisy.py ({len(images)} scans: {', '.join(r['folder'] + '/' + r['scan'] for r in records)})",
              "pixel": [float(pixel[0]), float(pixel[1])], "fast_axis": "x", "unit": str(cfg["unit"]), "scale": float(cfg.get("scale", 1.0)),
              "temperature": {"calibrated": bool(cfg["temperature"]["calibrated"])}, "images": images, "device": device}
     if cfg.get("length_scale") is not None:
