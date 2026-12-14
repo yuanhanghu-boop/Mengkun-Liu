@@ -20,6 +20,7 @@
 | M12 两类新缺陷、吸收图、在 Fig. 2(a) 上重看（第三阶段） | 见 `reports/wp4_fig2a_recheck.md` 和阶段总结 `reports/phase3_summary.md`（合成数据和数字化的论文图，只作定性判断；吸收图没有通过验收，不采用，只能显式调用；Fig. 2(a) 上事先定的两类判断在仿真上读不对，没有给） |
 | M13 把实验室的文件读进来并摆正（第四阶段，设计见 `docs/phase4_plan.md`） | 见 `reports/wp4_lab_import.md`（合成数据；导入脚本另用 Henry 上传的一幅原始扫描对过读入；第四阶段的结果都在 `reports/phase4/`、`figures/phase4/`） |
 | M14 信号怎么处理；眼前这批数据的条件下能读出什么（第四阶段） | 见 `reports/wp4_lab_conditions.md`（合成数据；这份报告是 A 部分。七个温度下连续的 Tc 图读不出来，能读的是转变温度落在哪两幅图之间；四处可能的改动都不推荐，默认值没有改。其中"无噪声的参照一样差，所以不是噪声造成的"一句已更正，见报告末尾）；B 部分（采集对照表）见 `reports/wp4_acquisition_table.md` 和给采集用的说明 `reports/wp4_acquisition_guide.md`（合成数据、名义 20 nm 像素：每个点的响应在温度上窄（半高全宽约 0.07 K）时，转变附近每 0.04 K 一幅默认设置就出得来 Tc 图，每 0.08 K 一幅要把截止长度固定、热化长度已知；响应宽时试过的排法都出不来，原因没有查清；真实器件属于哪一类不知道） |
+| M15 真实数据和阶段总结（第四阶段） | 真实数据没有到，真实数据上的各步没有做。做了一次按假设的参数的演练（Henry 2026-12-14，D111）：见 `reports/wp4_m15_rehearsal.md`（全部是合成数据；规程从实验室格式的文件到结果走得通，但只在我们自己照格式写的文件上，真实的 PC2Y、回程、Z 文件没有见过；按假设的采集条件，定位和处理读得对，"转变温度落在哪两幅图之间"只有响应窄时读得对，在窄桥内部不比不反演的一步多说什么，在窄桥两端比它差；灵敏度的大小不能给；三套替身数据按规则给的 10 项里 9 项对答案是对的）和阶段总结 `reports/phase4_summary.md` |
 
 M1 的材料参数和 R(T) 都是 `ASSUMED`。M2 改用论文图数字化的 R(T) 和器件轮廓（`data/digitized/`，不是原始数据），热学参数仍是 `ASSUMED`。结果只能看趋势，不能当作定量预测。出处见 `docs/assumptions.md`，文献清单见 `docs/references.md`。WP3 的数字用的是占位的针尖模型，并以论文的红外实验为锚点，不确定度是量级的。2026-11-21 按 Henry 的决定改了三处参数并重跑（`docs/decisions.md` D82）：Fig. 2 器件的窄桥长 1.2 → 1.30 μm（M2–M8）；整片膜用桥区台阶校准的方块电阻 1.29 Ω，不再用拟合出的 0.26 Ω（它在文献范围之外）；M2–M5 的薄膜到衬底传热系数取文献经验值的上限 1×10⁵ W/(m²·K)。改动前的版本在提交 `2290549`。M5 的电路寄生参数（回路电感、引线电感和电阻）都是 `ASSUMED` 的量级；台架分析脚本附带的演示用的是模型生成的数据，不是测量结果。M6 的反演全部在 WP1 模型生成的合成数据上评估，随机 Tc 图和噪声的分布都是 `ASSUMED`，指标不能当作真实数据上的预期。
 
@@ -253,6 +254,15 @@ python scripts/run_m14b.py cutoffs       # 事后补的截止长度诊断
 python scripts/run_m14b.py pixelwidth    # 评审以后加的：窄桥中间一个像素上量到的宽度（几秒钟）
 python scripts/run_m14b.py tables > reports/phase4/m14b_tables.md
 python scripts/run_m14b.py figure
+```
+
+M15：按假设的参数把真实数据的规程走一遍（合成的替身数据写成实验室的文件再读回来；全套 4 核约 1 小时，中断以后加 `--resume`；`--quick` 约 10 分钟，用另外的种子）。`lab` 是真数据的入口，现在只在合成的替身文件夹上跑过：
+
+```bash
+python scripts/run_m15.py all            # 或者分阶段：data、emulate、standin、figure、tables
+python scripts/run_m15.py tables         # 只从结果文件重出表（写到 reports/phase4/m15_tables.md）
+python scripts/run_m15.py figure         # 只重画图
+python scripts/run_m15.py lab 实验室的文件夹 --config import.yaml --out 输出的文件夹 [--invert]
 ```
 
 分析 PTC 台架数据（步骤和数据格式见 `reports/wp2_bench_test_plan.md`）。`--demo` 用模型生成的数据走一遍流程，不留文件；加 `--keep 目录` 把示例文件、图和结果留下来看格式：

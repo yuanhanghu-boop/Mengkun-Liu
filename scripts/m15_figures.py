@@ -15,9 +15,9 @@ HUES = ("#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17")
 MARKERS = ("o", "s", "^", "v", "D", "P")
 REGIONS = (("bridge_core", "bridge interior"), ("bridge_ends", "bridge ends"), ("taper", "taper (to 1.6 um)"))
 WIDTHS = ("0.02", "0.3", "1")
-ROWS = (("Q3", "share of cells whose interval\ncontains the true Tc", (0.0, 1.05)),
-        ("Q4", "pattern similarity to the\nideal reference (median)", (0.0, 1.05)),
-        ("Q5", "amplitude relative to the\nideal reference (median)", (0.0, 1.7)))
+ROWS = (("Q3", "Q3: share of cells whose interval\ncontains the true Tc", (0.0, 1.05)),
+        ("Q4", "Q4: pattern similarity to the\nideal reference (median)", (0.0, 1.05)),
+        ("Q5", "Q5: amplitude relative to the\nideal reference (median)", (0.0, 1.7)))
 
 
 def _style(ax):
@@ -145,7 +145,7 @@ def figure_standin(plt, standin, standin_dir, path):
             ax.axhline(np.nanmax(y) / 2, color=HALF, linewidth=1.0, linestyle=(0, (4, 2)), zorder=1, label="half of the largest measured value")
             hi = "none" if pt["w_hi"] is None else f"{pt['w_hi']:.2f} K"
             truth = r["check"]["points"]["bridge centre"]["truth_K"]
-            ax.text(0.02, 0.97, f"width bracket from the scan: {pt['w_lo']:.2f} K to {hi}\ntrue width (dense grid): " + ("not reached in 6.70-8.64 K" if truth is None else f"{truth:.2f} K"),
+            ax.text(0.02, 0.97, f"width bracket from the scan: {pt['w_lo']:.2f} K to {hi}\ntrue width (dense grid): " + ("not reached in 5.0-11.0 K" if truth is None else f"{truth:.3f} K"),
                     transform=ax.transAxes, fontsize=7.5, color=INK, va="top")
         ax.set_xlim(6.6, 8.7)
         ax.set_ylim(-0.08, 1.5)
@@ -207,20 +207,25 @@ def main(results, out_dir, standin_dir, log=print):
     em, sd = results.get("emulation"), results.get("standin")
     if em:
         n = em["settings"]["n"]
-        note = (f"SYNTHETIC data, {n} samples per width; forward model with trench and outer film, acquisition and signal chain ASSUMED. Bars: bootstrap 5-95% over samples. "
-                "Regions exclude defect zones.\n"
-                "Similarity and amplitude are judged in the bridge interior only (dotted lines in the other regions: the same thresholds, for reference).")
+        # 两张图的注只差"正向模型"一句：主格的图都是 F1；别的格的图里各格的正向模型和采集条件不同（看图例）
+        bars = "Bars: bootstrap 5-95% over samples. Regions exclude defect zones."
+        judged_note = "Similarity and amplitude are judged in the bridge interior only (dotted lines in the other regions: the same thresholds, for reference)."
+        note_main = f"SYNTHETIC data, {n} samples per width; forward model with trench (0.25 um) and outer film, acquisition and signal chain ASSUMED. {bars}\n{judged_note}"
+        note_cells = (f"SYNTHETIC data, {n} samples per width; forward model and acquisition differ from cell to cell (see legend; the 'larger signal outside' cell also has 300 nm oxide "
+                      f"instead of 285 nm), all ASSUMED.\n{bars} {judged_note}")
         judged = em["settings"].get("judged")
         figure_quantities(plt, em["cells"], [("main configuration: healing length 0.86 um given, weight |j|^2", "main", "main"), ("healing length 0.5 um given", "main", "L 0.5"),
                                              ("healing length 1.27 um given", "main", "L 1.27"), ("weight |j| (healing length 0.86 um)", "main", "|j|"),
-                                             ("no noise, ideal acquisition (same forward model, main configuration)", "reference F1", "main")],
+                                             ("noise-free reference F1: no noise, no signal chain, no drift (same forward model, main configuration)", "reference F1", "main")],
                           em["settings"]["limits"], out_dir / "m15_rehearsal.png",
-                          "Main cell (trench 0.25 um + outer film; nominal 20 nm pixels, +-1 um drift, SNR 45, seven temperatures): what the frame-by-frame analysis reads", note,
-                          null_cell="main", judged=judged)
+                          "Main cell (trench 0.25 um + outer film; nominal 20 nm pixels, +-1 um drift, SNR 45, seven temperatures): what the frame-by-frame analysis reads",
+                          note_main, null_cell="main", judged=judged)
         figure_quantities(plt, em["cells"], [("main cell: trench 0.25 um, base acquisition", "main", "main"), ("no trench or outer film in the data (model right)", "model right", "main"),
-                                             ("larger signal outside the outline (trench 0.1 um)", "outer larger", "main"), ("harder acquisition: in-frame distortion, 5% gain, negative band", "harder", "main"),
+                                             ("larger signal outside (trench 0.1 um, outer film x0.3)", "outer larger", "main"),
+                                             ("harder acquisition: in-frame distortion, 5% gain, negative band", "harder", "main"),
                                              ("coarse pixels: 100 nm actual", "coarse", "main")],
-                          em["settings"]["limits"], out_dir / "m15_cells.png", "Main configuration under other forward models and acquisition conditions", note, null_cell="main", judged=judged)
+                          em["settings"]["limits"], out_dir / "m15_cells.png", "Main configuration under other forward models and acquisition conditions",
+                          note_cells, null_cell="main", judged=judged)
         log(f"图：{out_dir / 'm15_rehearsal.png'}、{out_dir / 'm15_cells.png'}")
     if sd:
         figure_standin(plt, sd, standin_dir, out_dir / "m15_standin.png")
